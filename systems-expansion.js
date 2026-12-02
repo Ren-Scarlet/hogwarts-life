@@ -170,7 +170,7 @@ function makeExtraActions(period){
     if(y>=1&&S.flags.roomOfRequirementUnlocked)out.push({id:"exp_room",n:"有求必应屋",i:"⌂",place:"requirement",d:"整理秘密基地、练习高阶咒语或复盘线索 · 占用2个时段",fx:[["洞察","+5"],["魔咒","+2"],["魔力","-8"]],duration:2,expansion:true,kind:"room"});
     if(y>=3&&isWeekend())out.push({id:"exp_hogsmeade_job",n:"霍格莫德兼职",i:"☕",place:"hogsmeade",d:"在三把扫帚、蜂蜜公爵或佐科店轮班 · 占用2个时段",fx:[["交际","+2"],["体力","-10"],["加隆","+15"]],duration:2,expansion:true,kind:"hogsmeade_job"});
   }
-  if(period===3&&yearDay()===16&&y<7){
+  if(period===3&&yearDay()===15&&y<7){
     out.push({id:"exp_exam",n:"学年综合考核",i:"✧",place:"classroom",d:"本学年最后一天的正式考核 · 占用2个时段，成绩取决于你的能力",fx:[],duration:2,expansion:true,kind:"exam"});
   }
   if(period===4){
@@ -380,11 +380,37 @@ const oldNewDay=window.newDay;
 window.newDay=function(){
   if(S){S.year=yearNumber();}
   const result=oldNewDay();
-  if(S&&yearNumber()===1&&yearDay()>=10&&!S.flags.roomOfRequirementUnlocked){
-    S.flags.roomOfRequirementUnlocked=true;
-    addJournal("有求必应屋","圣诞前夕，你在八楼挂毯对面来回走了三次。一扇此前从未出现的门悄然显现。门后是一间会回应需求的秘密房间：工具台、魔药架与决斗人偶都在等待你布置。" );
-    toast("✦ 有求必应屋已发现 · 可从八楼走廊进入");
-    saveGame();
+  if(S&&yearNumber()===1){
+    const d=yearDay();
+    if(d>=10&&!S.flags.roomOfRequirementUnlocked){
+      S.flags.roomOfRequirementUnlocked=true;
+      addJournal("有求必应屋","圣诞前夕，你在八楼挂毯对面来回走了三次。一扇此前从未出现的门悄然显现。门后是一间会回应需求的秘密房间：工具台、魔药架与决斗人偶都在等待你布置。");
+      toast("✦ 有求必应屋已发现 · 可从八楼走廊进入");
+      saveGame();
+    }
+    if(d>=11&&!S.flags.year1ChristmasGiftDone){
+      S.flags.year1ChristmasGiftDone=true;S.items=S.items||[];
+      if(!S.items.includes("家人寄来的圣诞礼物"))S.items.push("家人寄来的圣诞礼物");
+      const people=window.__hwSocialSagaTestAPI&&window.__hwSocialSagaTestAPI.characters||[];
+      const close=people.map(c=>({name:c.name,value:Number(S.relations&&S.relations[c.id]||0)})).sort((a,b)=>b.value-a.value)[0];
+      let note="家里寄来的包裹里有一件小礼物和一张简短的祝福卡。";
+      if(close&&close.value>=45){
+        const gift=close.name+"的圣诞礼物";
+        if(!S.items.includes(gift))S.items.push(gift);
+        note+=" 关系最亲近的"+close.name+"也悄悄准备了一份礼物。";
+      }
+      addJournal("圣诞节",note);toast("🎄 圣诞礼物已收到");saveGame();
+    }
+    if(d>=12&&!S.flags.year1MinistryWarning){
+      S.flags.year1MinistryWarning=true;
+      addJournal("钟楼危机","钟楼再次出现严重卡壳，指针停在十三下的刻度上。校方收到魔法部通知：若无法尽快排除危险，钟楼可能会被封闭甚至拆除。你决定在周五夜间行动，考前必须完成最后调查。");
+      toast("钟楼危机升级 · 周五夜行动即将开始");saveGame();
+    }
+    if(d>=16&&!S.flags.year1HouseCupSeen){
+      S.flags.year1HouseCupSeen=true;
+      addJournal("学院杯","学年末宴会开始。四张长桌都在等待沙漏最后一次变化，教授们将公布学院杯归属。你也收到了自己的期末成绩与学年记录。");
+      saveGame();
+    }
   }
   return result;
 };
