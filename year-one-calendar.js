@@ -44,6 +44,7 @@ window.todaySchedule=function(){
   replaceClass(1,classAction("defense","class_defense","黑魔法防御术","学习识别基础攻击咒与防御姿态","⚔"));
   if(!s.flags.year1PurpleWormDefeated)base[2]=[battleAction("year1_purple_worm","紫尾虫课堂实战","classroom","purple_worm","紫尾虫从防护笼中逃出。先观察它的蓄力，再用控制咒限制它")].concat((base[2]||[]).filter(a=>a.id!=="year1_purple_worm"));
  }
+ if(d>3&&!s.flags.year1PurpleWormDefeated)base[3]=(base[3]||[]).concat([battleAction("year1_purple_worm_retry","紫尾虫补充实战","classroom","purple_worm","紫尾虫仍未被制服，可以在自由时段再次挑战")]);
  if(d===5&&!s.flags.year1HerbologyLessonDone){
   replaceClass(1,classAction("history","class_history","魔法史","阅读纸条与四百年前的校史档案，辨认建筑学徒的失踪记录","◈"));
   replaceClass(2,classAction("herbology","class_herbology","草药学","照料跳跳球茎，观察根系与湿度变化","❀"));
@@ -220,7 +221,9 @@ function run(a){
  else if(id==="copper_bird"){
   if(window.HWStorylets&&typeof window.HWStorylets.open==="function"){
    window.HWStorylets.open("clocktower");
-   s.flags.year1CopperBirdVisited=true;save();
+   const seen=!!(s.storylets&&s.storylets.seen&&s.storylets.seen.core_34_clock_bird);
+   if(seen){s.flags.year1CopperBirdVisited=true;save();}
+   else toast("先完成午夜镜子的线索，再回来寻找铜鸟零件");
   }else modal("铜鸟零件","<p class='lead'>钟楼塔梯间的石缝里露出一片刻有狮子纹章的铜羽。你把位置记进日记。</p>");
  }
  else if(id==="christmas")openChoices(a,"圣诞节 · 雪夜聚会","壁炉旁堆着来自家里的礼物。窗外下起今年第一场大雪，伙伴们正讨论要如何度过这个夜晚。",[
