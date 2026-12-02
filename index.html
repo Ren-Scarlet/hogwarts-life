@@ -617,7 +617,7 @@ function drawCreatorPreview(){
  else if(gender==="男"){px(41,72,46,49,"#64727a");px(37,79,54,43,"#52616b");px(48,78,32,10,"#e7ddc9");px(57,88,13,28,"#8b7058")}
  else{px(40,72,48,49,"#68716d");px(37,79,54,43,"#626e68");px(49,78,30,10,"#e7ddc9");px(55,88,17,28,"#8b7058")}
  // neck, ears, face
- px(59,68,10,8,skin);px(43,37,7,15,skin);px(78,37,7,15,skin);px(46,27,36,45,skin);px(50,22,28,6,skin);
+ px(59,69,10,3,skin);px(43,37,7,15,skin);px(78,37,7,15,skin);px(46,27,36,45,skin);px(50,22,28,6,skin);
  // hair silhouette and style
  if(hair==="long"||hair==="braid"){px(40,27,8,65,hc);px(80,27,8,65,hc)}
  if(hair==="bob"){px(40,26,8,43,hc);px(80,26,8,43,hc);px(44,61,40,12,hc)}
@@ -1524,7 +1524,7 @@ function drawChar(x,y,color,t,moving,label,hat,opts){
   if(gender==="女"){ctx.moveTo(-7,-12);ctx.lineTo(7,-12);ctx.lineTo(11,14);ctx.lineTo(0,16);ctx.lineTo(-11,14);ctx.closePath()}
   else{ctx.moveTo(-8,-12);ctx.lineTo(8,-12);ctx.lineTo(10,14);ctx.lineTo(-10,14);ctx.closePath()}ctx.fill();
   ctx.fillStyle="#e8dfcf";ctx.beginPath();ctx.moveTo(-4,-12);ctx.lineTo(0,-6);ctx.lineTo(4,-12);ctx.closePath();ctx.fill();
-  ctx.fillStyle="#80664f";ctx.fillRect(-2,-6,4,16);
+  ctx.fillStyle="#80664f";ctx.fillRect(-2,-6,4,8);
   ctx.strokeStyle="#3e4948";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-8,-5);ctx.lineTo(-11+stride*.4,5);ctx.moveTo(8,-5);ctx.lineTo(11-stride*.4,5);ctx.stroke();
  }
  // sleeves, hands and cuff pixels
@@ -1533,7 +1533,7 @@ function drawChar(x,y,color,t,moving,label,hat,opts){
  ctx.fillStyle=skin;ctx.fillRect(-13+stride*.4,5,4,4);ctx.fillRect(9-stride*.4,5,4,4);
  if(scarf){ctx.fillStyle=scarf;ctx.fillRect(-8,-13,16,4);ctx.fillRect(5,-10,3,10)}
  // neck, ears and shaped face
- ctx.fillStyle=skin;ctx.fillRect(-2,-17,4,5);
+ ctx.fillStyle=skin;ctx.fillRect(-2,-17,4,2);
  ctx.beginPath();ctx.ellipse(0,-27,7.4,9,0,0,7);ctx.fill();
  ctx.fillRect(-8,-29,2,4);ctx.fillRect(6,-29,2,4);
  // hair mass and silhouette: different outlines instead of a round cap
