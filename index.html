@@ -823,9 +823,9 @@ function buyShop(shop){
   if(shop==="ollivander"){
     if(S.wand){showModal("奥利凡德魔杖店",`<p class="lead">“你的魔杖已经选定了你，${S.name}。好好待它。”</p>`);return}
     if(!S.flags.bank){showModal("奥利凡德魔杖店",`<p class="lead">“哦，你还没有钱吗？先去街那头的古灵阁取些加隆吧。”</p>`);return}
-    let html="<p class='lead'>“魔杖会选择它的主人。”奥利凡德先生量了量你的手臂。“试试这几根——哪一根让你指尖发烫？”</p>";
-    WANDS.forEach(w=>{html+=`<button class='choice' onclick='chooseWand("${w.id}")'>${w.name} <span class='small'>— ${w.desc}</span></button>`});
-    html+="<p class='small center' style='margin-top:12px'>每根 10 加隆</p><p class='small center' style='margin-top:6px;opacity:.6'>选一根——这一步不能跳过</p>";showModal("奥利凡德魔杖店",html,null,true);return;
+    const w=matchedWand();
+    let html=`<p class="lead">“魔杖会选择它的主人。”奥利凡德先生看过你的手掌与施法反应，又听你谈起自己的天赋。</p><p>他从架上取下一根魔杖，轻轻递给你：<b>${w.name}</b>。</p><p class="small">${w.desc}</p><p class="small">这不是供你挑选的一排商品，而是与你的出身、天赋和五项能力相呼应的唯一匹配。</p><button class="choice" onclick='chooseWand("${w.id}")'>接受这根魔杖（10 加隆）</button>`;
+    showModal("奥利凡德 · 魔杖匹配",html,null,true);return;
   }
   if(shop==="malkin"){
     if(S.robe){showModal("摩金夫人长袍店",`<p class="lead">“你的长袍已经做好了，穿着合身吗？”</p>`);return}
