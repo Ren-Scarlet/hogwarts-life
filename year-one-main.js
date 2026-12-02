@@ -348,7 +348,7 @@ function install(){
  const btn=document.querySelector('button[onclick="openStoryBook()"]');
  if(btn){btn.textContent="年度主线";btn.title="第一学年：哭泣的银墨画像与钟楼异变"}
  const oldRender=window.renderBulletin;
- if(typeof oldRender==="function")window.renderBulletin=function(){oldRender.apply(this,arguments);const s=state(),q=ensure(),el=document.getElementById("bulletinTip");if(!s||!el||s.chapter<5||!firstYear())return;el.innerHTML+="<br><b>年度主线：</b>"+stageText()+" · <a href='#' onclick='HWYearOne.open();return false' style='color:#c9a227'>查看</a>"};
+  if(typeof oldRender==="function")window.renderBulletin=function(){oldRender.apply(this,arguments);const s=state(),q=ensure(),el=document.getElementById("bulletinTip");if(!s||!el||s.chapter<5||!firstYear())return;el.innerHTML="<b>年度主线《哭泣的银墨画像与钟楼异变》：</b>"+stageText()+" · <a href='#' onclick='HWYearOne.open();return false' style='color:#c9a227'>查看</a><br><span class='small'>支线《没有署名的日记》仍保留，可通过图书馆探索与旧日记章节继续。</span>";};
  window.openStoryBook=openBook;
 }
 window.HWYearOne={open:openBook,go,action,resolve,sideStory,ensureRoommate,bossBattle:startClockworkBattle,bossBattleResult,inkSpiritBattleResult,startInkSpiritBattle,armorBattle:startArmorBattle,armorBattleResult,progress:()=>{const q=ensure();return q?{stage:q.stage,done:q.done,bossDefeated:!!q.bossDefeated,gearAligned:!!q.gearAligned,armorPatrolDefeated:!!q.armorPatrolDefeated,inkSpiritsDefeated:!!q.inkSpiritsDefeated}:null},test:()=>!!(typeof SCENES!=="undefined"&&SCENES.clocktower&&SCENES.corridor&&SCENES.staircase&&SCENES.kitchen&&SCENES.astronomy&&SCENES.dungeon&&SCENES.duelroom&&typeof startBattle==="function"&&typeof ENEMIES!=="undefined"&&!!CARDS.bombarda&&typeof startBattle==="function")};
