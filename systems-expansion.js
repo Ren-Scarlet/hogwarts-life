@@ -206,11 +206,9 @@ function expansionEffect(a){
     const chance=Math.max(.25,Math.min(.9,.35+score/250));
     if(Math.random()<chance){
       fx.push(["洞察","+3"]);
-      addJournal("夜游调查","你避开了巡逻，在一段废弃走廊发现了不寻常的魔法痕迹。");
       return {fx:fx,text:"你把脚步放得很轻。管理员的灯光从拐角扫过，你及时躲进一尊盔甲后面。等走廊重新安静下来，你发现墙缝里有一缕微弱的银色光。"};
     }
     S.warnings=(S.warnings||0)+1;
-    mod("points",-4);
     return {fx:fx.concat([["学院分","-4"]]),text:"你刚走到楼梯口，洛丽丝夫人便竖起耳朵。你匆忙躲进一间空教室，虽然没被抓个正着，但第二天还是听说学院因此被扣了分。"};
   }
   if(a.kind==="social"){
