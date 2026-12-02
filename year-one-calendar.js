@@ -333,6 +333,7 @@ function trainEncounter(){
   s.flags.trainEncounterIndex=0;
  }
  const idx=Number(s.flags.trainEncounterIndex)||0;
+ const trainSpot=SCENES.train&&SCENES.train.spots&&SCENES.train.spots.find(x=>x.label==="前往下一节车厢"||x.label==="已认识三位乘客");if(trainSpot)trainSpot.label=idx>=3?"已认识三位乘客":"前往下一节车厢";
  if(idx>=3){modal("霍格沃茨特快","<p class='lead'>你已经完成了三段车厢相遇。可以继续看窗外风景，或到车尾等待抵达。</p>");return;}
  const c=TRAIN_ENCOUNTERS.find(x=>x.id===s.flags.trainEncounterOrder[idx]);
  pendingTrainEncounter=c;
@@ -345,6 +346,7 @@ const oldChangeScene=window.changeScene;
 if(typeof oldChangeScene==="function")window.changeScene=function(id){
  const result=oldChangeScene.apply(this,arguments);
  const s=state();
+ if(s&&id==="train"&&SCENES.train){const spot=SCENES.train.spots.find(x=>x.label==="前往下一节车厢"||x.label==="已认识三位乘客");if(spot)spot.label=Number(s.flags.trainEncounterIndex||0)>=3?"已认识三位乘客":"前往下一节车厢";}
  if(s&&isFirst()&&id==="gringotts_interior"&&!s.flags.metEvelynAtGringotts){
   s.flags.metEvelynAtGringotts=true;s.relations=s.relations||{};s.relations.evelyn=Math.min(100,(Number(s.relations.evelyn)||0)+4);
   journal("古灵阁","你在金库柜台旁遇见伊芙琳·雷德。她正为一枚会乱跳的加隆发愁，随后笑着邀请你以后去魁地奇球场找她。");
