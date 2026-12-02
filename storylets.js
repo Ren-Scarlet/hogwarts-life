@@ -432,7 +432,7 @@ const EVENTS=[
 {id:"core_09_every_flavor_beans",core:true,place:"train",title:"餐车与比比多味豆的陷阱",when:{yearMax:1,chapterMin:1,after:"core_08_train_luggage"},text:"餐车推过车厢。汉娜·阿博特把一盒比比多味豆递给你，笑着说里面有草莓、柠檬，也可能有耳垢、泥土和臭袜子味。",opts:[
 {label:"闭上眼睛，勇敢地直接吃一颗",stat:null,dc:0,ok:"你咬到一颗意外好吃的水果味豆子。汉娜好感+12。",bad:"一股臭袜子味直冲鼻腔，你差点把豆子吐出来。",fx:{relation:{id:"hannah_abbott",delta:12},courage:1},fail:{energy:-2}},
 {label:"先观察颜色与气味，挑一颗草莓味",stat:"insight",dc:9,ok:"你挑中了草莓味。汉娜好感+8，洞察+1。",bad:"你判断失误，咬到一颗辣椒味豆子。",fx:{relation:{id:"hannah_abbott",delta:8},knowledge:1},fail:{energy:-2}},
-{label:"拿出自己准备的三明治分享",stat:null,dc:0,when:{origin:["poor"]},ok:"你们交换了食物，汉娜称赞你的准备很周到。",fx:{relation:{id:"nora",delta:6},energy:3}}
+{label:"拿出自己准备的三明治分享",stat:null,dc:0,ok:"你们交换了食物，汉娜称赞你的准备很周到。",fx:{relation:{id:"nora",delta:6},energy:3}}
 ]},
 {id:"core_10_frost_potion",core:true,place:"train",title:"车厢冷气与意外泄露的冰霜药剂",when:{yearMax:1,chapterMin:1,after:"core_09_every_flavor_beans"},text:"隔壁车厢突然冷得像冬夜。一个药剂瓶从行李袋里滚出，瓶口裂开，蓝白色冰霜沿着地板蔓延。格温和艾琳·韦斯特正试图让其他新生远离。",opts:[
 {label:"用温和的火焰咒烘暖瓶口",stat:"magic",dc:13,ok:"冰霜停止蔓延，瓶子被安全封住。格温认可你的冷静。",bad:"火焰太强，瓶口发出一声脆响，你立刻停手。",fx:{magic:1,relation:{id:"gwen",delta:5}},fail:{mana:-3}},
