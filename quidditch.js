@@ -115,7 +115,7 @@ function style(){
 style();
 window.startQuidditch=startQuidditch;
 window.qChooseFlight=qChooseFlight;window.qChooseKeeper=qChooseKeeper;window.qCatch=qCatch;window.qFinish=qFinish;window.qQuit=qQuit;
-if(window.SCENES&&SCENES.quidditch&&SCENES.quidditch.spots&&SCENES.quidditch.spots[0]){
+if(typeof SCENES!=="undefined"&&SCENES.quidditch&&SCENES.quidditch.spots&&SCENES.quidditch.spots[0]){
  SCENES.quidditch.spots[0].label="开始魁地奇训练";
  SCENES.quidditch.spots[0].fn=()=>startQuidditch(null);
  SCENES.quidditch.hint="球场训练分为追球手路线、守门手判断与找球手抓捕三项考核";
