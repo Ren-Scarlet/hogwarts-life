@@ -168,7 +168,11 @@ function makeExtraActions(period){
     if(y>=1)out.push({id:"exp_greenhouse_evening",n:"温室助理晚班",i:"❀",place:"greenhouse",d:"整理温室材料、照料神奇植物 · 占用2个时段，赚取加隆",fx:[["学识","+2"],["体力","-9"],["加隆","+9"]],duration:2,expansion:true,kind:"greenhouse"});
     out.push({id:"exp_social",n:"约朋友见面",i:"♡",place:"common",d:"认真经营一段关系 · 占用1个时段",fx:[["交际","+3"]],duration:1,expansion:true,kind:"social"});
     out.push({id:"exp_potions_job",n:"魔药办公室勤工",i:"⚗",place:"potions_office",d:"清理器材、分类药材并协助准备课程 · 占用2个时段",fx:[["学识","+2"],["魔咒","+1"],["体力","-8"],["加隆","+11"]],duration:2,expansion:true,kind:"potions_job"});
-    if(y>=1&&S.flags.roomOfRequirementUnlocked)out.push({id:"exp_room",n:"有求必应屋",i:"⌂",place:"requirement",d:"整理秘密基地、练习高阶咒语或复盘线索 · 占用2个时段",fx:[["洞察","+5"],["魔咒","+2"],["魔力","-8"]],duration:2,expansion:true,kind:"room"});
+    if(y>=1&&S.flags.roomOfRequirementUnlocked){
+      out.push({id:"exp_room_workbench",n:"钟表工具台",i:"⚙",place:"requirement",d:"修理铜鸟、整理齿轮图纸与钟楼零件 · 占用2个时段",fx:[],duration:2,expansion:true,kind:"room_workbench"});
+      out.push({id:"exp_room_potions",n:"魔药架",i:"⚗",place:"requirement",d:"配制恢复药剂、整理药材并记录配方 · 占用2个时段",fx:[],duration:2,expansion:true,kind:"room_potions"});
+      out.push({id:"exp_room_dummy",n:"决斗人偶",i:"⚔",place:"requirement",d:"练习缴械、控制与核心破绽攻击 · 占用2个时段",fx:[],duration:2,expansion:true,kind:"room_dummy"});
+    }
     if(y>=3&&isWeekend())out.push({id:"exp_hogsmeade_job",n:"霍格莫德兼职",i:"☕",place:"hogsmeade",d:"在三把扫帚、蜂蜜公爵或佐科店轮班 · 占用2个时段",fx:[["交际","+2"],["体力","-10"],["加隆","+15"]],duration:2,expansion:true,kind:"hogsmeade_job"});
   }
   if(period===3&&yearDay()===15&&y<7){
@@ -240,6 +244,18 @@ function expansionEffect(a){
       fx.push([f.name,"+4"]);
       return {fx:fx,text:"你和"+f.name+"在壁炉边聊了很久。话题从今天的课程绕到家里的事，你们似乎比之前更了解彼此了。"};
     }
+  }
+  if(a.kind==="room_workbench"){
+    S.flags.roomClockworkBench=true;
+    return {fx:[["洞察","+4"],["学识","+2"]],text:"你在钟表工具台上固定铜鸟零件，按图纸校准齿轮间距。工具台还留下了可以继续使用的精密量尺。"};
+  }
+  if(a.kind==="room_potions"){
+    S.flags.roomPotionRack=true;
+    return {fx:[["学识","+3"],["魔力","+5"],["体力","+5"]],text:"你在魔药架上整理药材并完成一瓶温和的恢复药剂。配方被抄进了私人笔记，之后可以继续改良。"};
+  }
+  if(a.kind==="room_dummy"){
+    S.flags.roomDuelingDummy=true;
+    return {fx:[["胆识","+3"],["魔咒","+3"]],text:"你让决斗人偶模拟缴械、蓄力和护盾动作，反复练习先打断、再攻击弱点的节奏。"};
   }
   if(a.kind==="room"){
     S.flags.roomOfRequirement=true;
