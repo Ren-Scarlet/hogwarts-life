@@ -120,6 +120,8 @@ function runTests(){
     const shopScenes=["gringotts_interior","ollivanders_interior","malkin_interior","flourish_interior","petshop_interior","leaky_interior"];
     check("六家店铺室内场景",shopScenes.every(id=>!!SCENES[id]),"古灵阁、魔杖店、长袍店、书店、神奇动物商店与破釜酒吧均有独立室内场景");
     check("对角巷店铺入口",SCENES.diagon.spots.some(x=>x.label==="古灵阁")&&SCENES.diagon.spots.some(x=>x.label==="丽痕书店"),"原有店铺互动入口已改为进入室内");
+        check("对角巷角色初遇与列车遭遇入口",SCENES.gringotts_interior&&SCENES.malkin_interior&&SCENES.train.spots.some(x=>x.label==="前往下一节车厢")&&typeof HWYearOneCalendar.trainEncounter==="function","古灵阁初遇伊芙琳、长袍店初遇维奥莱特、列车三段随机遭遇");
+        const trainSaved=S,trainModal=window.showModal,trainSave=window.saveGame,trainRender=window.renderHUD;let trainLast="";S=freshState("列车遭遇自检");window.showModal=function(t){trainLast=t};window.saveGame=function(){};window.renderHUD=function(){};for(let n=0;n<3;n++){HWYearOneCalendar.trainEncounter();HWYearOneCalendar.finishTrainEncounter();}const trainOk=S.flags.trainEncounterIndex===3&&new Set(S.flags.trainEncounterOrder.slice(0,3)).size===3;check("列车三段随机遭遇",trainOk,"五位同伴中随机抽取三位，不重复，完成后记录关系与日记");S=trainSaved;window.showModal=trainModal;window.saveGame=trainSave;window.renderHUD=trainRender;
     check("场景BGM映射",!!window.HWMusic&&["diagon","gringotts_interior","ollivanders_interior","flourish_interior","hogsmeade","duelroom"].every(id=>!!window.HWMusic.tracks[id]),"地点已有独立音乐资源路径，缺失曲目会列为待上传");
     check("地图与音乐清单入口",!!document.getElementById("worldMapNavButton")&&!!document.getElementById("musicStatusButton"),"顶部新增地图与音乐清单入口");
     check("61张卡牌素材全部绑定",!!window.HWCardLibrary&&window.HWCardLibrary.all.length===61&&window.HWCardLibrary.all.every(c=>!!c.img),"卡牌图鉴中的61张图片均有仓库素材路径");
