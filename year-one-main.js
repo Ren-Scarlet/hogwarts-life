@@ -83,7 +83,8 @@ function action(){
    modal("被封进画中的学徒",`<p class='lead'>齿轮后方藏着一页建筑图纸。你们终于拼出真相：几百年前，一位年轻的建筑学徒在修建钟楼时遭遇魔法事故，残影被封进了东翼画像。他并非有意作祟，只是一直试图让钟楼回到事故发生前的那个时刻。</p><p>图纸边缘写着一句话：“请让钟声继续向前。”</p><button class='choice' onclick='HWYearOne.resolve(0)'>安慰学徒，告诉他城堡已经改变</button><button class='choice' onclick='HWYearOne.resolve(1)'>向他解释钟楼事故的真相</button>`);
   }else if(q.stage===4){
    if(!requireScene("clocktower"))return;
-   modal("修复逆转的齿轮",`<p class='lead'>你们已经明白事故的起因。现在必须真正修复钟楼：主齿轮的三枚定位销错开了位置，摆锤也被逆向咒式牵引。伙伴们分头稳住传动轴，你负责完成最后校准。</p><button class='choice' onclick='HWYearOne.resolve(0)'>按照建筑图纸重新对齐三枚定位销</button><button class='choice' onclick='HWYearOne.resolve(1)'>先稳定摆锤，再让主齿轮顺向转动</button><button class='choice' onclick='HWYearOne.resolve(2)'>与伙伴配合，按盔甲巡逻节拍同步复位</button>`);
+   const birdHelp=s.flags.clock_bird_repaired?`<button class='choice' onclick='HWYearOne.resolve(3)'>借助铜鸟的定位齿轮，直接完成最后校准</button>`:"";
+   modal("修复逆转的齿轮",`<p class='lead'>你们已经明白事故的起因。现在必须真正修复钟楼：主齿轮的三枚定位销错开了位置，摆锤也被逆向咒式牵引。伙伴们分头稳住传动轴，你负责完成最后校准。</p>${s.flags.clock_bird_repaired?"<p>你此前修复的铜鸟已经飞回表盘，替你标出了正确的齿位。</p>":""}<button class='choice' onclick='HWYearOne.resolve(0)'>按照建筑图纸重新对齐三枚定位销</button><button class='choice' onclick='HWYearOne.resolve(1)'>先稳定摆锤，再让主齿轮顺向转动</button><button class='choice' onclick='HWYearOne.resolve(2)'>与伙伴配合，按盔甲巡逻节拍同步复位</button>${birdHelp}`);
   }else{
    if(!requireScene("corridor"))return;
    modal("银墨的最后一滴",`<p class='lead'>钟楼终于恢复正常，熟悉的钟声从塔顶传来。你们回到东翼画像前，画中的学徒听见钟声，终于明白城堡已经走过数百年。他不再需要把时间困在事故发生的那一刻。</p><button class='choice' onclick='HWYearOne.resolve(0)'>告诉学徒：钟声已经继续向前</button><button class='choice' onclick='HWYearOne.resolve(1)'>邀请伙伴们一起向画像中的学徒告别</button>`);
@@ -98,7 +99,7 @@ function resolve(choice){
   ["你记下了盔甲转向的间隔，发现每一次转向都发生在钟声倒退的瞬间。","石像底座刻着一行被磨损的建筑工匠铭文。","你们跟着队列穿过楼梯，找到了通往钟楼的旧门。"],
   ["主齿轮的齿槽里卡着一小片银色颜料，和画像上的墨迹完全一致。","齿轮每次逆转都与盔甲列队的脚步重合。","旧记录记载了数百年前一次未完成的钟楼修复。"],
   ["学徒的残影终于停止颤抖。他似乎第一次意识到自己已经不在那个年代。","你们把事故记录读给他听，他慢慢放下了手中的刻刀。"],
-  ["你按图纸重新对齐三枚定位销。齿轮发出沉重的咔嗒声，随后开始顺向转动。","你先稳住摆锤，再解除逆向咒式。钟楼的指针终于向前走了一格。","你和伙伴们按照盔甲巡逻的节拍同时推动机关，所有齿轮在同一瞬间归位。"],
+  ["你按图纸重新对齐三枚定位销。齿轮发出沉重的咔嗒声，随后开始顺向转动。","你先稳住摆锤，再解除逆向咒式。钟楼的指针终于向前走了一格。","你和伙伴们按照盔甲巡逻的节拍同时推动机关，所有齿轮在同一瞬间归位。","铜鸟飞回表盘暗格，齿轮定位销随之弹回正确位置。你几乎没有费力就完成了校准。"],
   ["熟悉的钟声从塔顶传来。学徒听见后，画布上的银墨开始褪去。","伙伴们围在画像前，学徒向每个人认真地点头致意。"]
  ];
  const text=(outcomes[q.stage]||[])[choice]||"你们记下了新的发现。";
