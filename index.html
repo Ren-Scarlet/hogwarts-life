@@ -874,7 +874,7 @@ function doAction(i){
     if(cls&&(a.required||a.skip))extra=markAttendance(cls,a.required?"present":"skip");
     if(a.id==="class_potions"){startPotion(a,extra);return}
     if(a.required&&a.subject&&a.subject!=="potions"){startSchoolGame(a,extra);return}
-    if(a.battle){startBattle(a.id==="we_duel2"?"club2":"club",a);return}
+    if(a.battle){startBattle(a.enemyKind||(a.id==="we_duel2"?"club2":"club"),a);return}
     if(a.id==="sleep"){
       const t=ACTION_TEXT.sleep;addJournal(periodName(),"睡觉："+t);
       if(!S.done)S.done=[];S.done.push(S.day+"-"+S.period);S.nextGoal="";
@@ -1092,6 +1092,7 @@ const CARDS={
  transfig:{n:"变形咒",cost:2,type:"attack",d:"造成 11 点伤害，大幅削弱敌人攻势",dmg:11,weaken:6,from:"变形术"},
  bind:{n:"草药束缚",cost:1,type:"control",d:"造成 5 点伤害，削弱敌人 5 点攻势",dmg:5,weaken:5,from:"草药学"},
  memory:{n:"记忆咒",cost:0,type:"buff",d:"抽 2 张牌，回复 1 点魔力",draw:2,mana:1,from:"魔法史"},
+ bombarda:{n:"霹雳爆炸",cost:3,type:"attack",d:"核心暴露时造成额外伤害",dmg:22,from:"钟楼机关研究"},
  friend_finn:{n:"奥利弗 · 助威",cost:2,type:"attack",d:"造成 12 点伤害，获得 4 点护盾",dmg:12,block:4,from:"与奥利弗成为朋友"},
  friend_ivia:{n:"艾薇 · 查阅",cost:1,type:"buff",d:"抽 2 张牌，回复 2 点魔力",draw:2,mana:2,from:"与艾薇成为朋友"},
  friend_luca:{n:"卢卡 · 讥讽",cost:2,type:"control",d:"造成 9 点伤害，大幅削弱敌人攻势",dmg:9,weaken:7,from:"与卢卡成为朋友"},
@@ -1115,7 +1116,11 @@ const ENEMIES={
  club:{n:"高年级决斗者",hp:46,moves:[{t:"attack",v:9},{t:"attack",v:13},{t:"defend",v:9},{t:"charge"}]},
  club2:{n:"决斗俱乐部冠军",hp:62,moves:[{t:"attack",v:12},{t:"attack",v:16},{t:"defend",v:12},{t:"charge"}]},
  forest:{n:"禁林里的黑影",hp:58,moves:[{t:"attack",v:14},{t:"attack",v:11},{t:"charge"},{t:"defend",v:10}]},
- story:{n:"画像里的黑袍人",hp:74,moves:[{t:"attack",v:15},{t:"attack",v:18},{t:"defend",v:14},{t:"charge"}]}
+ story:{n:"画像里的黑袍人",hp:74,moves:[{t:"attack",v:15},{t:"attack",v:18},{t:"defend",v:14},{t:"charge"}]},
+ newbie:{n:"新生决斗练习对手",hp:24,moves:[{t:"attack",v:4},{t:"defend",v:4},{t:"attack",v:5}]},
+ purple_worm:{n:"紫尾虫",hp:38,moves:[{t:"attack",v:7},{t:"charge"},{t:"attack",v:9},{t:"defend",v:5}]},
+ ink_spirits:{n:"银墨画灵 ×2",hp:52,moves:[{t:"attack",v:8},{t:"attack",v:10},{t:"charge"},{t:"defend",v:6}]},
+ clockwork:{n:"钟楼机械齿轮偶",hp:92,moves:[{t:"attack",v:11},{t:"charge"},{t:"attack",v:15},{t:"defend",v:8}]}
 };
 let battle=null;
 function startBattle(kind,a){
@@ -1179,10 +1184,10 @@ function battlePlay(i){
   if(battle.me.mana<c.cost){toast("魔力不够，这张咒语需要 "+c.cost+" 点");return}
   battle.me.mana-=c.cost;battle.plays++;
   const E=battle.enemy,M=battle.me;
-  if(c.dmg){let dmg=c.dmg;if(E.block>0){const ab=Math.min(E.block,dmg);E.block-=ab;dmg-=ab}E.hp-=dmg;blog("「"+c.n+"」命中，造成 "+dmg+" 点伤害。")}
+  if(c.dmg){let dmg=c.dmg;if(battle.kind==="clockwork"&&id==="bombarda"){if(battle.clockCoreExposed){dmg+=18;battle.clockCoreExposed=false;blog("霹雳爆炸击中暴露的齿轮核心，造成额外 18 点伤害！",true)}else{blog("核心仍被齿轮护板遮挡。先用昏昏倒地打断蓄力，再攻击核心。")}}if(E.block>0){const ab=Math.min(E.block,dmg);E.block-=ab;dmg-=ab}E.hp-=dmg;blog("「"+c.n+"」命中，造成 "+dmg+" 点伤害。")}
   if(c.block){M.block+=c.block;blog("「"+c.n+"」撑起护盾 +"+c.block+"。")}
   if(c.heal){M.hp=Math.min(M.maxhp,M.hp+c.heal);blog("「"+c.n+"」让你恢复了 "+c.heal+" 点体力。")}
-  if(c.weaken&&battle.intent){battle.intent.v=Math.max(0,battle.intent.v-c.weaken);blog("敌人的攻势被削弱了 "+c.weaken+" 点。")}
+  if(c.weaken&&battle.intent){battle.intent.v=Math.max(0,battle.intent.v-c.weaken);blog("敌人的攻势被削弱了 "+c.weaken+" 点。")}if(battle.kind==="clockwork"&&id==="stupefy"&&battle.intent&&battle.intent.t==="charge"){battle.clockCoreExposed=true;battle.intent={t:"attack",v:0,boost:1};blog("昏昏倒地打断机械偶蓄力！齿轮护板错开，核心暴露！",true)}
   if(c.mana){M.mana+=c.mana;blog("魔力回复 +"+c.mana+"。")}
   battle.hand.splice(i,1);battle.discard.push(id);
   if(c.draw){drawCards(c.draw);blog("抽了 "+c.draw+" 张牌。")}
@@ -2051,7 +2056,7 @@ window.addEventListener("DOMContentLoaded",()=>{if(hasSave())$("continueBtn").st
 </script>
 <script src="./systems-expansion.js?v=20261203-6"></script>
 <script src="./social-story.js?v=20261203-3"></script>
-<script src="./integration-tests.js?v=20261203-6"></script>
+<script src="./integration-tests.js?v=20261203-7"></script>
 <script src="./world-immersion.js?v=20261202-6"></script>
 <script src="./school-games.js?v=20261202-2"></script>
 <script src="./card-system.js?v=20261202-2"></script>
