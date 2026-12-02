@@ -46,9 +46,9 @@ function runTests(){
     const boundaries=[[1,1],[16,1],[17,2],[32,2],[33,3],[48,3],[49,4],[64,4],[65,5],[80,5],[81,6],[96,6],[97,7],[112,7]];
     check("七年日期边界",boundaries.every(x=>{S.day=x[0];return yearNumber()===x[1];}),"每学年16天，共112天");
     check("五时段保留",PERIODS.length===5&&PERIODS.map(x=>x.n).join("/")==="清晨/上午/下午/傍晚/夜晚","清晨、上午、下午、傍晚、夜晚");
-    S.day=9;S.flags.roomOfRequirementUnlocked=false;const requirementLocked=!todaySchedule()[3].some(a=>a.id==="exp_room");
-    S.day=10;S.flags.roomOfRequirementUnlocked=true;const requirementOpen=todaySchedule()[3].some(a=>a.id==="exp_room");
-    check("有求必应屋第十天解锁",requirementLocked&&requirementOpen,"第一学年此前不可进入；第十天发现后加入傍晚行动，保留玩家自由安排");
+    S.day=9;S.flags.roomOfRequirementUnlocked=false;const requirementLocked=!todaySchedule()[3].some(a=>a.id==="exp_room_workbench"||a.id==="exp_room_potions"||a.id==="exp_room_dummy");
+    S.day=10;S.flags.roomOfRequirementUnlocked=true;const roomActions=todaySchedule()[3].map(a=>a.id);const requirementOpen=["exp_room_workbench","exp_room_potions","exp_room_dummy"].every(id=>roomActions.includes(id));
+    check("有求必应屋第十天解锁",requirementLocked&&requirementOpen,"三次往返后开放钟表工具台、魔药架与决斗人偶");
         check("第一学年完整日程模块",!!window.HWYearOneCalendar&&window.HWYearOneCalendar.test(),"日程、事件选择、考试与学院杯模块均已加载");
         S.day=1;let y1d1=todaySchedule();check("第一天变形术与魔咒理论",y1d1[1].some(a=>a.subject==="transfiguration")&&y1d1[2].some(a=>a.subject==="charms"),"变形术小游戏与魔咒理论/咒语卡解锁");
         S.day=2;let y1d2=todaySchedule();check("第二天魔药课与飞行课",y1d2[1].some(a=>a.subject==="potions")&&y1d2[2].some(a=>a.id==="train"),"魔药小游戏与魁地奇三位置训练");
