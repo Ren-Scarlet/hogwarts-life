@@ -321,7 +321,7 @@ const QUIZ=[
  {q:"魔药课上，坩埚突然冒出奇怪的绿色泡泡。你的第一反应是——",o:[["伸手去搅动看看","gryffindor"],["记录现象，也许是个发现","slytherin"],["翻课本查对应的配方","ravenclaw"],["提醒邻座后退，去找教授","hufflepuff"]]},
  {q:"如果只能拥有一件魔法物品，你会选——",o:[["飞得最快的扫帚","gryffindor"],["能看到未来的镜子","slytherin"],["写满未知知识的书","ravenclaw"],["让朋友永远和睦的护身符","hufflepuff"]]},
  {q:"朋友被当众刁难，而你并不确定自己能赢。你会——",o:[["立刻站到他身边","gryffindor"],["找出对方破绽，一击制胜","slytherin"],["用机智的话让对方自讨没趣","ravenclaw"],["拉住朋友的手，一起离开","hufflepuff"]]},
- {q:"学期结束，你最希望别人这样评价你——",o:[["他很勇敢，从不退缩","gryffindor"],["她注定要做大事","slytherin"],["他懂得比教授还多","ravenclaw"],["和他在一起，总是安心","hufflepuff"]]}
+ {q:"学期结束，你最希望别人这样评价你——",o:[["你很勇敢，从不退缩","gryffindor"],["你注定要做大事","slytherin"],["你的学识甚至超过教授","ravenclaw"],["和你在一起，总是安心","hufflepuff"]]}
 ];
 const FRIENDS=[{id:"finn",name:"奥利弗·瑞德",init:"奥",desc:"魁地奇追球手"},{id:"ivia",name:"艾薇·索恩",init:"艾",desc:"图书馆的常客"},{id:"luca",name:"卢卡·布雷斯",init:"卢",desc:"言辞锋利的高年级"},{id:"nina",name:"妮娜·奥格登",init:"妮",desc:"总带着草药香"}];
 const NPCS=[
@@ -492,8 +492,8 @@ function periodDone(){return !!(S.done&&S.done.indexOf(S.day+"-"+S.period)>=0)}
 function weekIndex(){return(S.day-1)%7}
 function isWeekend(){return weekIndex()>=5}
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("on"),2200)}
-function dateText(){const m=9+Math.floor((S.day-1)/30),d=((S.day-1)%30)+1;return m+"月"+d+"日 · "+WEEK[(S.day-1)%7]}
-function addJournal(tag,text){S.journal.push({tag:tag,text:text,date:dateText()});if(S.todayLog.length<6)S.todayLog.push(text)}
+function dateText(){const m=9+Math.floor((S.day-1)/30),d=((S.day-1)%30)+1;return "第"+(S.year||1)+"学年 · "+m+"月"+d+"日 · "+WEEK[(S.day-1)%7]}
+function addJournal(tag,text){if(!Array.isArray(S.journal))S.journal=[];S.journal.push({tag:tag,text:text,date:dateText(),year:S.year||1,day:S.day||1});if(S.todayLog.length<6)S.todayLog.push(text)}
 function mod(k,v){const lo=k==="points"?-30:0,hi=k==="points"?999:100;S.stats[k]=clamp(S.stats[k]+v,lo,hi);return v}
 function fxHtml(fx){return fx&&fx.length?"<div style='margin-top:12px'>"+fx.map(f=>"<span class='fx "+(String(f[1]).startsWith("-")?"neg":"")+"'>"+f[0]+" "+f[1]+"</span>").join("")+"</div>":""}
 
@@ -663,7 +663,7 @@ function applyTheme(){const h=HOUSES[S.house]||{color:"#6b5a3a",gold:"#b8892b"};
 function enterGame(){show("s-game");target=null;pending=null;applyTheme();changeScene(S.scene||"diagon",true);renderHUD();
   if(!S.flags.welcomed){S.flags.welcomed=true;setTimeout(()=>showModal("你到了，对角巷",`<p class="lead">${S.name}，你终于站在了这里。<br><br>这里是魔法世界离你最近的地方。用 <b>WASD / 方向键</b> 或<b>点击地面</b>在场景中走动，靠近发光的标记按 <b>E</b> 互动。<br><br>先去古灵阁取出存款，再置办行装——<b>魔杖、长袍、课本</b>三样缺一不可。</p>`),600)}}
 
-function changeScene(id,silent){const sc=SCENES[id];if(!sc)return;S.scene=id;const sp=sc.spawn||{x:480,y:300};S.px=sp.x;S.py=sp.y;target=null;pending=null;renderHUD();if(!silent)toast("到达 · "+sc.name);saveGame()}
+function changeScene(id,silent){const sc=SCENES[id];if(!sc)return;if(id==="dorm"){sc.name=S.gender==="女"?"女生宿舍":S.gender==="男"?"男生宿舍":"新生宿舍";sc.text=S.gender==="女"?"四柱床的帷幔垂下来，把女生宿舍的夜色隔成安静的小格子。你的行李放在床脚，窗外是城堡的尖顶和夜空。":S.gender==="男"?"四柱床的帷幔垂下来，把男生宿舍的夜色隔成安静的小格子。你的行李放在床脚，窗外是城堡的尖顶和夜空。":"四柱床的帷幔垂下来，把宿舍的夜色隔成安静的小格子。你的行李放在床脚，窗外是城堡的尖顶和夜空。"}S.scene=id;const sp=sc.spawn||{x:480,y:300};S.px=sp.x;S.py=sp.y;target=null;pending=null;renderHUD();if(!silent)toast("到达 · "+sc.name);saveGame()}
 function showModal(title,html,cb,locked){
   $("modalContent").innerHTML="<div class='speaker'>"+title+"</div><div style='font-size:14px;line-height:1.85'>"+html+"</div>";
   // 每次打开普通弹窗都重置底部按钮，避免捏人等专用界面的按钮残留到剧情/对话弹窗。
@@ -760,8 +760,10 @@ function renderBulletin(){
     "<span>咒语卡 <b>"+cards+"</b> 张</span>"+
     "<span>"+(isWeekend()?"周末自由日":"距周末 <b>"+toWe+"</b> 天")+"</span>";
   const ch=STORY_CHAPTERS[S.storyChapter];
-  $("bulletinTip").innerHTML="主线《没有署名的日记》· "+(ch?ch.label+"「"+ch.title+"」":"长线更新中")+
-    " · 线索 "+(S.clues||[]).length+"/"+Object.keys(CLUES).length+" — 点顶部「主线」查看进度与阅读章节。";
+  const clueActions={diary:"去图书馆自习，寻找那本没有署名的旧日记",portrait:"去大礼堂和画像骑士交谈",clue1:"带着旧日记再次去图书馆自习，寻找夹页",passage:"去禁林边缘探索，留意被遮住的旧石阶",butterbeer:"周末前往霍格莫德，在三把扫帚打听传闻",potion:"魔药课上调制出一瓶高品质药剂",duel:"打开主线手记，接受画像走廊里的黑袍人挑战",mirror:"完成上一章后，继续阅读镜中的线索"};
+  const missing=ch&&!ch.coming?ch.need.filter(id=>(S.clues||[]).indexOf(id)<0):[];
+  const objective=S.chapter<5?"先完成分院与宿舍安顿，主线会在入学生活开始后展开。":!ch?"继续在霍格沃茨生活。":missing.length?missing.map(id=>clueActions[id]||((CLUES[id]||{}).how)||id).join("；"): "线索已经齐全，打开顶部「主线」阅读当前章节。";
+  $("bulletinTip").innerHTML="主线《没有署名的日记》· "+(ch?ch.label+"「"+ch.title+"」":"长线更新中")+"<br><b>下一步：</b>"+objective+"<br><span class='small'>线索 "+(S.clues||[]).length+"/"+Object.keys(CLUES).length+" · 点击顶部「主线」查看章节。</span>";
 }
 function openTimetable(){
   const w=weekIndex();let h="<p class='lead'>霍格沃茨第一学年 · 每周固定课表。上午与下午各有一节必修课，周末没有课。</p><div style='margin-top:12px'>";
@@ -795,7 +797,7 @@ function newDay(){mod("energy",22);mod("mana",16);S.todayLog=[];
 
 function buyShop(shop){
   if(shop==="gringotts"){
-    if(S.flags.bank){showModal("古灵阁",`<p class="lead">“${S.name} 先生/小姐，你的金库已经取空了，要省着点花啊。”</p>`);return}
+    if(S.flags.bank){showModal("古灵阁",`<p class="lead">“${S.name} ${S.gender==="女"?"小姐":S.gender==="男"?"先生":"同学"}，你的金库已经取空了，要省着点花啊。”</p>`);return}
     S.flags.bank=true;S.gold+=150;S.items.push("家中小金库");
     showModal("古灵阁巫师银行",`<p class="lead">妖精职员推来一箱金币。“这是你父母留下的储蓄——<em style='color:var(--gold)'>150 加隆</em>。魔杖、长袍和课本，够你在第一年过得体面。”</p>${fxHtml([["加隆","+150"]])}`);
     addJournal("对角巷","在古灵阁取出了 150 加隆。");renderHUD();saveGame();return;
@@ -1242,9 +1244,10 @@ function battleFinish(){
   if(win&&kind==="story")addClue("duel");
 }
 function study(){if(!spendOrBlock())return;mod("knowledge",7);mod("mana",3);const fx=[["学识","+7"],["魔力","+3"]];const t=pick(["图书馆安静得能听见羽毛笔划过羊皮纸的声音。你在书架间转了三圈，最后抱着五本书坐下。","平斯夫人瞪了你一眼，因为你差点把梯子推倒。你赶紧低头翻开书页。","你在《魔法史》的夹页里发现一行褪色的手写批注，字迹很认真。"]);
-  if(chance(.45))addClue("diary");
-  else if(S.clues.indexOf("diary")>=0&&chance(.55))addClue("clue1");
-  addJournal("图书馆",t);showModal("图书馆",`<p class="lead">${t}</p>${fxHtml(fx)}`);spendTime()}
+  const foundDiary=S.clues.indexOf("diary")<0,foundPage=!foundDiary&&S.clues.indexOf("clue1")<0;
+  if(foundDiary)addClue("diary");else if(foundPage)addClue("clue1");
+  const storyNote=foundDiary?"你在最里排书架的夹缝里摸到一本没有署名的旧日记，封皮已经磨软。":foundPage?"旧日记的夹页里滑出一张手绘楼梯图，背面写着「第七间教室」。":"你把今天的阅读笔记整理好，夹回书页。";
+  addJournal("图书馆",storyNote+" "+t);showModal("图书馆",`<p class="lead">${storyNote}</p><p>${t}</p>${fxHtml(fx)}`);spendTime()}
 function attendClass(){const keys=Object.keys(SUBJECTS);let html="<p class='lead'>今天想认真听哪一堂课？</p>";keys.forEach(k=>{const s=SUBJECTS[k];html+=`<button class='choice' onclick='takeClass("${k}")'>${s.icon} ${s.name}</button>`});showModal("课程表",html,null,true)}
 function takeClass(k){if(!spendOrBlock())return;const s=SUBJECTS[k],fx=[];for(const key in s.gain){mod(key,s.gain[key]);fx.push([({energy:"体力",mana:"魔力",knowledge:"学识",charm:"魅力",courage:"勇气"})[key],(s.gain[key]>0?"+":"")+s.gain[key]])}
   S.subjects[k]=(S.subjects[k]||0)+1;const t=pick(["教授在黑板上写下一长串公式，你跟着念了三遍才勉强记住。","你举手回答了一个问题，教授点了点头——那感觉还不赖。","同桌的坩埚差点炸了，教授叹了口气，把你的笔记当成了范例。"]);
@@ -1291,7 +1294,7 @@ function forest(){if(!spendOrBlock())return;mod("courage",5);mod("energy",-12);m
   let t,fx=[["勇气","+5"],["体力","-12"],["魔力","+3"]];
   if(chance(.35)){const d=pick([8,10]);mod("energy",-d);t="林子深处传来低沉的呜咽。你后退时踩断一根树枝，黑暗里有什么一闪而过。你跑回城堡时心跳还没平复。";fx.push(["体力","-"+d])}
   else{const g=pick([3,5,8]);S.gold+=g;t="月光透过枝叶洒在小径上。你在一棵老树的树洞里发现了一小袋加隆——大概是某个学生藏的零花钱。";fx.push(["加隆","+"+g])}
-  if(S.clues.indexOf("clue1")>=0&&chance(.55))addClue("passage");
+  if(S.clues.indexOf("clue1")>=0&&S.clues.indexOf("passage")<0){addClue("passage");t+=" 你在树根旁发现一段被苔藓遮住的旧石阶，石阶尽头似乎通向城堡内部。"}
   addJournal("禁林",t);showModal("禁林边缘",`<p class="lead">${t}</p>${fxHtml(fx)}`);spendTime()}
 function sleep(){
   const firstNight=S.chapter===4;
@@ -1486,7 +1489,8 @@ html+=keys.length?keys.map(k=>'<div class="bag-row"><div><b>'+k+'</b><p class="s
 html+="<div class=\"rule\"></div><p class=\"small\">收藏卡片："+((S.wizardCards||[]).join("、")||"尚无")+"</p>";showModal("随身背包",html);
 }
 function useInventoryItem(name){const i=S.items.indexOf(name);if(i<0){toast("物品不存在");return}if(name==="巧克力蛙"){S.items.splice(i,1);mod("energy",8);mod("mana",5);S.wizardCards=S.wizardCards||[];S.wizardCards.push("巧克力蛙卡片");addJournal("背包","吃掉了一只巧克力蛙，卡片留了下来。");saveGame();renderHUD();openInventory();toast("体力 +8 · 魔力 +5")}}
-function openDiary(){const items=S.journal.slice().reverse().slice(0,40);const html=`<p class='small' style='margin-bottom:14px'>共记录 ${S.journal.length} 件小事</p>`+(items.length?items.map(j=>`<div style='border-left:2px solid var(--gold);padding:3px 0 9px 13px;margin-left:5px;font-size:12px;line-height:1.7;color:var(--ink2)'><div style='color:var(--gold);font-size:11px'>${j.date} · ${j.tag}</div>${j.text}</div>`).join(""):"<p class='lead'>日记还是空白的。</p>");showModal("我的魔法日记",html)}
+function openDiary(){openDiaryPage(0)}
+function openDiaryPage(page){const all=(Array.isArray(S.journal)?S.journal:[]).slice().reverse(),size=25,total=Math.max(1,Math.ceil(all.length/size));page=clamp(Number(page)||0,0,total-1);const items=all.slice(page*size,(page+1)*size);const html=`<p class='small' style='margin-bottom:12px'>共记录 ${all.length} 件往事 · 按时间倒序排列 · 第 ${page+1}/${total} 页</p>`+(items.length?items.map(j=>`<div style='border-left:2px solid var(--gold);padding:3px 0 9px 13px;margin-left:5px;font-size:12px;line-height:1.7;color:var(--ink2)'><div style='color:var(--gold);font-size:11px'>${j.date||("第"+(j.year||1)+"学年")} · ${j.tag}</div>${j.text}</div>`).join(""):"<p class='lead'>日记还是空白的。你的霍格沃茨生活还没留下记录。</p>")+`<div style='display:flex;justify-content:space-between;align-items:center;margin-top:12px'><button class='btn sm ghost' onclick='openDiaryPage(${Math.max(0,page-1)})' ${page===0?"disabled":""}>← 更新的记录</button><span class='small'>${page+1} / ${total}</span><button class='btn sm ghost' onclick='openDiaryPage(${Math.min(total-1,page+1)})' ${page>=total-1?"disabled":""}>更早的记录 →</button></div>`;showModal("我的魔法日记",html)}
 function openProfile(){const subj=Object.keys(S.subjects).map(k=>SUBJECTS[k].name+" ×"+S.subjects[k]).join(" · ")||"还没有上过课";
   showModal("档案",`<p class="lead">${S.name} · ${S.house?HOUSES[S.house].name+"学院":"尚未分院"} · 入学第 ${S.day} 天</p><div class='rule'></div><p class='small'>课程：${subj}</p><p class='small' style='margin-top:8px'>随身物品：${S.items.join(" · ")||"无"}</p><p class='small' style='margin-top:8px'>学院分 ${S.stats.points} ｜ 加隆 ${S.gold}</p><div class='rule'></div><button class='btn sm ghost' onclick='if(confirm("重新开始？当前进度将清除。")){localStorage.removeItem("hw_save");location.reload()}'>重新入学</button>`)}
 
@@ -1769,7 +1773,7 @@ SCENES.common={name:"公共休息室",spawn:{x:480,y:480},hint:"在壁炉边休�
  exits:[{x:432,y:100,w:96,h:26,label:"画像洞口 · 去画像走廊",to:"corridor"},{x:406,y:514,w:148,h:26,label:"宿舍 · 睡觉",to:"dorm"}]
 };
 
-SCENES.dorm={name:"男生宿舍",spawn:{x:480,y:500},hint:"走到床边按 E 睡觉，直接进入下一天",
+SCENES.dorm={name:"新生宿舍",spawn:{x:480,y:500},hint:"走到床边按 E 睡觉，直接进入下一天",
  text:"四柱床的帷幔垂下来，把外面的世界隔开。箱子上贴着你的名字，窗外是城堡的尖顶和夜空。",
  bounds:{x0:70,y0:120,x1:890,y1:540},walls:[],lights:[{x:250,y:260,r:150},{x:720,y:260,r:150}],
  draw(ctx,t){
@@ -1962,7 +1966,7 @@ SCENES.hogsmeade={name:"霍格莫德村",spawn:{x:480,y:500},hint:"周末才开�
  },
  spots:[
   {x:175,y:250,r:36,label:"蜂蜜公爵糖果店",icon:"✦",fn:()=>{const fresh=dailyOnce("shop-honey");if(fresh){S.gold=Math.max(0,S.gold-2);S.items.push("比比多味豆");mod("charm",3)}showModal("蜂蜜公爵",`<p class="lead">${fresh?"货架从地板一直堆到天花板。你买了一包比比多味豆——听说有鼻涕味，但你愿意赌一把。":"店里还是那股甜得发腻的味道。今天已经逛过了。"}</p>`+(fresh?fxHtml([["魅力","+3"],["加隆","-2"]]):""));saveGame()}},
-  {x:480,y:240,r:36,label:"三把扫帚",icon:"☕",fn:()=>{const fresh=dailyOnce("shop-broom");if(fresh){mod("energy",10);S.gold=Math.max(0,S.gold-2);if(chance(.4))addClue("butterbeer")}showModal("三把扫帚",`<p class="lead">${fresh?"老板娘端来一杯冒着泡沫的黄油啤酒。邻桌几个高年级正压低声音聊「城堡里一间会消失的教室」——你竖起了耳朵。":"你又坐到老位置。老板娘朝你抬了抬下巴，今天没再聊什么新鲜事。"}</p>`+(fresh?fxHtml([["体力","+10"],["加隆","-2"]]):""));saveGame()}},
+  {x:480,y:240,r:36,label:"三把扫帚",icon:"☕",fn:()=>{const fresh=dailyOnce("shop-broom");if(fresh){mod("energy",10);S.gold=Math.max(0,S.gold-2);if(S.clues.indexOf("butterbeer")<0)addClue("butterbeer")}showModal("三把扫帚",`<p class="lead">${fresh?"老板娘端来一杯冒着泡沫的黄油啤酒。邻桌几个高年级正压低声音聊「城堡里一间会消失的教室」——你竖起了耳朵。":"你又坐到老位置。老板娘朝你抬了抬下巴，今天没再聊什么新鲜事。"}</p>`+(fresh?fxHtml([["体力","+10"],["加隆","-2"]]):""));saveGame()}},
   {x:785,y:250,r:36,label:"佐科玩笑店",icon:"✧",fn:()=>{const fresh=dailyOnce("shop-zonko");if(fresh){mod("courage",3);mod("charm",2)}showModal("佐科玩笑店",`<p class="lead">${fresh?"一个会咬人的茶杯差点夹住你的手指。你笑着把它放回去，顺手买了两枚臭气弹。":"店员认出了你：「今天不整点新花样？」你摇摇头。"}</p>`+(fresh?fxHtml([["勇气","+3"],["魅力","+2"]]):""));saveGame()}}
  ],
  exits:[{x:406,y:514,w:148,h:26,label:"沿路回城堡",to:"courtyard"}]
