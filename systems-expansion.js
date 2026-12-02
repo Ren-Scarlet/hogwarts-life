@@ -487,14 +487,28 @@ window.checkEnding=function(next){
   }
   if(S.day%YEAR_DAYS===0){
     const completed=yearNumber();
-    const rec={year:completed,knowledge:S.stats.knowledge||0,magic:S.stats.magic||0,insight:S.stats.insight||0,points:S.stats.points||0};
+    const rec={year:completed,knowledge:S.stats.knowledge||0,magic:S.stats.magic||0,insight:S.stats.insight||0,points:S.stats.points||0,examGrades:completed===1?(S.flags.year1ExamGrades||{}):{},houseCupWinner:completed===1?(S.flags.year1HouseCupWinner||""):"",fameBonus:completed===1?(S.flags.year2FameBonus||0):0};
     S.yearRecords=S.yearRecords||[];
     if(!S.yearRecords.some(function(x){return x.year===completed;}))S.yearRecords.push(rec);
     const title=YEAR_NAMES[completed-1]+" · 学年结束";
+    const grades=rec.examGrades||{};
+    const gradeText=Object.keys(grades).length?Object.keys(grades).map(function(k){return k+" "+grades[k]}).join(" · "):"考试成绩已记入学年档案";
+    const people=completed===1&&window.__hwSocialSagaTestAPI?window.__hwSocialSagaTestAPI.characters:[];
+    const bonds=people.map(function(c){return{name:c.name,value:Number(S.relations&&S.relations[c.id]||0)}}).sort(function(a,b){return b.value-a.value}).slice(0,3);
+    const bondText=bonds.length?bonds.map(function(x){return x.name+"（"+x.value+"）"}).join("、"):"伙伴关系记录已保存";
+    const houseWinner=rec.houseCupWinner||"";
+    const houseNames={gryffindor:"格兰芬多",slytherin:"斯莱特林",ravenclaw:"拉文克劳",hufflepuff:"赫奇帕奇"};
+    const firstYearSummary=completed===1?
+      "<div class='rule'></div><p class='lead'><b>期末成绩：</b>"+gradeText+"</p><p class='lead'><b>学院杯：</b>"+(houseNames[houseWinner]||"本届获胜学院")+"</p><p class='small'><b>本学年最亲近的伙伴：</b>"+bondText+"</p><p class='lead'>返程列车已经停在站台。你与伙伴们交换最后的约定，带着成绩、羁绊、物品与第一枚信物【狮心铜钥】踏上归途。</p><p class='small'>存档会完整继承到二年级；"+(rec.fameBonus?"学院杯冠军名气加成 +"+rec.fameBonus+" 已记录。":"本学年的选择与人际关系已记录。")+"</p>":"";
     const body="<p class='lead'>你完成了这一学年的课程与考核。"+YEAR_THEMES[completed-1]+"。</p>"+
       "<p class='lead'>学识 "+rec.knowledge+" · 魔咒 "+rec.magic+" · 洞察 "+rec.insight+" · 学院分 "+rec.points+"</p>"+
-      "<p class='small'>下学年将开放新的课程、地点与校园活动。睡一觉，迎接新的学年吧。</p>";
+      firstYearSummary+"<p class='small'>下学年将开放新的课程、地点与校园活动。继续前进，迎接新的学年吧。</p>";
     showModal(title,body,function(){
+      if(S&&completed===1){
+        S.flags.year1Completed=true;S.flags.year1ReturnTrainSeen=true;
+        addJournal("返程列车","第一学年结束。期末成绩、学院杯结果、伙伴羁绊、物品与狮心铜钥均已写入存档。列车驶离站台，下一站是二年级。");
+        saveGame();
+      }
       next();
       if(S){S.year=yearNumber();addJournal("学年记录","完成"+title+"，开始"+YEAR_NAMES[yearNumber()-1]+"。");saveGame();}
     });
