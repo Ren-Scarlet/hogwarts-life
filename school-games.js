@@ -1,0 +1,37 @@
+"use strict";
+let schoolGame=null;
+const SG={
+charms:{title:"魔咒学｜羽毛轨迹",intro:"记住符文顺序，在符文阵中依次点亮它们。",symbols:["✦","☾","◇","⌁","✧","⊙","♧","⌘","△"],seq:[4,0,3,8]},
+transfiguration:{title:"变形术｜结构重构",intro:"观察结构，判断变形后的正确形态。",p:[
+{src:[1,0,0,1,1,0,0,1,0],o:[[0,1,1,0,1,0,0,0,1],[0,1,0,1,1,0,1,0,0],[1,1,0,0,1,1,0,0,0]],ok:1},
+{src:[1,1,0,0,1,0,0,0,1],o:[[0,0,1,0,1,0,1,1,0],[1,0,0,1,1,0,0,1,0],[0,1,1,0,1,0,1,0,0]],ok:0},
+{src:[1,0,1,1,1,0,0,1,0],o:[[0,1,1,0,1,1,0,0,1],[0,0,1,1,1,0,1,0,1],[1,1,0,0,1,1,0,1,0]],ok:2}]},
+defense:{title:"黑魔法防御术｜读招反制",intro:"识别对手起手动作，选择有效战术。",r:[
+{tell:"对手肩膀后拉，魔杖聚起红光，准备直线发射昏迷咒。",kind:"直线咒",opts:["侧步闪避","正面铁甲咒","冲上去挥杖"],ok:0,why:"直线咒沿视线飞来，侧步离开攻击线最稳妥。"},
+{tell:"绿色火花在脚下扩散，咒语正在形成法阵。",kind:"范围咒",opts:["原地铁甲咒","跳出法阵范围","向前冲刺"],ok:1,why:"范围咒会覆盖原地，必须离开法阵。"},
+{tell:"对手举杖却迟迟不发，像是在等你先出招。",kind:"诱招",opts:["立刻攻击","保持架势，等他露破绽","连续后退"],ok:1,why:"这是诱导你先露破绽的假动作。"}]},
+herbology:{title:"草药学｜温室危机",intro:"照料曼德拉草幼苗。四个阶段调整湿度、光照和通气，避免指标失控。",acts:[
+{n:"少量浇水",d:"湿度 +2，通气 -1",v:[2,0,-1]},
+{n:"移到遮阴处",d:"光照 -2，湿度 +1",v:[1,-2,0]},
+{n:"松土通气",d:"通气 +2，湿度 -1",v:[-1,0,2]},
+{n:"补充温热灯光",d:"光照 +2，湿度 -1",v:[-1,2,0]}]},
+history:{title:"魔法史｜妖精叛乱档案",intro:"四份档案被打乱了。根据年代把它们重新排列。",events:[
+{id:"a",date:"1612",n:"妖精叛乱爆发",d:"古灵阁与巫师议会关系恶化"},
+{id:"b",date:"1614",n:"霍格莫德战役",d:"叛乱力量在村庄附近集结"},
+{id:"c",date:"1615",n:"巫师议会谈判",d:"双方代表开始秘密接触"},
+{id:"d",date:"1616",n:"叛乱正式平息",d:"新的财产与权利条款生效"}]}}
+function startSchoolGame(a,extra){const sub=a.subject;schoolGame={a,extra:extra||"",sub,score:0,step:0,round:0,selected:[],moisture:5,light:5,air:5};if(sub==="charms")schoolGame.symbols=SG.charms.symbols.slice().sort(()=>Math.random()-.5);if(sub==="history")schoolGame.order=SG.history.events.map(e=>e.id).sort(()=>Math.random()-.5);$("miniWrap").classList.add("on");renderSchoolGame()}
+function sgGrid(p){return '<div style="display:grid;grid-template-columns:repeat(3,30px);gap:3px">'+p.map(v=>'<i style="width:30px;height:30px;border:1px solid #b8892b;background:'+(v?'#b88942':'#25272b')+'"></i>').join("")+'</div>'}
+function renderSchoolGame(){const g=schoolGame;if(!g)return;const d=SG[g.sub];let b="";
+if(g.sub==="charms"){b='<p class="small center">重现符文顺序（'+g.step+'/4）</p><div style="font-size:24px;text-align:center;color:#e5c47c;padding:10px">'+g.seq.map(i=>d.symbols[i]).join(" → ")+'</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:290px;margin:16px auto">'+g.symbols.map((v,i)=>'<button class="ov-btn" style="font-size:23px;padding:12px" onclick="sgCharm('+i+')">'+v+'</button>').join("")+'</div>'}
+else if(g.sub==="transfiguration"){const p=d.p[g.round];b='<p class="small center">结构题 '+(g.round+1)+'/3</p><div style="display:flex;justify-content:center;align-items:center;gap:20px;margin:18px"><div><div class="small">原始结构</div>'+sgGrid(p.src)+'</div><b style="font-size:24px">→ ?</b></div><div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap">'+p.o.map((o,i)=>'<button class="ov-btn" onclick="sgTrans('+i+')"><div class="small">方案 '+String.fromCharCode(65+i)+'</div>'+sgGrid(o)+'</button>').join("")+'</div>'}
+else if(g.sub==="defense"){const r=d.r[g.round];b='<p class="small center">实战判断 '+(g.round+1)+'/3 · 威胁：'+r.kind+'</p><div class="lead" style="padding:22px;text-align:center;background:rgba(20,20,25,.25);border:1px solid #b8892b;margin:18px 0">⚡<br>'+r.tell+'</div><div style="display:grid;gap:8px">'+r.opts.map((o,i)=>'<button class="choice" onclick="sgDefense('+i+')">'+o+'</button>').join("")+'</div>'}
+else if(g.sub==="herbology"){const vals=[g.moisture,g.light,g.air],names=["湿度","光照","通气"];b='<p class="small center">照料阶段 '+(g.round+1)+'/4 · 指标保持在 4–7</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0">'+vals.map((v,i)=>'<div class="center" style="padding:10px;background:rgba(20,20,25,.2)"><div class="small">'+names[i]+'</div><b style="font-size:24px;color:'+(v>=4&&v<=7?'#9fcb91':'#e29a77')+'">'+v+'</b>/9</div>').join("")+'</div><p class="lead center">'+["叶片卷曲，先判断温室环境。","根部出现霉斑，土壤需要调整。","幼苗向光源倾斜，根系变得脆弱。","最后一次照料，决定它能否成熟。"][g.round]+'</p><div style="display:grid;gap:8px">'+d.acts.map((a,i)=>'<button class="choice" onclick="sgHerb('+i+')"><b>'+a.n+'</b><span class="small">'+a.d+'</span></button>').join("")+'</div>'}
+else if(g.sub==="history"){b='<p class="small center">按年代归档（'+g.selected.length+'/4）</p><div style="display:grid;gap:8px;margin-top:14px">'+g.order.map(id=>{const e=d.events.find(x=>x.id===id),used=g.selected.includes(id);return '<button class="choice" '+(used?'disabled style="opacity:.35"':'')+' data-event="'+id+'" onclick="sgHistory(this.dataset.event)"><b>'+e.n+'</b><span class="small">'+e.d+'</span></button>'}).join("")+'</div><p class="small center">时间线：'+(g.selected.map(id=>d.events.find(e=>e.id===id).date).join(" → ")||"空")+'</p>'}
+$("potCard").innerHTML='<div class="ov-head"><h2>'+d.title+'</h2><span class="sub">课堂实践 · '+(g.step||g.round||0)+' 阶段</span></div><p class="small" style="line-height:1.8">'+d.intro+'</p>'+b+'<p class="small center" style="margin-top:14px;opacity:.7">表现将影响咒语解锁或实物成果。</p>'}
+function sgCharm(i){const g=schoolGame;if(!g||g.sub!=="charms")return;if(g.symbols[i]===SG.charms.symbols[SG.charms.seq[g.step]]){g.score+=25;g.step++;toast("符文稳定，羽毛上升")}else{g.score=Math.max(0,g.score-10);toast("咒语偏移，符文没有响应")}if(g.step===4)finishSchoolGame();else renderSchoolGame()}
+function sgTrans(i){const g=schoolGame;if(i===SG.transfiguration.p[g.round].ok){g.score+=34;toast("结构稳定，变形成功")}else toast("结构崩解，观察形态关系");if(++g.round===3)finishSchoolGame();else renderSchoolGame()}
+function sgDefense(i){const g=schoolGame,r=SG.defense.r[g.round];if(i===r.ok){g.score+=34;toast("判断正确 · "+r.why)}else toast("判断失误 · "+r.why);if(++g.round===3)finishSchoolGame();else renderSchoolGame()}
+function sgHerb(i){const g=schoolGame,v=SG.herbology.acts[i].v;g.moisture=Math.max(0,Math.min(9,g.moisture+v[0]));g.light=Math.max(0,Math.min(9,g.light+v[1]));g.air=Math.max(0,Math.min(9,g.air+v[2]));if([g.moisture,g.light,g.air].every(x=>x>=4&&x<=7))g.score+=25;else g.score=Math.max(0,g.score-5);if(++g.round===4)finishSchoolGame();else renderSchoolGame()}
+function sgHistory(id){const g=schoolGame;if(!g||g.selected.includes(id))return;const expected=SG.history.events[g.selected.length].id;if(id===expected){g.score+=25;g.selected.push(id);toast("年代吻合，档案归位")}else{g.score=Math.max(0,g.score-8);toast("年代不对，重新检查档案")}if(g.selected.length===4)finishSchoolGame();else renderSchoolGame()}
+function finishSchoolGame(){const g=schoolGame;if(!g)return;const score=g.score,sub=g.sub,grade=score>=90?"优秀":score>=60?"合格":"未达标",text=score>=90?"你出色完成了课堂实践，教授认可了你的独立判断。":score>=60?"你完成了课堂实践，但还有值得改进的地方。":"课堂实践未达标，教授要求你课后重新练习。",fx=score>=90?[["学识","+3"]]:[];if(score>=60&&typeof unlockCardForSubject==="function")unlockCardForSubject(sub);if(sub==="herbology"&&score>=60){S.items=S.items||[];S.items.push(score>=90?"健康曼德拉草幼苗":"曼德拉草幼苗")}if(sub==="history"&&score>=90&&typeof addClue==="function")addClue("diary");$("miniWrap").classList.remove("on");schoolGame=null;completeAction(g.a,{text:text+"（"+grade+" · "+score+"分）",fx,extra:g.extra,silent:true});toast("课程结束 · "+grade+" · "+score+"分")}
