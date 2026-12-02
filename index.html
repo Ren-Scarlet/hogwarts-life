@@ -816,9 +816,9 @@ function newDay(){mod("energy",22);mod("mana",16);S.todayLog=[];
 function buyShop(shop){
   if(shop==="gringotts"){
     if(S.flags.bank){showModal("古灵阁",`<p class="lead">“${S.name} ${S.gender==="女"?"小姐":S.gender==="男"?"先生":"同学"}，你的金库已经取空了，要省着点花啊。”</p>`);return}
-    S.flags.bank=true;S.gold+=150;S.items.push("家中小金库");
-    showModal("古灵阁巫师银行",`<p class="lead">妖精职员推来一箱金币。“这是你父母留下的储蓄——<em style='color:var(--gold)'>150 加隆</em>。魔杖、长袍和课本，够你在第一年过得体面。”</p>${fxHtml([["加隆","+150"]])}`);
-    addJournal("对角巷","在古灵阁取出了 150 加隆。");renderHUD();saveGame();return;
+    const deposit=Math.max(60,Number(S.origin&&S.origin.bankBalance)||150);S.flags.bank=true;S.gold+=deposit;S.items.push("家中小金库");
+    showModal("古灵阁巫师银行",`<p class="lead">妖精职员推来一箱金币。“这是你家中为入学准备的储蓄——<em style='color:var(--gold)'>${deposit} 加隆</em>。家境不同，能支配的第一笔钱也不同，记得精打细算。”</p>${fxHtml([["加隆","+"+deposit]])}`);
+    addJournal("对角巷","在古灵阁取出了家庭存款 "+deposit+" 加隆。");renderHUD();saveGame();return;
   }
   if(shop==="ollivander"){
     if(S.wand){showModal("奥利凡德魔杖店",`<p class="lead">“你的魔杖已经选定了你，${S.name}。好好待它。”</p>`);return}
