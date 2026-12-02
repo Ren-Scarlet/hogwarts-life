@@ -421,13 +421,23 @@ const MATRIX_PLACES={
  hogsmeade:['村庄主街','店铺门口发生了一点小混乱，几名路人同时伸手帮忙。','charm','physique'],
  quidditch:['魁地奇球场边线','一把训练扫帚的尾枝松脱，木屑里夹着一枚旧铜扣。','physique','insight']
 };
+const MATRIX_ROLES=[
+ {kind:"friend",places:["train","hall","library","classroom","courtyard","common","staircase","dorm","forest","hogsmeade","quidditch","corridor","greenhouse"],line:"一位熟悉的同学也在现场。对方看见你，明显松了口气。"},
+ {kind:"roommate",places:["hall","library","classroom","courtyard","common","staircase","dorm","corridor"],line:"一名同学院的室友正试图处理眼前的麻烦。"},
+ {kind:"rival",places:["hall","library","classroom","courtyard","common","quidditch","corridor"],line:"一名敌学院学生抱着手臂旁观，似乎等着看你出丑。"},
+ {kind:"ghost",places:["hall","library","staircase","corridor","common"],line:"附近的幽灵对这件事表现出出乎意料的兴趣。"},
+ {kind:"prefect",places:["hall","library","staircase","corridor","common","courtyard"],line:"一名高年级学生正在维持秩序，目光很快落到你身上。"},
+ {kind:"professor",places:["classroom","library","greenhouse","corridor"],line:"授课教授恰好经过，显然已经注意到这里的动静。"}
+];
 const MATRIX_INCIDENTS=[['遗失物','你可以先确认失主，再查看物品上的特殊标记。'],['失控的小道具','它看起来危险，但更像是被错误使用的日常魔法。'],['一场小争执','两名学生各执一词，周围的人都在等谁先开口。'],['不起眼的线索','墙角或家具背后留下了一个容易被忽略的符号。'],['受惊的小动物','它没有攻击性，只是被周围的动静吓坏了。'],['临时提问','有人抛出一个和课堂内容有关的问题。'],['新鲜传闻','传闻里混杂着真实细节和明显夸大的部分。'],['恶作剧陷阱','机关设计得并不高明，但贸然碰它仍可能弄得一身狼狈。']];
 function makeMatrixEvent(place,s){
  const p=MATRIX_PLACES[place];if(!p)return null;
  const inc=MATRIX_INCIDENTS[rand(MATRIX_INCIDENTS.length)];
+ const rolePool=MATRIX_ROLES.filter(r=>r.places.indexOf(place)>=0);
+ const role=rolePool.length?rolePool[rand(rolePool.length)]:MATRIX_ROLES[0];
  let npc=null;
- if(typeof YEAR_ONE_NPCS!=='undefined'){const ns=YEAR_ONE_NPCS.filter(n=>n.scene===place);if(ns.length&&Math.random()<.55)npc=ns[rand(ns.length)];}
- const intro=npc?(npc.name+'也在现场。'+(npc.lines&&npc.lines[0]?npc.lines[0]:'')):'附近一名同学、幽灵或高年级学生也注意到了这件事。';
+ if(role.kind==='friend'&&typeof YEAR_ONE_NPCS!=='undefined'){const ns=YEAR_ONE_NPCS.filter(n=>n.scene===place);if(ns.length)npc=ns[rand(ns.length)];}
+ const intro=npc?(npc.name+'也在现场。'+(npc.lines&&npc.lines[0]?npc.lines[0]:'')):role.line;
  const relation=npc?{id:npc.id,delta:3}:null;
  return {id:'matrix_'+(s.day||1)+'_'+place,title:inc[0]+' · '+p[0],text:p[1]+'\n\n'+inc[1]+'\n\n'+intro,opts:[
   {label:'仔细观察细节，尝试找出问题所在',stat:p[2],dc:13,ok:'你没有急着插手，而是先找到了关键细节。事情顺利解决，你也记住了这次经验。',bad:'你花了些时间观察，却没能及时抓住关键。事情最终由旁人收尾。',fx:relation?{relation:relation}:{knowledge:1},fail:{energy:-1}},
