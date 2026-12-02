@@ -1,0 +1,156 @@
+/* 霍格沃茨生活 · 第一学年正式年度主线
+ * A线：哭泣的银墨画像与钟楼异变
+ * B线：六枚信物长线的第一枚——狮心铜钥
+ */
+(function(){
+"use strict";
+if(window.__hwYearOneMainLoaded)return;
+window.__hwYearOneMainLoaded=true;
+const KEY="hwYearOneMain";
+const state=()=>window.S||null;
+function ensure(){
+ const s=state();if(!s)return null;
+ s.flags=s.flags||{};
+ s[KEY]=s[KEY]||{stage:0,done:false,choices:{},houseAwarded:false};
+ const q=s[KEY];q.stage=Math.max(0,Math.min(5,Number(q.stage)||0));q.choices=q.choices||{};
+ return q;
+}
+function save(){if(window.saveGame)window.saveGame();if(window.renderHUD)window.renderHUD()}
+function journal(tag,text){if(window.addJournal)window.addJournal(tag,text)}
+function notify(text){if(window.toast)window.toast(text)}
+function modal(title,html){if(window.showModal)window.showModal(title,html)}
+function nightOnly(){const s=state();return !!s&&Number(s.period)===4}
+function requireScene(id){
+ const s=state();if(!s)return false;
+ if(s.scene!==id){modal("线索指引","<p class='lead'>这段调查需要你亲自前往对应地点。当前地点："+((window.SCENES&&SCENES[s.scene]&&SCENES[s.scene].name)||s.scene)+"。</p>");return false}
+ return true;
+}
+function stageText(){
+ const q=ensure();if(!q)return "先完成分院仪式与宿舍安顿。";
+ return [
+ "夜深后前往画像走廊，调查那幅不断渗出银色墨迹的古画",
+ "深夜前往主楼梯，查明石像与盔甲为何开始列队巡逻",
+ "循着倒转的钟声进入钟楼，检查失控的齿轮",
+ "在钟楼里拼凑建筑学徒留下的记忆，弄清他为何被封进画像",
+ "修复钟楼机关，并回到银墨画像前解开学徒的执念",
+ "第一学年年度事件已完成；狮心铜钥已收入你的物品栏"
+ ][q.stage];
+}
+function reward(){
+ const s=state(),q=ensure();if(!s||!q||q.done)return;
+ q.done=true;q.stage=5;
+ s.flags.year1SilverInkDone=true;
+ s.flags.year1ClocktowerFixed=true;
+ s.flags.lionheartCopperKey=true;
+ s.items=s.items||[];
+ if(!s.items.includes("狮心铜钥"))s.items.push("狮心铜钥");
+ s.stats=s.stats||{};
+ s.stats.points=Math.max(0,Number(s.stats.points)||0)+30;
+ q.houseAwarded=true;
+ journal("年度主线","哭泣的银墨画像与钟楼异变：钟楼齿轮恢复运转，画中建筑学徒终于放下执念。学院获得 30 分。你在钟楼表盘暗格中发现第一枚信物【狮心铜钥】。");
+ journal("重要物品","获得【狮心铜钥】。它是六枚创始人信物之一，钥匙齿间刻着一头仰首的狮子。");
+ notify("年度主线完成 · 获得狮心铜钥");
+ save();
+}
+function action(){
+ const s=state(),q=ensure();if(!s||!q)return;
+ if(s.chapter<5){modal("还不是时候","<p class='lead'>先完成入学流程：分院、跟随级长回到公共休息室，并在宿舍度过第一晚。之后年度主线才会展开。</p>");return}
+ if(q.done){openBook();return}
+ if(q.stage===0){
+  if(!requireScene("corridor"))return;
+  if(!nightOnly()){modal("画像暂时沉默","<p class='lead'>白天的画像看起来与平常无异。等到夜晚宵禁后，再带着伙伴来调查。</p>");return}
+  modal("哭泣的银墨画像",`<p class='lead'>东翼走廊尽头，一幅数百年前的古画正沿着画框渗出冰冷的银色墨迹。墨水没有滴落在地上，而是沿着画布内部向上流淌。画中原本空着的石阶上，似乎站着一个模糊的人影。</p><p>伙伴们压低声音。你们决定先检查画框、观察墨迹，还是轻声呼唤画中人？</p><button class='choice' onclick='HWYearOne.resolve(0)'>检查画框背后的封印痕迹</button><button class='choice' onclick='HWYearOne.resolve(1)'>观察银墨流动的方向</button><button class='choice' onclick='HWYearOne.resolve(2)'>轻声询问画中人</button>`);
+  return;
+ }
+ if(q.stage===1){
+  if(!requireScene("staircase"))return;
+  if(!nightOnly()){modal("巡逻尚未开始","<p class='lead'>白天的石像静止不动。宵禁后再来，才能看清它们的行动规律。</p>");return}
+  modal("无声的列队",`<p class='lead'>石像与盔甲在深夜自行移动，沿着楼梯平台排成一列。它们没有攻击任何人，只是不断朝东翼行进，每经过一次钟声，队列就会重新排列。</p><p>你们发现它们的脚步节奏与某种钟表节拍完全一致。</p><button class='choice' onclick='HWYearOne.resolve(0)'>记录盔甲转向的时间</button><button class='choice' onclick='HWYearOne.resolve(1)'>观察石像底座上的旧刻痕</button><button class='choice' onclick='HWYearOne.resolve(2)'>跟随队列前往钟楼</button>`);
+  return;
+ }
+ if(q.stage===2||q.stage===3||q.stage===4){
+  if(q.stage===2){
+   if(!requireScene("clocktower"))return;
+   modal("倒转的钟楼",`<p class='lead'>钟楼内部的齿轮正在逆向转动。摆锤每经过一次最高点，墙上的影子就会短暂倒退。你在主齿轮边缘发现了与画像银墨相同的冷光。</p><button class='choice' onclick='HWYearOne.resolve(0)'>检查主齿轮与传动轴</button><button class='choice' onclick='HWYearOne.resolve(1)'>对照盔甲巡逻的节拍</button><button class='choice' onclick='HWYearOne.resolve(2)'>寻找钟楼里被藏起来的旧记录</button>`);
+  }else if(q.stage===3){
+   if(!requireScene("clocktower"))return;
+   modal("被封进画中的学徒",`<p class='lead'>齿轮后方藏着一页建筑图纸。你们终于拼出真相：几百年前，一位年轻的建筑学徒在修建钟楼时遭遇魔法事故，残影被封进了东翼画像。他并非有意作祟，只是一直试图让钟楼回到事故发生前的那个时刻。</p><p>图纸边缘写着一句话：“请让钟声继续向前。”</p><button class='choice' onclick='HWYearOne.resolve(0)'>安慰学徒，告诉他城堡已经改变</button><button class='choice' onclick='HWYearOne.resolve(1)'>向他解释钟楼事故的真相</button>`);
+  }else{
+   if(!requireScene("corridor"))return;
+   modal("银墨的最后一滴",`<p class='lead'>你们回到画像前。银墨已经漫过画中石阶，学徒的身影清晰了许多。钟楼的齿轮仍需要最后一次校准，而他也需要亲口说出自己一直等待的那句话。</p><button class='choice' onclick='HWYearOne.resolve(0)'>把修复后的钟声带给他听</button><button class='choice' onclick='HWYearOne.resolve(1)'>邀请伙伴们一起向画像中的学徒告别</button>`);
+  }
+  return;
+ }
+}
+function resolve(choice){
+ const s=state(),q=ensure();if(!s||!q||q.done)return;
+ const outcomes=[
+  ["你从画框背面找到一道古老的封印裂纹。银墨正沿着裂纹向钟楼方向流动。","你发现银墨并非向下滴落，而是在追随钟楼的逆向节拍。","画中人没有回答，只抬起手指向城堡东侧。"],
+  ["你记下了盔甲转向的间隔，发现每一次转向都发生在钟声倒退的瞬间。","石像底座刻着一行被磨损的建筑工匠铭文。","你们跟着队列穿过楼梯，找到了通往钟楼的旧门。"],
+  ["主齿轮的齿槽里卡着一小片银色颜料，和画像上的墨迹完全一致。","齿轮每次逆转都与盔甲列队的脚步重合。","旧记录记载了数百年前一次未完成的钟楼修复。"],
+  ["学徒的残影终于停止颤抖。他似乎第一次意识到自己已经不在那个年代。","你们把事故记录读给他听，他慢慢放下了手中的刻刀。"],
+  ["熟悉的钟声从塔顶传来。学徒听见后，画布上的银墨开始褪去。","伙伴们围在画像前，学徒向每个人认真地点头致意。"]
+ ];
+ const text=(outcomes[q.stage]||[])[choice]||"你们记下了新的发现。";
+ journal("年度调查",text);
+ if(q.stage===0){q.stage=1;notify("发现线索：银墨与钟声有关")}
+ else if(q.stage===1){q.stage=2;if(window.changeScene)window.changeScene("clocktower");notify("发现通往钟楼的旧门")}
+ else if(q.stage===2){q.stage=3;notify("找到了建筑学徒留下的旧记录")}
+ else if(q.stage===3){q.stage=4;notify("学徒的执念终于有了答案")}
+ else if(q.stage===4){reward();modal("第一学年 · 年度事件完成","<p class='lead'>钟楼齿轮重新顺向转动。东翼走廊的银墨从画像边缘慢慢退去，石像与盔甲回到原位。被困在画中的建筑学徒终于解脱。</p><p><b>学院奖励：+30 学院分</b></p><p><b>重要信物：狮心铜钥</b>——从钟楼表盘暗格中取出的第一枚创始人信物。</p>");return}
+ save();action();
+}
+function addClocktower(){
+ if(!window.SCENES||!window.ROUTES)return;
+ if(!SCENES.clocktower){
+  SCENES.clocktower={name:"钟楼内部",spawn:{x:480,y:485},hint:"巨大的齿轮仍在缓缓转动。",text:"钟摆倒转，齿轮发出沉闷的摩擦声。",bounds:{x0:30,y0:90,x1:930,y1:550},walls:[],lights:[{x:480,y:280,r:240}],draw:function(c,t){
+   c.fillStyle="#252332";c.fillRect(0,90,960,460);c.fillStyle="#4b3b32";c.fillRect(80,120,800,380);
+   c.strokeStyle="rgba(201,162,39,.6)";c.lineWidth=10;
+   for(let i=0;i<4;i++){const x=220+i*170;c.beginPath();c.arc(x,285,72,0,Math.PI*2);c.stroke();for(let a=0;a<12;a++){const z=a*Math.PI/6;c.beginPath();c.moveTo(x+Math.cos(z)*70,285+Math.sin(z)*70);c.lineTo(x+Math.cos(z)*88,285+Math.sin(z)*88);c.stroke()}}
+   c.strokeStyle="#c9a227";c.lineWidth=5;c.beginPath();c.moveTo(480,180);c.lineTo(480,420+Math.sin(t*2)*10);c.stroke();
+   c.fillStyle="#e7d5ad";c.font="22px Georgia";c.textAlign="center";c.fillText("钟楼 · 逆行的时间",480,150);
+  },spots:[],exits:[{x:410,y:514,w:140,h:28,label:"返回主楼梯",to:"staircase"}]};
+ }
+ if(!SCENES.staircase.exits)SCENES.staircase.exits=[];
+ if(!SCENES.staircase.exits.some(e=>e.to==="clocktower"))SCENES.staircase.exits.push({x:830,y:410,w:80,h:90,label:"钟楼旧门",to:"clocktower"});
+ if(!ROUTES.staircase)ROUTES.staircase=[];
+ if(!ROUTES.staircase.includes("clocktower"))ROUTES.staircase.push("clocktower");
+ if(!ROUTES.clocktower)ROUTES.clocktower=["staircase"];
+}
+function addSpots(){
+ if(!window.SCENES)return;
+ const add=(scene,spot)=>{const sc=SCENES[scene];if(sc&&Array.isArray(sc.spots)&&!sc.spots.some(x=>x.label===spot.label))sc.spots.push(spot)};
+ add("corridor",{x:480,y:250,r:40,label:"调查银墨画像",icon:"✦",show:()=>{const q=ensure();return !!q&&q.stage===0&&!q.done},fn:action});
+ add("staircase",{x:480,y:300,r:42,label:"观察列队巡逻",icon:"✦",show:()=>{const q=ensure();return !!q&&q.stage===1&&!q.done},fn:action});
+ add("clocktower",{x:480,y:350,r:45,label:"检查钟楼机关",icon:"⚙",show:()=>{const q=ensure();return !!q&&q.stage>=2&&q.stage<=3&&!q.done},fn:action});
+ add("corridor",{x:480,y:250,r:40,label:"与画像中的学徒告别",icon:"✦",show:()=>{const q=ensure();return !!q&&q.stage===4&&!q.done},fn:action});
+}
+function openBook(){
+ const q=ensure();if(!q)return;
+ const s=state();
+ let html="<p class='lead'><b>第一学年年度事件：哭泣的银墨画像 & 钟楼异变</b></p><p>东翼古画渗出冰冷银墨，深夜石像与盔甲无意识列队巡逻，钟楼齿轮甚至开始倒转。你和新生伙伴需要在宵禁后调查这一切。</p><div class='rule'></div><p><b>当前进度：</b>"+(q.done?"已完成":stageText())+"</p>";
+ html+="<p class='small'>完成后获得 30 学院分与第一枚信物【狮心铜钥】。这枚钥匙会保留在重要物品栏，作为六枚信物长线的第一环。</p>";
+ if(q.done)html+="<p style='color:#39734a'><b>✓ 已完成 · 狮心铜钥已获得</b></p>";
+ else html+="<p class='small'>调查必须在对应场景进行；画像与盔甲的夜间异象只能在夜晚时段（宵禁后）调查。</p><button class='btn sm' onclick='HWYearOne.go()'>查看当前调查地点 →</button>";
+ html+="<div class='rule'></div><button class='btn ghost sm' onclick='HWYearOne.sideStory()'>查看支线：《没有署名的日记》</button>";
+ modal("第一学年主线",html);
+}
+function go(){
+ const q=ensure();if(!q||q.done)return;
+ const dest=q.stage===0||q.stage===4?"corridor":q.stage===1?"staircase":"clocktower";
+ if(window.changeScene)window.changeScene(dest);
+ modal("调查地点", "<p class='lead'>已为你前往："+SCENES[dest].name+"。</p><p>请在场景中的 ✦ 标记处互动。"+(q.stage===0||q.stage===1?"记得切换到夜晚时段。":"")+"</p>");
+}
+const oldBook=window.openStoryBook;
+function sideStory(){if(typeof oldBook==="function")oldBook()}
+function install(){
+ addClocktower();addSpots();
+ const btn=document.querySelector('button[onclick="openStoryBook()"]');
+ if(btn){btn.textContent="年度主线";btn.title="第一学年：哭泣的银墨画像与钟楼异变"}
+ const oldRender=window.renderBulletin;
+ if(typeof oldRender==="function")window.renderBulletin=function(){oldRender.apply(this,arguments);const s=state(),q=ensure(),el=document.getElementById("bulletinTip");if(!s||!el||s.chapter<5)return;el.innerHTML+="<br><b>年度主线：</b>"+stageText()+" · <a href='#' onclick='HWYearOne.open();return false' style='color:#c9a227'>查看</a>"};
+ window.openStoryBook=openBook;
+}
+window.HWYearOne={open:openBook,go,action,resolve,sideStory,progress:()=>{const q=ensure();return q?{stage:q.stage,done:q.done}:null},test:()=>!!(window.SCENES&&SCENES.clocktower&&SCENES.corridor&&SCENES.staircase)};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install);else install();
+})();
