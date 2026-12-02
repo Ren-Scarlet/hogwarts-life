@@ -23,7 +23,12 @@ function firstYear(){const s=state();return !!s&&(typeof yearNumber==="function"
 function nightOnly(){const s=state();return !!s&&Number(s.period)===4}
 function requireScene(id){
  const s=state();if(!s)return false;
- if(s.scene!==id){modal("线索指引","<p class='lead'>这段调查需要你亲自前往对应地点。当前地点："+((typeof SCENES!=="undefined"&&SCENES[s.scene]&&SCENES[s.scene].name)||s.scene)+"。</p>");return false}
+ if(s.scene!==id){
+  const current=(typeof SCENES!=="undefined"&&SCENES[s.scene]&&SCENES[s.scene].name)||s.scene;
+  const target=(typeof SCENES!=="undefined"&&SCENES[id]&&SCENES[id].name)||id;
+  modal("前往调查地点","<p class='lead'>当前地点："+current+"。下一步需要前往："+target+"。</p><button class='choice' onclick='HWYearOne.go()'>前往当前调查地点</button>");
+  return false;
+ }
  return true;
 }
 function stageText(){
