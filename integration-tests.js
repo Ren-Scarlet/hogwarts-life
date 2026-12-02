@@ -30,15 +30,15 @@ function runTests(){
     try{
       S=freshState("钟楼主线自检");S.house="gryffindor";S.chapter=5;S.day=3;S.period=4;S.scene="corridor";S.stats.points=0;
       window.showModal=function(){};window.changeScene=function(id){S.scene=id};window.saveGame=function(){};window.renderHUD=function(){};window.toast=function(){};
-      window.startBattle=function(kind){S.flags.year1ClockworkBattle=true;};
-      window.HWYearOne.action();window.HWYearOne.resolve(0);
+      window.startBattle=function(kind){if(kind==="clockwork")S.flags.year1ClockworkBattle=true;if(kind==="ink_spirits")S.flags.year1InkSpiritBattle=true;};
+      window.HWYearOne.action();window.HWYearOne.resolve(0);window.HWYearOne.inkSpiritBattleResult(true);
       S.day=5;S.scene="staircase";window.HWYearOne.action();window.HWYearOne.resolve(2);
       S.day=6;window.HWYearOne.action();window.HWYearOne.resolve(0);
       S.day=7;window.HWYearOne.action();window.HWYearOne.resolve(1);
       S.day=13;window.HWYearOne.action();window.HWYearOne.resolve(2);
       S.stats.points+=10;window.HWYearOne.bossBattleResult(true);
       window.HWYearOne.action();window.HWYearOne.resolve(0);
-      check("钟楼Boss战与年度主线完整闭环",window.HWYearOne.progress().done&&window.HWYearOne.progress().bossDefeated&&S.items.includes("狮心铜钥")&&S.flags.relics.includes("狮心铜钥")&&S.flags.sagaStages.y1a&&S.flags.sagaStages.y1b&&S.stats.points===20,"画像调查→盔甲巡逻→学徒真相→齿轮机关→机械齿轮偶Boss战→告别→狮心铜钥");
+      check("钟楼Boss战与年度主线完整闭环",window.HWYearOne.progress().done&&window.HWYearOne.progress().bossDefeated&&S.items.includes("狮心铜钥")&&S.flags.relics.includes("狮心铜钥")&&S.flags.sagaStages.y1a&&S.flags.sagaStages.y1b&&S.stats.points===15&&S.items.includes("半截古代画笔（L.A.）"),"画像调查→银墨画灵×2→L.A.画笔→盔甲巡逻→学徒真相→齿轮机关→机械齿轮偶Boss战→告别→狮心铜钥；扣除5分后净得15分");
     }finally{
       S=savedState;window.showModal=oldModal;window.changeScene=oldChange;window.saveGame=oldSaveFn;window.renderHUD=oldRenderFn;window.toast=oldToast;window.startBattle=oldStartBattle;
     }
