@@ -1440,7 +1440,7 @@ function openInventory(){
 const counts={};(S.items||[]).forEach(x=>{counts[x]=(counts[x]||0)+1});
 const keys=Object.keys(counts),desc={"巧克力蛙":"会动的巫师卡藏在巧克力里。食用恢复体力与魔力。","礼服长袍":"霍格沃茨学生的黑色校袍。","一年级课本套装":"一年级必修课程教材。","家中小金库":"古灵阁登记的家庭金库。"};
 let html='<p class="small">随身携带 '+keys.reduce((n,k)=>n+counts[k],0)+' 件物品</p>';
-html+=keys.length?keys.map(k=>'<div class="bag-row"><div><b>'+k+'</b><p class="small">'+(desc[k]||"旅途中获得的物品。")+'</p><span class="small">数量 ×'+counts[k]+'</span></div>'+(k==="巧克力蛙"?'<button class="btn sm" onclick="useInventoryItem(\\'巧克力蛙\\')">食用</button>':"")+'</div>').join(""):'<p class="lead">背包空空的。去商店看看，或在旅途中寻找物品吧。</p>';
+html+=keys.length?keys.map(k=>'<div class="bag-row"><div><b>'+k+'</b><p class="small">'+(desc[k]||"旅途中获得的物品。")+'</p><span class="small">数量 ×'+counts[k]+'</span></div>'+(k==="巧克力蛙"?'<button class="btn sm" onclick="useInventoryItem(&quot;巧克力蛙&quot;)">食用</button>':"")+'</div>').join(""):'<p class="lead">背包空空的。去商店看看，或在旅途中寻找物品吧。</p>';
 showModal("随身背包",html);
 }
 function useInventoryItem(name){const i=S.items.indexOf(name);if(i<0){toast("物品不存在");return}if(name==="巧克力蛙"){S.items.splice(i,1);mod("energy",8);mod("mana",5);S.cards=S.cards||[];S.cards.push("巧克力蛙卡片");addJournal("背包","吃掉了一只巧克力蛙，卡片留了下来。");saveGame();renderHUD();openInventory();toast("体力 +8 · 魔力 +5")}}
