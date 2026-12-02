@@ -1307,7 +1307,7 @@ function sleep(){
   const firstNight=S.chapter===4;
   if(firstNight){S.chapter=5;addJournal("宿舍","来到霍格沃茨的第一个夜晚。我钻进四柱床，帷幔隔绝了外面的烛光，窗外是城堡的尖顶和陌生的星空。");
     renderHUD();saveGame();
-    showModal("第一夜",`<p class="lead">你躺在陌生的床上，听见有人均匀的呼吸声，还有远处猫头鹰掠过窗台的扑翼。<br><br>箱子靠在床脚，里面有你的魔杖、长袍和课本。明天开始，你要去上课了。<br><br><b>你的霍格沃茨生活，从明天正式开始。</b></p>`,()=>{S.period=0;S.day++;saveGame();newDay()});return}
+    showModal("第一夜",`<p class="lead">你躺在陌生的床上，听见有人均匀的呼吸声，还有远处猫头鹰掠过窗台的扑翼。<br><br>箱子靠在床脚，里面有你的魔杖、长袍和课本。明天开始，你要去上课了。<br><br><b>你的霍格沃茨生活，从明天正式开始。</b></p>`,()=>{S.period=0;saveGame();newDay()});return}
   checkEnding(()=>{S.period=0;S.day++;mod("energy",55);mod("mana",35);saveGame();newDay()})
 }
 function checkEnding(next){checkStory();next()}
@@ -2056,7 +2056,7 @@ window.addEventListener("DOMContentLoaded",()=>{if(hasSave())$("continueBtn").st
 </script>
 <script src="./systems-expansion.js?v=20261203-6"></script>
 <script src="./social-story.js?v=20261203-3"></script>
-<script src="./integration-tests.js?v=20261203-7"></script>
+<script src="./integration-tests.js?v=20261203-8"></script>
 <script src="./world-immersion.js?v=20261202-6"></script>
 <script src="./school-games.js?v=20261202-2"></script>
 <script src="./card-system.js?v=20261202-2"></script>
