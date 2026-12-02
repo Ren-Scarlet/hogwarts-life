@@ -666,6 +666,8 @@ function enterGame(){show("s-game");target=null;pending=null;applyTheme();change
 function changeScene(id,silent){const sc=SCENES[id];if(!sc)return;S.scene=id;const sp=sc.spawn||{x:480,y:300};S.px=sp.x;S.py=sp.y;target=null;pending=null;renderHUD();if(!silent)toast("到达 · "+sc.name);saveGame()}
 function showModal(title,html,cb,locked){
   $("modalContent").innerHTML="<div class='speaker'>"+title+"</div><div style='font-size:14px;line-height:1.85'>"+html+"</div>";
+  // 每次打开普通弹窗都重置底部按钮，避免捏人等专用界面的按钮残留到剧情/对话弹窗。
+  $("modalFoot").innerHTML='<button class="btn sm" onclick="closeModal()">继续 →</button><div class="small" style="margin-top:6px;opacity:.6">按 Esc 也可关闭</div>';
   modalCb=cb||null;modalLocked=!!locked;modalOpen=true;
   $("modalFoot").style.display=locked?"none":"block";
   $("modalBg").classList.add("on");
