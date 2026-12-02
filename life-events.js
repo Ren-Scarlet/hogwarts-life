@@ -84,7 +84,7 @@ const DAILY_EVENTS=[
   {label:"接受挑战，观察对方的起手动作",stat:"insight",dc:13,ok:"你准确判断了咒语方向，赢得一阵掌声。",bad:"你判断慢了一拍，魔杖飞到了草地上。",success:{courage:2},fail:{mana:-2}},
   {label:"用言语化解争执",stat:"charm",dc:12,ok:"两人笑了起来，邀请你下次一起练习。",bad:"他们觉得你在说教，争论继续了。",success:{charm:1},fail:{}}
  ]},
- {id:"greenhouse",scene:"greenhouse",title:"温室里的稀有幼苗",text:"一株陌生幼苗正在枯萎，旁边的标签被水浸得模糊。教授暂时不在。",opts:[
+ {id:"greenhouse",scene:"classroom",title:"温室里的稀有幼苗",text:"一株陌生幼苗正在枯萎，旁边的标签被水浸得模糊。教授暂时不在。",opts:[
   {label:"根据叶脉和土壤判断习性",stat:"knowledge",dc:13,ok:"你判断出它需要阴凉和少量清水，幼苗恢复了生气。",bad:"你判断失误，叶片卷了起来。",success:{knowledge:2,item:"稀有种子"},fail:{}},
   {label:"用温和魔力刺激根系",stat:"mana",dc:14,ok:"幼苗重新挺直，根部结出一颗种子。",bad:"魔力太强，幼苗短暂地发出一阵烟雾。",success:{mana:1},fail:{mana:-2}}
  ]},,
