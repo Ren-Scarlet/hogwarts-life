@@ -88,6 +88,22 @@ function inkSpiritBattleResult(won){
  }
  save();return true;
 }
+function startArmorBattle(){
+ const s=state(),q=ensure();if(!s||!q||q.armorPatrolDefeated)return;
+ if(typeof startBattle!=='function'){modal('活化白银盔甲',"<p class='lead'>战斗系统暂时没有响应。请稍后重新调查巡逻队。</p>");return;}
+ s.flags.year1ArmorBattle=true;startBattle('armor_patrol');
+}
+function armorBattleResult(won){
+ const s=state(),q=ensure();if(!s||!q||!s.flags.year1ArmorBattle)return false;
+ s.flags.year1ArmorBattle=false;
+ if(won){
+  q.armorPatrolDefeated=true;q.stage=2;
+  s.stats.points=Math.max(0,Number(s.stats.points)||0)+8;
+  journal('午夜巡逻','四副活化白银盔甲被击退。你先用除你武器缴械，再趁它们失去阵形时击碎护甲上的银墨符文。');
+  notify('活化白银盔甲 ×4 已击退 · 学院分 +8');
+ }else{journal('午夜巡逻','白银盔甲的护板挡住了普通攻击。下次记得先用除你武器缴械，再攻击失去防御的盔甲。');notify('盔甲仍在巡逻 · 记得使用除你武器');}
+ save();return true;
+}
 function startClockworkBattle(){
  const s=state(),q=ensure();if(!s||!q||q.bossDefeated)return;
  if(typeof startBattle!=="function"){modal("钟楼机关战","<p class='lead'>战斗系统暂时没有响应。请离开钟楼再进入一次，齿轮偶仍会停留在这里。</p>");return;}
@@ -116,6 +132,7 @@ if(typeof oldClockworkBattleFinish==="function")window.battleFinish=function(){
  const result=oldClockworkBattleFinish.apply(this,arguments);
  if(kind==="clockwork")bossBattleResult(won);
  else if(kind==="ink_spirits")inkSpiritBattleResult(won);
+ else if(kind==="armor_patrol")armorBattleResult(won);
  return result;
 };
 function action(){
@@ -170,7 +187,7 @@ function resolve(choice,expectedStage){
  if(!Number.isInteger(choice)||!outcomes[q.stage]||!outcomes[q.stage][choice]){modal("无法处理这个选择","<p class='lead'>这个选项不属于当前调查阶段。请重新查看当前线索。</p>");action();return;}const text=outcomes[q.stage][choice];
  journal("年度调查",text);
  if(q.stage===0){q.choices.imageChoice=choice;save();startInkSpiritBattle();return;}
- else if(q.stage===1){q.stage=2;if(window.changeScene)window.changeScene("clocktower");notify("发现通往钟楼的旧门")}
+ else if(q.stage===1){q.choices.armorChoice=choice;save();startArmorBattle();return;}
  else if(q.stage===2){q.stage=3;notify("找到了建筑学徒留下的旧记录")}
  else if(q.stage===3){q.stage=4;notify("真相已经查明：现在修复钟楼")}
  else if(q.stage===4){
@@ -333,6 +350,6 @@ function install(){
  if(typeof oldRender==="function")window.renderBulletin=function(){oldRender.apply(this,arguments);const s=state(),q=ensure(),el=document.getElementById("bulletinTip");if(!s||!el||s.chapter<5||!firstYear())return;el.innerHTML+="<br><b>年度主线：</b>"+stageText()+" · <a href='#' onclick='HWYearOne.open();return false' style='color:#c9a227'>查看</a>"};
  window.openStoryBook=openBook;
 }
-window.HWYearOne={open:openBook,go,action,resolve,sideStory,ensureRoommate,bossBattle:startClockworkBattle,bossBattleResult,inkSpiritBattleResult,startInkSpiritBattle,progress:()=>{const q=ensure();return q?{stage:q.stage,done:q.done,bossDefeated:!!q.bossDefeated,gearAligned:!!q.gearAligned}:null},test:()=>!!(typeof SCENES!=="undefined"&&SCENES.clocktower&&SCENES.corridor&&SCENES.staircase&&SCENES.kitchen&&SCENES.astronomy&&SCENES.dungeon&&SCENES.duelroom&&typeof startBattle==="function"&&typeof ENEMIES!=="undefined"&&!!CARDS.bombarda)};
+window.HWYearOne={open:openBook,go,action,resolve,sideStory,ensureRoommate,bossBattle:startClockworkBattle,bossBattleResult,inkSpiritBattleResult,startInkSpiritBattle,armorBattle:startArmorBattle,armorBattleResult,progress:()=>{const q=ensure();return q?{stage:q.stage,done:q.done,bossDefeated:!!q.bossDefeated,gearAligned:!!q.gearAligned,armorPatrolDefeated:!!q.armorPatrolDefeated,inkSpiritsDefeated:!!q.inkSpiritsDefeated}:null},test:()=>!!(typeof SCENES!=="undefined"&&SCENES.clocktower&&SCENES.corridor&&SCENES.staircase&&SCENES.kitchen&&SCENES.astronomy&&SCENES.dungeon&&SCENES.duelroom&&typeof startBattle==="function"&&typeof ENEMIES!=="undefined"&&!!CARDS.bombarda&&typeof startBattle==="function")};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install);else install();
 })();
