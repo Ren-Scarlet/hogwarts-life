@@ -93,12 +93,16 @@ if(typeof oldChange==="function"){
   const from=s.scene;
   if(!gateMessage(id,s))return false;
   if(id==="train"&&!ensureJourney().active){
-   if(from!=="platform"||s.chapter!==0&&s.chapter!==1){
-    say("先从站台登车","<p class='lead'>霍格沃茨特快只能从九又四分之三站台登上。先完成对角巷的入学采购，再从站台上车。</p>");return false;
+   if(from==="train"){
+    s.journeyTrain.active=true;
+   }else{
+    if(from!=="platform"||s.chapter!==0&&s.chapter!==1){
+     say("先从站台登车","<p class='lead'>霍格沃茨特快只能从九又四分之三站台登上。先完成对角巷的入学采购，再从站台上车。</p>");return false;
+    }
+    s.journeyTrain={active:true,visited:{},progress:0,arrived:false,allowArrival:false,startedDay:s.day||1};
+    s.chapter=1;
+    if(typeof window.addJournal==="function")window.addJournal("启程","我登上霍格沃茨特快。列车缓缓驶离站台，接下来要在车厢里度过一段旅程。");
    }
-   s.journeyTrain={active:true,visited:{},progress:0,arrived:false,allowArrival:false,startedDay:s.day||1};
-   s.chapter=1;
-   if(typeof window.addJournal==="function")window.addJournal("启程","我登上霍格沃茨特快。列车缓缓驶离站台，接下来要在车厢里度过一段旅程。");
   }
   if(from==="train"&&id!=="train"&&s.journeyTrain&&s.journeyTrain.active&&!s.journeyTrain.allowArrival){
    say("不能中途下车","<p class='lead'>列车还没有到达霍格沃茨。车厢门被锁住了，不能在行驶途中离开。</p>");return false;
