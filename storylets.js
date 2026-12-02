@@ -590,8 +590,8 @@ const MATRIX_PLACES={
  common:['公共休息室壁炉旁','棋子突然自己移动起来，几名室友争论着谁动了手脚。','charm','intellect'],
  hall:['大礼堂长桌旁','猫头鹰送信时掉下一件小东西，落在长桌与长凳之间。','insight','physique'],
  courtyard:['庭院喷泉旁','一只小型魔法生物叼走了学生的随身物品，正往花坛里钻。','insight','charm'],
- greenhouse:['温室走廊','一盆植物突然伸长藤蔓，缠住了旁边的工具篮。','knowledge','courage'],
- classroom:['教室门口','教授临时留下了一道课后问题，几个学生正为答案争论。','knowledge','charm'],
+ greenhouse:['温室走廊','一盆植物突然伸长藤蔓，缠住了旁边的工具篮。','intellect','courage'],
+ classroom:['教室门口','教授临时留下了一道课后问题，几个学生正为答案争论。','intellect','charm'],
  corridor:['画像走廊','一幅画像里的骑士把纸条塞出画框，随即装作什么也没发生。','insight','charm'],
  train:['列车车厢连接处','行李架上的箱子开始轻轻震动，里面传来几声抓挠声。','physique','magic'],
  forest:['禁林边缘小路','落叶下传来细碎声响，一串脚印绕过树根。','insight','courage'],
@@ -650,7 +650,7 @@ function makeMatrixEvent(place,s){
  if(role.kind==='friend'&&typeof YEAR_ONE_NPCS!=='undefined'){const ns=YEAR_ONE_NPCS.filter(n=>n.scene===place);if(ns.length)npc=ns[rand(ns.length)];}
  const intro=npc?(npc.name+'也在现场。'+(npc.lines&&npc.lines[0]?npc.lines[0]:'')):role.line;
  const relation=npc?{id:npc.id,delta:3}:null;
- return {id:'matrix_'+(s.year||1)+'_'+(s.day||1)+'_'+place,title:inc[0]+' · '+p[0],text:p[1]+'\n\n'+inc[1]+'\n\n'+intro,opts:[
+ return {id:'matrix_'+(s.year||1)+'_'+(s.day||1)+'_'+place,place:place,title:inc[0]+' · '+p[0],text:p[1]+'\n\n'+inc[1]+'\n\n'+intro,opts:[
   {label:'仔细观察细节，尝试找出问题所在',stat:p[2],dc:13,ok:'你没有急着插手，而是先找到了关键细节。事情顺利解决，你也记住了这次经验。',bad:'你花了些时间观察，却没能及时抓住关键。事情最终由旁人收尾。',fx:relation?{relation:relation}:{knowledge:1},fail:{energy:-1}},
   {label:'主动上前帮忙，让现场先恢复平静',stat:p[3],dc:12,ok:'你先把人和物品安顿好，再和当事人一起处理剩下的问题。对方向你道谢。',bad:'你的好意没有完全奏效，现场一度更加混乱，不过问题最终没有扩大。',fx:relation?{relation:{id:npc.id,delta:2}}:{charm:1},fail:{charm:-1}}
  ]};
@@ -667,7 +667,7 @@ function open(place){
  else e=makeMatrixEvent(place,s);
  if(!e&&pool.length)e=pool[rand(pool.length)];
  if(!e){window.showModal('暂时没有新的插曲','<p class="lead">你留意了一会儿，街上和店里都很平静。也许改天再来会有新的事情发生。</p>');return;}
- if(!e.core){gate.places[place]=true;gate.count++;}
+ if(!e.core){gate.places[place]=true;gate.count++;if(e.id.indexOf("matrix_")===0&&!EVENTS.some(x=>x.id===e.id))EVENTS.push(e);}
  saveGame();showEvent(e);
 }
 
