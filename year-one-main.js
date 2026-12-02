@@ -12,7 +12,7 @@ function ensure(){
  const s=state();if(!s)return null;
  s.flags=s.flags||{};
  s[KEY]=s[KEY]||{stage:0,done:false,choices:{},houseAwarded:false};
- const q=s[KEY];q.stage=Math.max(0,Math.min(5,Number(q.stage)||0));q.choices=q.choices||{};
+ const q=s[KEY];q.stage=Math.max(0,Math.min(6,Number(q.stage)||0));q.choices=q.choices||{};
  return q;
 }
 function save(){if(window.saveGame)window.saveGame();if(window.renderHUD)window.renderHUD()}
@@ -32,13 +32,14 @@ function stageText(){
  "深夜前往主楼梯，查明石像与盔甲为何开始列队巡逻",
  "循着倒转的钟声进入钟楼，检查失控的齿轮",
  "在钟楼里拼凑建筑学徒留下的记忆，弄清他为何被封进画像",
- "修复钟楼机关，并回到银墨画像前解开学徒的执念",
+ "在钟楼校准齿轮，让时间重新向前流动",
+ "回到东翼画像前，听见钟声并解开学徒的执念",
  "第一学年年度事件已完成；狮心铜钥已收入你的物品栏"
  ][q.stage];
 }
 function reward(){
  const s=state(),q=ensure();if(!s||!q||q.done)return;
- q.done=true;q.stage=5;
+ q.done=true;q.stage=6;
  s.flags.year1SilverInkDone=true;
  s.flags.year1ClocktowerFixed=true;
  s.flags.lionheartCopperKey=true;
@@ -70,16 +71,19 @@ function action(){
   modal("无声的列队",`<p class='lead'>石像与盔甲在深夜自行移动，沿着楼梯平台排成一列。它们没有攻击任何人，只是不断朝东翼行进，每经过一次钟声，队列就会重新排列。</p><p>你们发现它们的脚步节奏与某种钟表节拍完全一致。</p><button class='choice' onclick='HWYearOne.resolve(0)'>记录盔甲转向的时间</button><button class='choice' onclick='HWYearOne.resolve(1)'>观察石像底座上的旧刻痕</button><button class='choice' onclick='HWYearOne.resolve(2)'>跟随队列前往钟楼</button>`);
   return;
  }
- if(q.stage===2||q.stage===3||q.stage===4){
+ if(q.stage===2||q.stage===3||q.stage===4||q.stage===5){
   if(q.stage===2){
    if(!requireScene("clocktower"))return;
    modal("倒转的钟楼",`<p class='lead'>钟楼内部的齿轮正在逆向转动。摆锤每经过一次最高点，墙上的影子就会短暂倒退。你在主齿轮边缘发现了与画像银墨相同的冷光。</p><button class='choice' onclick='HWYearOne.resolve(0)'>检查主齿轮与传动轴</button><button class='choice' onclick='HWYearOne.resolve(1)'>对照盔甲巡逻的节拍</button><button class='choice' onclick='HWYearOne.resolve(2)'>寻找钟楼里被藏起来的旧记录</button>`);
   }else if(q.stage===3){
    if(!requireScene("clocktower"))return;
    modal("被封进画中的学徒",`<p class='lead'>齿轮后方藏着一页建筑图纸。你们终于拼出真相：几百年前，一位年轻的建筑学徒在修建钟楼时遭遇魔法事故，残影被封进了东翼画像。他并非有意作祟，只是一直试图让钟楼回到事故发生前的那个时刻。</p><p>图纸边缘写着一句话：“请让钟声继续向前。”</p><button class='choice' onclick='HWYearOne.resolve(0)'>安慰学徒，告诉他城堡已经改变</button><button class='choice' onclick='HWYearOne.resolve(1)'>向他解释钟楼事故的真相</button>`);
+  }else if(q.stage===4){
+   if(!requireScene("clocktower"))return;
+   modal("修复逆转的齿轮",`<p class='lead'>你们已经明白事故的起因。现在必须真正修复钟楼：主齿轮的三枚定位销错开了位置，摆锤也被逆向咒式牵引。伙伴们分头稳住传动轴，你负责完成最后校准。</p><button class='choice' onclick='HWYearOne.resolve(0)'>按照建筑图纸重新对齐三枚定位销</button><button class='choice' onclick='HWYearOne.resolve(1)'>先稳定摆锤，再让主齿轮顺向转动</button><button class='choice' onclick='HWYearOne.resolve(2)'>与伙伴配合，按盔甲巡逻节拍同步复位</button>`);
   }else{
    if(!requireScene("corridor"))return;
-   modal("银墨的最后一滴",`<p class='lead'>你们回到画像前。银墨已经漫过画中石阶，学徒的身影清晰了许多。钟楼的齿轮仍需要最后一次校准，而他也需要亲口说出自己一直等待的那句话。</p><button class='choice' onclick='HWYearOne.resolve(0)'>把修复后的钟声带给他听</button><button class='choice' onclick='HWYearOne.resolve(1)'>邀请伙伴们一起向画像中的学徒告别</button>`);
+   modal("银墨的最后一滴",`<p class='lead'>钟楼终于恢复正常，熟悉的钟声从塔顶传来。你们回到东翼画像前，画中的学徒听见钟声，终于明白城堡已经走过数百年。他不再需要把时间困在事故发生的那一刻。</p><button class='choice' onclick='HWYearOne.resolve(0)'>告诉学徒：钟声已经继续向前</button><button class='choice' onclick='HWYearOne.resolve(1)'>邀请伙伴们一起向画像中的学徒告别</button>`);
   }
   return;
  }
@@ -91,6 +95,7 @@ function resolve(choice){
   ["你记下了盔甲转向的间隔，发现每一次转向都发生在钟声倒退的瞬间。","石像底座刻着一行被磨损的建筑工匠铭文。","你们跟着队列穿过楼梯，找到了通往钟楼的旧门。"],
   ["主齿轮的齿槽里卡着一小片银色颜料，和画像上的墨迹完全一致。","齿轮每次逆转都与盔甲列队的脚步重合。","旧记录记载了数百年前一次未完成的钟楼修复。"],
   ["学徒的残影终于停止颤抖。他似乎第一次意识到自己已经不在那个年代。","你们把事故记录读给他听，他慢慢放下了手中的刻刀。"],
+  ["你按图纸重新对齐三枚定位销。齿轮发出沉重的咔嗒声，随后开始顺向转动。","你先稳住摆锤，再解除逆向咒式。钟楼的指针终于向前走了一格。","你和伙伴们按照盔甲巡逻的节拍同时推动机关，所有齿轮在同一瞬间归位。"],
   ["熟悉的钟声从塔顶传来。学徒听见后，画布上的银墨开始褪去。","伙伴们围在画像前，学徒向每个人认真地点头致意。"]
  ];
  const text=(outcomes[q.stage]||[])[choice]||"你们记下了新的发现。";
@@ -98,8 +103,9 @@ function resolve(choice){
  if(q.stage===0){q.stage=1;notify("发现线索：银墨与钟声有关")}
  else if(q.stage===1){q.stage=2;if(window.changeScene)window.changeScene("clocktower");notify("发现通往钟楼的旧门")}
  else if(q.stage===2){q.stage=3;notify("找到了建筑学徒留下的旧记录")}
- else if(q.stage===3){q.stage=4;if(window.changeScene)window.changeScene("corridor");notify("学徒的执念终于有了答案")}
- else if(q.stage===4){reward();modal("第一学年 · 年度事件完成","<p class='lead'>钟楼齿轮重新顺向转动。东翼走廊的银墨从画像边缘慢慢退去，石像与盔甲回到原位。被困在画中的建筑学徒终于解脱。</p><p><b>学院奖励：+30 学院分</b></p><p><b>重要信物：狮心铜钥</b>——从钟楼表盘暗格中取出的第一枚创始人信物。</p>");return}
+ else if(q.stage===3){q.stage=4;notify("真相已经查明：现在修复钟楼")}
+ else if(q.stage===4){q.stage=5;if(window.changeScene)window.changeScene("corridor");notify("钟楼已经修复，回到画像前")}
+ else if(q.stage===5){reward();modal("第一学年 · 年度事件完成","<p class='lead'>钟楼齿轮重新顺向转动。东翼走廊的银墨从画像边缘慢慢退去，石像与盔甲回到原位。被困在画中的建筑学徒终于解脱。</p><p><b>学院奖励：+30 学院分</b></p><p><b>重要信物：狮心铜钥</b>——从钟楼表盘暗格中取出的第一枚创始人信物。</p>");return}
  save();action();
 }
 
@@ -140,8 +146,8 @@ function addSpots(){
  const add=(scene,spot)=>{const sc=SCENES[scene];if(sc&&Array.isArray(sc.spots)&&!sc.spots.some(x=>x.label===spot.label))sc.spots.push(spot)};
  add("corridor",{x:480,y:250,r:40,label:"调查银墨画像",icon:"✦",show:()=>{const q=ensure();return !!q&&q.stage===0&&!q.done},fn:action});
  add("staircase",{x:480,y:300,r:42,label:"观察列队巡逻",icon:"✦",show:()=>{const q=ensure();return !!q&&q.stage===1&&!q.done},fn:action});
- add("clocktower",{x:480,y:350,r:45,label:"检查钟楼机关",icon:"⚙",show:()=>{const q=ensure();return !!q&&q.stage>=2&&q.stage<=3&&!q.done},fn:action});
- add("corridor",{x:480,y:250,r:40,label:"与画像中的学徒告别",icon:"✦",show:()=>{const q=ensure();return !!q&&q.stage===4&&!q.done},fn:action});
+ add("clocktower",{x:480,y:350,r:45,label:"检查钟楼机关",icon:"⚙",show:()=>{const q=ensure();return !!q&&q.stage>=2&&q.stage<=4&&!q.done},fn:action});
+ add("corridor",{x:480,y:250,r:40,label:"与画像中的学徒告别",icon:"✦",show:()=>{const q=ensure();return !!q&&q.stage===5&&!q.done},fn:action});
 }
 function openBook(){
  const q=ensure();if(!q)return;
@@ -155,7 +161,7 @@ function openBook(){
 }
 function go(){
  const q=ensure();if(!q||q.done)return;
- const dest=q.stage===0||q.stage===4?"corridor":q.stage===1?"staircase":"clocktower";
+ const dest=q.stage===0||q.stage===5?"corridor":q.stage===1?"staircase":"clocktower";
  if(window.changeScene)window.changeScene(dest);
  modal("调查地点", "<p class='lead'>已为你前往："+SCENES[dest].name+"。</p><p>请在场景中的 ✦ 标记处互动。"+(q.stage===0||q.stage===1?"记得切换到夜晚时段。":"")+"</p>");
 }
