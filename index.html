@@ -215,6 +215,13 @@
     radial-gradient(1.5px 1.5px at 95% 34%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 34% 92%,#fff 50%,transparent 51%);
     box-shadow:inset 0 0 180px rgba(0,0,0,.65)}
 </style>
+
+<style id="readable-button-contrast">
+.btn{background:#512b32!important;color:#fff0d2!important;border:1px solid #c9a227!important;text-shadow:0 1px 2px #160b0d!important;box-shadow:0 2px 5px rgba(0,0,0,.24)}
+.btn.ghost{background:#39302b!important;color:#fff0d2!important;border-color:#c9a227!important}
+.parchment .btn{background:linear-gradient(180deg,#713b3b,#49232b)!important;color:#fff2d4!important}
+.parchment .btn.ghost{background:linear-gradient(180deg,#514337,#302720)!important;color:#fff0d0!important}
+</style>
 </head>
 <body>
 
@@ -483,7 +490,7 @@ function addJournal(tag,text){S.journal.push({tag:tag,text:text,date:dateText()}
 function mod(k,v){const lo=k==="points"?-30:0,hi=k==="points"?999:100;S.stats[k]=clamp(S.stats[k]+v,lo,hi);return v}
 function fxHtml(fx){return fx&&fx.length?"<div style='margin-top:12px'>"+fx.map(f=>"<span class='fx "+(String(f[1]).startsWith("-")?"neg":"")+"'>"+f[0]+" "+f[1]+"</span>").join("")+"</div>":""}
 
-function startLetter(){show("s-letter");if(S&&S.name)$("whoName").textContent=S.name}
+function startLetter(){if(window.HWMusic)window.HWMusic.playScene("title");show("s-letter");if(S&&S.name)$("whoName").textContent=S.name}
 
 const JOURNEY=[
  {step:"序章 · 墨迹未干",title:"你的名字落在纸上",btn:"等一封回信",
@@ -1881,6 +1888,6 @@ window.addEventListener("DOMContentLoaded",()=>{if(hasSave())$("continueBtn").st
 <script src="./systems-expansion.js?v=20261202-2"></script>
 <script src="./social-story.js?v=20261202-2"></script>
 <script src="./integration-tests.js?v=20261202-3"></script>
-<script src="./world-immersion.js?v=20261202-5"></script>
+<script src="./world-immersion.js?v=20261202-6"></script>
 </body>
 </html>
