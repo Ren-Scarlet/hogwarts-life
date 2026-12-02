@@ -326,9 +326,7 @@ const EVENTS=[
 {label:"招手邀请他坐到你旁边",stat:"charm",dc:10,ok:"他坐下后终于放松下来。你们聊起这一年最难忘的课程。",bad:"他谢过你，还是选择回到自己的朋友身边。",fx:{charm:1}},
 {label:"把空位留给晚到的同学",stat:null,dc:0,ok:"你把书包挪开，确保没人会因为找不到位置而尴尬。",fx:{points:1}},
 {label:"去找今年帮助过你的朋友",stat:null,dc:0,ok:"你在人群中找到了熟悉的面孔。这个学年发生的事忽然都涌上心头。",fx:{relation:{id:"eli_winter",delta:2},relation2:{id:"maeve_clarke",delta:2}}}
-]}
-
-
+]},
 { id:"year_halloween_pumpkin",place:"hall",title:"南瓜灯里的回声",when:{yearMax:1,dayMin:20},text:"万圣节晚宴前，礼堂里的南瓜灯一盏接一盏亮起。你经过一盏裂开的南瓜时，听见里面传来很轻的敲击声，像有人从另一侧敲门。",opts:[
 {label:"凑近观察南瓜内部",stat:"intellect",dc:12,ok:"你发现里面藏着一只会模仿声音的小精灵玩偶。它发出一声怪笑后滚到桌下。",bad:"南瓜突然喷出一团彩纸，周围学生笑成一片。",fx:{knowledge:1,item:"南瓜灯彩纸"}},
 {label:"用魔杖轻敲南瓜外壳",stat:"magic",dc:13,ok:"南瓜灯亮起一圈蓝色火焰，随后恢复正常。",bad:"火焰闪了一下，差点把你的袖口烤焦。",fx:{magic:1},fail:{energy:-1}},
