@@ -46,6 +46,7 @@ window.todaySchedule=function(){
  }
  if(d>3&&!s.flags.year1PurpleWormDefeated)base[3]=(base[3]||[]).concat([battleAction("year1_purple_worm_retry","紫尾虫补充实战","classroom","purple_worm","紫尾虫仍未被制服，可以在自由时段再次挑战")]);
  if(d===4&&!s.flags.year1GobstonesDone)base[2]=(base[2]||[]).concat([eventAction("gobstones","高布石俱乐部","courtyard","和同学进行一局高布石，比较精准度、胆识与策略")]);
+ if(d===4&&s.flags.year1BrushFound&&!s.flags.year1BrushAnalyzed)base[3]=(base[3]||[]).concat([eventAction("analyze_brush","分析古代画笔残段","library","检查木柄上的L.A.缩写，寻找画像学徒的身份线索")]);
  if(d===5&&!s.flags.year1HerbologyLessonDone){
   replaceClass(1,classAction("history","class_history","魔法史","阅读纸条与四百年前的校史档案，辨认建筑学徒的失踪记录","◈"));
   replaceClass(2,classAction("herbology","class_herbology","草药学","照料跳跳球茎，观察根系与湿度变化","❀"));
@@ -106,6 +107,18 @@ function choose(choice){
    ["你先安抚被吓到的新生，再和伙伴一起收拾礼堂。", [["学院分","+8"],["交际","+4"],["体力","+5"]]]
   ];
   const v=options[choice]||options[0];journal("万圣节",v[0]);finish(a,v[0],v[1]);return;
+ }
+ if(id==="analyze_brush"){
+  s.flags.year1BrushAnalyzed=true;
+  const options=[
+   "你用放大镜检查木纹，确认“L.A.”是工匠刻下的姓名缩写，而不是店铺编号。",
+   "你把画笔与校史档案对照，发现它属于四百年前失踪的建筑学徒莱奥·阿什福德。",
+   "菲比帮你清理笔杆上的银墨，露出一行极浅的旧字：Leo Ashford。"
+  ];
+  const text=options[choice]||options[1];
+  s.flags.year1LeoInitialsKnown=true;
+  journal("古代画笔",text+" 你终于知道，画中少年很可能就是莱奥·阿什福德。");
+  finish(a,text,[["洞察","+4"],["学识","+3"]]);return;
  }
  if(id==="gobstones"){
   s.flags.year1GobstonesDone=true;
@@ -249,6 +262,11 @@ function run(a){
   {label:"规划潜入路线",hint:"洞察与胆识"},
   {label:"研究齿轮图纸与机械弱点",hint:"学识与魔咒"},
   {label:"分配伙伴任务",hint:"交际与团队配合"}
+ ]);
+ else if(id==="analyze_brush")openChoices(a,"古代画笔 · L.A.","你把半截画笔放在图书馆的桌面上。木柄上的字母被银墨遮住了一半，似乎可以通过不同方式辨认。",[
+  {label:"用放大镜检查木纹",hint:"观察刻痕与工匠标记"},
+  {label:"对照旧校史档案",hint:"查找四百年前的失踪记录"},
+  {label:"请菲比帮忙清理银墨",hint:"与同伴合作，确认姓名"}
  ]);
  else if(id==="gobstones")openChoices(a,"高布石俱乐部","石子在石盘上滑过，发出清脆的碰撞声。对手把最后一枚石子放在掌心：“你来决定，怎么赢下这一局？”",[
   {label:"精准投掷",hint:"依靠洞察判断角度与距离"},
