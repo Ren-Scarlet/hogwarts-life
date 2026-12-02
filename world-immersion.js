@@ -73,7 +73,7 @@ let currentAudio=null,currentScene="",musicEnabled=true;
 const audioCache=new Map();
 function preloadAudio(file){if(!file)return null;let a=audioCache.get(file);if(a)return a;a=new Audio();a.preload="auto";a.src=file;a.loop=true;a.volume=.32;a.load();audioCache.set(file,a);return a}
 function preloadAllMusic(){const files=new Set(Object.values(musicTracks).map(t=>t.file));["格兰芬多","拉文克劳","斯莱特林","赫奇帕奇"].forEach(h=>{files.add(musicBase+"Yeah-Sir - 场景 - "+h+"公共休息室.mp3");files.add(musicBase+"Yeah-Sir - 场景 - "+h+"寝室.mp3")});files.forEach(preloadAudio)}
-function playCached(file,id,loop){const a=preloadAudio(file);if(!a)return null;if(currentAudio&&currentAudio!==a){currentAudio.pause();currentAudio.currentTime=0}currentAudio=a;a.dataset.scene=id||"";a.loop=loop!==false;a.volume=.32;if(musicEnabled)a.play().catch(()=>{});return a}
+function playCached(file,id,loop){const a=preloadAudio(file);if(!a)return null;if(currentAudio===a&&a.dataset.file===file){a.dataset.scene=id||a.dataset.scene||"";return a}if(currentAudio&&currentAudio!==a){currentAudio.pause();currentAudio.currentTime=0}currentAudio=a;a.dataset.file=file;a.dataset.scene=id||"";a.loop=loop!==false;a.volume=.32;if(musicEnabled)a.play().catch(()=>{});return a}
 window.HWMusic={
 tracks:musicTracks,
 library:musicLibrary,
@@ -90,8 +90,8 @@ const house={gryffindor:"格兰芬多",ravenclaw:"拉文克劳",slytherin:"斯�
 if(house)track={file:musicBase+"Yeah-Sir - 场景 - "+house+(id==="common"?"公共休息室":"寝室")+".mp3",label:house+(id==="common"?"公共休息室":"寝室")};
 }
 if(!musicEnabled)return;
-if(!track){this.stop();return}
-if(currentAudio&&currentAudio.dataset.scene===id)return;
+if(!track)return; // 没有专属曲目的场景沿用当前音乐，不打断、不静音
+if(currentAudio&&currentAudio.dataset.file===track.file){currentAudio.dataset.scene=id;return} // 同一首曲目跨场景不重播
 playCached(track.file,id,true);
 }
 };
