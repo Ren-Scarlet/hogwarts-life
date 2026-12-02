@@ -1,0 +1,100 @@
+/* Hogwarts Life · 第五阶段整合自检
+ * 仅在 URL 带 ?debug=1 时显示入口；测试会恢复当前游戏状态与本地存档。
+ */
+(function(){
+"use strict";
+function runTests(){
+  const api=window.__hwSocialSagaTestAPI;
+  if(!api)throw new Error("人物羁绊/七年主线模块尚未加载");
+  const originalState=S;
+  const originalNpcs=NPCS.slice();
+  let hadSave=false,oldSave=null;
+  try{oldSave=localStorage.getItem("hw_save");hadSave=oldSave!==null;}catch(e){}
+  const results=[];
+  function check(name,condition,detail){
+    results.push({name:name,ok:!!condition,detail:detail||""});
+  }
+  try{
+    S=freshState("整合自检");
+    S.house="gryffindor";S.chapter=5;S.day=1;S.period=0;
+    api.stateReady();
+
+    const boundaries=[[1,1],[16,1],[17,2],[32,2],[33,3],[48,3],[49,4],[64,4],[65,5],[80,5],[81,6],[96,6],[97,7],[112,7]];
+    check("七年日期边界",boundaries.every(x=>{S.day=x[0];return yearNumber()===x[1];}),"每学年16天，共112天");
+    check("五时段保留",PERIODS.length===5&&PERIODS.map(x=>x.n).join("/")==="清晨/上午/下午/傍晚/夜晚","清晨、上午、下午、傍晚、夜晚");
+
+    S.day=1;S.flags.sagaStages={};S.flags.relics=[];
+    check("主线首章开放",api.sagaCanStart(0),"一年级第一段调查应开放");
+    check("主线不能跳章",!api.sagaCanStart(1),"未完成上一段时不能进入下一段");
+    S.flags.sagaStages.y1a=true;
+    check("前章完成后解锁",api.sagaCanStart(1),"完成一年级A线后开放一年级B线");
+
+    let chainOk=true;
+    S.flags.sagaStages={};S.flags.relics=[];
+    api.saga.forEach((st,i)=>{
+      S.day=(st.year-1)*16+1;
+      if(i>0)S.flags.sagaStages[api.saga[i-1].id]=true;
+      if(st.final)S.flags.relics=["狮心铜钥","獾纹银叶","秘道星盘残片","鹰羽棱镜","时之沙漏","蛇纹秘匙"];
+      if(!api.sagaCanStart(i))chainOk=false;
+      S.flags.sagaStages[st.id]=true;
+      if(st.relic)S.flags.relics.push(st.relic);
+    });
+    check("14段主线顺序",chainOk,"七年A/B线与终章均按顺序开放");
+    check("六枚信物数据",api.saga.filter(x=>x.relic).length===6,"六枚信物各对应一段主线");
+
+    S.day=1;S.stats.courage=0;S.stats.insight=0;
+    const courageStage=api.saga.find(x=>x.stat==="courage");
+    const low=api.sagaStatCheck(courageStage);
+    S.stats.courage=courageStage.threshold;
+    const high=api.sagaStatCheck(courageStage);
+    check("属性检定不阻断主线",!low.strong&&high.strong&&api.sagaCanStart(0),"属性影响调查表现，不会锁死章节");
+
+    const rankChecks=[[0,1],[10,1],[20,2],[30,3],[50,5],[80,8],[90,9],[100,9]];
+    check("羁绊Rank阈值",rankChecks.every(([v,w])=>{S.relations.evelyn=v;return api.characterRank(api.characters[0])===w;}),"Rank 1–9按关系进度提升，Rank 10留给最终事件");
+    S.day=81;S.period=0;S.done=[];S.relations.evelyn=90;S.flags.bondFinals={};
+    check("六年级最终羁绊开放",api.canFinishBond("evelyn","romance"),"六年级、好感90、时段空闲");
+    check("羁绊选择校验",!api.canFinishBond("evelyn","invalid"),"拒绝非法选择");
+    S.period=4;
+    check("羁绊遵守夜晚时段",!api.canFinishBond("evelyn","friend"),"夜晚留给睡觉，不能再开始羁绊事件");
+
+    S.day=97;S.period=0;S.done=[];S.flags.sagaStages={y7a:true};S.flags.relics=["狮心铜钥","獾纹银叶","秘道星盘残片","鹰羽棱镜","时之沙漏","蛇纹秘匙"];S.flags.sagaEnding="";
+    check("第七年结局条件",api.canFinishSagaEnding("restore"),"七年级、完成前章、集齐六枚信物");
+    check("结局选项校验",!api.canFinishSagaEnding("rewrite"),"仅允许修复核心或封存核心");
+    delete S.flags.sagaStages.y7a;
+    check("结局不能跳过前章",!api.canFinishSagaEnding("seal"),"缺少第七年A线时不能直接结局");
+
+    const missingScenes=api.characters.filter(c=>!SCENES[c.scene]).map(c=>c.name);
+    check("12位角色场景引用",missingScenes.length===0,missingScenes.length?("缺少场景："+missingScenes.join("、")):"所有角色场景均存在");
+    NPCS.splice(0,NPCS.length,...originalNpcs);
+    S.day=1;S.house="gryffindor";api.addCharacterNpcs();
+    const firstYearNpcs=NPCS.filter(n=>n.id&&n.id.indexOf("bond_")===0);
+    check("一年级角色NPC生成",firstYearNpcs.length===api.characters.filter(c=>c.unlock===1).length,"仅生成当前年级已解锁角色");
+
+    S.day=97;S.flags.sagaEnding="seal";S.relations.evelyn=70;
+    saveGame();
+    const loaded=loadGame();
+    check("本地存档往返",!!loaded&&loaded.flags.sagaEnding==="seal"&&loaded.relations.evelyn===70,"写入后重新读取，主线与羁绊数据保持一致");
+  }catch(e){
+    check("自检执行异常",false,String(e&&e.stack||e));
+  }finally{
+    S=originalState;
+    NPCS.splice(0,NPCS.length,...originalNpcs);
+    try{if(hadSave)localStorage.setItem("hw_save",oldSave);else localStorage.removeItem("hw_save");}catch(e){}
+  }
+  return {passed:results.filter(x=>x.ok).length,failed:results.filter(x=>!x.ok).length,results:results};
+}
+window.runHogwartsIntegrationTests=runTests;
+document.addEventListener("DOMContentLoaded",function(){
+  if(!new URLSearchParams(location.search).has("debug"))return;
+  const anchor=document.getElementById("sagaNavButton");
+  if(!anchor||document.getElementById("integrationTestButton"))return;
+  const btn=document.createElement("button");
+  btn.id="integrationTestButton";btn.className="btn ghost sm";btn.textContent="系统自检";
+  btn.onclick=function(){
+    const report=runTests();
+    const lines=report.results.map(x=>(x.ok?"✓ ":"✗ ")+x.name+(x.detail?" · "+x.detail:""));
+    showModal("第五阶段 · 整合自检","<p class='lead'>通过 "+report.passed+" 项，失败 "+report.failed+" 项。</p><div class='rule'></div><div style='font-size:11px;line-height:1.9;white-space:pre-line'>"+lines.join("\n")+"</div>");
+  };
+  anchor.insertAdjacentElement("afterend",btn);
+});
+})();
