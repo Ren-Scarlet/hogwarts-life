@@ -20,6 +20,9 @@ function runTests(){
     S.house="gryffindor";S.chapter=5;S.day=1;S.period=0;
     api.stateReady();
     check("第一学年年度主线模块",!!window.HWYearOne&&window.HWYearOne.test(),"银墨画像、主楼梯与钟楼场景均已接入");
+        const originProbe=freshState("随机出身自检"),savedProbe=S;S=originProbe;const wandProbe=matchedWand();S=savedProbe;
+        check("随机血统、家境、五维与天赋",!!originProbe.origin&&["纯血巫师","混血巫师","麻瓜出身"].includes(originProbe.origin.bloodline)&&originProbe.origin.bankBalance>=75&&originProbe.origin.bankBalance<=150&&["magic","knowledge","insight","charm","courage"].every(k=>Number.isFinite(originProbe.stats[k]))&&!!originProbe.origin.talent,"新角色生成血统、家庭存款、五项核心能力与天赋");
+        check("奥利凡德唯一魔杖匹配",!!wandProbe&&wandProbe.affinity===originProbe.origin.wandAffinity,"根据角色天赋与能力匹配唯一魔杖，不再提供通用三选一");
     check("一年级38项核心事件已接入",!!window.HWStorylets&&window.HWStorylets.coreEvents&&window.HWStorylets.coreEvents()===37&&!!window.HWYearOne,"37项可分支核心事件 + 第38项银墨画像/钟楼年度主线");
     if(window.HWStorylets&&window.HWStorylets.choose){const oldModal=window.showModal;let feedback="";window.showModal=function(t){feedback=t};window.HWStorylets.choose("__missing_event__",0);window.showModal=oldModal;check("无效事件选项不会静默卡住",feedback==="事件已失效","无效事件点击必须显示明确反馈");}
     const matrix=window.HWStorylets&&window.HWStorylets.matrixStats?window.HWStorylets.matrixStats():null;
@@ -53,7 +56,7 @@ function runTests(){
         S.day=1;let y1d1=todaySchedule();check("第一天变形术与魔咒理论",y1d1[1].some(a=>a.subject==="transfiguration")&&y1d1[2].some(a=>a.subject==="charms"),"变形术小游戏与魔咒理论/咒语卡解锁");
         S.day=2;let y1d2=todaySchedule();check("第二天魔药课与飞行课",y1d2[1].some(a=>a.subject==="potions")&&y1d2[2].some(a=>a.id==="train"),"魔药小游戏与魁地奇三位置训练");
         S.day=3;let y1d3=todaySchedule();check("第三天防御课与紫尾虫实战",y1d3[1].some(a=>a.subject==="defense")&&y1d3[2].some(a=>a.enemyKind==="purple_worm"),"黑魔法防御术与紫尾虫PvE");
-        S.day=4;check("第四天周末自由活动",todaySchedule()[1].some(a=>a.id==="we_duel")&&todaySchedule()[2].some(a=>a.id==="we_forest"),"无必修课，可去霍格莫德、决斗俱乐部与自由探索");
+        S.day=4;check("第四天周末自由活动",todaySchedule()[1].some(a=>a.id==="we_duel")&&todaySchedule()[2].some(a=>a.id==="we_forest")&&todaySchedule()[2].some(a=>a.yearOneEvent==="gobstones"),"无必修课，可去高布石、霍格莫德、决斗俱乐部与自由探索");
         S.day=5;check("第五天魔法史与草药学",todaySchedule()[1].some(a=>a.subject==="history")&&todaySchedule()[2].some(a=>a.subject==="herbology"),"纸条档案与跳跳球茎课堂");
         S.day=6;check("第六天莱奥档案调查",todaySchedule()[3].some(a=>a.yearOneEvent==="archive"),"图书馆确认四百年前建筑学徒莱奥·阿什福德失踪");
     S.day=8;check("万圣节晚宴事件",todaySchedule()[3].some(a=>a.yearOneEvent==="halloween"),"万圣节晚宴与皮皮鬼臭墨水弹");
