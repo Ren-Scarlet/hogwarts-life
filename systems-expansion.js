@@ -28,6 +28,7 @@ window.freshState=function(name){
   s.flags=s.flags||{};
   s.flags.mailRead=false;
   s.flags.roomOfRequirement=false;
+  s.flags.roomOfRequirementUnlocked=false;
   s.flags.prefect=false;
   s.flags.jobs={};
   s.yearRecords=[];
@@ -45,6 +46,7 @@ window.loadGame=function(){
   s.flags=s.flags||{};
   if(s.flags.mailRead===undefined)s.flags.mailRead=false;
   if(s.flags.roomOfRequirement===undefined)s.flags.roomOfRequirement=false;
+  if(s.flags.roomOfRequirementUnlocked===undefined)s.flags.roomOfRequirementUnlocked=false;
   if(!s.flags.jobs)s.flags.jobs={};
   if(!s.yearRecords)s.yearRecords=[];
   return s;
@@ -165,7 +167,7 @@ function makeExtraActions(period){
     if(y>=1)out.push({id:"exp_greenhouse_evening",n:"温室助理晚班",i:"❀",place:"greenhouse",d:"整理温室材料、照料神奇植物 · 占用2个时段，赚取加隆",fx:[["学识","+2"],["体力","-9"],["加隆","+9"]],duration:2,expansion:true,kind:"greenhouse"});
     out.push({id:"exp_social",n:"约朋友见面",i:"♡",place:"common",d:"认真经营一段关系 · 占用1个时段",fx:[["交际","+3"]],duration:1,expansion:true,kind:"social"});
     out.push({id:"exp_potions_job",n:"魔药办公室勤工",i:"⚗",place:"potions_office",d:"清理器材、分类药材并协助准备课程 · 占用2个时段",fx:[["学识","+2"],["魔咒","+1"],["体力","-8"],["加隆","+11"]],duration:2,expansion:true,kind:"potions_job"});
-    if(y>=2)out.push({id:"exp_room",n:"有求必应屋",i:"⌂",place:"requirement",d:"整理秘密基地、练习高阶咒语或复盘线索 · 占用2个时段",fx:[["洞察","+5"],["魔咒","+2"],["魔力","-8"]],duration:2,expansion:true,kind:"room"});
+    if(y>=1&&S.flags.roomOfRequirementUnlocked)out.push({id:"exp_room",n:"有求必应屋",i:"⌂",place:"requirement",d:"整理秘密基地、练习高阶咒语或复盘线索 · 占用2个时段",fx:[["洞察","+5"],["魔咒","+2"],["魔力","-8"]],duration:2,expansion:true,kind:"room"});
     if(y>=3&&isWeekend())out.push({id:"exp_hogsmeade_job",n:"霍格莫德兼职",i:"☕",place:"hogsmeade",d:"在三把扫帚、蜂蜜公爵或佐科店轮班 · 占用2个时段",fx:[["交际","+2"],["体力","-10"],["加隆","+15"]],duration:2,expansion:true,kind:"hogsmeade_job"});
   }
   if(period===3&&yearDay()===16&&y<7){
@@ -377,7 +379,22 @@ window.spendTime=function(n){
 const oldNewDay=window.newDay;
 window.newDay=function(){
   if(S){S.year=yearNumber();}
-  return oldNewDay();
+  const result=oldNewDay();
+  if(S&&yearNumber()===1&&yearDay()>=10&&!S.flags.roomOfRequirementUnlocked){
+    S.flags.roomOfRequirementUnlocked=true;
+    addJournal("有求必应屋","圣诞前夕，你在八楼挂毯对面来回走了三次。一扇此前从未出现的门悄然显现。门后是一间会回应需求的秘密房间：工具台、魔药架与决斗人偶都在等待你布置。" );
+    toast("✦ 有求必应屋已发现 · 可从八楼走廊进入");
+    saveGame();
+  }
+  return result;
+};
+const oldRequirementChange=window.changeScene;
+window.changeScene=function(id){
+  if(id==="requirement"&&S&&yearNumber()===1&&!S.flags.roomOfRequirementUnlocked){
+    showModal("墙后的空白","<p class='lead'>你在八楼挂毯对面来回走了几次，却没有看见任何门。也许还不到它出现的时候。</p>");
+    return;
+  }
+  return oldRequirementChange.apply(this,arguments);
 };
 
 const oldRenderTimeBar=window.renderTimeBar;
