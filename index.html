@@ -863,6 +863,7 @@ function doAction(i){
   const rp=route(S.scene,a.place);
   const go=()=>{
     if(a.place!==S.scene)changeScene(a.place,true);
+    if(a.id==="train"){startQuidditch(a);return}
     /* 上课时段：记录出勤或跷课 */
     let extra="";
     const cls=todayClass(S.period);
@@ -2046,6 +2047,8 @@ window.addEventListener("DOMContentLoaded",()=>{if(hasSave())$("continueBtn").st
 <script src="./social-story.js?v=20261202-2"></script>
 <script src="./integration-tests.js?v=20261202-3"></script>
 <script src="./world-immersion.js?v=20261202-6"></script>
-<script src="./school-games.js?v=20261202-1"></script>
+<script src="./school-games.js?v=20261202-2"></script>
+<script src="./card-system.js?v=20261202-1"></script>
+<script src="./quidditch.js?v=20261202-1"></script>
 </body>
 </html>
