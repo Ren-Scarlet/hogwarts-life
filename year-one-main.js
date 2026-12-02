@@ -55,13 +55,43 @@ function reward(){
  s.items=s.items||[];
  if(!s.items.includes("狮心铜钥"))s.items.push("狮心铜钥");
  s.stats=s.stats||{};
- s.stats.points=Math.max(0,Number(s.stats.points)||0)+30;
+ if(!q.bossDefeated)s.stats.points=Math.max(0,Number(s.stats.points)||0)+30;
  q.houseAwarded=true;
  journal("年度主线","哭泣的银墨画像与钟楼异变：钟楼齿轮恢复运转，画中建筑学徒终于放下执念。学院获得 30 分。你在钟楼表盘暗格中发现第一枚信物【狮心铜钥】。");
  journal("重要物品","获得【狮心铜钥】。它是六枚创始人信物之一，钥匙齿间刻着一头仰首的狮子。");
  notify("年度主线完成 · 获得狮心铜钥");
  save();
 }
+function startClockworkBattle(){
+ const s=state(),q=ensure();if(!s||!q||q.bossDefeated)return;
+ if(typeof ENEMIES!=="undefined")ENEMIES.clockwork={n:"钟楼机械齿轮偶",hp:92,moves:[{t:"attack",v:13},{t:"attack",v:17},{t:"defend",v:12},{t:"charge"},{t:"attack",v:20}]};
+ if(typeof startBattle!=="function"){modal("钟楼机关战","<p class='lead'>战斗系统暂时没有响应。请离开钟楼再进入一次，齿轮偶仍会停留在这里。</p>");return;}
+ s.flags.year1ClockworkBattle=true;
+ startBattle("clockwork");
+}
+function bossBattleResult(won){
+ const s=state(),q=ensure();if(!s||!q||!s.flags.year1ClockworkBattle)return false;
+ s.flags.year1ClockworkBattle=false;
+ if(won){
+  q.bossDefeated=true;q.stage=5;
+  s.stats.points=Math.max(0,Number(s.stats.points)||0)+10;
+  if(window.changeScene)window.changeScene("corridor");
+  journal("钟楼战斗","钟楼机械齿轮偶倒在齿轮平台上。你用昏昏倒地打断它的动作，再以连续咒语击中暴露的核心。机械偶停止运转，钟楼终于可以安全校准。");
+  notify("钟楼机械齿轮偶已击败 · 年度主线推进");
+ }else{
+  journal("钟楼战斗","机械齿轮偶的外壳过于坚固，你暂时撤出钟楼。它仍守在主齿轮前，等你准备好后可以再次挑战。");
+  notify("战斗失败 · 可以恢复状态后再次挑战");
+ }
+ save();return true;
+}
+const oldClockworkBattleFinish=window.battleFinish;
+if(typeof oldClockworkBattleFinish==="function")window.battleFinish=function(){
+ const isClockwork=typeof battle!=="undefined"&&!!battle&&battle.kind==="clockwork";
+ const won=isClockwork&&battle.win;
+ const result=oldClockworkBattleFinish.apply(this,arguments);
+ if(isClockwork)bossBattleResult(won);
+ return result;
+};
 function action(){
  const s=state(),q=ensure();if(!s||!q)return;
  if(!firstYear()&&!q.done){modal("第一学年年度事件","<p class='lead'>这段调查属于第一学年。你可以在日记中回顾已发生的事件，但不能在后续学年重新开启。</p>");return}
@@ -88,6 +118,7 @@ function action(){
    modal("被封进画中的学徒",`<p class='lead'>齿轮后方藏着一页建筑图纸。你们终于拼出真相：几百年前，一位年轻的建筑学徒在修建钟楼时遭遇魔法事故，残影被封进了东翼画像。他并非有意作祟，只是一直试图让钟楼回到事故发生前的那个时刻。</p><p>图纸边缘写着一句话：“请让钟声继续向前。”</p><button class='choice' onclick='HWYearOne.resolve(0,3)'>安慰学徒，告诉他城堡已经改变</button><button class='choice' onclick='HWYearOne.resolve(1,3)'>向他解释钟楼事故的真相</button>`);
   }else if(q.stage===4){
    if(!requireScene("clocktower"))return;
+   if(q.gearAligned&&!q.bossDefeated){modal("机械齿轮偶苏醒",`<p class='lead'>主齿轮刚刚对齐，沉睡数百年的机械齿轮偶却从平台下方升起。它用两只齿轮手臂护住核心，必须先打断它的动作，再攻击核心。</p><p>战斗提示：观察敌方意图，使用防御与控制咒争取机会。昏昏倒地可以打断它蓄力，连续攻击暴露的核心。</p><button class='choice' onclick='HWYearOne.bossBattle()'>挑战钟楼机械齿轮偶</button>`);return;}
    const birdHelp=s.flags.clock_bird_repaired?`<button class='choice' onclick='HWYearOne.resolve(3,4)'>借助铜鸟的定位齿轮，直接完成最后校准</button>`:"";
    modal("修复逆转的齿轮",`<p class='lead'>你们已经明白事故的起因。现在必须真正修复钟楼：主齿轮的三枚定位销错开了位置，摆锤也被逆向咒式牵引。伙伴们分头稳住传动轴，你负责完成最后校准。</p>${s.flags.clock_bird_repaired?"<p>你此前修复的铜鸟已经飞回表盘，替你标出了正确的齿位。</p>":""}<button class='choice' onclick='HWYearOne.resolve(0,4)'>按照建筑图纸重新对齐三枚定位销</button><button class='choice' onclick='HWYearOne.resolve(1,4)'>先稳定摆锤，再让主齿轮顺向转动</button><button class='choice' onclick='HWYearOne.resolve(2,4)'>与伙伴配合，按盔甲巡逻节拍同步复位</button>${birdHelp}`);
   }else{
@@ -114,7 +145,11 @@ function resolve(choice,expectedStage){
  else if(q.stage===1){q.stage=2;if(window.changeScene)window.changeScene("clocktower");notify("发现通往钟楼的旧门")}
  else if(q.stage===2){q.stage=3;notify("找到了建筑学徒留下的旧记录")}
  else if(q.stage===3){q.stage=4;notify("真相已经查明：现在修复钟楼")}
- else if(q.stage===4){q.stage=5;if(window.changeScene)window.changeScene("corridor");notify("钟楼已经修复，回到画像前")}
+ else if(q.stage===4){
+  if(!s.flags.year1ClocktowerPenaltyApplied){s.flags.year1ClocktowerPenaltyApplied=true;s.stats.points=Math.max(0,Number(s.stats.points)||0)-5;}
+  q.gearAligned=true;journal("钟楼机关","你完成了齿轮定位，但主轴震动唤醒了守护机械。必须先击败钟楼机械齿轮偶，才能安全完成最后校准。");
+  save();startClockworkBattle();return;
+ }
  else if(q.stage===5){reward();modal("第一学年 · 年度事件完成","<p class='lead'>钟楼齿轮重新顺向转动。东翼走廊的银墨从画像边缘慢慢退去，石像与盔甲回到原位。被困在画中的建筑学徒终于解脱。</p><p><b>学院奖励：+30 学院分</b></p><p><b>重要信物：狮心铜钥</b>——从钟楼表盘暗格中取出的第一枚创始人信物。</p>");return}
  save();action();
 }
@@ -270,6 +305,6 @@ function install(){
  if(typeof oldRender==="function")window.renderBulletin=function(){oldRender.apply(this,arguments);const s=state(),q=ensure(),el=document.getElementById("bulletinTip");if(!s||!el||s.chapter<5||!firstYear())return;el.innerHTML+="<br><b>年度主线：</b>"+stageText()+" · <a href='#' onclick='HWYearOne.open();return false' style='color:#c9a227'>查看</a>"};
  window.openStoryBook=openBook;
 }
-window.HWYearOne={open:openBook,go,action,resolve,sideStory,ensureRoommate,progress:()=>{const q=ensure();return q?{stage:q.stage,done:q.done}:null},test:()=>!!(typeof SCENES!=="undefined"&&SCENES.clocktower&&SCENES.corridor&&SCENES.staircase&&SCENES.kitchen&&SCENES.astronomy&&SCENES.dungeon&&SCENES.duelroom)};
+window.HWYearOne={open:openBook,go,action,resolve,sideStory,ensureRoommate,bossBattle:startClockworkBattle,bossBattleResult,progress:()=>{const q=ensure();return q?{stage:q.stage,done:q.done,bossDefeated:!!q.bossDefeated,gearAligned:!!q.gearAligned}:null},test:()=>!!(typeof SCENES!=="undefined"&&SCENES.clocktower&&SCENES.corridor&&SCENES.staircase&&SCENES.kitchen&&SCENES.astronomy&&SCENES.dungeon&&SCENES.duelroom&&typeof startBattle==="function"&&typeof ENEMIES!=="undefined")};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install);else install();
 })();
