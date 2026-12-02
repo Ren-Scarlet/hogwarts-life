@@ -124,14 +124,17 @@ const style=document.createElement("style");style.id="hw-world-ui-skin";
 style.textContent=[
 "body{background-image:linear-gradient(rgba(7,10,20,.25),rgba(7,10,20,.25)),url('assets/ui/夜晚背景色.jpg')!important;background-size:auto,cover!important;background-attachment:fixed!important}",
 ".screen#s-game{background-image:url('assets/ui/背景色.jpg');background-size:cover;background-attachment:fixed}",
-".btn{background-image:url('assets/ui/按钮ui2.png');background-size:100% 100%;background-repeat:no-repeat;border:0!important;border-radius:0!important;color:#f3dfb5!important;text-shadow:0 1px 2px #24170f;min-height:32px}",
-".btn.ghost{background-image:url('assets/ui/按钮ui.png');color:#513a25!important;text-shadow:none}",
+".btn{background-image:none!important;background-color:transparent;min-height:32px}",
+".btn.ghost{background-image:none!important}",
 ".btn:hover{filter:brightness(1.12);transform:translateY(-1px)}",
-".modal{background-image:linear-gradient(rgba(243,230,200,.93),rgba(234,217,180,.95)),url('assets/ui/日记.png');background-size:cover;background-position:center;border:12px solid transparent;border-image:url('assets/ui/bg_order_d7cb8d6.png') 18 stretch}",
-".modal .speaker{text-align:center;padding:8px 20px;margin-bottom:12px;background:url('assets/ui/media_title3_c5ae96a.png') center/100% 100% no-repeat;color:#6d4a25}",
-".side-col{background-image:linear-gradient(rgba(25,20,30,.88),rgba(25,20,30,.88)),url('assets/ui/bg_footer_f7ec103.jpg');background-size:cover}",
+".topbar .row1>div:last-child{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px}",
+".topbar .row1>div:last-child .btn{background:linear-gradient(180deg,rgba(42,51,68,.96),rgba(18,25,39,.98))!important;border:1px solid rgba(201,162,39,.48)!important;border-radius:5px!important;color:#e8d7b1!important;text-shadow:0 1px 2px #080b12;box-shadow:inset 0 1px 0 rgba(255,235,190,.12),0 2px 5px rgba(0,0,0,.28);padding:7px 12px;letter-spacing:.5px}",
+".topbar .row1>div:last-child .btn:hover{background:linear-gradient(180deg,#596078,#273247)!important;border-color:#e0bd68!important;box-shadow:0 0 12px rgba(201,162,39,.2)}",
+".modal{background-image:linear-gradient(rgba(243,230,200,.94),rgba(234,217,180,.96)),url('assets/ui/日记.png');background-size:cover;background-position:center;border:12px solid transparent;border-image:url('assets/ui/bg_order_d7cb8d6.png') 18 round}",
+".modal .speaker{text-align:center;padding:8px 20px;margin-bottom:12px;background:linear-gradient(90deg,transparent,rgba(184,137,43,.18),transparent);border-bottom:1px solid rgba(109,74,37,.3);color:#6d4a25;min-height:30px}",
+".side-col{background-image:linear-gradient(rgba(25,20,30,.88),rgba(25,20,30,.88)),url('assets/ui/bg_footer_f7ec103.jpg');background-size:cover;background-position:center}",
 ".stage{box-shadow:0 0 0 2px rgba(201,162,39,.3),0 14px 36px rgba(0,0,0,.38)}",
-".stage-hint{background-image:url('assets/ui/按钮ui3.png');background-size:100% 100%;background-repeat:no-repeat;border:0}"
+".stage-hint{background:linear-gradient(90deg,rgba(8,13,24,.0),rgba(8,13,24,.82),rgba(8,13,24,.0));border-top:1px solid rgba(201,162,39,.18)}"
 ].join("\n");
 document.head.appendChild(style);
 const diary=document.querySelector('button[onclick="openDiary()"]');
