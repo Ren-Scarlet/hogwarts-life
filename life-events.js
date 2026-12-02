@@ -224,9 +224,16 @@ if(typeof oldSpend==="function")window.spendTime=function(){
  if(ev)setTimeout(()=>{if(S&&!modalOpen)renderEvent(ev,"daily")},350);
  return r;
 };
+const oldStatsHtml=window.statsHtml;
+if(typeof oldStatsHtml==="function")window.statsHtml=function(){
+ const base=oldStatsHtml.apply(this,arguments);
+ if(!S||!S.traits)return base;
+ const rows=[["physique","体魄"],["magic","魔力亲和"],["intellect","智识"],["charm","魅力"],["courage","勇气"]];
+ return base+"<div class='rule'></div><div class='small' style='letter-spacing:1px;color:var(--gold);margin:7px 0 5px'>天生五维 · D20 检定属性</div><div style='display:grid;grid-template-columns:1fr 1fr;gap:5px'>"+rows.map(([k,n])=>"<div style='display:flex;justify-content:space-between;font-size:11px;padding:4px 6px;background:rgba(201,162,39,.08);border-radius:3px'><span>"+n+"</span><b>"+S.traits[k]+"（"+(rollMod(S.traits[k])>=0?"+":"")+rollMod(S.traits[k])+"）</b></div>").join("")+"</div>";
+};
 window.HWLife={
  resolve,rollCheck,randomEvent,
- profile(){return S?{origin:S.originName,desc:S.originDesc,stats:Object.fromEntries(ATTRS.map(k=>[NAMES[k],S.stats[k]]))}:null},
+ profile(){return S?{origin:S.originName,desc:S.originDesc,traits:Object.fromEntries(Object.keys(NAMES).map(k=>[NAMES[k],S.traits[k]]))}:null},
  events(){return {station:STATION_EVENTS.length,daily:DAILY_EVENTS.length,origins:ORIGINS.length,wands:WAND_POOL.length}},
  test(){const p=makeLifeProfile({stats:{}});return Object.values(p.traits).every(v=>v>=3&&v<=18)}
 };
