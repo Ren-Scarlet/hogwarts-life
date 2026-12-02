@@ -30,15 +30,15 @@ function runTests(){
     try{
       S=freshState("钟楼主线自检");S.house="gryffindor";S.chapter=5;S.day=3;S.period=4;S.scene="corridor";S.stats.points=0;
       window.showModal=function(){};window.changeScene=function(id){S.scene=id};window.saveGame=function(){};window.renderHUD=function(){};window.toast=function(){};
-      window.startBattle=function(kind){if(kind==="clockwork")S.flags.year1ClockworkBattle=true;if(kind==="ink_spirits")S.flags.year1InkSpiritBattle=true;};
-      window.HWYearOne.action();window.HWYearOne.resolve(0);window.HWYearOne.inkSpiritBattleResult(true);
-      S.day=5;S.scene="staircase";window.HWYearOne.action();window.HWYearOne.resolve(2);
-      S.day=6;window.HWYearOne.action();window.HWYearOne.resolve(0);
+      window.startBattle=function(kind){if(kind==="clockwork")S.flags.year1ClockworkBattle=true;if(kind==="ink_spirits")S.flags.year1InkSpiritBattle=true;if(kind==="armor_patrol")S.flags.year1ArmorBattle=true;};
+      window.HWYearOne.action();window.HWYearOne.resolve(0);window.HWYearOne.inkSpiritBattleResult(true);S.stats.points+=10;
+      S.day=5;S.scene="staircase";window.HWYearOne.action();window.HWYearOne.resolve(2);S.stats.points+=10;window.HWYearOne.armorBattleResult(true);S.flags.year1LeoRecordFound=true;
+      S.day=6;S.scene="clocktower";window.HWYearOne.action();window.HWYearOne.resolve(0);
       S.day=7;window.HWYearOne.action();window.HWYearOne.resolve(1);
       S.day=13;window.HWYearOne.action();window.HWYearOne.resolve(2);
       S.stats.points+=10;window.HWYearOne.bossBattleResult(true);
       window.HWYearOne.action();window.HWYearOne.resolve(0);
-      check("钟楼Boss战与年度主线完整闭环",window.HWYearOne.progress().done&&window.HWYearOne.progress().bossDefeated&&S.items.includes("狮心铜钥")&&S.flags.relics.includes("狮心铜钥")&&S.flags.sagaStages.y1a&&S.flags.sagaStages.y1b&&S.stats.points===15&&S.items.includes("半截古代画笔（L.A.）"),"画像调查→银墨画灵×2→L.A.画笔→盔甲巡逻→学徒真相→齿轮机关→机械齿轮偶Boss战→告别→狮心铜钥；扣除5分后净得15分");
+      check("钟楼Boss战与年度主线完整闭环",window.HWYearOne.progress().done&&window.HWYearOne.progress().bossDefeated&&S.items.includes("狮心铜钥")&&S.flags.relics.includes("狮心铜钥")&&S.flags.sagaStages.y1a&&S.flags.sagaStages.y1b&&S.stats.points===43&&S.items.includes("半截古代画笔（L.A.）")&&window.HWYearOne.progress().armorPatrolDefeated,"画像调查→银墨画灵×2→L.A.画笔→盔甲巡逻→学徒真相→齿轮机关→机械齿轮偶Boss战→告别→狮心铜钥；银墨画灵+10、盔甲战+18、钟楼Boss+20，夜间违规扣5后净得43分");
     }finally{
       S=savedState;window.showModal=oldModal;window.changeScene=oldChange;window.saveGame=oldSaveFn;window.renderHUD=oldRenderFn;window.toast=oldToast;window.startBattle=oldStartBattle;
     }
@@ -53,7 +53,10 @@ function runTests(){
         S.day=1;let y1d1=todaySchedule();check("第一天变形术与魔咒理论",y1d1[1].some(a=>a.subject==="transfiguration")&&y1d1[2].some(a=>a.subject==="charms"),"变形术小游戏与魔咒理论/咒语卡解锁");
         S.day=2;let y1d2=todaySchedule();check("第二天魔药课与飞行课",y1d2[1].some(a=>a.subject==="potions")&&y1d2[2].some(a=>a.id==="train"),"魔药小游戏与魁地奇三位置训练");
         S.day=3;let y1d3=todaySchedule();check("第三天防御课与紫尾虫实战",y1d3[1].some(a=>a.subject==="defense")&&y1d3[2].some(a=>a.enemyKind==="purple_worm"),"黑魔法防御术与紫尾虫PvE");
-        S.day=8;check("万圣节晚宴事件",todaySchedule()[3].some(a=>a.yearOneEvent==="halloween"),"万圣节晚宴与皮皮鬼臭墨水弹");
+        S.day=4;check("第四天周末自由活动",todaySchedule()[1].some(a=>a.id==="we_duel")&&todaySchedule()[2].some(a=>a.id==="we_forest"),"无必修课，可去霍格莫德、决斗俱乐部与自由探索");
+        S.day=5;check("第五天魔法史与草药学",todaySchedule()[1].some(a=>a.subject==="history")&&todaySchedule()[2].some(a=>a.subject==="herbology"),"纸条档案与跳跳球茎课堂");
+        S.day=6;check("第六天莱奥档案调查",todaySchedule()[3].some(a=>a.yearOneEvent==="archive"),"图书馆确认四百年前建筑学徒莱奥·阿什福德失踪");
+    S.day=8;check("万圣节晚宴事件",todaySchedule()[3].some(a=>a.yearOneEvent==="halloween"),"万圣节晚宴与皮皮鬼臭墨水弹");
         S.day=10;check("有求必应屋真实发现事件",todaySchedule()[3].some(a=>a.yearOneEvent==="room_discovery"),"三次往返后才解锁房间，不再自动赠送");
         S.day=15;check("期末考试入口",todaySchedule()[3].some(a=>a.yearOneEvent==="exams")&&!todaySchedule()[3].some(a=>a.id==="exp_exam"),"魔咒、变形、魔药、魔法史四科O/E/A成绩");
         S.day=16;check("学院杯与学年告别入口",todaySchedule()[3].some(a=>a.yearOneEvent==="house_cup"),"揭晓学院杯、冠军徽章与二年级名气继承");
