@@ -1,0 +1,188 @@
+/* 霍格沃茨：随机人生与跑团检定系统 */
+(function(){
+"use strict";
+if(window.__hwLifeEventsLoaded)return;
+window.__hwLifeEventsLoaded=true;
+const ATTRS=["energy","mana","knowledge","charm","courage"];
+const NAMES={energy:"体魄",mana:"魔力",knowledge:"学识",charm:"魅力",courage:"勇气"};
+const ORIGINS=[
+ {id:"old",name:"古老巫师家族",desc:"家族有些积蓄，也有一长串需要遵守的规矩。",gold:190,mods:{knowledge:1,charm:1},tags:["纯血家族"]},
+ {id:"comfortable",name:"殷实的混血家庭",desc:"家里不算显赫，但父母为你的入学准备了不少。",gold:165,mods:{energy:1,knowledge:1},tags:["混血"]},
+ {id:"ordinary",name:"普通巫师家庭",desc:"日子平稳，父母把能给你的都攒了下来。",gold:150,mods:{courage:1,charm:1},tags:["普通家庭"]},
+ {id:"muggle",name:"麻瓜出身",desc:"你第一次接触魔法世界，家里没有巫师积蓄。",gold:125,mods:{insight:0,knowledge:1},tags:["麻瓜出身"]},
+ {id:"poor",name:"拮据的巫师家庭",desc:"家里并不宽裕，但你从小就学会精打细算。",gold:105,mods:{courage:2,energy:1},tags:["拮据"]},
+ {id:"merchant",name:"商贩家庭",desc:"父母常与各种人打交道，你从小就懂得讨价还价。",gold:175,mods:{charm:2},tags:["商贩家庭"]}
+];
+const WAND_POOL=[
+ {id:"holly",name:"冬青木 · 凤凰尾羽",trait:"在危急时刻保护他人的意志",stat:"courage"},
+ {id:"hawthorn",name:"山楂木 · 龙心弦",trait:"矛盾中仍追求突破的心",stat:"charm"},
+ {id:"hazel",name:"榛木 · 独角兽毛",trait:"敏锐、忠诚与稳定",stat:"energy"},
+ {id:"vine",name:"葡萄藤木 · 龙心弦",trait:"对知识与未知的渴望",stat:"knowledge"},
+ {id:"ash",name:"白蜡木 · 独角兽毛",trait:"坚定而不轻易改变的信念",stat:"courage"},
+ {id:"cherry",name:"樱桃木 · 凤凰尾羽",trait:"强烈的魔力与自我要求",stat:"mana"},
+ {id:"willow",name:"柳木 · 独角兽毛",trait:"直觉与尚未显露的潜力",stat:"mana"},
+ {id:"maple",name:"枫木 · 凤凰尾羽",trait:"好奇心与探索欲",stat:"knowledge"}
+];
+const STATION_EVENTS=[
+ {id:"lost_firstyear",title:"站台边迷路的新生",text:"一个抱着猫头鹰笼子的孩子急得快哭了。他找不到九又四分之三站台的入口，列车员已经开始催促。",opts:[
+  {label:"耐心询问细节，帮他找入口",stat:"charm",dc:11,ok:"你注意到他一直盯着那面砖墙。你带他穿过屏障，他感激地塞给你一张巧克力蛙卡。",bad:"你们绕了好几圈，最后还是列车员把你们带了过去。",success:{item:"巧克力蛙卡",relation:2},fail:{energy:-2}},
+  {label:"观察人群，寻找大家消失的位置",stat:"knowledge",dc:12,ok:"你很快发现了规律，带着他顺利穿过屏障。",bad:"你判断错了方向，差点撞上行李车。",success:{charm:1},fail:{energy:-3}},
+  {label:"直接拉住他的行李冲向墙壁",stat:"courage",dc:13,ok:"你们成功穿过屏障，落地时都有些踉跄。",bad:"你们撞在墙边，引来一阵笑声。",success:{courage:1},fail:{charm:-1}}
+ ]},
+ {id:"trunk",title:"失控的行李箱",text:"一个旧行李箱突然挣脱主人，沿站台飞快滑行，眼看就要撞上一位推婴儿车的女巫。",opts:[
+  {label:"用身体挡住行李箱",stat:"energy",dc:12,ok:"你咬牙顶住箱子，女巫连声道谢。",bad:"箱子把你撞倒了，但女巫及时避开。",success:{courage:2},fail:{energy:-5}},
+  {label:"大声提醒并指挥周围人",stat:"charm",dc:11,ok:"几个人同时行动，行李箱被稳稳拦下。",bad:"你的提醒被汽笛声盖过，女巫自己躲开了。",success:{charm:2},fail:{charm:-1}},
+  {label:"观察锁扣，用魔力压住箱子",stat:"mana",dc:14,ok:"箱子在半空停住，锁扣啪地合上。",bad:"魔力只让箱子偏了一点，最后还是撞上墙柱。",success:{mana:2},fail:{mana:-3}}
+ ]},
+ {id:"old_wizard",title:"认错人的老巫师",text:"一位穿着旧式长袍的老巫师把你认成了故友的孙辈，热情地塞给你一枚旧银西可。",opts:[
+  {label:"坦白自己并不认识他",stat:"charm",dc:10,ok:"他笑了笑，仍把银西可留给你，还讲了一段有趣的往事。",bad:"他有些尴尬地收回硬币，匆匆离开。",success:{gold:3,charm:1},fail:{}},
+  {label:"顺着话题听他讲故事",stat:"knowledge",dc:12,ok:"故事里竟提到一位失踪的魔杖匠。你记下了这个名字。",bad:"故事讲得太久，你差点错过列车。",success:{clue:"wandmaker"},fail:{energy:-2}},
+  {label:"礼貌告别，赶去找车厢",stat:"energy",dc:9,ok:"你及时赶上列车。",bad:"你在人群里耽搁了一会儿，费了些力气才找到车厢。",success:{},fail:{energy:-2}}
+ ]},
+ {id:"frog",title:"逃跑的巧克力蛙",text:"一只巧克力蛙从纸盒里跳出来，蹦进了行李堆。它的主人急得团团转。",opts:[
+  {label:"预判它下一次跳跃的位置",stat:"knowledge",dc:12,ok:"你准确抓住了它，孩子高兴地把另一张卡片送给你。",bad:"巧克力蛙从你的指尖溜走了。",success:{item:"巧克力蛙卡"},fail:{}},
+  {label:"扑过去抓住它",stat:"energy",dc:13,ok:"你成功抓住了蛙，还收获了一声欢呼。",bad:"你扑了个空，膝盖磕在箱角。",success:{courage:1},fail:{energy:-3}},
+  {label:"请主人用包装纸引诱它",stat:"charm",dc:10,ok:"巧克力蛙乖乖跳回盒子。",bad:"主人越着急，巧克力蛙跳得越欢。",success:{charm:1},fail:{}}
+ ]},
+ {id:"suitcase",title:"陌生人的求助",text:"一名年长女巫提着沉重的箱子，手边还有一只不断打喷嚏的笼子。她问你能否帮忙把箱子送到车厢。",opts:[
+  {label:"主动帮她搬箱子",stat:"energy",dc:11,ok:"她送给你一小袋糖果，并祝你有个好学年。",bad:"箱子比想象中重，你累得气喘吁吁。",success:{item:"蜂蜜公爵糖果"},fail:{energy:-3}},
+  {label:"先检查笼子是否安全",stat:"knowledge",dc:12,ok:"你发现笼门松了，及时替她扣好。",bad:"你没看出问题，笼子里的生物还是把羽毛弄得到处都是。",success:{knowledge:1},fail:{}}
+ ]},
+ {id:"ticket",title:"丢失的车票",text:"一个小男孩发现车票不见了，列车员正准备把他带去服务台。",opts:[
+  {label:"帮他回忆最后一次拿出票的时间",stat:"insight",dc:12,ok:"你从他外套内袋里找到了车票。",bad:"你们没能找到车票，只好去服务台补办。",success:{charm:1},fail:{energy:-1}},
+  {label:"检查座位和行李缝隙",stat:"knowledge",dc:11,ok:"车票果然卡在长椅缝里。",bad:"你翻找半天，列车员已经帮他补好了票。",success:{knowledge:1},fail:{}}
+ ]}
+];
+const DAILY_EVENTS=[
+ {id:"library_whisper",scene:"library",title:"禁书区的低语",text:"书架深处传来轻微的敲击声，一本没有标题的书从高处滑出，落在你脚边。",opts:[
+  {label:"仔细辨认书上的古代文字",stat:"knowledge",dc:14,ok:"你读懂了书页边缘的符号，记下一段被遗忘的校史。",bad:"文字在你眼前扭曲，书页自行合拢。",success:{knowledge:2,clue:"old_school"},fail:{mana:-2}},
+  {label:"用魔力稳住不断翻动的书页",stat:"mana",dc:13,ok:"书页停了下来，夹层里掉出一枚银西可。",bad:"书页突然合上，夹住了你的手指。",success:{gold:4},fail:{energy:-2}}
+ ]},
+ {id:"courtyard_duel",scene:"courtyard",title:"庭院里的小型决斗",text:"两名高年级学生正在争论谁的缴械咒更精准。他们看见你，邀请你做一次友谊练习。",opts:[
+  {label:"接受挑战，观察对方的起手动作",stat:"insight",dc:13,ok:"你准确判断了咒语方向，赢得一阵掌声。",bad:"你判断慢了一拍，魔杖飞到了草地上。",success:{courage:2},fail:{mana:-2}},
+  {label:"用言语化解争执",stat:"charm",dc:12,ok:"两人笑了起来，邀请你下次一起练习。",bad:"他们觉得你在说教，争论继续了。",success:{charm:1},fail:{}}
+ ]},
+ {id:"greenhouse",scene:"greenhouse",title:"温室里的稀有幼苗",text:"一株陌生幼苗正在枯萎，旁边的标签被水浸得模糊。教授暂时不在。",opts:[
+  {label:"根据叶脉和土壤判断习性",stat:"knowledge",dc:13,ok:"你判断出它需要阴凉和少量清水，幼苗恢复了生气。",bad:"你判断失误，叶片卷了起来。",success:{knowledge:2,item:"稀有种子"},fail:{}},
+  {label:"用温和魔力刺激根系",stat:"mana",dc:14,ok:"幼苗重新挺直，根部结出一颗种子。",bad:"魔力太强，幼苗短暂地发出一阵烟雾。",success:{mana:1},fail:{mana:-2}}
+ ]}
+];
+function rnd(n){return Math.floor(Math.random()*n)}
+function die(){return rnd(20)+1}
+function clamp(v){return Math.max(0,Math.min(100,Math.round(v)))}
+function rollStat(){return 2+dieStat()+dieStat()+dieStat()}
+function dieStat(){return rnd(6)+1}
+function rollMod(v){return Math.floor((Number(v||0)-10)/2)}
+function statName(k){return NAMES[k]||k}
+function applyReward(rew){
+ if(!rew||!window.S)return;
+ for(const k of ATTRS)if(rew[k])S.stats[k]=clamp((S.stats[k]||0)+rew[k]);
+ if(rew.gold)S.gold=Math.max(0,(S.gold||0)+rew.gold);
+ if(rew.item){S.items=S.items||[];if(!S.items.includes(rew.item))S.items.push(rew.item)}
+ if(rew.clue&&typeof window.addClue==="function")window.addClue(rew.clue,true);
+}
+function rollCheck(stat,dc){
+ const val=stat==="insight"?((S.stats.knowledge||0)*.55+(S.stats.charm||0)*.45):(S.stats[stat]||0);
+ const mod=rollMod(val),d=die(),total=d+mod;
+ return {d,mod,total,dc,success:d===20|| (d!==1&&total>=dc),critical:d===20||d===1};
+}
+function renderEvent(ev,source){
+ let html="<p class='lead'>"+ev.text+"</p><p class='small'>选择你的应对方式。检定采用 D20 + 属性调整值，对抗难度 DC。自然 20 大成功，自然 1 大失败。</p>";
+ ev.opts.forEach((o,i)=>{html+="<button class='choice' onclick='window.HWLife.resolve("+JSON.stringify(source)+","+JSON.stringify(ev.id)+","+i+")'>"+o.label+"<span class='small' style='display:block;opacity:.7'>"+statName(o.stat)+" 检定 · DC "+o.dc+"</span></button>"});
+ window.showModal(ev.title,html,null,true);
+}
+function resolve(source,id,index){
+ const list=source==="station"?STATION_EVENTS:DAILY_EVENTS;
+ const ev=list.find(x=>x.id===id),o=ev&&ev.opts[index];if(!o||!window.S)return;
+ const r=rollCheck(o.stat,o.dc),rew=r.success?o.success:o.fail;
+ applyReward(rew);
+ if(r.critical&&r.success){const key=o.stat==="insight"?"knowledge":o.stat;if(ATTRS.includes(key))S.stats[key]=clamp((S.stats[key]||0)+1)}
+ const msg=r.success?o.ok:o.bad;
+ const details="<p class='lead'>"+msg+"</p><div class='rule'></div><p><b>"+statName(o.stat)+"检定：</b> D20 "+r.d+" "+(r.mod>=0?"+ ":"- ")+Math.abs(r.mod)+" = <b>"+r.total+"</b> / DC "+r.dc+"</p><p style='color:"+(r.success?"#367447":"#9b3a30")+";font-weight:bold'>"+(r.success?(r.critical?"大成功！":"检定成功"):(r.critical?"大失败！":"检定失败"))+"</p>";
+ if(rew&&rew.gold)details+="<p>加隆 "+(rew.gold>0?"+":"")+rew.gold+"</p>";
+ if(rew&&rew.item)details+="<p>获得物品："+rew.item+"</p>";
+ if(rew&&rew.clue)details+="<p>记录了一条新的线索。</p>";
+ if(!S.lifeEvents)S.lifeEvents={};
+ S.lifeEvents[id]=true;
+ if(source==="station")S.lifeEvents.stationDone=true;
+ if(window.addJournal)window.addJournal("随机遭遇",ev.title+"："+msg);
+ window.showModal(ev.title+" · 检定结果",details);
+ if(window.saveGame)window.saveGame();if(window.renderHUD)window.renderHUD();
+}
+function randomEvent(list,filter){
+ const pool=list.filter(e=>(!filter||filter(e))&&!(S.lifeEvents&&S.lifeEvents[e.id]));
+ return pool.length?pool[rnd(pool.length)]:null;
+}
+function makeLifeProfile(s){
+ const origin=ORIGINS[rnd(ORIGINS.length)];
+ s.origin=origin.id;s.originName=origin.name;s.originDesc=origin.desc;
+ s.stats=s.stats||{};
+ ATTRS.forEach(k=>s.stats[k]=rollStat());
+ Object.entries(origin.mods).forEach(([k,v])=>{if(ATTRS.includes(k))s.stats[k]=clamp(s.stats[k]+v)});
+ s.lifeEvents={};s.lifeEvents.profileRolled=true;
+ s.background={origin:origin.id,originName:origin.name,desc:origin.desc};
+ s.statsOrigin="随机生成：每项为 3D6 + 2，再受家庭背景影响";
+ return s;
+}
+const oldFresh=window.freshState;
+if(typeof oldFresh==="function")window.freshState=function(name){return makeLifeProfile(oldFresh(name))};
+const oldLoad=window.loadGame;
+if(typeof oldLoad==="function")window.loadGame=function(){const s=oldLoad();if(!s)return s;if(!s.lifeEvents)s.lifeEvents={};if(!s.origin){makeLifeProfile(s);s.lifeEvents.profileRolled=true}return s};
+const oldBuy=window.buyShop;
+if(typeof oldBuy==="function")window.buyShop=function(shop){
+ if(shop!=="ollivander")return oldBuy.apply(this,arguments);
+ if(S.wand){window.showModal("奥利凡德魔杖店","<p class='lead'>你的魔杖已经认出了你。</p>");return}
+ if(!S.flags.bank){window.showModal("奥利凡德魔杖店","<p class='lead'>先去古灵阁办理金库手续吧。</p>");return}
+ const weights=WAND_POOL.map(w=>({w,weight:1+Math.max(0,rollMod(S.stats[w.stat]||0)+2)}));
+ let total=weights.reduce((a,x)=>a+x.weight,0),pick=Math.random()*total,chosen=weights[0].w;
+ for(const x of weights){pick-=x.weight;if(pick<=0){chosen=x.w;break}}
+ const original=(window.WANDS||[]).find(w=>w.id===chosen.id);
+ if(S.gold<10){window.showModal("奥利凡德魔杖店","<p class='lead'>你还差一些加隆，奥利凡德先生让你准备好再来。</p>");return}
+ S.gold-=10;S.wand=chosen.id;S.wandName=chosen.name;S.items=S.items||[];S.items.push(chosen.name);
+ const stat=chosen.stat;S.stats[stat]=clamp((S.stats[stat]||0)+5);
+ const desc=chosen.trait;
+ window.showModal("魔杖选择了你","<p class='lead'>奥利凡德先生没有让你挑选。他拿出几只盒子，魔杖在你靠近时同时轻颤，最后其中一根自己滑出盒子，落进你的手里。</p><p><b>"+chosen.name+"</b></p><p>"+desc+"。</p><p>你的"+statName(stat)+"得到 +5。</p><p class='small'>魔杖并非按价格或稀有度选择你，而是受你的五维倾向影响；每次新人生都会重新生成。</p>");
+ if(window.addJournal)window.addJournal("对角巷","奥利凡德的魔杖选择了我："+chosen.name+"。");
+ if(window.renderHUD)window.renderHUD();if(window.saveGame)window.saveGame();
+};
+const oldBank=window.buyShop;
+if(typeof oldBank==="function")window.buyShop=function(shop){
+ if(shop!=="gringotts")return oldBank.apply(this,arguments);
+ if(S.flags.bank)return oldBank.apply(this,arguments);
+ const origin=ORIGINS.find(x=>x.id===S.origin)||ORIGINS[2];
+ let amount=origin.gold+rnd(31)-15;
+ let extra="";
+ const d=die();
+ if(d>=18){amount+=20;extra="妖精核对账簿时发现一笔迟到的家族利息，额外补给了你 20 加隆。"}
+ else if(d<=3){amount-=15;extra="金库管理费和一笔旧账被扣除，你实际拿到的钱少了一些。"}
+ S.flags.bank=true;S.gold=(S.gold||0)+amount;S.items=S.items||[];S.items.push("家中小金库");
+ const html="<p class='lead'>妖精职员核对了你的家族档案。你的家庭背景是：<b>"+origin.name+"</b>。</p><p>"+origin.desc+"</p><p>本次金库取款：<b style='color:var(--gold)'>"+amount+" 加隆</b>。</p><p>"+extra+"</p><p class='small'>不同家庭的存款不同，取款时还可能遇到利息、手续费或旧账。这个结果会保存在本次人生中。</p>";
+ window.showModal("古灵阁 · 家族金库",html);
+ if(window.addJournal)window.addJournal("对角巷","在古灵阁取出 "+amount+" 加隆（"+origin.name+"）。");
+ if(window.renderHUD)window.renderHUD();if(window.saveGame)window.saveGame();
+};
+const oldChange=window.changeScene;
+if(typeof oldChange==="function")window.changeScene=function(id){
+ const r=oldChange.apply(this,arguments);
+ if(!S||!S.lifeEvents)return r;
+ if((id==="platform"||id==="train")&&!S.lifeEvents.stationDone&&!S.lifeEvents.stationQueued){
+  S.lifeEvents.stationQueued=true;
+  setTimeout(()=>{if(!S||S.lifeEvents.stationDone)return;const ev=randomEvent(STATION_EVENTS);if(ev)renderEvent(ev,"station");},500);
+ }
+ return r;
+};
+const oldSpend=window.spendTime;
+if(typeof oldSpend==="function")window.spendTime=function(){
+ const r=oldSpend.apply(this,arguments);
+ if(!S||!S.lifeEvents||!S.chapter||S.chapter<2||Math.random()>.16)return r;
+ const ev=randomEvent(DAILY_EVENTS,e=>e.scene===S.scene);
+ if(ev)setTimeout(()=>{if(S&&!modalOpen)renderEvent(ev,"daily")},350);
+ return r;
+};
+window.HWLife={
+ resolve,rollCheck,randomEvent,
+ profile(){return S?{origin:S.originName,desc:S.originDesc,stats:Object.fromEntries(ATTRS.map(k=>[NAMES[k],S.stats[k]]))}:null},
+ events(){return {station:STATION_EVENTS.length,daily:DAILY_EVENTS.length,origins:ORIGINS.length,wands:WAND_POOL.length}},
+ test(){const p=makeLifeProfile({stats:{}});return ATTRS.every(k=>p.stats[k]>=5&&p.stats[k]<=20)}
+};
+})();
