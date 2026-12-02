@@ -439,7 +439,7 @@ const EVENTS=[
 {label:"提醒大家不要直接倒热水，先辨认药剂",stat:"intellect",dc:12,ok:"你判断出药剂受热会爆裂，诺拉赶来用正确方法处理。",bad:"你没能辨认成分，只好退到安全距离等待教授。",fx:{knowledge:1,relation:{id:"nora",delta:6}}},
 {label:"关上车厢门，组织大家暂时等待",stat:"charm",dc:10,ok:"冷气没有扩散到其他车厢，艾琳向你点头致谢。",bad:"大家仍然冻得发抖，但没有人受伤。",fx:{relation:{id:"erin",delta:5},charm:1}}
 ]},
-{id:"core_11_black_lake_ferry",core:true,place:"train",title:"暴风雨中的黑湖渡船",when:{yearMax:1,chapterMin:1,dayMax:6,after:"core_10_frost_potion"},text:"抵达霍格沃茨前，暴风雨突然压向黑湖。渡船剧烈摇晃，一只蟾蜍从船沿滑落，诺拉伸手去抓，却差点失去平衡。湖面下有巨大的影子一闪而过。",opts:[
+{id:"core_11_black_lake_ferry",core:true,place:"hall",title:"暴风雨中的黑湖渡船",when:{yearMax:1,chapterMin:2,dayMax:6,after:"core_10_frost_potion"},text:"抵达霍格沃茨前，暴风雨突然压向黑湖。渡船剧烈摇晃，一只蟾蜍从船沿滑落，诺拉伸手去抓，却差点失去平衡。湖面下有巨大的影子一闪而过。",opts:[
 {label:"冒险伸手捞回蟾蜍",stat:"courage",dc:14,ok:"你抓住蟾蜍，也被一股从水下托起的力量推回船内。胆识+1。",bad:"你没抓住蟾蜍，自己也被淋得透湿。",fx:{courage:1,relation:{id:"nora",delta:8}},fail:{energy:-4}},
 {label:"用动物亲和安抚蟾蜍并召回它",stat:"insight",dc:13,ok:"蟾蜍顺着你的声音跳回船上。水下的巨影短暂托住船身，像是在回应你。",bad:"蟾蜍被浪花卷走，诺拉仍向你道谢。",fx:{relation:{id:"nora",delta:10},clue:"black_lake_shadow"}},
 {label:"抓紧船帮，提醒所有人降低重心",stat:"physique",dc:11,ok:"渡船平稳度过风浪，大家都没有落水。",bad:"你被浪花打湿，但成功稳住身体。",fx:{energy:2}}
