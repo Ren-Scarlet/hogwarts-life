@@ -4,13 +4,14 @@
 if(window.__hwLifeEventsLoaded)return;
 window.__hwLifeEventsLoaded=true;
 const ATTRS=["energy","mana","knowledge","charm","courage"];
-const NAMES={energy:"体魄",mana:"魔力",knowledge:"学识",charm:"魅力",courage:"勇气"};
+const NAMES={physique:"体魄",magic:"魔力亲和",intellect:"智识",charm:"魅力",courage:"勇气"};
+const STAT_TRAIT={energy:"physique",mana:"magic",knowledge:"intellect",charm:"charm",courage:"courage",insight:"intellect"};
 const ORIGINS=[
- {id:"old",name:"古老巫师家族",desc:"家族有些积蓄，也有一长串需要遵守的规矩。",gold:190,mods:{knowledge:1,charm:1},tags:["纯血家族"]},
- {id:"comfortable",name:"殷实的混血家庭",desc:"家里不算显赫，但父母为你的入学准备了不少。",gold:165,mods:{energy:1,knowledge:1},tags:["混血"]},
+ {id:"old",name:"古老巫师家族",desc:"家族有些积蓄，也有一长串需要遵守的规矩。",gold:190,mods:{intellect:1,charm:1},tags:["纯血家族"]},
+ {id:"comfortable",name:"殷实的混血家庭",desc:"家里不算显赫，但父母为你的入学准备了不少。",gold:165,mods:{physique:1,intellect:1},tags:["混血"]},
  {id:"ordinary",name:"普通巫师家庭",desc:"日子平稳，父母把能给你的都攒了下来。",gold:150,mods:{courage:1,charm:1},tags:["普通家庭"]},
- {id:"muggle",name:"麻瓜出身",desc:"你第一次接触魔法世界，家里没有巫师积蓄。",gold:125,mods:{insight:0,knowledge:1},tags:["麻瓜出身"]},
- {id:"poor",name:"拮据的巫师家庭",desc:"家里并不宽裕，但你从小就学会精打细算。",gold:105,mods:{courage:2,energy:1},tags:["拮据"]},
+ {id:"muggle",name:"麻瓜出身",desc:"你第一次接触魔法世界，家里没有巫师积蓄。",gold:125,mods:{intellect:1},tags:["麻瓜出身"]},
+ {id:"poor",name:"拮据的巫师家庭",desc:"家里并不宽裕，但你从小就学会精打细算。",gold:105,mods:{courage:2,physique:1},tags:["拮据"]},
  {id:"merchant",name:"商贩家庭",desc:"父母常与各种人打交道，你从小就懂得讨价还价。",gold:175,mods:{charm:2},tags:["商贩家庭"]}
 ];
 const WAND_POOL=[
@@ -112,10 +113,10 @@ const DAILY_EVENTS=[
 function rnd(n){return Math.floor(Math.random()*n)}
 function die(){return rnd(20)+1}
 function clamp(v){return Math.max(0,Math.min(100,Math.round(v)))}
-function rollStat(){return 2+dieStat()+dieStat()+dieStat()}
+function rollStat(){return dieStat()+dieStat()+dieStat()}
 function dieStat(){return rnd(6)+1}
 function rollMod(v){return Math.floor((Number(v||0)-10)/2)}
-function statName(k){return NAMES[k]||k}
+function statName(k){return NAMES[STAT_TRAIT[k]||k]||k}
 function applyReward(rew){
  if(!rew||!window.S)return;
  for(const k of ATTRS)if(rew[k])S.stats[k]=clamp((S.stats[k]||0)+rew[k]);
@@ -124,7 +125,8 @@ function applyReward(rew){
  if(rew.clue&&typeof window.addClue==="function")window.addClue(rew.clue,true);
 }
 function rollCheck(stat,dc){
- const val=stat==="insight"?((S.stats.knowledge||0)*.55+(S.stats.charm||0)*.45):(S.stats[stat]||0);
+ const trait=STAT_TRAIT[stat]||stat;
+ const val=(S.traits&&S.traits[trait])||10;
  const mod=rollMod(val),d=die(),total=d+mod;
  return {d,mod,total,dc,success:d===20|| (d!==1&&total>=dc),critical:d===20||d===1};
 }
@@ -159,31 +161,32 @@ function makeLifeProfile(s){
  const origin=ORIGINS[rnd(ORIGINS.length)];
  s.origin=origin.id;s.originName=origin.name;s.originDesc=origin.desc;
  s.stats=s.stats||{};
- ATTRS.forEach(k=>s.stats[k]=rollStat());
- Object.entries(origin.mods).forEach(([k,v])=>{if(ATTRS.includes(k))s.stats[k]=clamp(s.stats[k]+v)});
+ s.stats=s.stats||{};
+ s.traits={physique:rollStat(),magic:rollStat(),intellect:rollStat(),charm:rollStat(),courage:rollStat()};
+ Object.entries(origin.mods).forEach(([k,v])=>{if(s.traits[k]!==undefined)s.traits[k]=Math.max(3,Math.min(18,s.traits[k]+v))});
  s.lifeEvents={};s.lifeEvents.profileRolled=true;
  s.background={origin:origin.id,originName:origin.name,desc:origin.desc};
- s.statsOrigin="随机生成：每项为 3D6 + 2，再受家庭背景影响";
+ s.statsOrigin="随机生成：五项人生属性各掷 3D6，再受家庭背景影响";
  return s;
 }
 const oldFresh=window.freshState;
 if(typeof oldFresh==="function")window.freshState=function(name){return makeLifeProfile(oldFresh(name))};
 const oldLoad=window.loadGame;
-if(typeof oldLoad==="function")window.loadGame=function(){const s=oldLoad();if(!s)return s;if(!s.lifeEvents)s.lifeEvents={};if(!s.origin){const o=ORIGINS[rnd(ORIGINS.length)];s.origin=o.id;s.originName=o.name;s.originDesc=o.desc;s.background={origin:o.id,originName:o.name,desc:o.desc};s.lifeEvents.profileRolled=true}return s};
+if(typeof oldLoad==="function")window.loadGame=function(){const s=oldLoad();if(!s)return s;if(!s.lifeEvents)s.lifeEvents={};if(!s.origin){const o=ORIGINS[rnd(ORIGINS.length)];s.origin=o.id;s.originName=o.name;s.originDesc=o.desc;s.background={origin:o.id,originName:o.name,desc:o.desc}}if(!s.traits){s.traits={physique:rollStat(),magic:rollStat(),intellect:rollStat(),charm:rollStat(),courage:rollStat()};const o=ORIGINS.find(x=>x.id===s.origin);if(o)Object.entries(o.mods).forEach(([k,v])=>{if(s.traits[k]!==undefined)s.traits[k]=Math.max(3,Math.min(18,s.traits[k]+v))});s.lifeEvents.profileRolled=true}return s};
 const oldBuy=window.buyShop;
 if(typeof oldBuy==="function")window.buyShop=function(shop){
  if(shop!=="ollivander")return oldBuy.apply(this,arguments);
  if(S.wand){window.showModal("奥利凡德魔杖店","<p class='lead'>你的魔杖已经认出了你。</p>");return}
  if(!S.flags.bank){window.showModal("奥利凡德魔杖店","<p class='lead'>先去古灵阁办理金库手续吧。</p>");return}
- const weights=WAND_POOL.map(w=>({w,weight:1+Math.max(0,rollMod(S.stats[w.stat]||0)+2)}));
+ const weights=WAND_POOL.map(w=>({w,weight:1+Math.max(0,rollMod((S.traits||{})[STAT_TRAIT[w.stat]||w.stat]||10)+2)}));
  let total=weights.reduce((a,x)=>a+x.weight,0),pick=Math.random()*total,chosen=weights[0].w;
  for(const x of weights){pick-=x.weight;if(pick<=0){chosen=x.w;break}}
  const original=(window.WANDS||[]).find(w=>w.id===chosen.id);
  if(S.gold<10){window.showModal("奥利凡德魔杖店","<p class='lead'>你还差一些加隆，奥利凡德先生让你准备好再来。</p>");return}
  S.gold-=10;S.wand=chosen.id;S.wandName=chosen.name;S.items=S.items||[];S.items.push(chosen.name);
- const stat=chosen.stat;S.stats[stat]=clamp((S.stats[stat]||0)+5);
+ const stat=chosen.stat,trait=STAT_TRAIT[stat]||stat;S.traits[trait]=Math.max(3,Math.min(18,(S.traits[trait]||10)+1));
  const desc=chosen.trait;
- window.showModal("魔杖选择了你","<p class='lead'>奥利凡德先生没有让你挑选。他拿出几只盒子，魔杖在你靠近时同时轻颤，最后其中一根自己滑出盒子，落进你的手里。</p><p><b>"+chosen.name+"</b></p><p>"+desc+"。</p><p>你的"+statName(stat)+"得到 +5。</p><p class='small'>魔杖并非按价格或稀有度选择你，而是受你的五维倾向影响；每次新人生都会重新生成。</p>");
+ window.showModal("魔杖选择了你","<p class='lead'>奥利凡德先生没有让你挑选。他拿出几只盒子，魔杖在你靠近时同时轻颤，最后其中一根自己滑出盒子，落进你的手里。</p><p><b>"+chosen.name+"</b></p><p>"+desc+"。</p><p>你的"+statName(stat)+"得到 +1。</p><p class='small'>魔杖并非按价格或稀有度选择你，而是受你的五维倾向影响；每次新人生都会重新生成。</p>");
  if(window.addJournal)window.addJournal("对角巷","奥利凡德的魔杖选择了我："+chosen.name+"。");
  if(window.renderHUD)window.renderHUD();if(window.saveGame)window.saveGame();
 };
@@ -225,6 +228,6 @@ window.HWLife={
  resolve,rollCheck,randomEvent,
  profile(){return S?{origin:S.originName,desc:S.originDesc,stats:Object.fromEntries(ATTRS.map(k=>[NAMES[k],S.stats[k]]))}:null},
  events(){return {station:STATION_EVENTS.length,daily:DAILY_EVENTS.length,origins:ORIGINS.length,wands:WAND_POOL.length}},
- test(){const p=makeLifeProfile({stats:{}});return ATTRS.every(k=>p.stats[k]>=5&&p.stats[k]<=20)}
+ test(){const p=makeLifeProfile({stats:{}});return Object.values(p.traits).every(v=>v>=3&&v<=18)}
 };
 })();
