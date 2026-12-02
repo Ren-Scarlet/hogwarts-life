@@ -156,6 +156,7 @@ function action(){
  }
  if(q.stage===2||q.stage===3||q.stage===4||q.stage===5){
   if(q.stage===2){
+   if(!s.flags.year1LeoRecordFound){modal("先查阅图书馆档案","<p class=\"lead\">钟楼的倒转与四百年前的建筑事故有关。先去图书馆查阅校史，确认失踪学徒莱奥·阿什福德的记录。</p><button class=\"choice\" onclick=\"changeScene(\'library\',true)\">前往图书馆</button>");return;}
    if(!requireScene("clocktower"))return;
    modal("倒转的钟楼",`<p class='lead'>钟楼内部的齿轮正在逆向转动。摆锤每经过一次最高点，墙上的影子就会短暂倒退。你在主齿轮边缘发现了与画像银墨相同的冷光。</p><button class='choice' onclick='HWYearOne.resolve(0,2)'>检查主齿轮与传动轴</button><button class='choice' onclick='HWYearOne.resolve(1,2)'>对照盔甲巡逻的节拍</button><button class='choice' onclick='HWYearOne.resolve(2,2)'>寻找钟楼里被藏起来的旧记录</button>`);
   }else if(q.stage===3){
@@ -334,7 +335,7 @@ function openBook(){
 }
 function go(){
  const q=ensure();if(!q||q.done)return;
- const dest=q.stage===0||q.stage===5?"corridor":q.stage===1?"staircase":"clocktower";
+ const dest=q.stage===0||q.stage===5?"corridor":q.stage===1?"staircase":(q.stage===2&&!state().flags.year1LeoRecordFound?"library":"clocktower");
  if(window.changeScene)window.changeScene(dest);
  modal("调查地点", "<p class='lead'>已为你前往："+SCENES[dest].name+"。</p><p>请在场景中的 ✦ 标记处互动。"+(q.stage===0||q.stage===1?"记得切换到夜晚时段。":"")+"</p>");
 }
