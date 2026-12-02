@@ -932,7 +932,7 @@ function markAttendance(subject,status){
   if(S.warnings===3){mod("points",-10);extra+="<br><br><b style='color:#a03228'>这已经是第三次了。院长助理在走廊叫住你，说明天要去办公室谈话。</b>";S.flags.headTalk=true}
   return extra;
 }
-function applyFx(fx){(fx||[]).forEach(f=>{const k=({"体力":"energy","魔力":"mana","学识":"knowledge","魅力":"charm","勇气":"courage","加隆":"gold","学院分":"points"})[f[0]];const v=parseInt(String(f[1]).replace(/[^-\d]/g,""));if(isNaN(v))return;if(k==="gold")S.gold=Math.max(0,S.gold+v);else if(k)mod(k,v)})}
+function applyFx(fx){(fx||[]).forEach(f=>{const k=({"体力":"energy","魔力":"mana","魔咒":"magic","学识":"knowledge","洞察":"insight","魅力":"charm","勇气":"courage","胆识":"courage","名气":"fame","加隆":"gold","学院分":"points"})[f[0]];const v=parseInt(String(f[1]).replace(/[^-\d]/g,""));if(isNaN(v))return;if(k==="gold")S.gold=Math.max(0,S.gold+v);else if(k)mod(k,v)})}
 const ACTION_TEXT={
  breakfast:"银盘里凭空堆满了烤牛肉、约克郡布丁和南瓜汁。你和新认识的同学边吃边聊，把早晨吃得很饱。",
  morningwalk:"喷泉的水珠溅在手背上，凉丝丝的。几个高年级从你身边走过，长袍下摆扫过石板路。",
