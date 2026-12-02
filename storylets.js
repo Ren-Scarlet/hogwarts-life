@@ -199,7 +199,7 @@ const EVENTS=[
 ]},
 { id:"library_margin_argument",place:"library",title:"两种互相矛盾的批注",text:"你发现一本旧教材的页边写着两种完全相反的咒语解释。两种笔迹似乎来自不同年代，最后一行都写着同一个名字缩写。",opts:[
 {label:"逐句比较两种解释",stat:"intellect",dc:14,ok:"你发现其中一种批注是后来补上的纠错说明。",bad:"两种说法都像是有道理，你决定先不下结论。",fx:{clue:"contradictory_notes",knowledge:1}},
-{label:"把书借给艾薇一起研究",when:{flag:"met_ivy"},stat:"charm",dc:10,ok:"艾薇认出其中一个缩写，答应与你继续调查。",bad:"她认为需要更多资料才能判断。",fx:{relation:{id:"ivia",delta:7}}},
+{label:"把书借给艾薇一起研究",when:{flag:"met_ivia"},stat:"charm",dc:10,ok:"艾薇认出其中一个缩写，答应与你继续调查。",bad:"她认为需要更多资料才能判断。",fx:{relation:{id:"ivia",delta:7}}},
 {label:"抄下页码后归还原位",stat:null,dc:0,ok:"你留下记录，没有擅自带走这本旧书。",fx:{}}
 ]},
 { id:"classroom_wrong_cauldron",place:"classroom",title:"冒泡的坩埚",text:"魔药课上，隔壁桌的坩埚开始冒出不寻常的紫色泡沫。气味像烧焦的薄荷，桌边的学生已经慌了。",opts:[
@@ -230,7 +230,7 @@ const EVENTS=[
 { id:"courtyard_broom",place:"courtyard",title:"扫帚上的裂纹",text:"一把旧扫帚靠在庭院墙边，木柄上有一道细小裂纹。一个学生正准备骑上去试飞。",opts:[
 {label:"劝他先检查扫帚",stat:"charm",dc:10,ok:"他停了下来。你们找来管理员，避免了一次危险的试飞。",bad:"他觉得你太谨慎，还是决定先试一下。",fx:{courage:1}},
 {label:"仔细检查裂纹是否伤到核心",stat:"intellect",dc:13,ok:"你判断出裂纹已经深入木芯，管理员随后收走了扫帚。",bad:"你无法确定裂纹深度，决定不冒险。",fx:{knowledge:1}},
-{label:"陪他去找一把安全的练习扫帚",stat:null,dc:0,ok:"你们在器材棚找到一把备用扫帚。",fx:{relation:{id:"oliver",delta:4}}}
+{label:"陪他去找一把安全的练习扫帚",stat:null,dc:0,ok:"你们在器材棚找到一把备用扫帚。",fx:{relation:{id:"finn",delta:4}}}
 ]},
 { id:"common_nina_tea",place:"common",title:"妮娜的草药茶",when:{flag:"met_nina"},text:"妮娜在壁炉边摆出几片晒干的叶子。她说这是她家乡常用的安神草药，但不确定能不能和巫师茶混在一起。",opts:[
 {label:"先查阅草药课笔记",stat:"intellect",dc:12,ok:"你确认这种叶片可以少量泡饮。茶香让整个角落都安静下来。",bad:"笔记没有提到这种植物，妮娜决定不冒险。",fx:{knowledge:1,relation:{id:"nina",delta:7}}},
@@ -288,14 +288,14 @@ const EVENTS=[
 {label:"建议先联系收件人确认地址",stat:null,dc:0,ok:"店员把包裹暂时收好，等地址核实后再寄。",fx:{}}
 ]},
 { id:"quidditch_oliver_practice",place:"quidditch",title:"奥利弗的临时训练",when:{flag:"met_finn"},text:"奥利弗在球场边抛起一只旧鬼飞球。今天队伍缺人，他问你愿不愿意试着跑一遍传球路线。",opts:[
-{label:"大胆冲向空档接球",stat:"courage",dc:13,ok:"你接住了球，奥利弗兴奋地喊了一声。他说你有比赛意识。",bad:"你和另一名学生撞在一起，球滚出了边线。",fx:{relation:{id:"oliver",delta:8},courage:1},fail:{energy:-3}},
-{label:"观察队友站位后再移动",stat:"intellect",dc:12,ok:"你准确填补了防守空档，奥利弗认可你的判断。",bad:"你犹豫太久，传球路线已经改变。",fx:{relation:{id:"oliver",delta:6},knowledge:1}},
-{label:"先帮忙整理球具",stat:"physique",dc:9,ok:"训练结束后奥利弗送你一副旧护腕。",bad:"你把球具搬得有些乱，但还是帮上了忙。",fx:{item:"旧护腕",relation:{id:"oliver",delta:4}}}
+{label:"大胆冲向空档接球",stat:"courage",dc:13,ok:"你接住了球，奥利弗兴奋地喊了一声。他说你有比赛意识。",bad:"你和另一名学生撞在一起，球滚出了边线。",fx:{relation:{id:"finn",delta:8},courage:1},fail:{energy:-3}},
+{label:"观察队友站位后再移动",stat:"intellect",dc:12,ok:"你准确填补了防守空档，奥利弗认可你的判断。",bad:"你犹豫太久，传球路线已经改变。",fx:{relation:{id:"finn",delta:6},knowledge:1}},
+{label:"先帮忙整理球具",stat:"physique",dc:9,ok:"训练结束后奥利弗送你一副旧护腕。",bad:"你把球具搬得有些乱，但还是帮上了忙。",fx:{item:"旧护腕",relation:{id:"finn",delta:4}}}
 ]},
 { id:"quidditch_snitch_glint",place:"quidditch",title:"草地上的金色闪光",text:"训练结束后，草地边缘闪过一道金色亮光。它不像飞贼那样灵活，却在你靠近时钻进了草根间。",opts:[
 {label:"屏住呼吸，慢慢靠近",stat:"courage",dc:12,ok:"你发现那只是一枚遗失的金色袖扣，背面刻着学院旧徽记。",bad:"亮光消失了，你没有找到东西。",fx:{item:"金色旧袖扣",clue:"old_house_badge"}},
 {label:"从不同角度观察反光",stat:"intellect",dc:11,ok:"你看出它来自草丛下的金属物件。",bad:"太阳被云遮住，线索断了。",fx:{knowledge:1}},
-{label:"叫奥利弗一起来找",when:{flag:"met_oliver"},stat:"charm",dc:10,ok:"两人很快找到袖扣，奥利弗认出那是旧队服上的配件。",bad:"奥利弗没找到东西，约你下次再来。",fx:{relation:{id:"oliver",delta:4}}}
+{label:"叫奥利弗一起来找",when:{flag:"met_finn"},stat:"charm",dc:10,ok:"两人很快找到袖扣，奥利弗认出那是旧队服上的配件。",bad:"奥利弗没找到东西，约你下次再来。",fx:{relation:{id:"finn",delta:4}}}
 ]},
 { id:"classroom_theo_followup",place:"classroom",title:"西奥的补习请求",when:{flag:"met_theo_bennett"},text:"西奥在课后等着你。他把练习纸递过来，上面同一个咒语被擦掉又重写了十几遍。",opts:[
 {label:"陪他从最基础的手势练起",stat:"charm",dc:11,ok:"西奥终于成功施咒。他把写满笔记的练习纸分给你一份。",bad:"今天仍没有成功，但他决定继续练习。",fx:{item:"咒语练习笔记",relation:{id:"theo_bennett",delta:8}}},
