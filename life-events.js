@@ -138,7 +138,7 @@ function statName(k){return NAMES[STAT_TRAIT[k]||k]||k}
 function applyReward(rew){
  if(!rew||!S)return;
  for(const k of ATTRS)if(rew[k])S.stats[k]=clamp((S.stats[k]||0)+rew[k]);
- if(rew.relation){const q=rew.relation;S.relations=S.relations||{};S.relations[q.id]=Math.min(100,(S.relations[q.id]||0)+q.delta);if(Array.isArray(window.FRIENDS)&&!window.FRIENDS.some(f=>f.id===q.id))window.FRIENDS.push({id:q.id,name:q.name,init:q.init,desc:"列车上结识的新朋友"});}
+ if(rew.relation){const q=rew.relation;S.relations=S.relations||{};S.relations[q.id]=Math.min(100,(S.relations[q.id]||0)+q.delta);if(typeof FRIENDS!=="undefined"&&!FRIENDS.some(f=>f.id===q.id))FRIENDS.push({id:q.id,name:q.name,init:q.init,desc:"列车上结识的新朋友"});}
  if(rew.gold)S.gold=Math.max(0,(S.gold||0)+rew.gold);
  if(rew.item){S.items=S.items||[];if(!S.items.includes(rew.item))S.items.push(rew.item)}
  if(rew.clue&&typeof window.addClue==="function")window.addClue(rew.clue,true);
@@ -151,7 +151,7 @@ function rollCheck(stat,dc){
 }
 function renderEvent(ev,source){
  let html="<p class='lead'>"+ev.text+"</p><p class='small'>选择你的应对方式。检定采用 D20 + 属性调整值，对抗难度 DC。自然 20 大成功，自然 1 大失败。</p>";
- ev.opts.forEach((o,i)=>{html+="<button class='choice' onclick='window.HWLife.resolve("+JSON.stringify(source)+","+JSON.stringify(ev.id)+","+i+")'>"+o.label+"<span class='small' style='display:block;opacity:.7'>"+statName(o.stat)+" 检定 · DC "+o.dc+"</span></button>"});
+ ev.opts.forEach((o,i)=>{if(o.when&&o.when.origin&&o.when.origin!==S.origin)return;html+="<button class='choice' onclick='window.HWLife.resolve("+JSON.stringify(source)+","+JSON.stringify(ev.id)+","+i+")'>"+o.label+"<span class='small' style='display:block;opacity:.7'>"+statName(o.stat)+" 检定 · DC "+o.dc+"</span></button>"});
  window.showModal(ev.title,html,null,true);
 }
 function resolve(source,id,index){
@@ -231,7 +231,7 @@ if(typeof oldChange==="function")window.changeScene=function(id){
  if(!S||!S.lifeEvents)return r;
  if(id==="train"&&!S.lifeEvents.trainSpotAdded){
   S.lifeEvents.trainSpotAdded=true;
-  const sc=window.SCENES&&window.SCENES.train;
+  const sc=typeof SCENES!=="undefined"?SCENES.train:null;
   if(sc&&Array.isArray(sc.spots))sc.spots.push({x:480,y:455,r:34,label:"走进相邻包厢",icon:"✦",fn:()=>{const ev=randomEvent(TRAIN_EVENTS);if(ev)renderEvent(ev,"train");else window.showModal("列车上的片刻安宁","<p class='lead'>你沿着车厢走了一圈，大家都在忙着自己的事。你回到座位，窗外的田野仍在向后退去。</p>")}});
  }
  if((id==="platform"||id==="train")&&!S.lifeEvents.stationDone&&!S.lifeEvents.stationQueued){
