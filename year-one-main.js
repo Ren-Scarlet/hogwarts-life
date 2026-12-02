@@ -100,6 +100,22 @@ function resolve(choice){
  else if(q.stage===4){reward();modal("第一学年 · 年度事件完成","<p class='lead'>钟楼齿轮重新顺向转动。东翼走廊的银墨从画像边缘慢慢退去，石像与盔甲回到原位。被困在画中的建筑学徒终于解脱。</p><p><b>学院奖励：+30 学院分</b></p><p><b>重要信物：狮心铜钥</b>——从钟楼表盘暗格中取出的第一枚创始人信物。</p>");return}
  save();action();
 }
+
+const HOUSE_ROOMMATES={
+ gryffindor:{id:"roommate_gryffindor",name:"莉亚·贝内特",color:"#8b4b3b",hair:"#4b3028",line:"莉亚把行李往床脚一放，笑着说：“我叫莉亚。要是夜里听见我说梦话，别理我——我可能在和魁地奇对手吵架。”",close:"“我很高兴我们分到同一间寝室。遇到麻烦就叫我，别一个人硬扛。”"},
+ slytherin:{id:"roommate_slytherin",name:"塞拉·诺克斯",color:"#345c4b",hair:"#302b28",line:"塞拉正把书按高度排进柜子。她抬眼打量你：“塞拉·诺克斯。我们最好互相照应——尤其是当别人开始打听不该打听的事。”",close:"“我已经把你当成可信的人了。这在斯莱特林可不是随便给出的评价。”"},
+ ravenclaw:{id:"roommate_ravenclaw",name:"奥利弗·奎因",color:"#405d83",hair:"#6a523b",line:"奥利弗坐在床沿，膝上摊着一本厚书：“奥利弗·奎因。你觉得移动楼梯是按固定周期换方向，还是会回应人的目的地？”",close:"“我把最近的观察笔记抄了一份给你。我们可以一起弄明白城堡的规律。”"},
+ hufflepuff:{id:"roommate_hufflepuff",name:"艾米·霍尔",color:"#a17a35",hair:"#7b5536",line:"艾米正帮忙把散落的衣物叠好。她抬头笑了笑：“艾米·霍尔。靠窗那张床没人选，你想要的话我可以帮你把行李搬过去。”",close:"“你不用总想着自己解决一切。寝室里的人本来就该互相照顾。”"}
+};
+function ensureRoommate(){
+ const s=state();if(!s||!s.house||typeof NPCS==="undefined")return;
+ const data=HOUSE_ROOMMATES[s.house];if(!data)return;
+ if(!NPCS.some(n=>n.id===data.id))NPCS.push({id:data.id,name:data.name,scene:"dorm",x:690,y:370,color:data.color,hair:data.hair,hairStyle:"short",friend:true,lines:[data.line],close:[data.close]});
+ if(typeof FRIENDS!=="undefined"&&!FRIENDS.some(f=>f.id===data.id))FRIENDS.push({id:data.id,name:data.name,init:data.name.slice(0,1),desc:"与你同学院、同寝室的新生伙伴"});
+ s.relations=s.relations||{};if(s.relations[data.id]===undefined)s.relations[data.id]=12;
+ s.flags=s.flags||{};s.flags.roommateAssigned=true;
+}
+
 function addClocktower(){
  if(typeof SCENES==="undefined"||typeof ROUTES==="undefined")return;
  if(!SCENES.clocktower){
@@ -145,6 +161,8 @@ const oldBook=window.openStoryBook;
 function sideStory(){if(typeof oldBook==="function")oldBook()}
 function install(){
  addClocktower();addSpots();
+ const originalChange=window.changeScene;if(typeof originalChange==="function")window.changeScene=function(id){if(id==="dorm")ensureRoommate();return originalChange.apply(this,arguments)};
+ if(state()&&state().scene==="dorm")ensureRoommate();
  const btn=document.querySelector('button[onclick="openStoryBook()"]');
  if(btn){btn.textContent="年度主线";btn.title="第一学年：哭泣的银墨画像与钟楼异变"}
  const oldRender=window.renderBulletin;
