@@ -74,7 +74,7 @@ function qCatch(){
  if(game.marker>=43&&game.marker<=57){game.catches++;game.score+=18;toast("抓住了！金色飞贼 +18")}
  else{game.score=Math.max(0,game.score-4);toast("飞贼从指尖掠过，再试一次")}
  if(game.catches>=3||game.tries>=5){clearInterval(timer);timer=0;game.stage="result";render();return}
- const el=$("qAttempts");if(el)el.textContent="尝试 "+game.tries+"/5";
+ render();
 }
 function qFinish(){
  if(!game)return;
@@ -82,15 +82,15 @@ function qFinish(){
  const first=dailyOnce("quidditch-reward");
  let fx=[],text="";
  if(first&&g.score>=75){
-  fx=[["学院分","+18"],["勇气","+6"],["体力","-10"]];mod("points",18);mod("courage",6);mod("energy",-10);
+  fx=[["学院分","+18"],["勇气","+6"],["体力","-10"]];
   collectByName("飞天扫帚·火弩箭");collectByName("韦斯莱烟花");
   text="你以优秀成绩完成三项位置训练，获得火弩箭收藏与韦斯莱烟花咒语卡。";
  }else if(first&&g.score>=48){
-  fx=[["学院分","+10"],["勇气","+4"],["体力","-8"]];mod("points",10);mod("courage",4);mod("energy",-8);
+  fx=[["学院分","+10"],["勇气","+4"],["体力","-8"]];
   collectByName("飞天扫帚");collectByName("万弹齐发");
   text="你完成了魁地奇训练，获得飞天扫帚收藏与万弹齐发咒语卡。";
  }else if(first){
-  fx=[["学院分","+4"],["勇气","+2"],["体力","-6"]];mod("points",4);mod("courage",2);mod("energy",-6);
+  fx=[["学院分","+4"],["勇气","+2"],["体力","-6"]];
   text="你完成了基础飞行训练，队友认可了你的努力。";
  }else text="你再次完成了训练，今天的学院奖励已经领取过了。";
  $("miniWrap").classList.remove("on");game=null;
