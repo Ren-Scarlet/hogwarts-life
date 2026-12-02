@@ -118,7 +118,7 @@ function dieStat(){return rnd(6)+1}
 function rollMod(v){return Math.floor((Number(v||0)-10)/2)}
 function statName(k){return NAMES[STAT_TRAIT[k]||k]||k}
 function applyReward(rew){
- if(!rew||!window.S)return;
+ if(!rew||!S)return;
  for(const k of ATTRS)if(rew[k])S.stats[k]=clamp((S.stats[k]||0)+rew[k]);
  if(rew.gold)S.gold=Math.max(0,(S.gold||0)+rew.gold);
  if(rew.item){S.items=S.items||[];if(!S.items.includes(rew.item))S.items.push(rew.item)}
@@ -137,7 +137,7 @@ function renderEvent(ev,source){
 }
 function resolve(source,id,index){
  const list=source==="station"?STATION_EVENTS:DAILY_EVENTS;
- const ev=list.find(x=>x.id===id),o=ev&&ev.opts[index];if(!o||!window.S)return;
+ const ev=list.find(x=>x.id===id),o=ev&&ev.opts[index];if(!o||!S)return;
  const r=rollCheck(o.stat,o.dc),rew=r.success?o.success:o.fail;
  applyReward(rew);
  if(r.critical&&r.success){const key=o.stat==="insight"?"knowledge":o.stat;if(ATTRS.includes(key))S.stats[key]=clamp((S.stats[key]||0)+1)}
