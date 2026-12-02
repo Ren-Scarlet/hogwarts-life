@@ -134,7 +134,7 @@ if(typeof oldTrainWindow==="function")window.trainWindow=function(){
  return oldTrainWindow.apply(this,arguments);
 };
 function setupTrain(){
- const sc=window.SCENES&&SCENES.train;if(!sc)return;
+ const sc=SCENES&&SCENES.train;if(!sc)return;
  (sc.spots||[]).forEach(p=>{
   if(p.label==="走进相邻包厢")p.show=()=>false;
   if(p.label==="看窗外的风景")p.show=()=>{const j=ensureJourney();return !!(j&&j.active&&!j.visited.window)};
