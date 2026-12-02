@@ -96,7 +96,7 @@ function resolve(choice){
  if(q.stage===0){q.stage=1;notify("发现线索：银墨与钟声有关")}
  else if(q.stage===1){q.stage=2;if(window.changeScene)window.changeScene("clocktower");notify("发现通往钟楼的旧门")}
  else if(q.stage===2){q.stage=3;notify("找到了建筑学徒留下的旧记录")}
- else if(q.stage===3){q.stage=4;notify("学徒的执念终于有了答案")}
+ else if(q.stage===3){q.stage=4;if(window.changeScene)window.changeScene("corridor");notify("学徒的执念终于有了答案")}
  else if(q.stage===4){reward();modal("第一学年 · 年度事件完成","<p class='lead'>钟楼齿轮重新顺向转动。东翼走廊的银墨从画像边缘慢慢退去，石像与盔甲回到原位。被困在画中的建筑学徒终于解脱。</p><p><b>学院奖励：+30 学院分</b></p><p><b>重要信物：狮心铜钥</b>——从钟楼表盘暗格中取出的第一枚创始人信物。</p>");return}
  save();action();
 }
