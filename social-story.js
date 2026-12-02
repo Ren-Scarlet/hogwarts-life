@@ -237,8 +237,8 @@ window.npcTalk=function(id){
 };
 
 const SAGA=[
-{year:1,id:"y1a",kind:"A线",title:"哭泣的银墨画像",relic:null,text:"大礼堂一幅多年无人注意的银边画像开始渗出银色墨水。画像中的学生不断重复同一句话：「钟楼少了一次回声。」你和同伴沿着楼梯寻找声音的来源，在钟摆背后发现一段被封存的创校记录。记录提到，四位创始人曾将某种核心魔法藏在城堡深处，并把开启它的钥匙拆分成六份。"},
-{year:1,id:"y1b",kind:"B线",title:"第一枚信物 · 狮心铜钥",relic:"狮心铜钥",clue:"lion_key",stat:"courage",threshold:10,text:"钟楼的第七声并没有响起，而是被一扇铜门吞了进去。门上刻着狮子的纹章，门后是一间没有灰尘的旧储藏室。你需要让铜制齿轮重新转动，才能取出第一枚信物。铜钥表面留着一句话：「勇气不是不害怕，而是仍然选择前进。」"},
+{year:1,id:"y1a",kind:"A线",title:"哭泣的银墨画像与钟楼异变",relic:null,text:"城堡东翼走廊的古画渗出冰冷银墨，深夜的石像与盔甲开始无意识列队巡逻，连钟楼齿轮都出现倒转失控。新生小队在宵禁后夜游探查，发现一位几百年前因建筑事故被封进画中的学徒残影。修复钟楼、解开画像执念后，你们赢得第一份学院荣誉。"},
+{year:1,id:"y1b",kind:"B线",title:"第一枚信物 · 狮心铜钥",relic:"狮心铜钥",clue:"lion_key",stat:"courage",threshold:10,text:"钟楼表盘的暗格在齿轮恢复后弹开，里面静静躺着第一枚信物【狮心铜钥】。钥匙表面刻着一头仰首的狮子，齿间留着一句话：「勇气不是不害怕，而是仍然选择前进。」它是六枚创始人信物中的第一枚。"},
 {year:2,id:"y2a",kind:"A线",title:"禁林边缘的无声雾潮",relic:null,text:"第二学年，禁林边缘出现了没有声音的雾潮。鸟鸣、脚步声和咒语都会在雾里消失。温室助教私下要求小精灵大量采集危险植物，并试图把非法禁药混入课程材料。你发现雾潮并非自然现象，而是星穹核心的魔力正在失衡。"},
 {year:2,id:"y2b",kind:"B线",title:"第二枚信物 · 獾纹银叶",relic:"獾纹银叶",clue:"badger_leaf",stat:"knowledge",threshold:18,text:"在温室最深处，一株从未登记的银叶植物长在古老石盆里。它的根须缠着一枚獾纹银叶。你必须辨认出真正的药性，避开助教留下的伪造标签。银叶在你掌心舒展开来，映出一段被抹去的地下水路。"},
 {year:3,id:"y3a",kind:"A线",title:"霍格莫德的记忆黑市",relic:null,text:"三年级的霍格莫德出现了秘密交易：有人收购学生的记忆，再把片段制成可以出售的幻象。与此同时，一名逃犯的影子在村庄外围反复出现。你追查交易名单，发现买家正在寻找创始人信物，并用记忆碎片拼出通往星穹核心的地图。"},
@@ -256,6 +256,7 @@ function sagaStageDone(id){return !!(S.flags.sagaStages&&S.flags.sagaStages[id])
 function sagaCanStart(index){
   const st=SAGA[index];
   if(!st||index<0||index>=SAGA.length||yearNumber()<st.year||sagaStageDone(st.id))return false;
+  if((st.id==="y1a"||st.id==="y1b")&&!S.flags.year1SilverInkDone)return false;
   if(index>0&&!sagaStageDone(SAGA[index-1].id))return false;
   if(st.final&&(S.flags.relics||[]).length<6)return false;
   return true;
@@ -277,6 +278,7 @@ function openSagaBook(){
     if(done)html+="<div class='small'>已写入调查档案。</div>";
     else if(can)html+="<button class='btn sm' onclick='advanceSaga("+i+")'>开始调查 →</button>";
     else if(locked)html+="<div class='small'>升入"+st.year+"年级后开放。</div>";
+    else if(st.id==="y1a"||st.id==="y1b")html+="<div class='small'>请先完成「年度主线：哭泣的银墨画像与钟楼异变」。</div>";
     else if(st.final)html+="<div class='small'>需要先集齐六枚信物。</div>";
     else html+="<div class='small'>完成前一段调查后开放。</div>";
     html+="</div>";
