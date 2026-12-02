@@ -4,7 +4,7 @@
 if(window.__hwJourneyRulesLoaded)return;
 window.__hwJourneyRulesLoaded=true;
 
-function state(){return window.S||null}
+function state(){return typeof S!=="undefined"?S:null}
 function save(){if(typeof window.saveGame==="function")window.saveGame()}
 function say(title,html){if(typeof window.showModal==="function")window.showModal(title,html)}
 function toast(msg){if(typeof window.toast==="function")window.toast(msg)}
@@ -21,7 +21,7 @@ function addTrainProgress(key){
  save();
  if(j.progress>=3){
   toast("列车广播：霍格沃茨站即将到达。可以前往车尾准备下车了。");
-  const sc=window.SCENES&&SCENES.train;if(sc)sc.hint="列车即将到站 · 已完成 "+j.progress+" 项旅途调查 · 前往车尾下车";
+  const sc=typeof SCENES!=="undefined"&&SCENES.train;if(sc)sc.hint="列车即将到站 · 已完成 "+j.progress+" 项旅途调查 · 前往车尾下车";
  }else toast("旅途记录 "+j.progress+" / 3 · 继续在车厢里看看");
  return true;
 }
@@ -75,7 +75,7 @@ function gateMessage(id,s){
  return true;
 }
 function reciprocalSpawn(from,to){
- const all=window.SCENES;if(!all||!all[to])return null;
+ const all=typeof SCENES!=="undefined"?SCENES:null;if(!all||!all[to])return null;
  const dest=all[to],exits=dest.exits||[];
  const e=exits.find(x=>x.to===from);
  if(!e)return null;
@@ -156,7 +156,7 @@ function setupTrain(){
  }
 }
 setupTrain();
-if(window.SCENES&&SCENES.platform){
+if(typeof SCENES!=="undefined"&&SCENES.platform){
  const boarding=(SCENES.platform.spots||[]).find(p=>p.label==="登上火车");
  if(boarding&&!boarding.__hwJourneyWrapped){
   const original=boarding.fn;boarding.fn=function(){
@@ -169,7 +169,7 @@ window.HWJourney={
  trainProgress:()=>{const j=ensureJourney();return j?{active:j.active,progress:j.progress||0,visited:Object.keys(j.visited||{}),ready:trainReady()}:null},
  chooseTrain,trainMoment,
  test(){
-  const scenes=window.SCENES||{};
+  const scenes=typeof SCENES!=="undefined"?SCENES:{};
   return !!(scenes.train&&scenes.entrance&&scenes.hall&&typeof window.changeScene==="function"&&
     (scenes.train.exits||[]).some(e=>e.label&&e.label.indexOf("到站")>=0));
  }
