@@ -57,6 +57,7 @@ function runTests(){
         S.day=2;let y1d2=todaySchedule();check("第二天魔药课与飞行课",y1d2[1].some(a=>a.subject==="potions")&&y1d2[2].some(a=>a.id==="train"),"魔药小游戏与魁地奇三位置训练");
         S.day=3;let y1d3=todaySchedule();check("第三天防御课与紫尾虫实战",y1d3[1].some(a=>a.subject==="defense")&&y1d3[2].some(a=>a.enemyKind==="purple_worm"),"黑魔法防御术与紫尾虫PvE");
         S.day=4;check("第四天周末自由活动",todaySchedule()[1].some(a=>a.id==="we_duel")&&todaySchedule()[2].some(a=>a.id==="we_forest")&&todaySchedule()[2].some(a=>a.yearOneEvent==="gobstones"),"无必修课，可去高布石、霍格莫德、决斗俱乐部与自由探索");
+    S.flags.year1BrushFound=true;check("第四天分析L.A.画笔",todaySchedule()[3].some(a=>a.yearOneEvent==="analyze_brush"),"调查银墨画灵后分析画笔残段，揭示莱奥姓名缩写");
         S.day=5;check("第五天魔法史与草药学",todaySchedule()[1].some(a=>a.subject==="history")&&todaySchedule()[2].some(a=>a.subject==="herbology"),"纸条档案与跳跳球茎课堂");
         S.day=6;check("第六天莱奥档案调查",todaySchedule()[3].some(a=>a.yearOneEvent==="archive"),"图书馆确认四百年前建筑学徒莱奥·阿什福德失踪");
     S.day=8;check("万圣节晚宴事件",todaySchedule()[3].some(a=>a.yearOneEvent==="halloween"),"万圣节晚宴与皮皮鬼臭墨水弹");
