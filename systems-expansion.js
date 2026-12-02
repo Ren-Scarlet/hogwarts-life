@@ -248,7 +248,9 @@ function expansionEffect(a){
     return {fx:fx,text:lines[Math.floor(Math.random()*lines.length)]};
   }
   if(a.kind==="exam"){
-    const score=(S.stats.knowledge||0)+(S.stats.magic||0)+(S.stats.insight||0);
+    const potionPenalty=S.flags&&S.flags.awake_potion_sick?10:0;
+    const score=(S.stats.knowledge||0)+(S.stats.magic||0)+(S.stats.insight||0)-potionPenalty;
+    if(potionPenalty)fx.push(["醒脑剂副作用","-10"]);
     const threshold=yearNumber()*13+28;
     if(score>=threshold){
       fx.push(["学院分","+12"],["学识","+3"]);
