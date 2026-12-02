@@ -18,6 +18,11 @@ function runTests(){
     S=freshState("整合自检");
     S.house="gryffindor";S.chapter=5;S.day=1;S.period=0;
     api.stateReady();
+    check("第一学年年度主线模块",!!window.HWYearOne&&window.HWYearOne.test(),"银墨画像、主楼梯与钟楼场景均已接入");
+    const matrix=window.HWStorylets&&window.HWStorylets.matrixStats?window.HWStorylets.matrixStats():null;
+    check("随机事件矩阵超过千种组合",!!matrix&&matrix.validCombinations>=1000&&matrix.places===13&&matrix.incidents===24&&matrix.roles===6,matrix?matrix.validCombinations+"种有效地点×情境×角色组合":"矩阵模块未加载");
+    S.house="gryffindor";window.HWYearOne.ensureRoommate();
+    check("分院后生成学院寝室伙伴",NPCS.some(n=>n.id==="roommate_gryffindor"&&n.scene==="dorm"),"寝室伙伴与当前学院对应");
 
     const boundaries=[[1,1],[16,1],[17,2],[32,2],[33,3],[48,3],[49,4],[64,4],[65,5],[80,5],[81,6],[96,6],[97,7],[112,7]];
     check("七年日期边界",boundaries.every(x=>{S.day=x[0];return yearNumber()===x[1];}),"每学年16天，共112天");
@@ -26,14 +31,16 @@ function runTests(){
     api.stateReady();
     check("旧存档字段修复",Array.isArray(S.flags.relics)&&Array.isArray(S.clues)&&!Array.isArray(S.flags.sagaStages)&&S.relations.evelyn===100,"异常字段自动归一，关系值限制在0–100");
 
-    S.day=1;S.flags.sagaStages={};S.flags.relics=[];
-    check("主线首章开放",api.sagaCanStart(0),"一年级第一段调查应开放");
+    S.day=1;S.flags.sagaStages={};S.flags.relics=[];S.flags.year1SilverInkDone=false;
+    check("年度事件完成前锁定星穹第一章",!api.sagaCanStart(0),"先完成银墨画像与钟楼异变，不能绕过正式年度主线");
+    S.flags.year1SilverInkDone=true;
+    check("年度事件完成后开放星穹第一章",api.sagaCanStart(0),"年度主线完成后同步解锁七年信物线");
     check("主线不能跳章",!api.sagaCanStart(1),"未完成上一段时不能进入下一段");
     S.flags.sagaStages.y1a=true;
     check("前章完成后解锁",api.sagaCanStart(1),"完成一年级A线后开放一年级B线");
 
     let chainOk=true;
-    S.flags.sagaStages={};S.flags.relics=[];
+    S.flags.sagaStages={};S.flags.relics=[];S.flags.year1SilverInkDone=true;
     api.saga.forEach((st,i)=>{
       S.day=(st.year-1)*16+1;
       if(i>0)S.flags.sagaStages[api.saga[i-1].id]=true;
@@ -45,7 +52,7 @@ function runTests(){
     check("14段主线顺序",chainOk,"七年A/B线与终章均按顺序开放");
     check("六枚信物数据",api.saga.filter(x=>x.relic).length===6,"六枚信物各对应一段主线");
 
-    S.day=1;S.flags.sagaStages={};S.flags.relics=[];S.stats.courage=0;S.stats.insight=0;
+    S.day=1;S.flags.sagaStages={};S.flags.relics=[];S.flags.year1SilverInkDone=true;S.stats.courage=0;S.stats.insight=0;
     const courageStage=api.saga.find(x=>x.stat==="courage");
     const low=api.sagaStatCheck(courageStage);
     S.stats.courage=courageStage.threshold;
