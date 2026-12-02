@@ -15,6 +15,13 @@ function ensureJourney(){
  return s.journeyTrain;
 }
 function trainReady(){const j=ensureJourney();return !!(j&&j.progress>=3)}
+function setArrivalDoorVisible(visible){
+ const sc=typeof SCENES!=="undefined"?SCENES.train:null;if(!sc)return;
+ const e=(sc.exits||[]).find(x=>x.__hwJourneyArrival);if(!e)return;
+ if(!e.__hwJourneyOriginal)e.__hwJourneyOriginal={x:e.x,y:e.y,w:e.w,h:e.h};
+ if(visible)Object.assign(e,e.__hwJourneyOriginal);
+ else{e.x=-500;e.y=-500;e.w=1;e.h=1}
+}
 function addTrainProgress(key){
  const s=state(),j=ensureJourney();if(!s||!j||!j.active||j.visited[key])return false;
  j.visited[key]=true;j.progress=Object.keys(j.visited).filter(k=>j.visited[k]).length;
@@ -149,6 +156,9 @@ function setupTrain(){
  if(!sc.spots.some(p=>p.__hwJourneyKey==="compartment"))sc.spots.push({x:140,y:470,r:34,label:"拜访隔壁包厢",icon:"❀",__hwJourneyKey:"compartment",show:()=>{const j=ensureJourney();return !!(j&&j.active&&!j.visited.compartment)},fn:()=>trainMoment("compartment")});
  const exit=(sc.exits||[]).find(e=>e.label&&e.label.indexOf("到站")>=0);
  if(exit&&!exit.__hwJourneyWrapped){
+  exit.__hwJourneyArrival=true;
+  exit.__hwJourneyOriginal={x:exit.x,y:exit.y,w:exit.w,h:exit.h};
+  if(!trainReady()){exit.x=-500;exit.y=-500;exit.w=1;exit.h=1}
   const original=exit.fn;exit.fn=function(){
    const j=ensureJourney();if(!j||!j.active)return;
    if(!trainReady()){
