@@ -149,6 +149,8 @@ function openSpellbook(){
    html+="<div style='border:1px solid "+(got?"#b8892b":"rgba(59,43,29,.18)")+";border-radius:5px;overflow:hidden;background:rgba(255,255,255,.28)'><div style='height:130px;background:#151a27;position:relative'><img loading='lazy' src='"+c.img+"' alt='"+c.name+"' style='width:100%;height:100%;object-fit:contain;"+(!got?"filter:brightness(.55) grayscale(.35)":"")+"'></div><div style='padding:6px 7px'><b style='font-size:11px'>"+c.name+"</b><div class='small' style='font-size:10px'>"+status+"</div></div></div>";
  });
  html+="</div><div class='rule'></div><p class='small'>挑战奖励会通过魁地奇、决斗俱乐部与探索事件逐步收集。不可饶恕咒、默默然及其外观不会加入可用咒语。</p>";
+ const utilitySpells=S.flags&&Array.isArray(S.flags.unlockedSpells)?S.flags.unlockedSpells:[];
+ if(utilitySpells.length)html+="<div class='rule'></div><h3 style='margin:8px 0;color:var(--gold)'>探索与机关咒语</h3><p class='small'>"+utilitySpells.map(x=>"<span class='fx'>"+x+"</span>").join(" ")+"</p>";
  showModal("咒语书 · 卡牌图鉴",html);
 }
 window.openSpellbook=openSpellbook;
