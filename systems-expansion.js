@@ -426,6 +426,11 @@ window.openMirror=function(){
 const oldCheckEnding=window.checkEnding;
 window.checkEnding=function(next){
   checkStory();
+  // 已完成毕业结局后不再推进到第八学年或重复触发毕业流程。
+  if(S.flags&&S.flags.graduated){
+    showModal("毕业后的日记","<p class='lead'>七年的校园生活已经画上句点。你可以继续翻阅日记、人物羁绊与星穹调查记录，回味一路走来的选择。</p>");
+    return;
+  }
   if(S.day>=TOTAL_DAYS){
     showModal("毕业典礼","<p class='lead'>七年的课程、考试、朋友与秘密，都在这一刻汇聚。礼堂的烛火映在高高的天花板上，你终于走到了霍格沃茨生活的终点。<br><br><b>毕业并不意味着故事结束。真正重要的，是你决定带着这些经历走向哪里。</b></p><p class='small'>七年制主线框架已完成到毕业节点；后续将接入六枚信物与星穹核心最终剧情。</p>",function(){
       S.flags.graduated=true;
