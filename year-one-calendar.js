@@ -1,0 +1,317 @@
+/* 霍格沃茨生活 · 第一学年完整日程与节庆系统
+ * 只扩展一年级；保留原五时段、自由活动、课程小游戏与战斗系统。
+ */
+(function(){
+"use strict";
+if(window.__hwYearOneCalendarLoaded)return;
+window.__hwYearOneCalendarLoaded=true;
+
+const state=()=>typeof S!=="undefined"?S:null;
+const day=()=>typeof yearDay==="function"?yearDay():1;
+const isFirst=()=>!!state()&&(typeof yearNumber==="function"?yearNumber()===1:Number(state().year||1)===1);
+const save=()=>{if(window.saveGame)window.saveGame();if(window.renderHUD)window.renderHUD()};
+const journal=(tag,text)=>{if(window.addJournal)window.addJournal(tag,text)};
+const toast=text=>{if(window.toast)window.toast(text)};
+const modal=(title,html)=>{if(window.showModal)window.showModal(title,html)};
+const originalToday=window.todaySchedule;
+const originalClass=window.todayClass;
+const skipOptions=(arr)=>(arr||[]).filter(a=>a&&a.skip);
+function classAction(subject,id,name,desc,icon){
+ return {id:id,n:name+" · 必修",i:icon||"✦",place:"classroom",required:true,subject:subject,d:desc||"一年级必修课堂实践",fx:[]};
+}
+function eventAction(id,name,place,desc){
+ return {id:"year1_"+id,n:name,i:"✧",place:place||"hall",d:desc||"第一学年特别事件 · 占用一个时段",fx:[],yearOneEvent:id};
+}
+function battleAction(id,name,place,enemy,desc){
+ return {id:id,n:name,i:"⚔",place:place||"duelroom",d:desc||"课堂实战 · 胜利可获得学院分",fx:[],battle:true,enemyKind:enemy};
+}
+window.todaySchedule=function(){
+ const base=originalToday.apply(this,arguments);
+ const s=state();if(!s||!isFirst())return base;
+ const d=day();
+ const replaceClass=(period,a)=>{const old=base[period]||[];base[period]=[a].concat(skipOptions(old));};
+ if(d===1){
+  replaceClass(1,classAction("transfiguration","class_trans","变形术","麦格教授指导你把火柴变成银针，注意控制形态与长度","✧"));
+  replaceClass(2,classAction("charms","class_charms","魔咒基础理论","学习魔杖握法、发音与荧光闪烁的基础控制","✦"));
+  base[3]=base[3]||[];base[3].push(battleAction("year1_tutorial_duel","新生决斗实战教学","duelroom","newbie","在安全训练场与同级新生进行第一场咒语实战"));
+ }
+ if(d===2){
+  replaceClass(1,classAction("potions","class_potions","魔药学","豪猪刺加入过早导致坩埚炸锅，学习控制火候与投料顺序","⚗"));
+  base[2]=base[2]||[];base[2].unshift({id:"train",n:"第一次飞行课",i:"⚡",place:"quidditch",d:"霍琦夫人带领新生完成起飞、转向与低空绕桩训练",fx:[]});
+ }
+ if(d===3){
+  replaceClass(1,classAction("defense","class_defense","黑魔法防御术","学习识别基础攻击咒与防御姿态","⚔"));
+  if(!s.flags.year1PurpleWormDefeated)base[2]=[battleAction("year1_purple_worm","紫尾虫课堂实战","classroom","purple_worm","紫尾虫从防护笼中逃出。先观察它的蓄力，再用控制咒限制它")].concat((base[2]||[]).filter(a=>a.id!=="year1_purple_worm"));
+ }
+ if(d===5&&!s.flags.year1HerbologyLessonDone){
+  replaceClass(2,classAction("herbology","class_herbology","草药学","照料跳跳球茎，观察根系与湿度变化","❀"));
+ }
+ if(d===8&&!s.flags.year1HalloweenDone)base[3]=(base[3]||[]).concat([eventAction("halloween","万圣节晚宴与皮皮鬼事件","hall","参加万圣节晚宴，处理皮皮鬼的臭墨水弹")]);
+ if(d===9&&!s.flags.year1CopperBirdVisited)base[3]=(base[3]||[]).concat([eventAction("copper_bird","寻找铜鸟零件","clocktower","前往钟楼塔梯间调查铜鸟零件与狮子纹章")]);
+ if(d===10&&!s.flags.roomOfRequirementUnlocked)base[3]=(base[3]||[]).concat([eventAction("room_discovery","八楼挂毯 · 寻找有求必应屋","corridor","在八楼挂毯对面的空墙前来回走动三次")]);
+ if(d===11&&!s.flags.year1ChristmasGatheringDone)base[3]=(base[3]||[]).concat([eventAction("christmas","圣诞礼物与雪夜聚会","common","拆开家人与亲近伙伴的礼物，在雪夜里度过节日")]);
+ if(d===12&&!s.flags.year1MinistryPreparationDone)base[3]=(base[3]||[]).concat([eventAction("ministry_prep","钟楼危机 · 周五夜行动筹备","library","在考试前整理线索、分配同伴任务并制定潜入计划")]);
+ if(d===14&&!s.flags.year1RevisionDone)base[3]=(base[3]||[]).concat([eventAction("revision","期末复习小组","library","和同伴制定复习计划，补齐薄弱科目")]);
+ if(d===15&&!s.flags.year1ExamDone){
+  base[3]=(base[3]||[]).filter(a=>a.kind!=="exam"&&a.id!=="exp_exam");
+  base[3].push(eventAction("exams","第一学年期末考试","classroom","完成魔咒、变形、魔药与魔法史综合考试"));
+ }
+ if(d===16&&!s.flags.year1HouseCupCeremonyDone)base[3]=(base[3]||[]).concat([eventAction("house_cup","学院杯揭晓与学年告别","hall","参加学年末宴会，查看学院杯、成绩与同伴告别")]);
+ return base;
+};
+window.todayClass=function(period){
+ if(isFirst()){
+  const d=day();
+  if(d===1&&period===1)return "transfiguration";
+  if(d===1&&period===2)return "charms";
+  if(d===2&&period===1)return "potions";
+  if(d===3&&period===1)return "defense";
+  if(d===5&&period===2)return "herbology";
+ }
+ return originalClass.apply(this,arguments);
+};
+
+let pending=null;
+function finish(a,text,fx){
+ const s=state();if(!s)return;
+ a.fx=fx||[];
+ if(typeof completeAction==="function")completeAction(a,{text:text,fx:[],silent:true});
+ else{
+  if(window.applyFx)window.applyFx(a.fx);
+  journal("特别事件",a.n+"："+text);
+  if(!s.done)s.done=[];s.done.push(s.day+"-"+s.period);
+  if(window.spendTime)window.spendTime(1);
+  save();
+ }
+ pending=null;
+}
+function openChoices(a,title,intro,choices){
+ pending=a;
+ const html="<p class='lead'>"+intro+"</p><div class='rule'></div>"+choices.map((c,i)=>"<button class='choice' onclick='HWYearOneCalendar.choose("+i+")'>"+c.label+"<span class='small'>"+c.hint+"</span></button>").join("");
+ modal(title,html);
+}
+function choose(choice){
+ const a=pending,s=state();if(!a||!s)return;
+ const id=a.yearOneEvent;
+ if(id==="halloween"){
+  s.flags.year1HalloweenDone=true;
+  const options=[
+   ["你和同学一起清理臭墨水弹，保护了低年级学生。皮皮鬼被迫撤退。", [["学院分","+10"],["胆识","+3"],["交际","+2"]]],
+   ["你假装加入皮皮鬼的恶作剧，趁他大笑时用咒语把墨水弹反弹回去。", [["学院分","+6"],["魔咒","+3"],["胆识","+2"]]],
+   ["你先安抚被吓到的新生，再和伙伴一起收拾礼堂。", [["学院分","+8"],["交际","+4"],["体力","+5"]]]
+  ];
+  const v=options[choice]||options[0];journal("万圣节",v[0]);finish(a,v[0],v[1]);return;
+ }
+ if(id==="christmas"){
+  s.flags.year1ChristmasGatheringDone=true;
+  const people=window.__hwSocialSagaTestAPI&&window.__hwSocialSagaTestAPI.characters||[];
+  const best=people.map(c=>({id:c.id,name:c.name,value:Number(s.relations&&s.relations[c.id]||0)})).sort((x,y)=>y.value-x.value)[0];
+  const options=[
+   ["你和伙伴们在庭院打雪仗，最后连平日最严肃的人也笑了起来。", [["胆识","+3"],["体力","+6"]]],
+   ["你留在壁炉边交换礼物，听同伴讲起各自的家庭传统。", [["交际","+4"],["学识","+2"],["体力","+8"]]],
+   ["你邀请最亲近的伙伴一起散步。"+(best?" "+best.name+"把一份小礼物塞进你的手里。":""), [["洞察","+3"],["交际","+3"]]]
+  ];
+  const v=options[choice]||options[1];
+  if(choice===2&&best){s.relations=s.relations||{};s.relations[best.id]=Math.min(100,(s.relations[best.id]||0)+5);const gift=best.name+"的圣诞礼物";s.items=s.items||[];if(!s.items.includes(gift))s.items.push(gift);}
+  journal("圣诞节",v[0]);finish(a,v[0],v[1]);return;
+ }
+ if(id==="ministry_prep"){
+  s.flags.year1MinistryPreparationDone=true;
+  const options=[
+   ["你负责规划潜入路线，记下每一处可以躲避巡逻的阴影。", [["洞察","+5"],["胆识","+2"]]],
+   ["你重新研究齿轮图纸，标出机械偶的核心与薄弱护板。", [["学识","+4"],["魔咒","+3"]]],
+   ["你把任务拆分给伙伴，确保每个人都知道自己的位置。", [["交际","+4"],["胆识","+3"]]]
+  ];
+  const v=options[choice]||options[0];journal("钟楼筹备",v[0]);finish(a,v[0],v[1]);return;
+ }
+ if(id==="revision"){
+  s.flags.year1RevisionDone=true;
+  const options=[
+   ["你集中复习咒语理论与发音。", [["魔咒","+5"],["学识","+2"]]],
+   ["你和同伴练习变形结构与控制。", [["洞察","+4"],["魔咒","+3"]]],
+   ["你整理魔药配比和魔法史年代。", [["学识","+5"],["洞察","+2"]]]
+  ];
+  const v=options[choice]||options[0];journal("期末复习",v[0]);finish(a,v[0],v[1]);return;
+ }
+ if(id==="exams"){
+  s.flags.year1ExamDone=true;
+  const grades={};
+  const subjects=[
+   ["魔咒学",(s.stats.magic||0)+(s.stats.knowledge||0)],
+   ["变形术",(s.stats.magic||0)+(s.stats.insight||0)],
+   ["魔药学",(s.stats.knowledge||0)+(s.stats.insight||0)],
+   ["魔法史",(s.stats.knowledge||0)+(s.stats.insight||0)]
+  ];
+  let points=0;
+  subjects.forEach(([name,score])=>{const grade=score>=125?"O":score>=85?"E":"A";grades[name]=grade;points+=grade==="O"?8:grade==="E"?5:3;});
+  s.flags.year1ExamGrades=grades;
+  s.flags.year1ExamPoints=points;
+  const summary=subjects.map(([name])=>name+"：<b>"+grades[name]+"</b>").join("　｜　");
+  const report="考试成绩公布： "+subjects.map(([name])=>name+" "+grades[name]).join("、")+"。";
+  journal("期末考试",report);
+  finish(a,report,[["学院分","+"+points],["学识","+3"]]);
+  modal("第一学年 · 期末成绩","<p class='lead'>"+summary+"</p><p>成绩等级：O（优秀）／E（超出预期）／A（合格）。成绩已写入学年记录。</p>");
+  return;
+ }
+ if(id==="house_cup"){
+  s.flags.year1HouseCupCeremonyDone=true;
+  const house=s.house||"gryffindor";
+  const rivals=["gryffindor","slytherin","ravenclaw","hufflepuff"].filter(x=>x!==house);
+  const scores={};scores[house]=Number(s.stats.points)||0;
+  rivals.forEach((h,i)=>scores[h]=58+i*6);
+  const sorted=Object.entries(scores).sort((x,y)=>y[1]-x[1]);
+  const winner=sorted[0][0];
+  const names={gryffindor:"格兰芬多",slytherin:"斯莱特林",ravenclaw:"拉文克劳",hufflepuff:"赫奇帕奇"};
+  s.flags.year1HouseCupWinner=winner;
+  const won=winner===house;
+  if(won){
+   s.flags.year1ChampionBadge=true;s.flags.year2FameBonus=5;
+   s.items=s.items||[];if(!s.items.includes("一年级学院杯冠军徽章"))s.items.push("一年级学院杯冠军徽章");
+  }
+  const table=sorted.map(([h,v],i)=>"<div style='display:flex;justify-content:space-between;padding:6px;border-bottom:1px solid #b8892b44'><span>"+(i+1)+". "+names[h]+"</span><b>"+v+" 分</b></div>").join("");
+  const result=won?"恭喜！你的学院赢得学院杯。冠军徽章已加入物品栏，二年级名气加成 +5。":"今年的学院杯由"+names[winner]+"获得。你们没有捧杯，但这一年的经历已经改变了你。";
+  journal("学院杯",result);
+  finish(a,result,won?[["学院分","+5"]]:[]);
+  modal("第一学年 · 学院杯",table+"<p class='lead'>"+result+"</p>");
+  return;
+ }
+}
+
+function roomStep(){
+ const s=state(),a=pending;if(!s||!a)return;
+ s.flags=s.flags||{};
+ s.flags.roomDiscoverySteps=Math.min(3,(Number(s.flags.roomDiscoverySteps)||0)+1);
+ const n=s.flags.roomDiscoverySteps;
+ if(n<3){
+  save();
+  modal("八楼挂毯对面 · "+n+"/3","<p class='lead'>你沿着挂毯对面的空墙来回走动。脚步声在石廊里回荡，墙面似乎短暂地浮现出门框的轮廓。</p><button class='choice' onclick='HWYearOneCalendar.roomStep()'>继续来回走动（"+(3-n)+ " 次）</button>");
+  return;
+ }
+ s.flags.roomOfRequirementUnlocked=true;
+ s.flags.roomOfRequirement=true;
+ journal("有求必应屋","第三次走过挂毯时，一扇门终于从空墙上浮现。门后是一间回应你需求的秘密基地：钟表工具台、魔药架和决斗人偶都已准备好。");
+ toast("✦ 有求必应屋正式解锁");
+ finish(a,"你在八楼挂毯对面往返三次，终于发现有求必应屋。",[]);
+}
+
+function run(a){
+ const s=state();if(!s||!a)return;
+ if(s.done&&s.done.includes(s.day+"-"+s.period)){modal("时段已安排","<p class='lead'>这个时段已经被其他活动占用。</p>");return;}
+ if(a.place&&s.scene!==a.place&&window.changeScene)window.changeScene(a.place,true);
+ pending=a;
+ const id=a.yearOneEvent;
+ if(id==="halloween")openChoices(a,"万圣节晚宴","礼堂里漂浮着南瓜灯。皮皮鬼突然从天花板倒挂下来，朝新生扔出臭墨水弹。你要怎么应对？",[
+  {label:"保护新生并清理墨水弹",hint:"胆识、学院分与同伴认可"},
+  {label:"用咒语把墨水弹反弹回去",hint:"练习魔咒，也让皮皮鬼吃一惊"},
+  {label:"先安抚受惊学生，再收拾礼堂",hint:"交际与体力收益"}
+ ]);
+ else if(id==="room_discovery"){
+  s.flags.roomDiscoverySteps=Number(s.flags.roomDiscoverySteps)||0;
+  modal("八楼挂毯对面","<p class='lead'>你在挂毯前停下脚步。传闻中的房间也许并不在墙后，而是只会回应真正的需要。来回走过这面墙三次，看看会发生什么。</p><button class='choice' onclick='HWYearOneCalendar.roomStep()'>开始第一次往返</button>");
+ }
+ else if(id==="copper_bird"){
+  if(window.HWStorylets&&typeof window.HWStorylets.open==="function"){
+   window.HWStorylets.open("clocktower");
+   s.flags.year1CopperBirdVisited=true;save();
+  }else modal("铜鸟零件","<p class='lead'>钟楼塔梯间的石缝里露出一片刻有狮子纹章的铜羽。你把位置记进日记。</p>");
+ }
+ else if(id==="christmas")openChoices(a,"圣诞节 · 雪夜聚会","壁炉旁堆着来自家里的礼物。窗外下起今年第一场大雪，伙伴们正讨论要如何度过这个夜晚。",[
+  {label:"到庭院打雪仗",hint:"体力与胆识"},
+  {label:"留在壁炉边交换礼物",hint:"交际与休息"},
+  {label:"邀请最亲近的伙伴散步",hint:"提升羁绊并可能收到额外礼物"}
+ ]);
+ else if(id==="ministry_prep")openChoices(a,"钟楼危机 · 行动筹备","魔法部的通知已经送到校长办公室。你们只有一次机会在拆除计划执行前修复钟楼。",[
+  {label:"规划潜入路线",hint:"洞察与胆识"},
+  {label:"研究齿轮图纸与机械弱点",hint:"学识与魔咒"},
+  {label:"分配伙伴任务",hint:"交际与团队配合"}
+ ]);
+ else if(id==="revision")openChoices(a,"期末复习小组","图书馆里，伙伴们把复习提纲摊在桌上。你决定把有限的时间投入哪一部分？",[
+  {label:"咒语理论与发音",hint:"魔咒与学识"},
+  {label:"变形结构与控制",hint:"洞察与魔咒"},
+  {label:"魔药配比与魔法史",hint:"学识与洞察"}
+ ]);
+ else if(id==="exams"){
+  pending=a;
+  modal("第一学年 · 期末考试","<p class='lead'>考试分为魔咒、变形、魔药与魔法史四项。系统会根据这一年的学习成果，分别给出 O、E、A 等级。</p><button class='choice' onclick='HWYearOneCalendar.choose(0)'>开始综合考试</button>");
+ }
+ else if(id==="house_cup"){
+  modal("第一学年 · 学院杯","<p class='lead'>礼堂的天花板映出夏夜星空。四院沙漏里的宝石即将停止流动，学院杯马上揭晓。</p><button class='choice' onclick='HWYearOneCalendar.choose(0)'>见证学院杯揭晓</button>");
+ }
+}
+
+const oldDoAction=window.doAction;
+window.doAction=function(index){
+ const s=state();
+ if(s&&isFirst()){
+  const a=(window.todaySchedule()[s.period]||[])[index];
+  if(a&&a.yearOneEvent){run(a);return;}
+ }
+ return oldDoAction.apply(this,arguments);
+};
+
+const oldBattleFinish=window.battleFinish;
+if(typeof oldBattleFinish==="function")window.battleFinish=function(){
+ const kind=typeof battle!=="undefined"&&battle?battle.kind:"";
+ const won=!!(typeof battle!=="undefined"&&battle&&battle.win);
+ const result=oldBattleFinish.apply(this,arguments);
+ const s=state();
+ if(s&&kind==="purple_worm"&&won){
+  s.flags.year1PurpleWormDefeated=true;
+  journal("黑魔法防御术","紫尾虫被成功制服。教授认可了你对蓄力动作的判断，东翼封锁的消息也在课后传开。");
+  toast("紫尾虫课堂实战完成");
+  save();
+ }
+ return result;
+};
+
+const oldNewDay=window.newDay;
+window.newDay=function(){
+ const before=day();
+ const result=oldNewDay.apply(this,arguments);
+ const s=state();if(!s||!isFirst())return result;
+ const d=day();
+ if(d===6&&!s.flags.year1ClockBell){
+  s.flags.year1ClockBell=true;
+  journal("钟楼异变","夜里钟楼突然敲响十三下。最后一声落下时，指针竟然向后倒转。你决定去图书馆查阅四百年前的建筑档案。");
+  toast("钟楼敲响十三下 · 指针倒转");
+ }
+ if(d===7&&!s.flags.year1AdvancedSpells){
+  s.flags.year1AdvancedSpells=true;
+  s.flags.unlockedSpells=Array.isArray(s.flags.unlockedSpells)?s.flags.unlockedSpells:[];
+  ["修复如初","高阶照明","霹雳爆炸"].forEach(x=>{if(!s.flags.unlockedSpells.includes(x))s.flags.unlockedSpells.push(x)});
+  s.cards=Array.isArray(s.cards)?s.cards:[];
+  if(!s.cards.includes("bombarda"))s.cards.push("bombarda");
+  journal("魔咒练习","你和伙伴复习了修复如初与高阶照明。菲比根据钟楼图纸改良了一张咒语卡：霹雳爆炸。它能在机械核心暴露时造成重创。");
+  toast("解锁：修复如初 · 高阶照明 · 霹雳爆炸");
+ }
+ if(d===8&&!s.flags.year1HalloweenNotice){
+  s.flags.year1HalloweenNotice=true;
+  journal("万圣节","万圣节晚宴即将举行。礼堂已经挂满南瓜灯，皮皮鬼似乎正在准备一场恶作剧。");
+ }
+ if(d===9&&!s.flags.year1CopperBirdNotice){
+  s.flags.year1CopperBirdNotice=true;
+  journal("钟楼线索","你想起图书馆档案里提到过一只发条铜鸟。它的零件可能藏在钟楼塔梯间。");
+ }
+ if(d===12&&!s.flags.year1ChristmasDay){
+  s.flags.year1ChristmasDay=true;
+  journal("圣诞节","圣诞假期的雪落在城堡尖顶。你收到家人与亲近伙伴的礼物，今晚可以和朋友一起度过。");
+ }
+ if(d===13&&!s.flags.year1MinistryWarning){
+  s.flags.year1MinistryWarning=true;
+  journal("钟楼危机","钟楼再次卡壳，指针停在十三下的刻度。魔法部要求校方评估拆除钟楼的可能性，你决定在周五夜间行动。");
+ }
+ if(d===16&&!s.flags.year1ReturnSummaryReady){
+  s.flags.year1ReturnSummaryReady=true;
+  journal("学年总结","期末考试结束，学院杯已经揭晓。你开始整理成绩、学院分与伙伴羁绊，准备乘坐列车返回家中。");
+ }
+ save();
+ return result;
+};
+
+window.HWYearOneCalendar={
+ run,choose,roomStep,
+ progress:()=>{const s=state();return s?{day:day(),purpleWormDefeated:!!s.flags.year1PurpleWormDefeated,halloweenDone:!!s.flags.year1HalloweenDone,roomUnlocked:!!s.flags.roomOfRequirementUnlocked,examDone:!!s.flags.year1ExamDone,houseCupDone:!!s.flags.year1HouseCupCeremonyDone}:null;},
+ test:()=>!!(window.todaySchedule&&window.todayClass&&window.doAction&&window.HWYearOne&&window.HWYearOne.progress)
+};
+document.addEventListener("DOMContentLoaded",function(){if(state())save();});
+})();
