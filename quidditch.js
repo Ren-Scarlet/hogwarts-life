@@ -19,9 +19,10 @@ function render(){
  let body="";
  if(g.stage==="flight"){
    const row=g.flight[g.step];
+   const flightClue="金色球门环在"+lanes[row.indexOf("hoop")]+"闪光；游走球正朝"+lanes[row.indexOf("bludger")]+"逼近。";
    body='<div class="q-score"><b>飞行得分 '+g.score+'</b><span>追球手训练 · '+(g.step+1)+'/6</span></div>'+
-   '<div class="q-scene"><div class="q-sky">✦　霍格沃茨魁地奇球场　✦</div><div class="q-hoops">◯　　　◯　　　◯</div><div class="q-incoming">前方空中路线出现障碍！选择飞行路线</div></div>'+
-   '<div class="q-lanes">'+row.map((x,i)=>'<button class="q-lane" onclick="qChooseFlight('+i+')"><span>'+(i===0?"↖":i===1?"↑":"↗")+'</span><b>'+lanes[i]+'</b><small>'+({hoop:"金色球门环",clear:"稳定气流",bludger:"游走球逼近"}[x])+'</small></button>').join("")+'</div>'+
+   '<div class="q-scene"><div class="q-sky">✦　霍格沃茨魁地奇球场　✦</div><div class="q-hoops">◯　　　◯　　　◯</div><div class="q-incoming">'+flightClue+'</div></div>'+
+   '<div class="q-lanes">'+row.map((x,i)=>'<button class="q-lane" onclick="qChooseFlight('+i+')"><span>'+(i===0?"↖":i===1?"↑":"↗")+'</span><b>'+lanes[i]+'</b><small>选择这条路线</small></button>').join("")+'</div>'+
    '<p class="small center">穿过球门环得分最高；稳定气流可保持连击；撞上游走球会失去节奏。</p>';
  }else if(g.stage==="keeper"){
    const shot=g.keeper[g.step];
@@ -83,7 +84,7 @@ function qFinish(){
  let fx=[],text="";
  if(first&&g.score>=75){
   fx=[["学院分","+18"],["勇气","+6"],["体力","-10"]];
-  collectByName("飞天扫帚·火弩箭");collectByName("韦斯莱烟花");
+  collectByName("飞天扫帚·火弩箭");collectByName("游走球");collectByName("韦斯莱烟花");
   text="你以优秀成绩完成三项位置训练，获得火弩箭收藏与韦斯莱烟花咒语卡。";
  }else if(first&&g.score>=48){
   fx=[["学院分","+10"],["勇气","+4"],["体力","-8"]];
