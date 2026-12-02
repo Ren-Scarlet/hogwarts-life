@@ -300,6 +300,65 @@ window.doAction=function(index){
  return oldDoAction.apply(this,arguments);
 };
 
+const TRAIN_ENCOUNTERS=[
+ {id:"selena",name:"赛琳娜·弗利",text:"你发现一位拉文克劳女生正用羽毛笔描画星图。她抬头纠正了你对星座的判断，随后把星图推到中间，邀请你一起推演。",stat:"洞察"},
+ {id:"hannah",name:"汉娜·米勒",text:"一个赫奇帕奇女孩抱着一盒颜色古怪的糖果。她紧张地问你要不要尝一颗，随后坦白这是她第一次独自坐长途列车。",stat:"交际"},
+ {id:"erin",name:"艾琳·韦斯特",text:"一位格兰芬多女生注意到你握杖姿势不稳，直接示范了更可靠的手势。她说，真正的自信来自练习。",stat:"胆识"},
+ {id:"nora",name:"诺拉·芬奇",text:"你看见一个赫奇帕奇女生正在帮同车学生安抚受惊的猫头鹰。她温柔地提醒你，先让动物安静下来，再检查脚环。",stat:"学识"},
+ {id:"gwen",name:"格温学姐",text:"一位三年级学姐从车厢连接处走来，提醒新生把行李固定好。她告诉你，抵达后要乘船穿过黑湖，并叮嘱你不要在夜里独自乱跑。",stat:"胆识"}
+];
+let pendingTrainEncounter=null;
+function finishTrainEncounter(){
+ const s=state(),c=pendingTrainEncounter;if(!s||!c)return;
+ s.flags.trainEncounterIndex=(Number(s.flags.trainEncounterIndex)||0)+1;
+ if(c.id!=="gwen"){s.relations=s.relations||{};s.relations[c.id]=Math.min(100,(Number(s.relations[c.id])||0)+3);}
+ else s.flags.gwenTrust=(Number(s.flags.gwenTrust)||0)+2;
+ const statMap={"洞察":"洞察","交际":"魅力","胆识":"胆识","学识":"学识"};
+ if(window.applyFx)window.applyFx([[statMap[c.stat]||"学识","+2"]]);
+ journal("霍格沃茨特快",c.name+"："+c.text);
+ pendingTrainEncounter=null;
+ const spot=SCENES.train&&SCENES.train.spots&&SCENES.train.spots.find(x=>x.label==="前往下一节车厢"||x.label==="已认识三位乘客");
+ if(spot)spot.label=s.flags.trainEncounterIndex>=3?"已认识三位乘客":"前往下一节车厢";
+ save();
+ if(s.flags.trainEncounterIndex>=3)modal("列车上的三段相遇","<p class='lead'>三段车厢旅程结束。你已经认识了几位未来可能再次相遇的同学。火车开始减速，远处的黑湖与城堡逐渐出现。</p>");
+ else modal("下一节车厢","<p class='lead'>你收好刚才的谈话，准备继续往车尾走。列车还没到站，也许下一节车厢里还有新的相遇。</p>");
+}
+function trainEncounter(){
+ const s=state();if(!s)return;
+ s.flags=s.flags||{};
+ if(!Array.isArray(s.flags.trainEncounterOrder)||s.flags.trainEncounterOrder.length!==5){
+  const order=TRAIN_ENCOUNTERS.map(x=>x.id);
+  for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+  s.flags.trainEncounterOrder=order;
+  s.flags.trainEncounterIndex=0;
+ }
+ const idx=Number(s.flags.trainEncounterIndex)||0;
+ if(idx>=3){modal("霍格沃茨特快","<p class='lead'>你已经完成了三段车厢相遇。可以继续看窗外风景，或到车尾等待抵达。</p>");return;}
+ const c=TRAIN_ENCOUNTERS.find(x=>x.id===s.flags.trainEncounterOrder[idx]);
+ pendingTrainEncounter=c;
+ modal("列车偶遇 · "+c.name,"<p class='lead'>"+c.text+"</p><button class='choice' onclick='HWYearOneCalendar.finishTrainEncounter()'>继续交谈</button>");
+}
+if(typeof SCENES!=="undefined"&&SCENES.train&&!SCENES.train.spots.some(x=>x.label==="前往下一节车厢"||x.label==="已认识三位乘客")){
+ SCENES.train.spots.push({x:480,y:420,r:38,label:"前往下一节车厢",icon:"➤",fn:trainEncounter});
+}
+const oldChangeScene=window.changeScene;
+if(typeof oldChangeScene==="function")window.changeScene=function(id){
+ const result=oldChangeScene.apply(this,arguments);
+ const s=state();
+ if(s&&isFirst()&&id==="gringotts_interior"&&!s.flags.metEvelynAtGringotts){
+  s.flags.metEvelynAtGringotts=true;s.relations=s.relations||{};s.relations.evelyn=Math.min(100,(Number(s.relations.evelyn)||0)+4);
+  journal("古灵阁","你在金库柜台旁遇见伊芙琳·雷德。她正为一枚会乱跳的加隆发愁，随后笑着邀请你以后去魁地奇球场找她。");
+  modal("古灵阁 · 伊芙琳·雷德","<p class='lead'>红发女孩追着一枚滚动的加隆跑了两步，差点撞上你的行李箱。她自我介绍叫伊芙琳·雷德，语速很快，笑起来也很响亮。</p><p>“等你买完东西，记得来球场找我！我可以教你飞行。”</p>");
+  save();
+ }
+ if(s&&isFirst()&&id==="malkin_interior"&&!s.flags.metVioletAtMalkin){
+  s.flags.metVioletAtMalkin=true;s.relations=s.relations||{};s.relations.violet=Math.min(100,(Number(s.relations.violet)||0)+4);
+  journal("摩金夫人长袍店","你在长袍店遇见维奥莱特·卡文迪许。她对店员态度挑剔，却悄悄把一本麻瓜漫画藏进了衣袖。");
+  modal("摩金夫人长袍店 · 维奥莱特","<p class='lead'>一个衣着考究的斯莱特林女孩正在试穿长袍。她注意到你看见了她袖口露出的漫画，立刻抬起下巴：“你什么也没看见。”</p><p>她叫维奥莱特·卡文迪许。离开前，她压低声音问你会不会把这件事告诉别人。</p>");
+  save();
+ }
+ return result;
+};
 function forceExam(){
  const s=state();if(!s)return;
  s.done=(s.done||[]).filter(k=>k!==s.day+'-'+s.period);
@@ -388,7 +447,7 @@ window.newDay=function(){
 };
 
 window.HWYearOneCalendar={
- run,choose,roomStep,forceExam,forceHouseCup,
+ run,choose,roomStep,forceExam,forceHouseCup,finishTrainEncounter,trainEncounter,
  progress:()=>{const s=state();return s?{day:day(),purpleWormDefeated:!!s.flags.year1PurpleWormDefeated,halloweenDone:!!s.flags.year1HalloweenDone,roomUnlocked:!!s.flags.roomOfRequirementUnlocked,examDone:!!s.flags.year1ExamDone,houseCupDone:!!s.flags.year1HouseCupCeremonyDone}:null;},
  test:()=>!!(window.todaySchedule&&window.todayClass&&window.doAction&&window.HWYearOne&&window.HWYearOne.progress&&typeof forceExam==="function"&&typeof forceHouseCup==="function")
 };
