@@ -76,7 +76,7 @@ const EVENTS=[
 {label:"询问那位老匠人的名字",stat:"charm",dc:12,ok:"他给了你一个名字和一段旧地址。",bad:"他沉默片刻，说这件事以后再谈。",fx:{clue:"wandmaker_name"}},
 {label:"认真听完，不打断他",stat:null,dc:0,ok:"故事讲完时，店里安静了下来。奥利凡德先生似乎很满意你的耐心。",fx:{charm:1}}
 ]},
-{ id:"diagon_wand_wrong_fit",place:"wand",title:"不合手的试用魔杖",text:"一根试用魔杖在你手里发出刺耳的爆响，几只空盒子从架上掉了下来。奥利凡德先生没有责怪你，只是默默记下了反应。",opts:[
+{ id:"diagon_wand_wrong_fit",core:true,place:"wand",when:{yearMax:1,after:"core_03_gringotts_queue"},title:"不合手的试用魔杖",text:"一根试用魔杖在你手里发出刺耳的爆响，几只空盒子从架上掉了下来。奥利凡德先生没有责怪你，只是默默记下了反应。",opts:[
 {label:"道歉并帮忙整理盒子",stat:"charm",dc:10,ok:"你把盒子逐一放回原位，他说这也是认识魔杖的一部分。",bad:"你越整理越乱，只好让店主来处理。",fx:{charm:1}},
 {label:"分析刚才魔力失控的原因",stat:"intellect",dc:13,ok:"你意识到自己握杖太紧，调整后下一次反应平稳了许多。",bad:"你没能找出原因，奥利凡德让你先休息。",fx:{knowledge:1}},
 {label:"请求换一根不同材质的魔杖",stat:"magic",dc:12,ok:"另一根魔杖发出柔和的暖光，店主将它放到一旁待选。",bad:"新魔杖也没有回应。",fx:{magic:1}}
@@ -177,7 +177,7 @@ const EVENTS=[
 {label:"讲一个自己也紧张的小糗事",stat:"courage",dc:11,ok:"她笑出声，肩膀放松了不少。",bad:"你的故事没能逗笑她，但她向你道了谢。",fx:{relation:{id:"violet_green",delta:7}}},
 {label:"给她留一点独处的空间",stat:null,dc:0,ok:"你没有追问。她在队伍向前时朝你点了点头。",fx:{relation:{id:"violet_green",delta:3}}}
 ]},
-{ id:"sorting_hat_whisper",place:"hall",title:"分院帽的低语",text:"轮到你之前，分院帽忽然轻轻动了一下。它的帽檐朝你偏过来，像是想说些什么，却又被礼堂的掌声打断。",opts:[
+{ id:"sorting_hat_whisper",core:true,place:"hall",when:{yearMax:1,chapterMin:3,after:"core_11_black_lake_ferry"},title:"分院帽的密谈",text:"轮到你之前，分院帽忽然轻轻动了一下。它的帽檐朝你偏过来，像是想说些什么，却又被礼堂的掌声打断。",opts:[
 {label:"集中精神，试着听清它的声音",stat:"courage",dc:13,ok:"你听见一句模糊的话：「选择不是终点。」那声音很快消失。",bad:"掌声盖过了低语，你什么也没听清。",fx:{clue:"sorting_whisper"}},
 {label:"把注意力放回眼前的分院仪式",stat:"intellect",dc:10,ok:"你提醒自己先完成眼前的事，心情逐渐平静。",bad:"你仍有些心神不宁。",fx:{knowledge:1}},
 {label:"不去猜测帽子想说什么",stat:null,dc:0,ok:"你安静等待自己的名字被叫到。",fx:{}}
@@ -399,58 +399,58 @@ const EVENTS=[
 {label:"请店员检查猫头鹰脚环",stat:"charm",dc:10,ok:"脚环里藏着一张入学清单的补充页，你提前知道了几件容易忘记的物品。",bad:"店员没找到额外信息，只提醒你不要惊扰送信的猫头鹰。",fx:{charm:1}},
 {label:"安静等待它自己决定",stat:null,dc:0,ok:"猫头鹰确认你没有恶意，轻轻把信封放在窗台。",fx:{item:"猫头鹰便笺"}}
 ]},
-{id:"core_02_fireplace_ash",core:true,place:"pub",title:"破釜酒吧的壁炉灰",when:{yearMax:1,chapterMin:1},text:"破釜酒吧的壁炉刚熄过一场火。你发现灰烬里有一道没有被烧尽的圆形印记，像是有人用火焰把某个符号留在了砖面上。酒吧老板提醒你别把手伸进热灰里。",opts:[
+{id:"core_02_fireplace_ash",core:true,place:"pub",title:"破釜酒吧的壁炉灰",when:{yearMax:1,chapterMin:1,after:"core_01_owl_window"},text:"破釜酒吧的壁炉刚熄过一场火。你发现灰烬里有一道没有被烧尽的圆形印记，像是有人用火焰把某个符号留在了砖面上。酒吧老板提醒你别把手伸进热灰里。",opts:[
 {label:"等壁炉冷却后仔细辨认印记",stat:"intellect",dc:12,ok:"你辨认出那是旧式飞路网的标记，老板告诉你如何安全使用壁炉。",bad:"灰烬散开了，印记无法复原。",fx:{knowledge:1,clue:"leaky_fireplace_mark"}},
 {label:"帮忙清理壁炉周围的灰",stat:"physique",dc:10,ok:"老板送你一杯热饮，并告诉你一段关于酒吧老客人的传闻。",bad:"灰尘呛得你连打几个喷嚏。",fx:{energy:2}},
 {label:"询问老板是否有人刚刚匆忙离开",stat:"charm",dc:11,ok:"老板提到一位披斗篷的陌生人，曾在离开前朝翻倒巷方向看了一眼。",bad:"老板不愿谈论客人的行踪。",fx:{clue:"leaky_stranger"}}
 ]},
-{id:"core_03_gringotts_queue",core:true,place:"bank",title:"古灵阁的排队插曲",when:{yearMax:1,chapterMin:1},text:"古灵阁大厅里排着长队。一位年长女巫的号码牌被风吹到了柜台底下，后面的人开始抱怨队伍停住了。妖精柜员冷冷地敲了敲桌面，要求所有人按顺序等待。",opts:[
+{id:"core_03_gringotts_queue",core:true,place:"bank",title:"古灵阁的排队插曲",when:{yearMax:1,chapterMin:1,after:"core_02_fireplace_ash"},text:"古灵阁大厅里排着长队。一位年长女巫的号码牌被风吹到了柜台底下，后面的人开始抱怨队伍停住了。妖精柜员冷冷地敲了敲桌面，要求所有人按顺序等待。",opts:[
 {label:"帮女巫捡回号码牌，并请大家稍等",stat:"charm",dc:12,ok:"队伍恢复秩序，女巫向你道谢，还告诉你金库矿车的安全规矩。",bad:"有人误以为你插队，队伍里响起几句抱怨。",fx:{charm:1,clue:"gringotts_queue"}},
 {label:"观察柜台编号，提醒柜员漏叫了一个号码",stat:"insight",dc:13,ok:"你发现叫号牌被夹在账簿里。柜员虽然不情愿，还是承认了疏漏。",bad:"你看错了号码，反而耽误了几分钟。",fx:{knowledge:1}},
 {label:"安静排队，不参与争执",stat:null,dc:0,ok:"你耐心等到自己的号码，手续顺利完成。",fx:{courage:1}}
 ]},
-{id:"core_05_malkin_bench",core:true,place:"robe",title:"摩金夫人长袍店的并排木凳",when:{yearMax:1,chapterMin:1},text:"量身结束后，你和另一名新生被安排坐在同一条长凳上等候。她正反复整理袖口，担心新校袍会不会让自己看起来格格不入。",opts:[
+{id:"core_05_malkin_bench",core:true,place:"robe",title:"摩金夫人长袍店的并排木凳",when:{yearMax:1,chapterMin:1,after:"diagon_wand_wrong_fit"},text:"量身结束后，你和另一名新生被安排坐在同一条长凳上等候。她正反复整理袖口，担心新校袍会不会让自己看起来格格不入。",opts:[
 {label:"主动介绍自己，聊聊即将入学的事",stat:"charm",dc:11,ok:"你们交换了名字和学院猜测。她记住了你的名字，日后遇见时会主动打招呼。",bad:"你们只聊了几句天气，随后各自离开。",fx:{charm:1,clue:"malkin_new_friend"}},
 {label:"帮她检查长袍尺寸是否合身",stat:"insight",dc:10,ok:"你发现肩线需要微调。摩金夫人夸你观察仔细。",bad:"你没看出问题，店员最后还是重新量了一次。",fx:{knowledge:1}},
 {label:"把自己的紧张也说出来",stat:"courage",dc:10,ok:"她笑了起来：“原来不止我一个人紧张。”你们都放松了不少。",bad:"你说得有些结巴，但她仍然认真听完。",fx:{energy:2}}
 ]},
-{id:"core_06_knockturn_owl",core:true,place:"pet",title:"翻倒巷路口的阴影与咿啦猫头鹰商店",when:{yearMax:1,chapterMin:1},text:"前往咿啦猫头鹰商店时，你在翻倒巷路口看见一团不自然的阴影。它没有跟着路灯移动，反而像在观察来往的学生。商店里的猫头鹰突然同时转头，盯住了那条巷子。",opts:[
+{id:"core_06_knockturn_owl",core:true,place:"pet",title:"翻倒巷路口的阴影与咿啦猫头鹰商店",when:{yearMax:1,chapterMin:1,after:"core_05_malkin_bench"},text:"前往咿啦猫头鹰商店时，你在翻倒巷路口看见一团不自然的阴影。它没有跟着路灯移动，反而像在观察来往的学生。商店里的猫头鹰突然同时转头，盯住了那条巷子。",opts:[
 {label:"留在明亮的街道，观察阴影的动向",stat:"insight",dc:13,ok:"你发现那只是被旧招牌扭曲的影子，但招牌背后夹着一张陌生的路线图。",bad:"阴影很快消失，你没有看清它的来源。",fx:{clue:"knockturn_shadow"}},
 {label:"进入猫头鹰商店，请店员帮忙辨认",stat:"charm",dc:11,ok:"店员认出那是某种遮光咒留下的残痕，并提醒你不要独自靠近翻倒巷。",bad:"店员只让你先挑选宠物，不愿谈论巷子。",fx:{knowledge:1}},
 {label:"追向巷口一探究竟",stat:"courage",dc:15,ok:"你在巷口找到一枚黑羽，随后及时退回人多的街道。",bad:"巷内传来脚步声，你立刻退了回来，体力消耗不少。",fx:{item:"黑色猫头鹰羽毛",clue:"knockturn_shadow"},fail:{energy:-4}}
 ]},
-{id:"core_07_platform_wall",core:true,place:"diagon",title:"隔墙之前的最后一刻",when:{yearMax:1,chapterMin:1,dayMax:4},text:"九又四分之三站台的入口就在眼前。身后的家人还在叮嘱你，行李车上的猫头鹰也开始不安地拍翅。你只剩下最后一点时间决定如何穿过那面看似普通的砖墙。",opts:[
+{id:"core_07_platform_wall",core:true,place:"diagon",title:"隔墙之前的最后一刻",when:{yearMax:1,chapterMin:1,dayMax:4,after:"core_06_knockturn_owl"},text:"九又四分之三站台的入口就在眼前。身后的家人还在叮嘱你，行李车上的猫头鹰也开始不安地拍翅。你只剩下最后一点时间决定如何穿过那面看似普通的砖墙。",opts:[
 {label:"深吸一口气，坚定地推车冲向隔墙",stat:"courage",dc:5,ok:"你穿过砖墙时耳边响起列车汽笛。胆识+1，你第一次真正相信自己属于这个世界。",bad:"行李车撞在墙边，你踉跄着退了回来，列车员赶来帮忙。",fx:{courage:1},fail:{energy:-3}},
 {label:"先安抚担心的家人，再寻找入口",stat:"charm",dc:12,ok:"你让家人放心后顺利穿过屏障，口袋里多了一块麻瓜巧克力。",bad:"告别拖得太久，最后由站台工作人员带你穿过入口。",fx:{item:"麻瓜巧克力"}},
 {label:"帮助一位迷路的家长找到正确入口",stat:"insight",dc:11,ok:"你发现对方一直盯着错误的砖墙，带他找到入口，也听到一则学院传闻。",bad:"你们一起绕了一圈，最终还是列车员指出了正确位置。",fx:{clue:"platform_rumor"}}
 ]},
-{id:"core_08_train_luggage",core:true,place:"train",title:"列车走廊的行李箱事故",when:{yearMax:1,chapterMin:1,dayMax:5},text:"列车转弯时，一个沉重的行李箱从架子上滑落，正朝赛琳娜·弗利砸去。她手里的星图散了一地，另一只手还抓着快要掉下来的猫头鹰笼。",opts:[
+{id:"core_08_train_luggage",core:true,place:"train",title:"列车走廊的行李箱事故",when:{yearMax:1,chapterMin:1,dayMax:5,after:"core_07_platform_wall"},text:"列车转弯时，一个沉重的行李箱从架子上滑落，正朝赛琳娜·弗利砸去。她手里的星图散了一地，另一只手还抓着快要掉下来的猫头鹰笼。",opts:[
 {label:"冲过去护住赛琳娜并接住行李箱",stat:"physique",dc:7,ok:"你稳稳接住箱子。赛琳娜好感+12，胆识+1。",bad:"箱子擦过你的肩膀，但赛琳娜及时躲开。她仍感谢你提醒，好感+3。",fx:{relation:{id:"selena",delta:12},courage:1},fail:{relation:{id:"selena",delta:3},energy:-3}},
 {label:"施展漂浮咒托住行李箱",stat:"magic",dc:10,ok:"箱子在半空停住，星图没有损坏。赛琳娜好感+15，魔力亲和+1。",bad:"咒语偏了一点，笔记边缘被烧黑。赛琳娜好感-2。",fx:{relation:{id:"selena",delta:15},magic:1},fail:{relation:{id:"selena",delta:-2},mana:-3}},
 {label:"提醒她躲开，自己不冒险接箱",stat:"charm",dc:9,ok:"赛琳娜及时闪开，行李箱砸在空座位上。",bad:"你喊得太晚，箱子撞在座椅边缘。",fx:{charm:1}}
 ]},
-{id:"core_09_every_flavor_beans",core:true,place:"train",title:"餐车与比比多味豆的陷阱",when:{yearMax:1,chapterMin:1,dayMax:5},text:"餐车推过车厢。汉娜·阿博特把一盒比比多味豆递给你，笑着说里面有草莓、柠檬，也可能有耳垢、泥土和臭袜子味。",opts:[
-{label:"闭上眼睛，勇敢地直接吃一颗",stat:"physique",dc:12,ok:"你咬到一颗意外好吃的水果味豆子。汉娜好感+12。",bad:"一股臭袜子味直冲鼻腔，你差点把豆子吐出来。",fx:{relation:{id:"hannah_abbott",delta:12},courage:1},fail:{energy:-2}},
+{id:"core_09_every_flavor_beans",core:true,place:"train",title:"餐车与比比多味豆的陷阱",when:{yearMax:1,chapterMin:1,dayMax:5,after:"core_08_train_luggage"},text:"餐车推过车厢。汉娜·阿博特把一盒比比多味豆递给你，笑着说里面有草莓、柠檬，也可能有耳垢、泥土和臭袜子味。",opts:[
+{label:"闭上眼睛，勇敢地直接吃一颗",stat:null,dc:0,ok:"你咬到一颗意外好吃的水果味豆子。汉娜好感+12。",bad:"一股臭袜子味直冲鼻腔，你差点把豆子吐出来。",fx:{relation:{id:"hannah_abbott",delta:12},courage:1},fail:{energy:-2}},
 {label:"先观察颜色与气味，挑一颗草莓味",stat:"insight",dc:9,ok:"你挑中了草莓味。汉娜好感+8，洞察+1。",bad:"你判断失误，咬到一颗辣椒味豆子。",fx:{relation:{id:"hannah_abbott",delta:8},knowledge:1},fail:{energy:-2}},
-{label:"拿出自己准备的三明治分享",stat:null,dc:0,when:{origin:["poor","ordinary","muggle"]},ok:"你们交换了食物，汉娜称赞你的准备很周到。",fx:{relation:{id:"nora",delta:6},energy:3}}
+{label:"拿出自己准备的三明治分享",stat:null,dc:0,when:{origin:["poor"]},ok:"你们交换了食物，汉娜称赞你的准备很周到。",fx:{relation:{id:"nora",delta:6},energy:3}}
 ]},
-{id:"core_10_frost_potion",core:true,place:"train",title:"车厢冷气与意外泄露的冰霜药剂",when:{yearMax:1,chapterMin:1,dayMax:5},text:"隔壁车厢突然冷得像冬夜。一个药剂瓶从行李袋里滚出，瓶口裂开，蓝白色冰霜沿着地板蔓延。格温和艾琳·韦斯特正试图让其他新生远离。",opts:[
+{id:"core_10_frost_potion",core:true,place:"train",title:"车厢冷气与意外泄露的冰霜药剂",when:{yearMax:1,chapterMin:1,dayMax:5,after:"core_09_every_flavor_beans"},text:"隔壁车厢突然冷得像冬夜。一个药剂瓶从行李袋里滚出，瓶口裂开，蓝白色冰霜沿着地板蔓延。格温和艾琳·韦斯特正试图让其他新生远离。",opts:[
 {label:"用温和的火焰咒烘暖瓶口",stat:"magic",dc:13,ok:"冰霜停止蔓延，瓶子被安全封住。格温认可你的冷静。",bad:"火焰太强，瓶口发出一声脆响，你立刻停手。",fx:{magic:1,relation:{id:"gwen",delta:5}},fail:{mana:-3}},
 {label:"提醒大家不要直接倒热水，先辨认药剂",stat:"intellect",dc:12,ok:"你判断出药剂受热会爆裂，诺拉赶来用正确方法处理。",bad:"你没能辨认成分，只好退到安全距离等待教授。",fx:{knowledge:1,relation:{id:"nora",delta:6}}},
 {label:"关上车厢门，组织大家暂时等待",stat:"charm",dc:10,ok:"冷气没有扩散到其他车厢，艾琳向你点头致谢。",bad:"大家仍然冻得发抖，但没有人受伤。",fx:{relation:{id:"erin",delta:5},charm:1}}
 ]},
-{id:"core_11_black_lake_ferry",core:true,place:"train",title:"暴风雨中的黑湖渡船",when:{yearMax:1,chapterMin:1,dayMax:6},text:"抵达霍格沃茨前，暴风雨突然压向黑湖。渡船剧烈摇晃，一只蟾蜍从船沿滑落，诺拉伸手去抓，却差点失去平衡。湖面下有巨大的影子一闪而过。",opts:[
+{id:"core_11_black_lake_ferry",core:true,place:"train",title:"暴风雨中的黑湖渡船",when:{yearMax:1,chapterMin:1,dayMax:6,after:"core_10_frost_potion"},text:"抵达霍格沃茨前，暴风雨突然压向黑湖。渡船剧烈摇晃，一只蟾蜍从船沿滑落，诺拉伸手去抓，却差点失去平衡。湖面下有巨大的影子一闪而过。",opts:[
 {label:"冒险伸手捞回蟾蜍",stat:"courage",dc:14,ok:"你抓住蟾蜍，也被一股从水下托起的力量推回船内。胆识+1。",bad:"你没抓住蟾蜍，自己也被淋得透湿。",fx:{courage:1,relation:{id:"nora",delta:8}},fail:{energy:-4}},
 {label:"用动物亲和安抚蟾蜍并召回它",stat:"insight",dc:13,ok:"蟾蜍顺着你的声音跳回船上。水下的巨影短暂托住船身，像是在回应你。",bad:"蟾蜍被浪花卷走，诺拉仍向你道谢。",fx:{relation:{id:"nora",delta:10},clue:"black_lake_shadow"}},
 {label:"抓紧船帮，提醒所有人降低重心",stat:"physique",dc:11,ok:"渡船平稳度过风浪，大家都没有落水。",bad:"你被浪花打湿，但成功稳住身体。",fx:{energy:2}}
 ]},
-{id:"core_13_house_welcome",core:true,place:"common",title:"第一夜的公共休息室迎新",when:{yearMax:1,chapterMin:3,dayMax:5},text:"回到公共休息室后，高年级学生为新生准备了小小的迎新仪式。每个学院的传统都不一样，大家都在等你参与。",opts:[
+{id:"core_13_house_welcome",core:true,place:"common",title:"第一夜的公共休息室迎新",when:{yearMax:1,chapterMin:3,dayMax:5,after:"sorting_hat_whisper"},text:"回到公共休息室后，高年级学生为新生准备了小小的迎新仪式。每个学院的传统都不一样，大家都在等你参与。",opts:[
 {label:"格兰芬多：接过学长递来的棉花糖，讲一个勇敢的小故事",stat:"courage",dc:10,when:{house:"gryffindor"},ok:"你的故事引来一阵欢呼。你得到一枚红金色小徽章。",bad:"故事讲得有些磕绊，但大家仍然为你鼓掌。",fx:{courage:1,item:"格兰芬多迎新徽章"}},
 {label:"拉文克劳：解开鹰环谜题，打开迎新礼盒",stat:"intellect",dc:13,when:{house:"ravenclaw"},ok:"鹰环发出清脆声响，礼盒开启。赛琳娜对你的推理表示认可。",bad:"你没解开谜题，学长给了你一条提示。",fx:{knowledge:1,relation:{id:"selena",delta:5}}},
 {label:"赫奇帕奇：按正确顺序敲击木桶，避免醋喷出来",stat:"insight",dc:12,when:{house:"hufflepuff"},ok:"木桶盖弹开，里面是蜂蜜蛋糕和温热饮料。",bad:"木桶喷出一点醋，大家笑着帮你擦干净。",fx:{item:"蜂蜜蛋糕",relation:{id:"nora",delta:5}}},
 {label:"斯莱特林：听取地牢休息室的规矩，记住秘密通道",stat:"insight",dc:11,when:{house:"slytherin"},ok:"你记住了几条只有新生才会忽略的规矩，也知道一处隐蔽通道。",bad:"学长只告诉你最基本的规则，剩下的要靠自己观察。",fx:{clue:"slytherin_passage",knowledge:1}}
 ]},
-{id:"core_14_midnight_sigh",core:true,place:"corridor",title:"午夜走廊里的第一声叹息",when:{yearMax:1,chapterMin:3,period:4},text:"宵禁后的走廊空无一人。你听见一声很轻的叹息从墙壁深处传来，紧接着，画像边缘浮现出一小片银色水痕。",opts:[
+{id:"core_14_midnight_sigh",core:true,place:"corridor",title:"午夜走廊里的第一声叹息",when:{yearMax:1,chapterMin:3,period:4,after:"core_13_house_welcome"},text:"宵禁后的走廊空无一人。你听见一声很轻的叹息从墙壁深处传来，紧接着，画像边缘浮现出一小片银色水痕。",opts:[
 {label:"屏住呼吸，靠近墙壁听清声音",stat:"courage",dc:12,ok:"叹息声停住了。你发现银色水痕正沿着墙角缓慢蒸发。",bad:"脚步声惊动了巡逻者，你只好先回到安全处。",fx:{clue:"midnight_sigh"},fail:{points:-2}},
 {label:"用荧光咒照亮墙角",stat:"magic",dc:13,ok:"银色痕迹显露出一个不完整的脚印，指向东翼。",bad:"光芒一闪而过，痕迹又消失了。",fx:{magic:1,clue:"silver_footprint"}},
 {label:"记下时间，第二天再来调查",stat:null,dc:0,ok:"你没有冒险，记下了叹息出现的时间。",fx:{clue:"midnight_sigh"}}
@@ -525,37 +525,37 @@ const EVENTS=[
 {label:"找到卡住门闩的金属片",stat:"insight",dc:12,ok:"你取出金属片，笼门恢复正常。",bad:"门闩突然弹开，你及时后退。",fx:{knowledge:1},fail:{energy:-2}},
 {label:"疏散同学并提醒教授",stat:"charm",dc:10,ok:"没有学生靠近危险区域，教授称赞你的判断。",bad:"大家退得有些混乱，但无人受伤。",fx:{courage:1}}
 ]},
-{id:"core_29_red_lantern",core:true,place:"staircase",title:"转角处的红灯笼与绿眼睛",when:{yearMax:1,chapterMin:5,period:4},text:"夜游时，拐角处忽然亮起一盏红色巡夜灯。盔甲缝隙里映出两点绿色反光——洛丽丝夫人正从另一侧走来。",opts:[
+{id:"core_29_red_lantern",core:true,place:"staircase",title:"转角处的红灯笼与绿眼睛",when:{yearMax:1,chapterMin:5,period:4,after:"core_14_midnight_sigh"},text:"夜游时，拐角处忽然亮起一盏红色巡夜灯。盔甲缝隙里映出两点绿色反光——洛丽丝夫人正从另一侧走来。",opts:[
 {label:"胆识过关后躲进空盔甲",stat:"courage",dc:8,ok:"你屏住呼吸躲过巡查，没被扣分，还能继续夜游。",bad:"盔甲发出刺耳声响，你被抓到，学院分-10，本晚调查结束。",fx:{clue:"night_patrol_evaded"},fail:{points:-10,flag:"night_patrol_caught"}},
 {label:"拿出蜂蜜馅饼或安抚小动物的办法引开猫",stat:"insight",dc:12,ok:"洛丽丝夫人被香味引向另一条走廊。洞察+1。",bad:"猫没有上当，你只好退回阴影。",fx:{knowledge:1}},
 {label:"不动声色地退回公共休息室",stat:null,dc:0,ok:"你安全回到休息室，没有冒险。",fx:{energy:2}}
 ]},
-{id:"core_30_gwen_patrol",core:true,place:"corridor",title:"撞上巡夜的高冷学姐",when:{yearMax:1,chapterMin:5,period:4},text:"四楼走廊尽头，格温·马科托举着巡夜灯拦住你。她注意到你鞋边沾着一点银色墨迹，语气严厉地问你为什么违反宵禁。",opts:[
+{id:"core_30_gwen_patrol",core:true,place:"corridor",title:"撞上巡夜的高冷学姐",when:{yearMax:1,chapterMin:5,period:4,after:"core_29_red_lantern"},text:"四楼走廊尽头，格温·马科托举着巡夜灯拦住你。她注意到你鞋边沾着一点银色墨迹，语气严厉地问你为什么违反宵禁。",opts:[
 {label:"用银墨脚印解释自己正在调查异常",stat:"charm",dc:10,ok:"格温相信你不是在恶作剧，愿意听你说明情况。好感+10，不扣学院分。",bad:"她认为你在编故事，扣学院分5，并要求你回寝室。",fx:{relation:{id:"gwen",delta:10},flag:"gwen_knows_silver_ink"},fail:{points:-5,flag:"night_patrol_caught"}},
 {label:"趁她转身时快速躲开",stat:"courage",dc:9,ok:"你成功脱身，但格温对你的印象变差。",bad:"你被当场拦住，只能回寝室。",fx:{relation:{id:"gwen",delta:-2},clue:"gwen_patrol_route"},fail:{points:-5}},
 {label:"坦白夜游并请求她给一次机会",stat:"charm",dc:11,ok:"她警告你下不为例，允许你把线索记下来。",bad:"她坚持按校规处理，你被送回休息室。",fx:{relation:{id:"gwen",delta:4}},fail:{points:-5}}
 ]},
-{id:"core_31_silver_footprints",core:true,place:"corridor",title:"墙角渗出的银墨脚印",when:{yearMax:1,chapterMin:5,period:4},text:"东翼废弃教室外，墙角渗出一串冰冷的银色脚印。它们不是留在地板上，而是沿着墙面向上延伸，像有人从画里走了出来。",opts:[
+{id:"core_31_silver_footprints",core:true,place:"corridor",title:"墙角渗出的银墨脚印",when:{yearMax:1,chapterMin:5,period:4,after:"core_30_gwen_patrol"},text:"东翼废弃教室外，墙角渗出一串冰冷的银色脚印。它们不是留在地板上，而是沿着墙面向上延伸，像有人从画里走了出来。",opts:[
 {label:"施展荧光咒照出银墨画中灵",stat:"magic",dc:8,ok:"银墨轮廓显形，你驱散了画中灵，得到半截染墨画笔。学识+2。",bad:"光芒惊动了画中灵，它退回墙内，只留下冷意。",fx:{item:"半截染墨画笔",knowledge:2,clue:"silver_ink_spirit"},fail:{energy:-3}},
 {label:"用羊皮纸拓印脚印方向",stat:"insight",dc:12,ok:"拓印显示脚印指向西北方的钟楼。",bad:"墨迹在纸上迅速消失，只留下模糊轮廓。",fx:{clue:"silver_footprints_to_clocktower"}},
 {label:"沿着脚印追踪，不触碰墨迹",stat:"courage",dc:13,ok:"你找到一处被封住的旧门，记下了位置。",bad:"脚印突然消失，你只好先撤退。",fx:{clue:"silver_footprints_to_clocktower"},fail:{points:-2}}
 ]},
-{id:"core_32_armor_queue",core:true,place:"staircase",title:"午夜自发的盔甲队列",when:{yearMax:1,chapterMin:5,period:4},text:"午夜钟声倒退的一瞬，四副古老盔甲同时转身，排成整齐队列向东翼移动。它们的脚步声没有回响，像在执行几百年前未完成的命令。",opts:[
+{id:"core_32_armor_queue",core:true,place:"staircase",title:"午夜自发的盔甲队列",when:{yearMax:1,chapterMin:5,period:4,after:"core_31_silver_footprints"},text:"午夜钟声倒退的一瞬，四副古老盔甲同时转身，排成整齐队列向东翼移动。它们的脚步声没有回响，像在执行几百年前未完成的命令。",opts:[
 {label:"用魔咒正面击退活化白银盔甲",stat:"magic",dc:15,ok:"盔甲被击退，掉落一块旧骑士护手碎片。胆识+2。",bad:"盔甲太坚固，你被迫撤退。",fx:{item:"旧骑士护手碎片",courage:2},fail:{energy:-5}},
 {label:"分析它们的巡逻节拍，引开队列",stat:"intellect",dc:13,ok:"你让盔甲偏离原路线，无伤通过。",bad:"队列没有改变方向，你只好躲到墙后。",fx:{knowledge:1}},
 {label:"躲进侧廊，记下它们经过的时间",stat:"insight",dc:11,ok:"你记录下盔甲转向与钟声倒转完全同步。",bad:"你只记住了最后一副盔甲的编号。",fx:{clue:"armor_patrol_timing"}}
 ]},
-{id:"core_33_delayed_mirror",core:true,place:"corridor",title:"会延迟三秒的古怪老镜子",when:{yearMax:1,chapterMin:5,period:4},text:"走廊尽头挂着一面裂纹镀金镜。你抬手时，镜中的倒影迟了整整三秒才跟着动作，仿佛镜子里的时间走得更慢。",opts:[
+{id:"core_33_delayed_mirror",core:true,place:"corridor",title:"会延迟三秒的古怪老镜子",when:{yearMax:1,chapterMin:5,period:4,after:"core_32_armor_queue"},text:"走廊尽头挂着一面裂纹镀金镜。你抬手时，镜中的倒影迟了整整三秒才跟着动作，仿佛镜子里的时间走得更慢。",opts:[
 {label:"仔细观察镜面，找出延迟原因",stat:"insight",dc:13,ok:"你确认这是一面时间延迟恶作剧镜，并在镜框背面找到3枚加隆。",bad:"镜面突然恢复正常，你没能找到暗格。",fx:{gold:3,clue:"delayed_mirror"}},
 {label:"对镜子做个鬼脸，然后离开",stat:null,dc:0,ok:"镜中倒影迟了三秒才做出鬼脸。你忍不住笑了，体力+5。",fx:{energy:5}},
 {label:"用魔咒检查镜框是否有时间咒痕",stat:"magic",dc:14,ok:"你发现一处微弱的时间咒痕，抄下了符号。",bad:"咒光被镜面反射，你只好停手。",fx:{clue:"delayed_mirror_rune"},fail:{mana:-2}}
 ]},
-{id:"core_34_clock_bird",core:true,place:"clocktower",title:"钟楼塔梯间的铜鸟零件",when:{yearMax:1,chapterMin:5},text:"钟楼塔梯间的石缝里卡着一只古老铜鸟的翅膀零件。它的齿轮与钟楼主轴同样刻着狮子纹章，羽片上还有未干的银色痕迹。",opts:[
+{id:"core_34_clock_bird",core:true,place:"clocktower",title:"钟楼塔梯间的铜鸟零件",when:{yearMax:1,chapterMin:5,after:"core_33_delayed_mirror"},text:"钟楼塔梯间的石缝里卡着一只古老铜鸟的翅膀零件。它的齿轮与钟楼主轴同样刻着狮子纹章，羽片上还有未干的银色痕迹。",opts:[
 {label:"尝试修复铜鸟，让它飞向表盘",stat:"magic",dc:9,ok:"铜鸟重新振翅，飞向表盘暗格。魔咒+1，钟楼机关的后续校准更容易。",bad:"铜鸟只抖动了一下，齿轮仍然卡住。",fx:{magic:1,flag:"clock_bird_repaired",clue:"clock_bird_to_dial"},fail:{mana:-2}},
 {label:"拆下零件，收好完整的铜鸟",stat:"insight",dc:11,ok:"你取下古代钟表铜鸟，决定以后送给懂机械的人研究。",bad:"你只取下了一枚铜羽，主体仍卡在石缝里。",fx:{item:"古代钟表铜鸟",clue:"clock_bird"},fail:{item:"铜鸟羽片"}},
 {label:"记下图案，去找赛琳娜或菲比讨论",stat:"charm",dc:10,ok:"赛琳娜认出齿轮结构，菲比也提出改良方案。你获得钟楼机械弱点情报。",bad:"她们暂时没看出全部含义，但愿意继续研究。",fx:{relation2:[{id:"selena",delta:5},{id:"phoebe",delta:5}],clue:"clockwork_weakness"}}
 ]},
-{id:"core_35_midnight_companion",core:true,place:"corridor",title:"与某位女生的深夜“同伙偶遇”",when:{yearMax:1,chapterMin:5,period:4},text:"四楼拐角处，你撞见一位同级女生也在夜游。她先是一愣，随后把手指放在唇边，示意你别出声。巡夜灯正从楼梯另一端靠近。",opts:[
+{id:"core_35_midnight_companion",core:true,place:"corridor",title:"与某位女生的深夜“同伙偶遇”",when:{yearMax:1,chapterMin:5,period:4,after:"core_34_clock_bird"},text:"四楼拐角处，你撞见一位同级女生也在夜游。她先是一愣，随后把手指放在唇边，示意你别出声。巡夜灯正从楼梯另一端靠近。",opts:[
 {label:"和她一起躲进窗帘后，交换夜游情报",stat:"insight",dc:12,ok:"你们成功避开巡逻。她向你透露一条自己的夜游秘密线索，好感+12，共犯羁绊加深。",bad:"你们躲得有些狼狈，但仍互相替对方打了掩护。",fx:{bestRelation:12,item:"她的夜游秘密线索",flag:"midnight_accomplice"},fail:{bestRelation:4}},
 {label:"主动站出来望风，让她先离开",stat:"courage",dc:11,ok:"她安全离开后向你道谢。好感+8，交际+1。",bad:"巡夜者发现了你，你只能独自接受训诫。",fx:{bestRelation:8,charm:1},fail:{points:-3}},
 {label:"告诉她你正在调查银墨脚印",stat:"charm",dc:13,ok:"她愿意分享自己看到的异常，线索拼图更完整。",bad:"她暂时不愿透露身份，只提醒你小心盔甲。",fx:{bestRelation:6,clue:"midnight_partner_tip"}}
@@ -576,7 +576,7 @@ function rand(n){return Math.floor(Math.random()*n)}
 function state(){return S||null}
 function ensure(){const s=state();if(!s)return null;s.storylets=s.storylets||{seen:{},cooldowns:{},flags:{}};s.storylets.seen=s.storylets.seen||{};s.storylets.flags=s.storylets.flags||{};s.storylets.encounters=s.storylets.encounters||{day:0,places:{},count:0};return s.storylets}
 function hasItem(s,name){return Array.isArray(s.items)&&s.items.includes(name)}
-function eligible(e,s){if(s.storylets.seen[e.id])return false;if(e.when){if(e.when.origin&&e.when.origin.indexOf(s.origin)<0)return false;if(e.when.gold!==undefined&&(s.gold||0)<e.when.gold)return false;if(e.when.item&&!hasItem(s,e.when.item))return false;if(e.when.flag&&!s.flags[e.when.flag])return false;if(e.when.period!==undefined&&s.period!==e.when.period)return false;if(e.when.house&&s.house!==e.when.house)return false;if(e.when.yearMax&&(s.year||1)>e.when.yearMax)return false;if(e.when.dayMin!==undefined&&(s.day||1)<e.when.dayMin)return false;if(e.when.chapterMin!==undefined&&(s.chapter||0)<e.when.chapterMin)return false;if(e.when.dayMax!==undefined&&(s.day||1)>e.when.dayMax)return false;if(e.when.books&&!s.books&&!hasItem(s,'《标准咒语，一级》'))return false;if(e.when.trait&&((s.traits||{})[e.when.trait.stat]||0)<e.when.trait.min)return false;if(e.when.relation&&((s.relations||{})[e.when.relation.id]||0)<e.when.relation.min)return false}return true}
+function eligible(e,s){if(s.storylets.seen[e.id])return false;if(e.when){if(e.when.origin&&e.when.origin.indexOf(s.origin)<0)return false;if(e.when.gold!==undefined&&(s.gold||0)<e.when.gold)return false;if(e.when.item&&!hasItem(s,e.when.item))return false;if(e.when.flag&&!s.flags[e.when.flag])return false;if(e.when.after&&!s.storylets.seen[e.when.after])return false;if(e.when.period!==undefined&&s.period!==e.when.period)return false;if(e.when.house&&s.house!==e.when.house)return false;if(e.when.yearMax&&(s.year||1)>e.when.yearMax)return false;if(e.when.dayMin!==undefined&&(s.day||1)<e.when.dayMin)return false;if(e.when.chapterMin!==undefined&&(s.chapter||0)<e.when.chapterMin)return false;if(e.when.dayMax!==undefined&&(s.day||1)>e.when.dayMax)return false;if(e.when.books&&!s.books&&!hasItem(s,'《标准咒语，一级》'))return false;if(e.when.trait&&((s.traits||{})[e.when.trait.stat]||0)<e.when.trait.min)return false;if(e.when.relation&&((s.relations||{})[e.when.relation.id]||0)<e.when.relation.min)return false}return true}
 function candidates(place){const s=state();if(!s)return[];ensure();return EVENTS.filter(e=>e.place===place&&eligible(e,s))}
 function modifier(s,stat){if(!stat)return 0;const v=(s.traits&&s.traits[stat])||10;return Math.floor((v-10)/2)}
 function roll(stat,dc){const s=state(),d=rand(20)+1,m=modifier(s,stat),total=d+m;return{d,m,total,dc,ok:!stat||d===20||(d!==1&&total>=dc),crit:d===20||d===1}}
@@ -672,6 +672,7 @@ function open(place){
 }
 
 const YEAR_ONE_NPCS=[{"id":"eli_winter","name":"伊莱·温特","scene":"train","x":460,"y":330,"color":"#52627a","hair":"#33261e","hairStyle":"short","friend":true,"lines":["伊莱把素描簿往你这边推了推：“你觉得这座钟楼真的存在吗？”","“我姐姐总说地图不是用来找路的，是用来记住走过的地方。”"],"close":["“我把星图留了一份给你。下次我们一起去确认那些标记。”","伊莱终于笑了：“有你一起查，我觉得这件事没那么遥远了。”"]},{"id":"maeve_clarke","name":"梅芙·克拉克","scene":"train","x":730,"y":330,"color":"#8b654d","hair":"#6b3927","hairStyle":"long","friend":true,"lines":["梅芙把零钱收进小袋：“我还是不太习惯加隆和西可的换算。”","“我在麻瓜学校数学成绩很好，希望魔法课也能跟上。”"],"close":["“我给你留了复习笔记。我们可不能在第一场考试前掉队。”"]},{"id":"rowan_pike","name":"罗温·派克","scene":"train","x":230,"y":390,"color":"#526b61","hair":"#554638","hairStyle":"curly","friend":true,"lines":["罗温轻轻敲了敲猫头鹰笼：“它不喜欢陌生人，但它记得你。”","“我不太擅长和人说话，和动物待在一起反而容易些。”"],"close":["“雾点今天愿意让你摸摸它了。它可不是对谁都这样。”"]},{"id":"violet_green","name":"薇奥莱特·格林","scene":"hall","x":430,"y":410,"color":"#6d7190","hair":"#a17b52","hairStyle":"long","friend":true,"lines":["薇奥莱特把纸风车夹进课本：“我总觉得城堡的风会把秘密带到该去的地方。”","“我不太喜欢人多的地方，不过礼堂的星空很漂亮。”"],"close":["“我在宴会上给你留了位置。希望我们明年还能坐在一起。”"]},{"id":"theo_bennett","name":"西奥·贝内特","scene":"classroom","x":710,"y":410,"color":"#7b5948","hair":"#3c3028","hairStyle":"short","friend":true,"lines":["西奥反复练习同一个手势：“我知道咒语怎么念，可魔杖就是不听话。”","“你上次说的那个方法，我回去试过了。”"],"close":["“我把练习笔记整理好了。你要是愿意，我们可以一起准备考试。”"]},{"id":"mara_quill","name":"玛拉·奎尔","scene":"library","x":690,"y":400,"color":"#4d6078","hair":"#302b38","hairStyle":"curly","friend":true,"lines":["玛拉用羽毛笔敲了敲桌面：“图书馆最有趣的不是书，是谁把书藏起来了。”","“我在旧目录里发现了一本不存在的书。听起来像是恶作剧，对吧？”"],"close":["“我给你留了那本旧目录的抄本。别弄丢，它比看起来重要。”"]},{"id":"jasper_finch","name":"贾斯珀·芬奇","scene":"courtyard","x":450,"y":430,"color":"#8b6a3b","hair":"#5a3b25","hairStyle":"short","friend":true,"lines":["贾斯珀正在修一只坏掉的望远镜：“我想看清天文塔顶上的东西。”","“我不怕高，我只是讨厌别人催我快一点。”"],"close":["“我把望远镜调好了。今晚如果天气晴朗，我们可以一起看星星。”"]},{"id":"celia_moss","name":"西莉亚·莫斯","scene":"common","x":390,"y":390,"color":"#55765c","hair":"#8b694b","hairStyle":"long","friend":true,"lines":["西莉亚把一小盆植物放在窗台：“它只在有人唱歌时才会开花。”","“我想以后研究神奇植物。最好能在温室里待一整天。”"],"close":["“那盆小植物开花了。我想第一个告诉你。”"]}];
+YEAR_ONE_NPCS.push({id:"hannah_abbott",name:"汉娜·阿博特",scene:"train",x:560,y:380,color:"#8aaf65",hair:"#d6b77d",hairStyle:"long",friend:true,lines:["汉娜把比比多味豆盒子递给你：“别担心，最坏也就是吃到耳垢味。”","“我想加入赫奇帕奇，因为我希望大家都能有地方安心坐下来。”"],close:["“我给你留了一盒没有开封的糖豆。我们下次一起试口味。”"]});
 function addYearOneNpcs(){if(typeof NPCS!=="undefined"){YEAR_ONE_NPCS.forEach(n=>{if(!NPCS.some(x=>x.id===n.id))NPCS.push(n)})}if(typeof FRIENDS!=="undefined"){YEAR_ONE_NPCS.forEach(n=>{if(!FRIENDS.some(x=>x.id===n.id))FRIENDS.push({id:n.id,name:n.name,init:n.name.slice(0,1),desc:"第一学年结识的同学"})})}const s=state();if(s){s.relations=s.relations||{};YEAR_ONE_NPCS.forEach(n=>{if(s.relations[n.id]===undefined)s.relations[n.id]=8})}}
 const oldFresh=window.freshState;if(typeof oldFresh==="function")window.freshState=function(name){const s=oldFresh(name);s.relations=s.relations||{};YEAR_ONE_NPCS.forEach(n=>s.relations[n.id]=8);return s};
 const oldLoad=window.loadGame;if(typeof oldLoad==="function")window.loadGame=function(){const s=oldLoad();if(s){s.relations=s.relations||{};YEAR_ONE_NPCS.forEach(n=>{if(s.relations[n.id]===undefined)s.relations[n.id]=8})}return s};
