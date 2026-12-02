@@ -90,7 +90,6 @@ function inkSpiritBattleResult(won){
 }
 function startClockworkBattle(){
  const s=state(),q=ensure();if(!s||!q||q.bossDefeated)return;
- if(typeof ENEMIES!=="undefined")ENEMIES.clockwork={n:"钟楼机械齿轮偶",hp:92,moves:[{t:"attack",v:13},{t:"attack",v:17},{t:"defend",v:12},{t:"charge"},{t:"attack",v:20}]};
  if(typeof startBattle!=="function"){modal("钟楼机关战","<p class='lead'>战斗系统暂时没有响应。请离开钟楼再进入一次，齿轮偶仍会停留在这里。</p>");return;}
  s.flags.year1ClockworkBattle=true;
  startBattle("clockwork");
