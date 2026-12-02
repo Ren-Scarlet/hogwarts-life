@@ -1503,60 +1503,126 @@ function fireplace(x,y,t){rr(x-46,y-30,92,62,6,"#2a2723","#1a1815",3);rr(x-34,y-
 function tree(x,y,r){ctx.fillStyle="rgba(0,0,0,.28)";ctx.beginPath();ctx.ellipse(x+6,y+8,r*.9,r*.45,0,0,7);ctx.fill();ctx.fillStyle="#5a3b22";ctx.fillRect(x-5,y-4,10,r*.7);ctx.fillStyle="#2f5a2f";ctx.beginPath();ctx.arc(x,y-r*.35,r,0,7);ctx.fill();ctx.fillStyle="#3c6b36";ctx.beginPath();ctx.arc(x-r*.3,y-r*.55,r*.7,0,7);ctx.arc(x+r*.3,y-r*.5,r*.65,0,7);ctx.fill()}
 function bookshelf(x,y,w,h){rr(x,y,w,h,2,"#5a3d24");rr(x+3,y+3,w-6,h-6,1,"#2b1d12");for(let sy=y+6;sy<y+h-6;sy+=16){for(let sx=x+6;sx<x+w-8;sx+=9){const c=["#8c3b34","#3a5f7a","#7a6a2e","#4a6b43","#6b4560","#996b34"][hash(sx,sy)];ctx.fillStyle=c;ctx.fillRect(sx,sy,7,12)}}}
 function drawChar(x,y,color,t,moving,label,hat,opts){
- opts=opts||{};const skin=opts.skin||"#e9c8a0",hair=opts.hairColor||"#33251c",style=opts.hairStyle||opts.hair||"short",gender=opts.gender||"其他/不透露",scarf=opts.scarf||null,uniform=!!opts.uniform,tie=opts.tie||color;
- const stride=moving?Math.sin(t*11)*2.8:0,bob=moving?Math.abs(Math.sin(t*11))*1.2:Math.sin(t*1.8)*.35;
- ctx.save();ctx.translate(Math.round(x),Math.round(y+bob));
- // shadow, shoes and legs
- ctx.fillStyle="rgba(0,0,0,.32)";ctx.beginPath();ctx.ellipse(0,13,13,5,0,0,7);ctx.fill();
- ctx.fillStyle="#292521";ctx.fillRect(-6+stride*.35,4,5,9);ctx.fillRect(2-stride*.35,4,5,9);
- rr(-8+stride*.35,11,7,4,1,"#171615");rr(1-stride*.35,11,7,4,1,"#171615");
- // body silhouette and clothing
+ opts=opts||{};
+ const skin=opts.skin||"#e9c8a0",hair=opts.hairColor||"#33251c";
+ const style=opts.hairStyle||opts.hair||"short",gender=opts.gender||"其他/不透露";
+ const scarf=opts.scarf||null,uniform=!!opts.uniform,tie=opts.tie||color;
+ const stride=moving?Math.sin(t*11)*2:0;
+ const bob=moving?Math.abs(Math.sin(t*11))*1.1:Math.sin(t*1.8)*.25;
+ ctx.save();
+ ctx.translate(Math.round(x),Math.round(y+bob));
+
+ // 地面阴影
+ ctx.fillStyle="rgba(0,0,0,.30)";
+ ctx.beginPath();ctx.ellipse(0,14,12,4,0,0,7);ctx.fill();
+
+ // 双腿先画在身体后面：躯干底部固定在 y=6，腿从 y=4 延伸到鞋子
+ ctx.fillStyle=uniform?"#171a20":"#292521";
+ ctx.fillRect(-5+stride*.35,4,4,9);
+ ctx.fillRect(2-stride*.35,4,4,9);
+ rr(-7+stride*.35,11,6,4,1,"#171615");
+ rr(1-stride*.35,11,6,4,1,"#171615");
+
+ // 躯干：明确限制在肩部 -13 至腰胯 7，不再覆盖双腿
  if(uniform){
-  ctx.fillStyle="#080b10";ctx.beginPath();ctx.moveTo(-7,-12);ctx.lineTo(-12,-8);ctx.lineTo(-16,14);ctx.lineTo(-10,16);ctx.lineTo(-5,8);ctx.lineTo(0,13);ctx.lineTo(5,8);ctx.lineTo(10,16);ctx.lineTo(16,14);ctx.lineTo(12,-8);ctx.lineTo(7,-12);ctx.closePath();ctx.fill();
-  ctx.fillStyle="#242a32";ctx.beginPath();ctx.moveTo(-6,-10);ctx.lineTo(-3,-7);ctx.lineTo(0,-2);ctx.lineTo(3,-7);ctx.lineTo(6,-10);ctx.lineTo(5,11);ctx.lineTo(0,9);ctx.lineTo(-5,11);ctx.closePath();ctx.fill();
-  ctx.fillStyle="#f0eadb";ctx.beginPath();ctx.moveTo(-4,-13);ctx.lineTo(0,-6);ctx.lineTo(4,-13);ctx.closePath();ctx.fill();
-  ctx.fillStyle=tie;ctx.beginPath();ctx.moveTo(-1.5,-12);ctx.lineTo(1.5,-12);ctx.lineTo(2.5,-8);ctx.lineTo(0,1);ctx.lineTo(-2.5,-8);ctx.closePath();ctx.fill();
-  ctx.fillStyle="#d8c9a5";ctx.fillRect(-11,7,2,4);ctx.fillRect(9,7,2,4);ctx.fillStyle=tie;ctx.fillRect(-11,11,2,2);ctx.fillRect(9,11,2,2);
+  ctx.fillStyle="#080b10";
+  ctx.beginPath();ctx.moveTo(-7,-13);ctx.lineTo(-12,-8);ctx.lineTo(-13,6);
+  ctx.lineTo(-8,7);ctx.lineTo(-4,4);ctx.lineTo(0,6);ctx.lineTo(4,4);
+  ctx.lineTo(8,7);ctx.lineTo(13,6);ctx.lineTo(12,-8);ctx.lineTo(7,-13);
+  ctx.closePath();ctx.fill();
+  ctx.fillStyle="#242a32";
+  ctx.beginPath();ctx.moveTo(-6,-11);ctx.lineTo(-3,-7);ctx.lineTo(0,-2);
+  ctx.lineTo(3,-7);ctx.lineTo(6,-11);ctx.lineTo(5,5);ctx.lineTo(0,4);
+  ctx.lineTo(-5,5);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#f0eadb";ctx.beginPath();
+  ctx.moveTo(-4,-13);ctx.lineTo(0,-7);ctx.lineTo(4,-13);ctx.closePath();ctx.fill();
+  ctx.fillStyle=tie;ctx.beginPath();
+  ctx.moveTo(-1.5,-12);ctx.lineTo(1.5,-12);ctx.lineTo(2.5,-8);
+  ctx.lineTo(0,1);ctx.lineTo(-2.5,-8);ctx.closePath();ctx.fill();
   ctx.fillStyle="#c9a85e";ctx.fillRect(6,-5,3,3);
-  ctx.strokeStyle="rgba(220,220,220,.28)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-8,-10);ctx.lineTo(-13,13);ctx.moveTo(8,-10);ctx.lineTo(13,13);ctx.stroke();
+  ctx.strokeStyle="rgba(220,220,220,.28)";ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(-8,-10);ctx.lineTo(-11,5);
+  ctx.moveTo(8,-10);ctx.lineTo(11,5);ctx.stroke();
  }else{
-  ctx.fillStyle=gender==="女"?"#65746e":"#596975";ctx.beginPath();
-  if(gender==="女"){ctx.moveTo(-7,-12);ctx.lineTo(7,-12);ctx.lineTo(11,14);ctx.lineTo(0,16);ctx.lineTo(-11,14);ctx.closePath()}
-  else{ctx.moveTo(-8,-12);ctx.lineTo(8,-12);ctx.lineTo(10,14);ctx.lineTo(-10,14);ctx.closePath()}ctx.fill();
-  ctx.fillStyle="#e8dfcf";ctx.beginPath();ctx.moveTo(-4,-12);ctx.lineTo(0,-6);ctx.lineTo(4,-12);ctx.closePath();ctx.fill();
-  ctx.fillStyle="#80664f";ctx.fillRect(-2,-6,4,8);
-  ctx.strokeStyle="#3e4948";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-8,-5);ctx.lineTo(-11+stride*.4,5);ctx.moveTo(8,-5);ctx.lineTo(11-stride*.4,5);ctx.stroke();
+  ctx.fillStyle=gender==="女"?"#65746e":"#596975";
+  ctx.beginPath();
+  if(gender==="女"){
+   ctx.moveTo(-7,-13);ctx.lineTo(7,-13);ctx.lineTo(10,6);
+   ctx.lineTo(0,7);ctx.lineTo(-10,6);
+  }else{
+   ctx.moveTo(-8,-13);ctx.lineTo(8,-13);ctx.lineTo(9,7);ctx.lineTo(-9,7);
+  }
+  ctx.closePath();ctx.fill();
+  ctx.fillStyle="#e8dfcf";ctx.beginPath();
+  ctx.moveTo(-4,-13);ctx.lineTo(0,-7);ctx.lineTo(4,-13);ctx.closePath();ctx.fill();
  }
- // sleeves, hands and cuff pixels
+ // 手臂与手掌，终点在腰线上方，不与腿混成一块
  ctx.fillStyle=uniform?"#111720":(gender==="女"?"#718079":"#5c6c75");
- ctx.fillRect(-12+stride*.4,-8,4,14);ctx.fillRect(8-stride*.4,-8,4,14);
- ctx.fillStyle=skin;ctx.fillRect(-13+stride*.4,5,4,4);ctx.fillRect(9-stride*.4,5,4,4);
- if(scarf){ctx.fillStyle=scarf;ctx.fillRect(-8,-13,16,4);ctx.fillRect(5,-10,3,10)}
- // neck, ears and shaped face
- ctx.fillStyle=skin;ctx.fillRect(-2,-17,4,5);
- ctx.save();ctx.translate(0,2);
- ctx.beginPath();ctx.ellipse(0,-27,7.4,9,0,0,7);ctx.fill();
+ ctx.fillRect(-12+stride*.35,-8,4,10);
+ ctx.fillRect(8-stride*.35,-8,4,10);
+ ctx.fillStyle=skin;
+ ctx.fillRect(-12+stride*.35,2,4,4);
+ ctx.fillRect(8-stride*.35,2,4,4);
+
+ // 围巾压在肩线上
+ if(scarf){
+  ctx.fillStyle=scarf;ctx.fillRect(-8,-14,16,3);ctx.fillRect(5,-11,3,8);
+ }
+
+ // 颈部仅 4px，头部底边与颈部顶端重叠 1px，保证连续
+ ctx.fillStyle=skin;ctx.fillRect(-2,-18,4,5);
+
+ // 头部与发型整体作为一个图层绘制，脸高 16px
+ ctx.beginPath();ctx.ellipse(0,-27,7.4,8,0,0,7);ctx.fill();
  ctx.fillRect(-8,-29,2,4);ctx.fillRect(6,-29,2,4);
- // hair mass and silhouette: different outlines instead of a round cap
  ctx.fillStyle=hair;
- if(style==="long"){ctx.fillRect(-9,-34,4,24);ctx.fillRect(5,-34,4,24);ctx.fillRect(-7,-36,14,5);ctx.fillRect(-6,-31,12,4)}
- else if(style==="bob"){ctx.fillRect(-9,-34,4,18);ctx.fillRect(5,-34,4,18);ctx.fillRect(-8,-36,16,7);ctx.fillRect(-7,-23,14,5)}
- else if(style==="ponytail"){ctx.fillRect(6,-32,4,17);ctx.fillRect(8,-18,3,5);ctx.fillRect(-8,-34,16,7);ctx.fillRect(-7,-28,7,4)}
- else if(style==="braid"){ctx.fillRect(6,-32,4,15);ctx.fillRect(8,-18,3,4);ctx.fillRect(7,-14,4,4);ctx.fillRect(8,-10,3,4);ctx.fillRect(-8,-34,16,7)}
- else if(style==="curly"){for(let i=0;i<6;i++){ctx.beginPath();ctx.arc(-7+i*2.8,-34+(i%2)*-2,3.2,0,7);ctx.fill()}ctx.fillRect(-9,-31,3,10);ctx.fillRect(6,-31,3,10)}
- else{ctx.fillRect(-8,-34,16,6);ctx.fillRect(-7,-29,7,4);ctx.fillRect(2,-30,6,4)}
- // fringe, eyes, nose, mouth and cheek pixels
+ if(style==="long"){
+  ctx.fillRect(-9,-34,4,24);ctx.fillRect(5,-34,4,24);
+  ctx.fillRect(-7,-35,14,5);ctx.fillRect(-6,-31,12,4);
+ }else if(style==="bob"){
+  ctx.fillRect(-9,-34,4,18);ctx.fillRect(5,-34,4,18);
+  ctx.fillRect(-8,-35,16,7);ctx.fillRect(-7,-23,14,5);
+ }else if(style==="ponytail"){
+  ctx.fillRect(6,-32,4,17);ctx.fillRect(8,-18,3,5);
+  ctx.fillRect(-8,-34,16,7);ctx.fillRect(-7,-28,7,4);
+ }else if(style==="braid"){
+  ctx.fillRect(6,-32,4,15);ctx.fillRect(8,-18,3,4);
+  ctx.fillRect(7,-14,4,4);ctx.fillRect(8,-10,3,4);
+  ctx.fillRect(-8,-34,16,7);
+ }else if(style==="curly"){
+  for(let i=0;i<6;i++){ctx.beginPath();ctx.arc(-7+i*2.8,-34+(i%2)*-2,3.2,0,7);ctx.fill()}
+  ctx.fillRect(-9,-31,3,10);ctx.fillRect(6,-31,3,10);
+ }else{
+  ctx.fillRect(-8,-34,16,6);ctx.fillRect(-7,-29,7,4);ctx.fillRect(2,-30,6,4);
+ }
+ // 刘海、五官
  ctx.fillStyle=hair;
- if(style==="long"||style==="bob"||style==="braid"){ctx.fillRect(-7,-31,7,4);ctx.fillRect(0,-30,7,3)}
- else if(style==="curly"){ctx.fillRect(-6,-31,6,3);ctx.fillRect(1,-31,6,3)}
- else{ctx.fillRect(-7,-31,9,4);ctx.fillRect(2,-30,5,3)}
+ if(style==="long"||style==="bob"||style==="braid"){
+  ctx.fillRect(-7,-31,7,4);ctx.fillRect(0,-30,7,3);
+ }else if(style==="curly"){
+  ctx.fillRect(-6,-31,6,3);ctx.fillRect(1,-31,6,3);
+ }else{
+  ctx.fillRect(-7,-31,9,4);ctx.fillRect(2,-30,5,3);
+ }
  ctx.fillStyle="#342820";ctx.fillRect(-3,-27,1.5,1.5);ctx.fillRect(2,-27,1.5,1.5);
  ctx.fillStyle=shade(skin,-28);ctx.fillRect(0,-25,1.5,2);
  ctx.fillStyle="#a86f67";ctx.fillRect(-2,-22,4,1);
- if(gender==="女"){ctx.fillStyle="rgba(190,105,100,.38)";ctx.fillRect(-6,-24,2,2);ctx.fillRect(4,-24,2,2)}
- if(hat!==false){ctx.fillStyle=shade(color,-28);ctx.beginPath();ctx.moveTo(-10,-35);ctx.lineTo(-5,-47);ctx.lineTo(5,-47);ctx.lineTo(10,-35);ctx.closePath();ctx.fill();rr(-13,-36,26,3,1,shade(color,-42))}
- if(label){const top=hat===false?-49:-62;ctx.font="12px Georgia,serif";const w=ctx.measureText(label).width;rr(-w/2-6,top,w+12,16,8,"rgba(10,10,16,.78)");txt(label,0,top+8,12,"#f2e4c4")}
- ctx.restore();ctx.restore()}
+ if(gender==="女"){
+  ctx.fillStyle="rgba(190,105,100,.38)";ctx.fillRect(-6,-24,2,2);ctx.fillRect(4,-24,2,2);
+ }
+ if(hat!==false){
+  ctx.fillStyle=shade(color,-28);ctx.beginPath();
+  ctx.moveTo(-10,-35);ctx.lineTo(-5,-46);ctx.lineTo(5,-46);ctx.lineTo(10,-35);
+  ctx.closePath();ctx.fill();rr(-13,-36,26,3,1,shade(color,-42));
+ }
+ if(label){
+  const top=hat===false?-49:-61;ctx.font="12px Georgia,serif";
+  const w=ctx.measureText(label).width;
+  rr(-w/2-6,top,w+12,16,8,"rgba(10,10,16,.78)");
+  txt(label,0,top+8,12,"#f2e4c4");
+ }
+ ctx.restore();
+}
 function spotMark(s,t,active){const pulse=1+Math.sin(t*3+s.x)*.07,label=spotLabel(s);ctx.save();ctx.beginPath();ctx.arc(s.x,s.y,(s.r||30)*pulse,0,7);ctx.fillStyle="rgba(220,180,90,.10)";ctx.fill();ctx.setLineDash([5,5]);ctx.lineWidth=1.6;ctx.strokeStyle=active?"rgba(255,225,140,.95)":"rgba(220,180,90,.5)";ctx.stroke();ctx.setLineDash([]);
   txt(s.icon||"✦",s.x,s.y-1,20,"#ffe6a8");
   if(label){ctx.font="12px Georgia,serif";const w=ctx.measureText(label).width+18;rr(s.x-w/2,s.y+(s.r||30)+5,w,20,10,"rgba(10,12,20,.72)");txt(label,s.x,s.y+(s.r||30)+15,12,"#f2e2bd")}
