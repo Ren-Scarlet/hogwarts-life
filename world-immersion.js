@@ -17,6 +17,7 @@ title:{file:"assets/audio/music/Yeah-Sir - 场景 - 游戏登陆界面.mp3",labe
 diagon:{file:"assets/audio/music/Yeah-Sir - 场景 - 对角巷外街.mp3",label:"对角巷外街"},
 gringotts_interior:{file:"assets/audio/music/Yeah-Sir - 场景 - 古灵阁.mp3",label:"古灵阁"},
 ollivanders_interior:{file:"assets/audio/music/Yeah-Sir - 场景 - 奥利凡德魔杖店.mp3",label:"奥利凡德魔杖店"},
+petshop_interior:{file:"assets/audio/music/Yeah-Sir - 场景 - 猫头鹰邮局.mp3",label:"猫头鹰邮局"},
 malkin_interior:{file:"assets/audio/music/Yeah-Sir - 场景 - 摩金夫人长袍专卖店.mp3",label:"摩金夫人长袍专卖店"},
 entrance:{file:"assets/audio/music/Yeah-Sir - 场景 - 城堡主楼.mp3",label:"城堡主楼"},
 corridor:{file:"assets/audio/music/Yeah-Sir - 场景 - 城堡主楼.mp3",label:"城堡主楼"},
@@ -69,21 +70,19 @@ const musicLibrary = [
 ];
 const musicBase="assets/audio/music/";
 let currentAudio=null,currentScene="",musicEnabled=true;
+const audioCache=new Map();
+function preloadAudio(file){if(!file)return null;let a=audioCache.get(file);if(a)return a;a=new Audio();a.preload="auto";a.src=file;a.loop=true;a.volume=.32;a.load();audioCache.set(file,a);return a}
+function preloadAllMusic(){const files=new Set(Object.values(musicTracks).map(t=>t.file));["格兰芬多","拉文克劳","斯莱特林","赫奇帕奇"].forEach(h=>{files.add(musicBase+"Yeah-Sir - 场景 - "+h+"公共休息室.mp3");files.add(musicBase+"Yeah-Sir - 场景 - "+h+"寝室.mp3")});files.forEach(preloadAudio)}
+function playCached(file,id,loop){const a=preloadAudio(file);if(!a)return null;if(currentAudio&&currentAudio!==a){currentAudio.pause();currentAudio.currentTime=0}currentAudio=a;a.dataset.scene=id||"";a.loop=loop!==false;a.volume=.32;if(musicEnabled)a.play().catch(()=>{});return a}
 window.HWMusic={
 tracks:musicTracks,
 library:musicLibrary,
+preload:preloadAllMusic,
 getMissing:()=>[],
 getLibrary:()=>musicLibrary.map(t=>({label:t.label,file:musicBase+t.file,kind:t.kind})),
 stop(){if(currentAudio){currentAudio.pause();currentAudio=null}},
 setEnabled(v){musicEnabled=!!v;if(!musicEnabled)this.stop();else if(currentScene)this.playScene(currentScene)},
-playTrack(file,label,loop){
-if(!musicEnabled)return;
-if(currentAudio){currentAudio.pause();currentAudio=null}
-const a=new Audio(musicBase+file);a.loop=loop!==false;a.volume=.32;a.dataset.scene="track:"+file;
-a.addEventListener("canplay",()=>{if(musicEnabled&&currentAudio===a)a.play().catch(()=>{})},{once:true});
-a.addEventListener("error",()=>{if(currentAudio===a){currentAudio=null;console.warn("[HWMusic] 音频加载失败：",file)}},{once:true});
-currentAudio=a;a.load();return true;
-},
+playTrack(file,label,loop){if(!musicEnabled)return false;playCached(musicBase+file,"track:"+file,loop);return true;},
 playScene(id){
 currentScene=id;let track=musicTracks[id];
 if(id==="common"||id==="dorm"){
@@ -93,11 +92,7 @@ if(house)track={file:musicBase+"Yeah-Sir - 场景 - "+house+(id==="common"?"公�
 if(!musicEnabled)return;
 if(!track){this.stop();return}
 if(currentAudio&&currentAudio.dataset.scene===id)return;
-if(currentAudio){currentAudio.pause();currentAudio=null}
-const a=new Audio(track.file);a.loop=true;a.volume=.32;a.dataset.scene=id;
-a.addEventListener("canplay",()=>{if(musicEnabled&&currentScene===id)a.play().catch(()=>{})},{once:true});
-a.addEventListener("error",()=>{if(currentAudio===a){currentAudio=null;console.warn("[HWMusic] 场景音乐加载失败：",track.file)}},{once:true});
-currentAudio=a;a.load();
+playCached(track.file,id,true);
 }
 };
 window.HWWorld={shops,musicTracks,go(id){if(typeof window.changeScene==="function")window.changeScene(id)},shopAction(kind,action){shopAction(kind,action)},openMap(){openWorldMap()}};
@@ -143,10 +138,12 @@ window.showModal(cfg.name+" · 传闻","<p class='lead'>"+rumors[kind]+"</p><but
 }
 window.showModal(cfg.name+" · 闲谈","<p class='lead'>"+lore[kind]+"</p><button class='choice' onclick='window.HWWorld.shopAction(\""+kind+"\",\"buy\")'>继续办理 / 选购</button><button class='choice' onclick='window.HWWorld.shopAction(\""+kind+"\",\"rumor\")'>打听最近的传闻</button>");
 }
-function enterShop(kind){const cfg=shops[kind];if(cfg&&window.changeScene)window.changeScene(cfg.scene)}
+let shopReturnPoint=null;
+function enterShop(kind){const cfg=shops[kind];if(!cfg||!window.changeScene)return;if(S)shopReturnPoint={x:S.px,y:S.py};window.changeScene(cfg.scene)}
+function leaveShop(){if(!window.changeScene)return;window.changeScene("diagon",true);if(S&&shopReturnPoint){S.px=shopReturnPoint.x;S.py=shopReturnPoint.y;shopReturnPoint=null;if(typeof window.saveGame==="function")window.saveGame()}}
 function addInterior(kind){
 const cfg=shops[kind];if(!cfg||SCENES[cfg.scene])return;
-SCENES[cfg.scene]={name:cfg.name,spawn:{x:480,y:455},hint:"靠近柜台与店主交谈，或从入口返回对角巷",text:cfg.subtitle,bounds:{x0:36,y0:100,x1:924,y1:548},walls:[],lights:[{x:480,y:270,r:260}],draw:(ctx,t)=>drawRoom(ctx,t,cfg),spots:[{x:480,y:340,r:44,label:"与店主交谈",icon:"✦",fn:()=>shopAction(kind,"talk")}],exits:[{x:406,y:514,w:148,h:26,label:"返回对角巷",to:"diagon"}]};
+SCENES[cfg.scene]={name:cfg.name,spawn:{x:480,y:455},hint:"靠近柜台与店主交谈，或从入口返回对角巷",text:cfg.subtitle,bounds:{x0:36,y0:100,x1:924,y1:548},walls:[],lights:[{x:480,y:270,r:260}],draw:(ctx,t)=>drawRoom(ctx,t,cfg),spots:[{x:480,y:340,r:44,label:"与店主交谈",icon:"✦",fn:()=>shopAction(kind,"talk")}],exits:[{x:406,y:514,w:148,h:26,label:"返回对角巷",fn:leaveShop}]};
 }
 Object.keys(shops).forEach(addInterior);
 if(SCENES.diagon&&Array.isArray(SCENES.diagon.spots)){
@@ -192,6 +189,6 @@ function wrapSceneChange(){
 if(typeof window.changeScene!=="function"||window.changeScene.__hwWrapped)return;
 const old=window.changeScene;const wrapped=function(id,silent){const r=old.apply(this,arguments);window.HWMusic.playScene(id);return r};wrapped.__hwWrapped=true;window.changeScene=wrapped;
 }
-function init(){applyUiSkin();wrapSceneChange();if(S&&S.scene)window.HWMusic.playScene(S.scene)}
+function init(){applyUiSkin();preloadAllMusic();wrapSceneChange();if(S&&S.scene)window.HWMusic.playScene(S.scene)}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
