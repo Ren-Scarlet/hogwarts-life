@@ -89,7 +89,8 @@ function cardCollection(){if(!S.flags)S.flags={};if(!Array.isArray(S.flags.cardC
 function collectCard(id,source){
  const c=byId[id];if(!c)return false;
  const bag=cardCollection();const already=bag.includes(id);
- if(!already)bag.push(id);
+ if(already){if(c.kind==="advanced"&&(S.year||1)>=4&&!S.cards.includes(id)){S.cards.push(id);saveGame();return true;}return false;}
+ bag.push(id);
  if(c.kind==="spell"||(c.kind==="advanced"&&(S.year||1)>=4)){
    if(!S.cards.includes(id))S.cards.push(id);
  }
