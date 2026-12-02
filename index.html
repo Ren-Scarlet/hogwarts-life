@@ -617,7 +617,7 @@ function drawCreatorPreview(){
  else if(gender==="男"){px(41,72,46,49,"#64727a");px(37,79,54,43,"#52616b");px(48,78,32,10,"#e7ddc9");px(57,88,13,28,"#8b7058")}
  else{px(40,72,48,49,"#68716d");px(37,79,54,43,"#626e68");px(49,78,30,10,"#e7ddc9");px(55,88,17,28,"#8b7058")}
  // neck, ears, face
- px(59,69,10,3,skin);px(43,37,7,15,skin);px(78,37,7,15,skin);px(46,27,36,45,skin);px(50,22,28,6,skin);
+ px(59,67,10,5,skin);px(43,37,7,15,skin);px(78,37,7,15,skin);px(46,31,36,36,skin);px(50,22,28,6,skin);
  // hair silhouette and style
  if(hair==="long"||hair==="braid"){px(40,27,8,65,hc);px(80,27,8,65,hc)}
  if(hair==="bob"){px(40,26,8,43,hc);px(80,26,8,43,hc);px(44,61,40,12,hc)}
@@ -1533,7 +1533,8 @@ function drawChar(x,y,color,t,moving,label,hat,opts){
  ctx.fillStyle=skin;ctx.fillRect(-13+stride*.4,5,4,4);ctx.fillRect(9-stride*.4,5,4,4);
  if(scarf){ctx.fillStyle=scarf;ctx.fillRect(-8,-13,16,4);ctx.fillRect(5,-10,3,10)}
  // neck, ears and shaped face
- ctx.fillStyle=skin;ctx.fillRect(-2,-17,4,2);
+ ctx.fillStyle=skin;ctx.fillRect(-2,-17,4,5);
+ ctx.save();ctx.translate(0,2);
  ctx.beginPath();ctx.ellipse(0,-27,7.4,9,0,0,7);ctx.fill();
  ctx.fillRect(-8,-29,2,4);ctx.fillRect(6,-29,2,4);
  // hair mass and silhouette: different outlines instead of a round cap
@@ -1555,7 +1556,7 @@ function drawChar(x,y,color,t,moving,label,hat,opts){
  if(gender==="女"){ctx.fillStyle="rgba(190,105,100,.38)";ctx.fillRect(-6,-24,2,2);ctx.fillRect(4,-24,2,2)}
  if(hat!==false){ctx.fillStyle=shade(color,-28);ctx.beginPath();ctx.moveTo(-10,-35);ctx.lineTo(-5,-47);ctx.lineTo(5,-47);ctx.lineTo(10,-35);ctx.closePath();ctx.fill();rr(-13,-36,26,3,1,shade(color,-42))}
  if(label){const top=hat===false?-49:-62;ctx.font="12px Georgia,serif";const w=ctx.measureText(label).width;rr(-w/2-6,top,w+12,16,8,"rgba(10,10,16,.78)");txt(label,0,top+8,12,"#f2e4c4")}
- ctx.restore()}
+ ctx.restore();ctx.restore()}
 function spotMark(s,t,active){const pulse=1+Math.sin(t*3+s.x)*.07,label=spotLabel(s);ctx.save();ctx.beginPath();ctx.arc(s.x,s.y,(s.r||30)*pulse,0,7);ctx.fillStyle="rgba(220,180,90,.10)";ctx.fill();ctx.setLineDash([5,5]);ctx.lineWidth=1.6;ctx.strokeStyle=active?"rgba(255,225,140,.95)":"rgba(220,180,90,.5)";ctx.stroke();ctx.setLineDash([]);
   txt(s.icon||"✦",s.x,s.y-1,20,"#ffe6a8");
   if(label){ctx.font="12px Georgia,serif";const w=ctx.measureText(label).width+18;rr(s.x-w/2,s.y+(s.r||30)+5,w,20,10,"rgba(10,12,20,.72)");txt(label,s.x,s.y+(s.r||30)+15,12,"#f2e2bd")}
