@@ -351,7 +351,7 @@ window.newDay=function(){
 window.HWYearOneCalendar={
  run,choose,roomStep,forceExam,forceHouseCup,
  progress:()=>{const s=state();return s?{day:day(),purpleWormDefeated:!!s.flags.year1PurpleWormDefeated,halloweenDone:!!s.flags.year1HalloweenDone,roomUnlocked:!!s.flags.roomOfRequirementUnlocked,examDone:!!s.flags.year1ExamDone,houseCupDone:!!s.flags.year1HouseCupCeremonyDone}:null;},
- test:()=>!!(window.todaySchedule&&window.todayClass&&window.doAction&&window.HWYearOne&&window.HWYearOne.progress)
+ test:()=>!!(window.todaySchedule&&window.todayClass&&window.doAction&&window.HWYearOne&&window.HWYearOne.progress&&typeof forceExam==="function"&&typeof forceHouseCup==="function")
 };
 document.addEventListener("DOMContentLoaded",function(){if(state())save();});
 })();
