@@ -155,25 +155,204 @@ const EVENTS=[
 {label:"询问银币为何一直旋转",stat:"charm",dc:12,ok:"他告诉你那是旧式定向魔法的练习物，并教你一个简单原理。",bad:"他把银币收进袖口，继续看向窗外。",fx:{knowledge:1}},
 {label:"观察银币旋转的规律",stat:"intellect",dc:14,ok:"你发现银币每次停顿都指向酒吧后门。",bad:"银币突然停止，你没能看出规律。",fx:{clue:"spinning_coin"}},
 {label:"给他留一点安静",stat:null,dc:0,ok:"你没有打扰他，回到了自己的座位。",fx:{}}
+]},
+
+{ id:"train_eli_return",place:"train",title:"星图上的第二个标记",when:{flag:"met_eli_winter"},text:"伊莱又把那本旧星图摊在座位上。上次你们发现的钟楼标记旁，多出了一枚用淡墨画出的黑湖小岛。",opts:[
+{label:"和伊莱一起核对地图",stat:"intellect",dc:12,ok:"你们发现这张图记录的是霍格沃茨周边一条旧巡游路线。伊莱把拓印页送给你。",bad:"你们争论了半天，也没能确定标记的位置。",fx:{item:"星图拓印",relation:{id:"eli_winter",delta:8}}},
+{label:"问他为什么如此在意这张图",stat:"charm",dc:11,ok:"伊莱说那是姐姐失踪前留下的最后一件东西。他第一次愿意把这件事告诉别人。",bad:"他轻轻合上本子，说以后再聊。",fx:{relation:{id:"eli_winter",delta:5}}},
+{label:"建议先把地图收好，免得弄丢",stat:null,dc:0,ok:"伊莱点头，把地图仔细夹回素描簿。",fx:{relation:{id:"eli_winter",delta:2}}}
+]},
+{ id:"train_maeve_secret",place:"train",title:"梅芙的魔法课本",when:{flag:"met_maeve_clarke"},text:"梅芙把一本麻瓜世界的数学练习册塞进书包，下面压着一本崭新的《标准咒语》。她小声问你，是否也觉得魔法课本像是用另一种逻辑写成的。",opts:[
+{label:"陪她把两个世界的知识对照起来",stat:"intellect",dc:12,ok:"你们发现一些咒语的结构和数学规律很相似。梅芙兴奋地记下了几页笔记。",bad:"你们越讨论越糊涂，最后决定等上课再问教授。",fx:{knowledge:2,relation:{id:"maeve_clarke",delta:8}}},
+{label:"告诉她不懂很正常，慢慢来",stat:"charm",dc:10,ok:"她明显放松下来，答应以后一起复习。",bad:"她笑着说自己没那么紧张，只是随口问问。",fx:{relation:{id:"maeve_clarke",delta:5}}},
+{label:"借她一本自己的入学读物",when:{item:"《标准咒语，一级》"},stat:null,dc:0,ok:"梅芙接过书，答应下车前还给你。",bad:"",fx:{relation:{id:"maeve_clarke",delta:7}}}
+]},
+{ id:"train_rowan_owl",place:"train",title:"罗温不肯说的事",when:{flag:"met_rowan_pike"},text:"罗温一直在检查猫头鹰笼子的门闩。你注意到他手腕上有一道新鲜的抓痕，他却说只是被羽毛刮到了。",opts:[
+{label:"拿出干净布条帮他包扎",stat:"charm",dc:10,ok:"罗温终于承认猫头鹰是他偷偷带上车的受伤野鸟。他拜托你别告诉列车员。",bad:"他谢绝了你的帮助，但把笼子挪到了更稳的位置。",fx:{relation:{id:"rowan_pike",delta:7},item:"干净布条"}},
+{label:"提醒他不要隐瞒动物受伤的情况",stat:"courage",dc:12,ok:"他沉默片刻，最终决定到站后找学校的管理员求助。",bad:"他觉得你在指责自己，暂时不愿继续谈。",fx:{relation:{id:"rowan_pike",delta:4}}},
+{label:"转移话题，聊聊猫头鹰的名字",stat:"charm",dc:9,ok:"罗温告诉你它叫雾点，声音一下子柔和了许多。",bad:"他只简短地回答了名字。",fx:{relation:{id:"rowan_pike",delta:3}}}
+]},
+{ id:"sorting_quiet_student",place:"hall",title:"分院前的深呼吸",text:"新生队伍里，一个戴着圆框眼镜的女孩反复数着自己的手指。她每数到十就重新开始，像是这样就能让紧张消失。",opts:[
+{label:"陪她数到队伍移动",stat:"charm",dc:10,ok:"她终于笑了，说自己叫薇奥莱特·格林。你们约好分院后再见。",bad:"她仍然紧张，但记住了你的善意。",fx:{relation:{id:"violet_green",delta:10}}},
+{label:"讲一个自己也紧张的小糗事",stat:"courage",dc:11,ok:"她笑出声，肩膀放松了不少。",bad:"你的故事没能逗笑她，但她向你道了谢。",fx:{relation:{id:"violet_green",delta:7}}},
+{label:"给她留一点独处的空间",stat:null,dc:0,ok:"你没有追问。她在队伍向前时朝你点了点头。",fx:{relation:{id:"violet_green",delta:3}}}
+]},
+{ id:"sorting_hat_whisper",place:"hall",title:"分院帽的低语",text:"轮到你之前，分院帽忽然轻轻动了一下。它的帽檐朝你偏过来，像是想说些什么，却又被礼堂的掌声打断。",opts:[
+{label:"集中精神，试着听清它的声音",stat:"courage",dc:13,ok:"你听见一句模糊的话：「选择不是终点。」那声音很快消失。",bad:"掌声盖过了低语，你什么也没听清。",fx:{clue:"sorting_whisper"}},
+{label:"把注意力放回眼前的分院仪式",stat:"intellect",dc:10,ok:"你提醒自己先完成眼前的事，心情逐渐平静。",bad:"你仍有些心神不宁。",fx:{knowledge:1}},
+{label:"不去猜测帽子想说什么",stat:null,dc:0,ok:"你安静等待自己的名字被叫到。",fx:{}}
+]},
+{ id:"hall_spilled_pumpkin",place:"hall",title:"南瓜汁泼洒事件",text:"晚餐刚开始，一只高脚杯被碰倒，南瓜汁沿着长桌流向一摞羊皮纸。坐在旁边的学生急得站了起来。",opts:[
+{label:"用餐巾及时挡住纸张",stat:"physique",dc:10,ok:"你挡住了大部分液体，纸张只湿了边角。",bad:"墨迹晕开了一小片，学生仍向你道谢。",fx:{relation:{id:"violet_green",delta:4}}},
+{label:"施展清理咒",stat:"magic",dc:13,ok:"桌面和羊皮纸都恢复干净，周围响起几声赞叹。",bad:"咒语把杯子也弄得一尘不染，却没清理干净汁液。",fx:{magic:1},fail:{mana:-2}},
+{label:"帮忙把其他书本移开",stat:"charm",dc:9,ok:"大家很快清出一块干燥的地方。",bad:"你来不及搬完，纸张还是沾湿了。",fx:{charm:1}}
+]},
+{ id:"library_ivy_catalogue",place:"library",title:"艾薇的索书卡",when:{flag:"met_ivy"},text:"艾薇在目录柜前翻找一张早已泛黄的索书卡。她说这本书不在公开书架上，但旧目录里留下过记录。",opts:[
+{label:"帮她按编号查找旧目录",stat:"intellect",dc:13,ok:"你们找到一本被移入档案室的校史补遗。艾薇把抄录的编号交给你。",bad:"编号似乎被改过，你们暂时无从查起。",fx:{clue:"archive_catalogue",relation:{id:"ivia",delta:8}}},
+{label:"问她为什么对这本书这么执着",stat:"charm",dc:11,ok:"艾薇说她哥哥曾提到过这本书，之后却再也不肯谈起。",bad:"她把索书卡收起来，说现在还不是时候。",fx:{relation:{id:"ivia",delta:5}}},
+{label:"建议先完成当天的阅读任务",stat:null,dc:0,ok:"艾薇叹了口气，把卡片夹进课本。",fx:{relation:{id:"ivia",delta:2}}}
+]},
+{ id:"library_book_falls",place:"library",title:"高处落下的书",text:"书架顶层传来一声闷响，一本厚重的魔法生物图鉴正摇摇欲坠。下面坐着一个专心抄笔记的一年级学生。",opts:[
+{label:"冲过去接住书",stat:"physique",dc:12,ok:"你稳稳接住了书，学生连忙向你道谢。",bad:"书砸在桌边，幸好没有碰到人。",fx:{courage:1},fail:{energy:-2}},
+{label:"提醒学生躲开，再用魔法托住书",stat:"magic",dc:13,ok:"书在半空停住，平稳地落到桌面。",bad:"咒语只减缓了下落速度，书角还是磕出了凹痕。",fx:{magic:1},fail:{mana:-2}},
+{label:"请平斯夫人处理",stat:null,dc:0,ok:"平斯夫人用魔杖把书取下来，并警告所有人不要在书架间奔跑。",fx:{knowledge:1}}
+]},
+{ id:"library_margin_argument",place:"library",title:"两种互相矛盾的批注",text:"你发现一本旧教材的页边写着两种完全相反的咒语解释。两种笔迹似乎来自不同年代，最后一行都写着同一个名字缩写。",opts:[
+{label:"逐句比较两种解释",stat:"intellect",dc:14,ok:"你发现其中一种批注是后来补上的纠错说明。",bad:"两种说法都像是有道理，你决定先不下结论。",fx:{clue:"contradictory_notes",knowledge:1}},
+{label:"把书借给艾薇一起研究",when:{flag:"met_ivy"},stat:"charm",dc:10,ok:"艾薇认出其中一个缩写，答应与你继续调查。",bad:"她认为需要更多资料才能判断。",fx:{relation:{id:"ivia",delta:7}}},
+{label:"抄下页码后归还原位",stat:null,dc:0,ok:"你留下记录，没有擅自带走这本旧书。",fx:{}}
+]},
+{ id:"classroom_wrong_cauldron",place:"classroom",title:"冒泡的坩埚",text:"魔药课上，隔壁桌的坩埚开始冒出不寻常的紫色泡沫。气味像烧焦的薄荷，桌边的学生已经慌了。",opts:[
+{label:"按课本步骤降低火焰",stat:"intellect",dc:13,ok:"泡沫慢慢消退，坩埚没有炸开。教授记下了你的冷静。",bad:"火焰降得太晚，泡沫溅到桌面。",fx:{knowledge:1},fail:{energy:-2}},
+{label:"提醒同学后退并叫教授",stat:"courage",dc:10,ok:"你及时清出空间，教授赶来处理了坩埚。",bad:"你喊得太迟，几个人还是被熏得咳嗽。",fx:{courage:1}},
+{label:"尝试用魔杖压住泡沫",stat:"magic",dc:15,ok:"泡沫被一层薄薄的魔力压回坩埚。",bad:"魔力让泡沫变得更大，教授立刻接手。",fx:{magic:1},fail:{mana:-3}}
+]},
+{ id:"classroom_partner",place:"classroom",title:"没人愿意搭档",text:"教授要求两人一组练习基础咒语。教室里很快配好了搭档，只剩一个新生独自站在桌边，假装自己并不在意。",opts:[
+{label:"主动邀请他与你一组",stat:"charm",dc:10,ok:"他叫西奥·贝内特，练习结束后主动提出下次继续搭档。",bad:"他紧张得几乎说不出话，但仍认真完成了练习。",fx:{relation:{id:"theo_bennett",delta:10}}},
+{label:"先观察他的练习，再给出建议",stat:"intellect",dc:12,ok:"你指出了他挥杖时的一个小问题，他很快改正。",bad:"你的建议不太准确，他还是决定自己多练几次。",fx:{knowledge:1,relation:{id:"theo_bennett",delta:5}}},
+{label:"等教授重新安排搭档",stat:null,dc:0,ok:"教授把你们分到一组，练习平稳结束。",fx:{relation:{id:"theo_bennett",delta:3}}}
+]},
+{ id:"classroom_spell_sparks",place:"classroom",title:"失控的火花",text:"一名学生念错了咒语，魔杖尖迸出一串蓝白色火花，点燃了桌上的羊皮纸边缘。",opts:[
+{label:"用清水咒扑灭火苗",stat:"magic",dc:12,ok:"火苗很快熄灭，纸张只留下焦黄的边缘。",bad:"水流偏到一旁，教授及时赶来。",fx:{magic:1},fail:{mana:-2}},
+{label:"把羊皮纸拖到空地",stat:"physique",dc:11,ok:"你把燃烧的纸张移到石地上踩灭。",bad:"纸张碎成灰烬，你的手指被烫了一下。",fx:{courage:1},fail:{energy:-2}},
+{label:"提醒全班后退",stat:"charm",dc:9,ok:"大家迅速让开，教授轻松处理了火苗。",bad:"没人听清你的提醒，教授只好大声指挥。",fx:{charm:1}}
+]},
+{ id:"courtyard_violet",place:"courtyard",title:"薇奥莱特的纸风车",when:{flag:"met_violet_green"},text:"薇奥莱特坐在庭院台阶上，膝头放着一只用羊皮纸折成的风车。她说只要风吹过，它就会转，但今天怎么也不肯动。",opts:[
+{label:"检查折痕和轴心",stat:"intellect",dc:11,ok:"你发现纸轴卡住了。修好后，风车在微风里转了起来。",bad:"你把折痕弄得更乱，只好让她重新折一只。",fx:{relation:{id:"violet_green",delta:8},item:"羊皮纸风车"}},
+{label:"用轻柔的魔力制造一阵风",stat:"magic",dc:13,ok:"风车转得飞快，薇奥莱特笑得停不下来。",bad:"风太大，风车飞到了草地另一边。",fx:{relation:{id:"violet_green",delta:6}},fail:{mana:-2}},
+{label:"坐下来陪她休息",stat:null,dc:0,ok:"你们聊起各自的家乡，时间悄悄过去了。",fx:{relation:{id:"violet_green",delta:4}}}
+]},
+{ id:"courtyard_luca_chess",place:"courtyard",title:"卢卡的棋局",when:{flag:"met_luca"},text:"卢卡在石桌上摆了一盘巫师棋，棋子却全都背对着棋盘中央。他说这盘棋只接受不按常理出牌的人。",opts:[
+{label:"观察棋子移动的规律",stat:"intellect",dc:13,ok:"你发现棋子在故意保护一个空位。卢卡满意地把棋盘让给你。",bad:"你被棋子绕得眼花，卢卡笑着收起棋盘。",fx:{relation:{id:"luca",delta:8},clue:"luca_chess"}},
+{label:"用大胆的牺牲打破僵局",stat:"courage",dc:14,ok:"你牺牲一枚棋子，反而打开了整条路线。",bad:"棋子们一致抗议你的走法，棋盘拒绝继续。",fx:{relation:{id:"luca",delta:6}}},
+{label:"问他为什么总把棋局弄得这么复杂",stat:"charm",dc:10,ok:"卢卡说，简单的棋局只会让人太早露出目的。",bad:"他耸耸肩，没有解释。",fx:{relation:{id:"luca",delta:3}}}
+]},
+{ id:"courtyard_broom",place:"courtyard",title:"扫帚上的裂纹",text:"一把旧扫帚靠在庭院墙边，木柄上有一道细小裂纹。一个学生正准备骑上去试飞。",opts:[
+{label:"劝他先检查扫帚",stat:"charm",dc:10,ok:"他停了下来。你们找来管理员，避免了一次危险的试飞。",bad:"他觉得你太谨慎，还是决定先试一下。",fx:{courage:1}},
+{label:"仔细检查裂纹是否伤到核心",stat:"intellect",dc:13,ok:"你判断出裂纹已经深入木芯，管理员随后收走了扫帚。",bad:"你无法确定裂纹深度，决定不冒险。",fx:{knowledge:1}},
+{label:"陪他去找一把安全的练习扫帚",stat:null,dc:0,ok:"你们在器材棚找到一把备用扫帚。",fx:{relation:{id:"oliver",delta:4}}}
+]},
+{ id:"common_nina_tea",place:"common",title:"妮娜的草药茶",when:{flag:"met_nina"},text:"妮娜在壁炉边摆出几片晒干的叶子。她说这是她家乡常用的安神草药，但不确定能不能和巫师茶混在一起。",opts:[
+{label:"先查阅草药课笔记",stat:"intellect",dc:12,ok:"你确认这种叶片可以少量泡饮。茶香让整个角落都安静下来。",bad:"笔记没有提到这种植物，妮娜决定不冒险。",fx:{knowledge:1,relation:{id:"nina",delta:7}}},
+{label:"请妮娜讲讲她家乡的植物",stat:"charm",dc:10,ok:"她讲了很久，还送你一小包干叶。",bad:"她今天有些疲倦，只说改天再聊。",fx:{item:"安神草叶",relation:{id:"nina",delta:5}}},
+{label:"建议先不要尝试未知配方",stat:"courage",dc:9,ok:"妮娜赞同谨慎一点，把叶片收进纸袋。",bad:"她觉得你太紧张，但还是没有泡茶。",fx:{relation:{id:"nina",delta:3}}}
+]},
+{ id:"common_missing_scarf",place:"common",title:"壁炉边的围巾",text:"壁炉旁有一条学院围巾，边角沾着灰。公共休息室里没人承认是自己的，只有一名低年级学生一直往那边看。",opts:[
+{label:"把围巾递给那个学生",stat:"charm",dc:10,ok:"他松了口气，说那是姐姐送的礼物。",bad:"他摇头否认，等你离开后才悄悄拿走。",fx:{charm:1}},
+{label:"先把围巾放到失物招领处",stat:null,dc:0,ok:"你把围巾交给级长，避免它继续沾灰。",fx:{points:1}},
+{label:"检查围巾上的姓名标签",stat:"intellect",dc:11,ok:"你在内侧发现了一个缝得很小的名字缩写。",bad:"标签已经磨损，看不清字迹。",fx:{clue:"lost_scarf"}}
+]},
+{ id:"staircase_wrong_turn",place:"staircase",title:"突然改变方向的楼梯",text:"你刚踏上楼梯，整段台阶便缓缓转向。身后传来一声惊呼，另一个学生被困在两段楼梯之间的平台上。",opts:[
+{label:"抓住扶手，伸手拉他过来",stat:"courage",dc:13,ok:"你们在楼梯完全转动前回到平台。",bad:"你没能抓牢，只好等楼梯停稳再过去。",fx:{courage:1},fail:{energy:-3}},
+{label:"观察楼梯转动的节奏",stat:"intellect",dc:14,ok:"你找到转动间隙，带他从另一侧安全下来。",bad:"楼梯转得比你预想更快，你们只能等它停下。",fx:{knowledge:1}},
+{label:"大声呼叫附近的画像",stat:"charm",dc:10,ok:"画像骑士指引你们抓住栏杆，顺利脱困。",bad:"画像们互相争吵，没能给出一致建议。",fx:{charm:1}}
+]},
+{ id:"staircase_portrait_riddle",place:"staircase",title:"画像骑士的谜语",when:{flag:"portrait"},text:"画像骑士今天没有抱怨画框歪斜。他清了清嗓子，说有一道谜语只告诉真正听过他故事的人。",opts:[
+{label:"猜测答案与城堡的移动楼梯有关",stat:"intellect",dc:13,ok:"骑士满意地点头，告诉你一条通往旧走廊的近路。",bad:"他大笑三声，说你还没听懂谜面。",fx:{clue:"portrait_route"}},
+{label:"用礼貌换取一点提示",stat:"charm",dc:11,ok:"他透露答案与「被遗忘的门」有关。",bad:"他坚持要你自己猜。",fx:{relation:{id:"portrait",delta:2}}},
+{label:"承认自己暂时想不到",stat:null,dc:0,ok:"骑士说至少你比那些乱猜的人诚实。",fx:{courage:1}}
+]},
+{ id:"dorm_midnight_noise",place:"dorm",title:"熄灯后的窸窣声",text:"熄灯后，床帷外传来窸窣声。有人似乎在翻找什么，随后一声轻轻的抽泣被枕头闷住。",opts:[
+{label:"轻声询问是否需要帮忙",stat:"charm",dc:11,ok:"室友说自己弄丢了家里的信。你陪他找到了夹在床脚的信封。",bad:"他不愿说话，但声音很快停了。",fx:{charm:1,clue:"roommate_letter"}},
+{label:"打开床头灯，查看地面",stat:"courage",dc:10,ok:"你发现一只打翻的墨水瓶和被染黑的信纸。",bad:"灯光惊醒了其他人，级长提醒大家安静。",fx:{knowledge:1}},
+{label:"不打扰别人，继续休息",stat:null,dc:0,ok:"你把帷帐拉好。过了一会儿，窸窣声也停了。",fx:{}}
+]},
+{ id:"dorm_letter_home",place:"dorm",title:"一封没有寄出的家书",text:"你的书桌上多了一张折好的羊皮纸，显然有人误把它放在了这里。信上写着「我在这里过得很好」，但后面一句被墨水涂掉了。",opts:[
+{label:"把信交给级长",stat:"charm",dc:9,ok:"级长找到了失主，并提醒大家保管好私人信件。",bad:"级长暂时没查到是谁的信。",fx:{points:1}},
+{label:"不读内容，放到公共失物处",stat:null,dc:0,ok:"你没有窥探别人的隐私，把信放进了失物盒。",fx:{courage:1}},
+{label:"观察被涂掉的墨迹",stat:"intellect",dc:14,ok:"你看出那不是普通墨水，而是会遮蔽情绪文字的魔法墨水。",bad:"墨迹已经干透，无法辨认。",fx:{clue:"hidden_letter"}}
+]},
+{ id:"forest_nina_tracks",place:"forest",title:"月光草旁的脚印",when:{flag:"met_nina"},text:"禁林边缘的月光草被踩倒了一片。妮娜蹲在旁边，神情少见地严肃。她说有人在夜里采走了整株植物。",opts:[
+{label:"沿着脚印寻找采摘者",stat:"courage",dc:14,ok:"你们找到一只遗落的手套，线索指向城堡温室。",bad:"脚印在湿土里消失，你们没有继续深入。",fx:{clue:"moonwort_tracks",relation:{id:"nina",delta:7}}},
+{label:"检查草茎判断采摘时间",stat:"intellect",dc:12,ok:"你判断出植物是在昨晚被采走的，伤口还很新鲜。",bad:"你没能判断出具体时间。",fx:{knowledge:1}},
+{label:"劝妮娜不要再往林子里走",stat:"charm",dc:10,ok:"她同意先告诉温室教授，不再独自调查。",bad:"她觉得你不相信她，独自回了城堡。",fx:{relation:{id:"nina",delta:2}}}
+]},
+{ id:"forest_injured_creature",place:"forest",title:"灌木里的小生物",text:"一丛冬青灌木里传来细弱的叫声。一只像刺猬般蜷缩的小生物被藤蔓缠住，身上有几处擦伤。",opts:[
+{label:"用剪刀慢慢剪开藤蔓",stat:"physique",dc:11,ok:"小生物挣脱后没有逃跑，反而在你鞋边停留片刻。",bad:"它受惊缩得更紧，你只好去找海格求助。",fx:{item:"银色绒刺"}},
+{label:"用温和的治疗咒",stat:"magic",dc:14,ok:"伤口渐渐愈合，小生物钻进落叶前留下了一根银色绒刺。",bad:"魔力没有稳定下来，你及时停手。",fx:{magic:1},fail:{mana:-2}},
+{label:"记下位置，去找教授",stat:"charm",dc:9,ok:"教授赶来后确认它是受保护的林地生物。",bad:"你回来时它已经不见了。",fx:{courage:1}}
+]},
+{ id:"hogsmeade_snow",place:"hogsmeade",title:"蜂蜜公爵门前的雪团",text:"蜂蜜公爵门口，一群学生正用魔法把雪团堆成会动的小动物。一个雪兔突然失控，朝街边的玻璃橱窗冲去。",opts:[
+{label:"追上雪兔，把它按进雪堆",stat:"physique",dc:12,ok:"雪兔停在橱窗前，变回一团普通的雪。",bad:"你扑空了，店员及时施咒拦住它。",fx:{courage:1}},
+{label:"用咒语改变它的方向",stat:"magic",dc:13,ok:"雪兔转向空地，学生们爆发出掌声。",bad:"咒语让它分裂成两只更小的雪兔。",fx:{magic:1},fail:{mana:-2}},
+{label:"叫大家一起清出安全空地",stat:"charm",dc:10,ok:"大家配合把雪兔引到空地，橱窗安然无恙。",bad:"人群一时混乱，店主自己解决了问题。",fx:{charm:1}}
+]},
+{ id:"hogsmeade_three_broom",place:"hogsmeade",title:"三把扫帚的空座位",text:"三把扫帚里只剩一张空桌。桌边坐着一个独自写信的女巫，她把羽毛笔停在半空，似乎不知道该如何继续。",opts:[
+{label:"礼貌询问是否介意拼桌",stat:"charm",dc:10,ok:"她告诉你自己曾在霍格沃茨教过短暂的代课课，给你讲了一段旧校园往事。",bad:"她想独处，微笑着婉拒了你。",fx:{clue:"former_teacher"}},
+{label:"留意她信纸上的校徽",stat:"intellect",dc:13,ok:"你认出那是几十年前的学院徽记，信件似乎寄给一位旧同学。",bad:"徽记已经褪色，你没能认出来。",fx:{knowledge:1}},
+{label:"买一杯热饮后坐到别处",stat:null,dc:0,ok:"你没有打扰她，热饮让寒冷的周末舒服了些。",fx:{item:"热蜂蜜饮"}}
+]},
+{ id:"hogsmeade_post",place:"hogsmeade",title:"寄不出去的包裹",text:"猫头鹰邮局里，一只灰色猫头鹰拒绝叼起包裹。店员说收件地址写得太含糊，可能是某个早已改名的街区。",opts:[
+{label:"帮忙查找旧地图上的街区名称",stat:"intellect",dc:13,ok:"你找到街区的新旧名称对照，包裹终于可以寄出。",bad:"地图版本太旧，仍然找不到地址。",fx:{knowledge:1,item:"旧街区地址抄本"}},
+{label:"试着安抚猫头鹰",stat:"charm",dc:11,ok:"猫头鹰愿意叼起包裹，店员向你道谢。",bad:"它仍旧不肯动，店员决定换一只邮差鸟。",fx:{courage:1}},
+{label:"建议先联系收件人确认地址",stat:null,dc:0,ok:"店员把包裹暂时收好，等地址核实后再寄。",fx:{}}
+]},
+{ id:"quidditch_oliver_practice",place:"quidditch",title:"奥利弗的临时训练",when:{flag:"met_oliver"},text:"奥利弗在球场边抛起一只旧鬼飞球。今天队伍缺人，他问你愿不愿意试着跑一遍传球路线。",opts:[
+{label:"大胆冲向空档接球",stat:"courage",dc:13,ok:"你接住了球，奥利弗兴奋地喊了一声。他说你有比赛意识。",bad:"你和另一名学生撞在一起，球滚出了边线。",fx:{relation:{id:"oliver",delta:8},courage:1},fail:{energy:-3}},
+{label:"观察队友站位后再移动",stat:"intellect",dc:12,ok:"你准确填补了防守空档，奥利弗认可你的判断。",bad:"你犹豫太久，传球路线已经改变。",fx:{relation:{id:"oliver",delta:6},knowledge:1}},
+{label:"先帮忙整理球具",stat:"physique",dc:9,ok:"训练结束后奥利弗送你一副旧护腕。",bad:"你把球具搬得有些乱，但还是帮上了忙。",fx:{item:"旧护腕",relation:{id:"oliver",delta:4}}}
+]},
+{ id:"quidditch_snitch_glint",place:"quidditch",title:"草地上的金色闪光",text:"训练结束后，草地边缘闪过一道金色亮光。它不像飞贼那样灵活，却在你靠近时钻进了草根间。",opts:[
+{label:"屏住呼吸，慢慢靠近",stat:"courage",dc:12,ok:"你发现那只是一枚遗失的金色袖扣，背面刻着学院旧徽记。",bad:"亮光消失了，你没有找到东西。",fx:{item:"金色旧袖扣",clue:"old_house_badge"}},
+{label:"从不同角度观察反光",stat:"intellect",dc:11,ok:"你看出它来自草丛下的金属物件。",bad:"太阳被云遮住，线索断了。",fx:{knowledge:1}},
+{label:"叫奥利弗一起来找",when:{flag:"met_oliver"},stat:"charm",dc:10,ok:"两人很快找到袖扣，奥利弗认出那是旧队服上的配件。",bad:"奥利弗没找到东西，约你下次再来。",fx:{relation:{id:"oliver",delta:4}}}
+]},
+{ id:"classroom_theo_followup",place:"classroom",title:"西奥的补习请求",when:{flag:"met_theo"},text:"西奥在课后等着你。他把练习纸递过来，上面同一个咒语被擦掉又重写了十几遍。",opts:[
+{label:"陪他从最基础的手势练起",stat:"charm",dc:11,ok:"西奥终于成功施咒。他把写满笔记的练习纸分给你一份。",bad:"今天仍没有成功，但他决定继续练习。",fx:{item:"咒语练习笔记",relation:{id:"theo_bennett",delta:8}}},
+{label:"分析每次失败时魔力的变化",stat:"intellect",dc:14,ok:"你发现他总在最后一个音节过早收杖。",bad:"你们暂时找不到稳定的原因。",fx:{knowledge:2,relation:{id:"theo_bennett",delta:5}}},
+{label:"告诉他失败不代表没有天赋",stat:"charm",dc:10,ok:"西奥把练习纸收好，终于不再把它揉成一团。",bad:"他低声说自己知道，但还是有些沮丧。",fx:{relation:{id:"theo_bennett",delta:4}}}
+]},
+{ id:"library_eli_letter",place:"library",title:"没有寄出的地图信",when:{flag:"met_eli_winter"},text:"图书馆窗边，一封没有封口的信压在伊莱的星图下面。信的开头写着「姐姐，如果你真的去过那里……」，后面的字被墨水洇开。",opts:[
+{label:"不偷看，提醒伊莱信露在外面",stat:"charm",dc:9,ok:"伊莱把信收好，感谢你尊重他的隐私。他说愿意把地图的事继续告诉你。",bad:"他匆忙收起信，只说自己没事。",fx:{relation:{id:"eli_winter",delta:7}}},
+{label:"询问他是否需要帮忙寻找姐姐",stat:"courage",dc:12,ok:"他承认姐姐曾在学校附近调查一处旧遗迹，并给你看了一枚徽章。",bad:"他摇头，说这件事还不想让别人介入。",fx:{clue:"eli_sister_search",relation:{id:"eli_winter",delta:5}}},
+{label:"把注意力放回自己的课本",stat:null,dc:0,ok:"你没有追问。伊莱把信夹进星图，继续抄写。",fx:{}}
+]},
+{ id:"common_violet_music",place:"common",title:"壁炉旁的旧旋律",when:{flag:"met_violet_green"},text:"薇奥莱特坐在壁炉边轻轻哼着一段旋律。她说这首曲子是祖母教的，但每次唱到最后四个音，总会忘记接下来是什么。",opts:[
+{label:"陪她慢慢回忆旋律",stat:"charm",dc:11,ok:"你们试了几种节奏，终于把曲子接完整。她把旋律写在羊皮纸上送给你。",bad:"你们没能想起最后一段，但她心情好了许多。",fx:{item:"旧旋律乐谱",relation:{id:"violet_green",delta:7}}},
+{label:"从节拍和重复音推测后半段",stat:"intellect",dc:13,ok:"你找到重复的节奏规律，薇奥莱特惊喜地跟着哼了出来。",bad:"推测的旋律并不对。",fx:{knowledge:1,relation:{id:"violet_green",delta:4}}},
+{label:"安静听她唱完",stat:null,dc:0,ok:"你没有打断她。她说有人愿意听就已经很好了。",fx:{relation:{id:"violet_green",delta:4}}}
+]},
+{ id:"forest_creature_rescue",place:"forest",title:"第二次出现的银绒",when:{item:"银色绒刺"},text:"你再次经过禁林边缘时，灌木间出现一串细小脚印。那只受伤的小生物似乎记得你，远远停在树根旁。",opts:[
+{label:"把银色绒刺放在地上",stat:"charm",dc:10,ok:"它叼起绒刺，留下一颗温热的小种子。",bad:"它没有靠近，很快钻进灌木。",fx:{item:"林地种子"}},
+{label:"保持距离，观察它是否恢复",stat:"intellect",dc:12,ok:"你确认它已经能够正常行走，脚印通向更深的林地。",bad:"它很快消失在树影中。",fx:{clue:"forest_creature_return"}},
+{label:"去找海格报告它的位置",stat:null,dc:0,ok:"海格答应留意那片灌木，避免其他学生打扰它。",fx:{courage:1}}
+]},
+{ id:"year_exam_notes",place:"library",title:"考试前的复习桌",text:"考试周前，图书馆几乎找不到空位。桌上摊着一份整理得极好的复习提纲，旁边却没有署名。",opts:[
+{label:"借阅提纲并补上自己发现的错误",stat:"intellect",dc:13,ok:"你发现一处小错误并修正了它。第二天，提纲主人留下纸条向你道谢。",bad:"你没能确认内容是否准确，决定只把它当作参考。",fx:{knowledge:2,item:"一年级复习提纲"}},
+{label:"把提纲交给平斯夫人确认",stat:"charm",dc:10,ok:"她确认这不是禁借资料，并允许学生轮流抄录。",bad:"她暂时收走提纲，准备查明来源。",fx:{points:1}},
+{label:"按自己的笔记复习",stat:null,dc:0,ok:"你把桌面整理干净，开始复习自己的课程笔记。",fx:{knowledge:1}}
+]},
+{ id:"year_feast_seat",place:"hall",title:"学年末宴会的空位",text:"学年末宴会开始前，长桌边还空着一个位置。你看到一位平日不太说话的同学站在门边，似乎不知道该坐到哪里。",opts:[
+{label:"招手邀请他坐到你旁边",stat:"charm",dc:10,ok:"他坐下后终于放松下来。你们聊起这一年最难忘的课程。",bad:"他谢过你，还是选择回到自己的朋友身边。",fx:{charm:1}},
+{label:"把空位留给晚到的同学",stat:null,dc:0,ok:"你把书包挪开，确保没人会因为找不到位置而尴尬。",fx:{points:1}},
+{label:"去找今年帮助过你的朋友",stat:null,dc:0,ok:"你在人群中找到了熟悉的面孔。这个学年发生的事忽然都涌上心头。",fx:{relation:{id:"eli_winter",delta:2},relation2:{id:"maeve_clarke",delta:2}}}
 ]}
+
 ];
 function rand(n){return Math.floor(Math.random()*n)}
 function state(){return S||null}
 function ensure(){const s=state();if(!s)return null;s.storylets=s.storylets||{seen:{},cooldowns:{},flags:{}};s.storylets.seen=s.storylets.seen||{};s.storylets.flags=s.storylets.flags||{};return s.storylets}
 function hasItem(s,name){return Array.isArray(s.items)&&s.items.includes(name)}
-function eligible(e,s){if(s.storylets.seen[e.id])return false;if(e.when){if(e.when.origin&&e.when.origin.indexOf(s.origin)<0)return false;if(e.when.gold!==undefined&&(s.gold||0)<e.when.gold)return false;if(e.when.item&&!hasItem(s,e.when.item))return false;if(e.when.flag&&!s.flags[e.when.flag])return false}return true}
+function eligible(e,s){if(s.storylets.seen[e.id])return false;if(e.when){if(e.when.origin&&e.when.origin.indexOf(s.origin)<0)return false;if(e.when.gold!==undefined&&(s.gold||0)<e.when.gold)return false;if(e.when.item&&!hasItem(s,e.when.item))return false;if(e.when.flag&&!s.flags[e.when.flag])return false;if(e.when.yearMax&&(s.year||1)>e.when.yearMax)return false;if(e.when.chapterMin!==undefined&&(s.chapter||0)<e.when.chapterMin)return false;if(e.when.relation&&((s.relations||{})[e.when.relation.id]||0)<e.when.relation.min)return false}return true}
 function candidates(place){const s=state();if(!s)return[];ensure();return EVENTS.filter(e=>e.place===place&&eligible(e,s))}
 function modifier(s,stat){if(!stat)return 0;const v=(s.traits&&s.traits[stat])||10;return Math.floor((v-10)/2)}
 function roll(stat,dc){const s=state(),d=rand(20)+1,m=modifier(s,stat),total=d+m;return{d,m,total,dc,ok:!stat||d===20||(d!==1&&total>=dc),crit:d===20||d===1}}
-function effect(fx){const s=state();if(!s||!fx)return;for(const k of ["physique","magic","intellect","charm","courage"]){if(fx[k]&&s.traits)s.traits[k]=Math.max(3,Math.min(18,(s.traits[k]||10)+fx[k]))}for(const k of ["energy","mana","knowledge","points"]){if(fx[k]&&s.stats)s.stats[k]=Math.max(0,Math.min(100,(s.stats[k]||0)+fx[k]))}if(fx.gold)s.gold=Math.max(0,(s.gold||0)+fx.gold);if(fx.item){s.items=s.items||[];if(!s.items.includes(fx.item))s.items.push(fx.item)}if(fx.clue){s.clues=s.clues||[];if(!s.clues.includes(fx.clue))s.clues.push(fx.clue)}if(fx.flag)s.flags[fx.flag]=true}
+function effect(fx){const s=state();if(!s||!fx)return;for(const k of ["physique","magic","intellect","charm","courage"]){if(fx[k]&&s.traits)s.traits[k]=Math.max(3,Math.min(18,(s.traits[k]||10)+fx[k]))}for(const k of ["energy","mana","knowledge","points"]){if(fx[k]&&s.stats)s.stats[k]=Math.max(0,Math.min(100,(s.stats[k]||0)+fx[k]))}if(fx.gold)s.gold=Math.max(0,(s.gold||0)+fx.gold);if(fx.item){s.items=s.items||[];if(!s.items.includes(fx.item))s.items.push(fx.item)}if(fx.clue){s.clues=s.clues||[];if(!s.clues.includes(fx.clue))s.clues.push(fx.clue)}if(fx.flag)s.flags[fx.flag]=true;if(fx.relation){s.relations=s.relations||{};const q=fx.relation;s.relations[q.id]=Math.max(0,Math.min(100,(s.relations[q.id]||0)+q.delta));s.flags["met_"+q.id]=true}if(fx.relation2){s.relations=s.relations||{};for(const q of (Array.isArray(fx.relation2)?fx.relation2:[fx.relation2]))s.relations[q.id]=Math.max(0,Math.min(100,(s.relations[q.id]||0)+q.delta))}}
 function allowed(o,s){if(!o.when)return true;if(o.when.gold!==undefined&&(s.gold||0)<o.when.gold)return false;if(o.when.origin&&o.when.origin.indexOf(s.origin)<0)return false;if(o.when.item&&!hasItem(s,o.when.item))return false;if(o.when.flag&&!s.flags[o.when.flag])return false;return true}
 function showEvent(e){const s=state();if(!s)return;ensure();let html="<p class='lead'>"+e.text+"</p><p class='small' style='opacity:.72'>你可以选择不同的处理方式。需要检定时会掷出 D20，并显示属性调整值与难度。</p>";e.opts.forEach((o,i)=>{if(!allowed(o,s))return;const check=o.stat?" · "+({physique:"体魄",magic:"魔力亲和",intellect:"智识",charm:"魅力",courage:"勇气",insight:"洞察"}[o.stat]||o.stat)+" 检定 DC "+o.dc:" · 无需检定";html+="<button class='choice' onclick='window.HWStorylets.choose(\""+e.id+"\","+i+")'>"+o.label+"<span class='small' style='display:block;opacity:.7'>"+check+"</span></button>"});html+="<p class='small' style='opacity:.6'>部分选项会因出身、财力、属性或此前经历而出现。</p>";window.showModal(e.title,html)}
-function choose(id,index){const s=state();if(!s)return;const e=EVENTS.find(x=>x.id===id),o=e&&e.opts[index];if(!e||!o||!allowed(o,s))return;const r=roll(o.stat,o.dc),fx=r.ok?o.fx:o.fail;effect(fx);if(r.crit&&r.ok&&o.stat){const key=o.stat==="insight"?"intellect":o.stat;if(s.traits)s.traits[key]=Math.min(18,(s.traits[key]||10)+1)}ensure().seen[id]=true;const result=r.ok?o.ok:o.bad;const modText=o.stat?"D20 "+r.d+(r.m>=0?" + ":" - ")+Math.abs(r.m)+" = "+r.total+" / DC "+r.dc:"无需检定";if(window.addJournal)window.addJournal("对角巷遭遇",e.title+"："+result);if(window.saveGame)window.saveGame();if(window.renderHUD)window.renderHUD();let html="<p class='lead'>"+result+"</p><div class='rule'></div><p><b>"+modText+"</b></p><p style='font-weight:bold;color:"+(r.ok?"#39734a":"#9b3b31")+"'>"+(r.ok?(r.crit?"大成功":"成功"):(r.crit?"大失败":"失败"))+"</p>";if(fx){if(fx.gold)html+="<p>加隆 "+(fx.gold>0?"+":"")+fx.gold+"</p>";if(fx.item)html+="<p>获得："+fx.item+"</p>";if(fx.clue)html+="<p>日记中记下了一条线索。</p>"}window.showModal(e.title+" · 结果",html)}
+function choose(id,index){const s=state();if(!s)return;const e=EVENTS.find(x=>x.id===id),o=e&&e.opts[index];if(!e||!o||!allowed(o,s))return;const r=roll(o.stat,o.dc),fx=r.ok?o.fx:o.fail;effect(fx);if(r.crit&&r.ok&&o.stat){const key=o.stat==="insight"?"intellect":o.stat;if(s.traits)s.traits[key]=Math.min(18,(s.traits[key]||10)+1)}ensure().seen[id]=true;const result=r.ok?o.ok:o.bad;const modText=o.stat?"D20 "+r.d+(r.m>=0?" + ":" - ")+Math.abs(r.m)+" = "+r.total+" / DC "+r.dc:"无需检定";if(window.addJournal)window.addJournal("校园遭遇",e.title+"："+result);if(window.saveGame)window.saveGame();if(window.renderHUD)window.renderHUD();let html="<p class='lead'>"+result+"</p><div class='rule'></div><p><b>"+modText+"</b></p><p style='font-weight:bold;color:"+(r.ok?"#39734a":"#9b3b31")+"'>"+(r.ok?(r.crit?"大成功":"成功"):(r.crit?"大失败":"失败"))+"</p>";if(fx){if(fx.gold)html+="<p>加隆 "+(fx.gold>0?"+":"")+fx.gold+"</p>";if(fx.item)html+="<p>获得："+fx.item+"</p>";if(fx.clue)html+="<p>日记中记下了一条线索。</p>";if(fx.relation)html+="<p>人物关系 · "+fx.relation.id+" 好感 +"+fx.relation.delta+"</p>"}window.showModal(e.title+" · 结果",html)}
 function open(place){const s=state();if(!s)return;ensure();const pool=candidates(place);if(!pool.length){window.showModal("暂时没有新的插曲","<p class='lead'>你留意了一会儿，街上和店里都很平静。也许下次再来会有新的事情发生。</p>");return}const e=pool[rand(pool.length)];showEvent(e)}
+
+const YEAR_ONE_NPCS=[{"id":"eli_winter","name":"伊莱·温特","scene":"train","x":460,"y":330,"color":"#52627a","hair":"#33261e","hairStyle":"short","friend":true,"lines":["伊莱把素描簿往你这边推了推：“你觉得这座钟楼真的存在吗？”","“我姐姐总说地图不是用来找路的，是用来记住走过的地方。”"],"close":["“我把星图留了一份给你。下次我们一起去确认那些标记。”","伊莱终于笑了：“有你一起查，我觉得这件事没那么遥远了。”"]},{"id":"maeve_clarke","name":"梅芙·克拉克","scene":"train","x":730,"y":330,"color":"#8b654d","hair":"#6b3927","hairStyle":"long","friend":true,"lines":["梅芙把零钱收进小袋：“我还是不太习惯加隆和西可的换算。”","“我在麻瓜学校数学成绩很好，希望魔法课也能跟上。”"],"close":["“我给你留了复习笔记。我们可不能在第一场考试前掉队。”"]},{"id":"rowan_pike","name":"罗温·派克","scene":"train","x":230,"y":390,"color":"#526b61","hair":"#554638","hairStyle":"curly","friend":true,"lines":["罗温轻轻敲了敲猫头鹰笼：“它不喜欢陌生人，但它记得你。”","“我不太擅长和人说话，和动物待在一起反而容易些。”"],"close":["“雾点今天愿意让你摸摸它了。它可不是对谁都这样。”"]},{"id":"violet_green","name":"薇奥莱特·格林","scene":"hall","x":430,"y":410,"color":"#6d7190","hair":"#a17b52","hairStyle":"long","friend":true,"lines":["薇奥莱特把纸风车夹进课本：“我总觉得城堡的风会把秘密带到该去的地方。”","“我不太喜欢人多的地方，不过礼堂的星空很漂亮。”"],"close":["“我在宴会上给你留了位置。希望我们明年还能坐在一起。”"]},{"id":"theo_bennett","name":"西奥·贝内特","scene":"classroom","x":710,"y":410,"color":"#7b5948","hair":"#3c3028","hairStyle":"short","friend":true,"lines":["西奥反复练习同一个手势：“我知道咒语怎么念，可魔杖就是不听话。”","“你上次说的那个方法，我回去试过了。”"],"close":["“我把练习笔记整理好了。你要是愿意，我们可以一起准备考试。”"]},{"id":"mara_quill","name":"玛拉·奎尔","scene":"library","x":690,"y":400,"color":"#4d6078","hair":"#302b38","hairStyle":"curly","friend":true,"lines":["玛拉用羽毛笔敲了敲桌面：“图书馆最有趣的不是书，是谁把书藏起来了。”","“我在旧目录里发现了一本不存在的书。听起来像是恶作剧，对吧？”"],"close":["“我给你留了那本旧目录的抄本。别弄丢，它比看起来重要。”"]},{"id":"jasper_finch","name":"贾斯珀·芬奇","scene":"courtyard","x":450,"y":430,"color":"#8b6a3b","hair":"#5a3b25","hairStyle":"short","friend":true,"lines":["贾斯珀正在修一只坏掉的望远镜：“我想看清天文塔顶上的东西。”","“我不怕高，我只是讨厌别人催我快一点。”"],"close":["“我把望远镜调好了。今晚如果天气晴朗，我们可以一起看星星。”"]},{"id":"celia_moss","name":"西莉亚·莫斯","scene":"common","x":390,"y":390,"color":"#55765c","hair":"#8b694b","hairStyle":"long","friend":true,"lines":["西莉亚把一小盆植物放在窗台：“它只在有人唱歌时才会开花。”","“我想以后研究神奇植物。最好能在温室里待一整天。”"],"close":["“那盆小植物开花了。我想第一个告诉你。”"]}];
+function addYearOneNpcs(){if(typeof NPCS!=="undefined"){YEAR_ONE_NPCS.forEach(n=>{if(!NPCS.some(x=>x.id===n.id))NPCS.push(n)})}if(typeof FRIENDS!=="undefined"){YEAR_ONE_NPCS.forEach(n=>{if(!FRIENDS.some(x=>x.id===n.id))FRIENDS.push({id:n.id,name:n.name,init:n.name.slice(0,1),desc:"第一学年结识的同学"})})}const s=state();if(s){s.relations=s.relations||{};YEAR_ONE_NPCS.forEach(n=>{if(s.relations[n.id]===undefined)s.relations[n.id]=8})}}
+const oldFresh=window.freshState;if(typeof oldFresh==="function")window.freshState=function(name){const s=oldFresh(name);s.relations=s.relations||{};YEAR_ONE_NPCS.forEach(n=>s.relations[n.id]=8);return s};
+const oldLoad=window.loadGame;if(typeof oldLoad==="function")window.loadGame=function(){const s=oldLoad();if(s){s.relations=s.relations||{};YEAR_ONE_NPCS.forEach(n=>{if(s.relations[n.id]===undefined)s.relations[n.id]=8})}return s};
+
+function addYearOneSpots(){const s=state();if(!s||!SCENES)return;const map={train:"train",hall:"hall",library:"library",classroom:"classroom",courtyard:"courtyard",common:"common",staircase:"staircase",dorm:"dorm",forest:"forest",hogsmeade:"hogsmeade",quidditch:"quidditch"};Object.keys(map).forEach(place=>{const sc=SCENES[map[place]];if(!sc||!Array.isArray(sc.spots)||sc.spots.some(x=>x.label==="留意校园里的插曲"))return;const coords={train:[840,470],hall:[470,500],library:[820,500],classroom:[820,490],courtyard:[510,500],common:[820,470],staircase:[850,480],dorm:[800,470],forest:[820,480],hogsmeade:[830,470],quidditch:[850,480]}[place];sc.spots.push({x:coords[0],y:coords[1],r:34,label:"留意校园里的插曲",icon:"✦",show:()=>{const z=state();return !!z&&z.year===1&&z.chapter>=2&&candidates(place).length>0},fn:()=>open(place)})})}
 function addStreetSpot(){const sc=SCENES&&SCENES.diagon;if(!sc||!Array.isArray(sc.spots)||sc.spots.some(x=>x.label==="留意街上的动静"))return;sc.spots.push({x:430,y:365,r:32,label:"留意街上的动静",icon:"✦",fn:()=>open("street")})}
 function addShopPrompt(kind){const el=document.getElementById("modalContent");if(!el||el.querySelector("#hwStoryletPrompt"))return;const b=document.createElement("button");b.id="hwStoryletPrompt";b.className="choice";b.textContent="留意店内的动静";b.onclick=()=>open(kind);el.appendChild(b)}
 const originalShopAction=window.HWWorld&&window.HWWorld.shopAction;
 if(typeof originalShopAction==="function"&&window.HWWorld){window.HWWorld.shopAction=function(kind,action){originalShopAction(kind,action);if(action==="talk"){setTimeout(()=>addShopPrompt(kind==="gringotts"?"bank":kind==="ollivanders"?"wand":kind==="malkin"?"robe":kind==="flourish"?"book":kind==="pet"?"pet":"pub"),0)}}}
-addStreetSpot();
-window.HWStorylets={open,choose,events(){return EVENTS.length},remaining(){const s=state();ensure();return EVENTS.filter(e=>!s.storylets.seen[e.id]).length},test(){return EVENTS.every(e=>e.id&&e.opts&&e.opts.length>=2)}};
+addYearOneNpcs();addStreetSpot();addYearOneSpots();
+window.HWStorylets={open,choose,events(){return EVENTS.length},npcs(){return YEAR_ONE_NPCS.length},remaining(){const s=state();ensure();return EVENTS.filter(e=>!s.storylets.seen[e.id]).length},test(){return EVENTS.every(e=>e.id&&e.opts&&e.opts.length>=2)}};
 })();
