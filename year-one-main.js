@@ -19,6 +19,7 @@ function save(){if(window.saveGame)window.saveGame();if(window.renderHUD)window.
 function journal(tag,text){if(window.addJournal)window.addJournal(tag,text)}
 function notify(text){if(window.toast)window.toast(text)}
 function modal(title,html){if(window.showModal)window.showModal(title,html)}
+function firstYear(){const s=state();return !!s&&(typeof yearNumber==="function"?yearNumber()===1:Number(s.year||1)===1)}
 function nightOnly(){const s=state();return !!s&&Number(s.period)===4}
 function requireScene(id){
  const s=state();if(!s)return false;
@@ -58,6 +59,7 @@ function reward(){
 }
 function action(){
  const s=state(),q=ensure();if(!s||!q)return;
+ if(!firstYear()&&!q.done){modal("第一学年年度事件","<p class='lead'>这段调查属于第一学年。你可以在日记中回顾已发生的事件，但不能在后续学年重新开启。</p>");return}
  if(s.chapter<5){modal("还不是时候","<p class='lead'>先完成入学流程：分院、跟随级长回到公共休息室，并在宿舍度过第一晚。之后年度主线才会展开。</p>");return}
  if(q.done){openBook();return}
  if(q.stage===0){
@@ -180,10 +182,10 @@ function addVisuals(){
 function addSpots(){
  if(typeof SCENES==="undefined")return;
  const add=(scene,spot)=>{const sc=SCENES[scene];if(sc&&Array.isArray(sc.spots)&&!sc.spots.some(x=>x.label===spot.label))sc.spots.push(spot)};
- add("corridor",{x:480,y:250,r:40,label:"调查银墨画像",icon:"✦",show:()=>{const q=ensure();return !!q&&q.stage===0&&!q.done},fn:action});
- add("staircase",{x:480,y:300,r:42,label:"观察列队巡逻",icon:"✦",show:()=>{const q=ensure();return !!q&&q.stage===1&&!q.done},fn:action});
- add("clocktower",{x:480,y:350,r:45,label:"检查钟楼机关",icon:"⚙",show:()=>{const q=ensure();return !!q&&q.stage>=2&&q.stage<=4&&!q.done},fn:action});
- add("corridor",{x:480,y:250,r:40,label:"与画像中的学徒告别",icon:"✦",show:()=>{const q=ensure();return !!q&&q.stage===5&&!q.done},fn:action});
+ add("corridor",{x:480,y:250,r:40,label:"调查银墨画像",icon:"✦",show:()=>{const q=ensure();return !!q&&firstYear()&&q.stage===0&&!q.done},fn:action});
+ add("staircase",{x:480,y:300,r:42,label:"观察列队巡逻",icon:"✦",show:()=>{const q=ensure();return !!q&&firstYear()&&q.stage===1&&!q.done},fn:action});
+ add("clocktower",{x:480,y:350,r:45,label:"检查钟楼机关",icon:"⚙",show:()=>{const q=ensure();return !!q&&firstYear()&&q.stage>=2&&q.stage<=4&&!q.done},fn:action});
+ add("corridor",{x:480,y:250,r:40,label:"与画像中的学徒告别",icon:"✦",show:()=>{const q=ensure();return !!q&&firstYear()&&q.stage===5&&!q.done},fn:action});
 }
 function openBook(){
  const q=ensure();if(!q)return;
@@ -210,7 +212,7 @@ function install(){
  const btn=document.querySelector('button[onclick="openStoryBook()"]');
  if(btn){btn.textContent="年度主线";btn.title="第一学年：哭泣的银墨画像与钟楼异变"}
  const oldRender=window.renderBulletin;
- if(typeof oldRender==="function")window.renderBulletin=function(){oldRender.apply(this,arguments);const s=state(),q=ensure(),el=document.getElementById("bulletinTip");if(!s||!el||s.chapter<5)return;el.innerHTML+="<br><b>年度主线：</b>"+stageText()+" · <a href='#' onclick='HWYearOne.open();return false' style='color:#c9a227'>查看</a>"};
+ if(typeof oldRender==="function")window.renderBulletin=function(){oldRender.apply(this,arguments);const s=state(),q=ensure(),el=document.getElementById("bulletinTip");if(!s||!el||s.chapter<5||!firstYear())return;el.innerHTML+="<br><b>年度主线：</b>"+stageText()+" · <a href='#' onclick='HWYearOne.open();return false' style='color:#c9a227'>查看</a>"};
  window.openStoryBook=openBook;
 }
 window.HWYearOne={open:openBook,go,action,resolve,sideStory,ensureRoommate,progress:()=>{const q=ensure();return q?{stage:q.stage,done:q.done}:null},test:()=>!!(typeof SCENES!=="undefined"&&SCENES.clocktower&&SCENES.corridor&&SCENES.staircase)};
