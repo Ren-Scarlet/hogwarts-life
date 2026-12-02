@@ -903,7 +903,6 @@ function markAttendance(subject,status){
   S.attendance[S.day+"-"+S.period]={subject:subject,status:status};
   if(status==="present"){
     mod("points",5);S.subjects[subject]=(S.subjects[subject]||0)+1;
-    unlockCardForSubject(subject);
     return "<br><br><span class='small' style='color:#3a7a4a'>✓ 出勤已记入名册 · 学院分 +5</span>";
   }
   S.warnings=(S.warnings||0)+1;mod("points",-5);
