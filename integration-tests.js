@@ -89,15 +89,13 @@ function runTests(){
 window.runHogwartsIntegrationTests=runTests;
 document.addEventListener("DOMContentLoaded",function(){
   if(!new URLSearchParams(location.search).has("debug"))return;
-  const anchor=document.getElementById("sagaNavButton");
-  if(!anchor||document.getElementById("integrationTestButton"))return;
-  const btn=document.createElement("button");
-  btn.id="integrationTestButton";btn.className="btn ghost sm";btn.textContent="系统自检";
+  const btn=document.getElementById("integrationTestButton");
+  if(!btn)return;
+  btn.style.display="inline-block";
   btn.onclick=function(){
     const report=runTests();
     const lines=report.results.map(x=>(x.ok?"✓ ":"✗ ")+x.name+(x.detail?" · "+x.detail:""));
-    showModal("第五阶段 · 整合自检","<p class='lead'>通过 "+report.passed+" 项，失败 "+report.failed+" 项。</p><div class='rule'></div><div style='font-size:11px;line-height:1.9;white-space:pre-line'>"+lines.join("\n")+"</div>");
+    showModal("第五阶段 · 整合自检","<p class='lead'>通过 "+report.passed+" 项，失败 "+report.failed+" 项。</p><div class='rule'></div><div style='font-size:11px;line-height:1.9;white-space:pre-line'>"+lines.join("\\n")+"</div>");
   };
-  anchor.insertAdjacentElement("afterend",btn);
 });
 })();
