@@ -8,6 +8,7 @@ function runTests(){
   if(!api)throw new Error("人物羁绊/七年主线模块尚未加载");
   const originalState=S;
   const originalNpcs=NPCS.slice();
+  const originalFriends=FRIENDS.slice();
   let hadSave=false,oldSave=null;
   try{oldSave=localStorage.getItem("hw_save");hadSave=oldSave!==null;}catch(e){}
   const results=[];
@@ -23,6 +24,20 @@ function runTests(){
     check("随机事件矩阵超过千种组合",!!matrix&&matrix.validCombinations>=1000&&matrix.places===13&&matrix.incidents===24&&matrix.roles===6,matrix?matrix.validCombinations+"种有效地点×情境×角色组合":"矩阵模块未加载");
     S.house="gryffindor";window.HWYearOne.ensureRoommate();
     check("分院后生成学院寝室伙伴",NPCS.some(n=>n.id==="roommate_gryffindor"&&n.scene==="dorm"),"寝室伙伴与当前学院对应");
+    const savedState=S,oldModal=window.showModal,oldChange=window.changeScene,oldSaveFn=window.saveGame,oldRenderFn=window.renderHUD,oldToast=window.toast;
+    try{
+      S=freshState("钟楼主线自检");S.house="gryffindor";S.chapter=5;S.period=4;S.scene="corridor";S.stats.points=0;
+      window.showModal=function(){};window.changeScene=function(id){S.scene=id};window.saveGame=function(){};window.renderHUD=function(){};window.toast=function(){};
+      window.HWYearOne.action();window.HWYearOne.resolve(0);
+      S.scene="staircase";window.HWYearOne.action();window.HWYearOne.resolve(2);
+      window.HWYearOne.action();window.HWYearOne.resolve(0);
+      window.HWYearOne.action();window.HWYearOne.resolve(1);
+      window.HWYearOne.action();window.HWYearOne.resolve(2);
+      window.HWYearOne.action();window.HWYearOne.resolve(0);
+      check("钟楼年度主线完整闭环",window.HWYearOne.progress().done&&S.items.includes("狮心铜钥")&&S.flags.relics.includes("狮心铜钥")&&S.flags.sagaStages.y1a&&S.flags.sagaStages.y1b&&S.stats.points===30,"画像调查→巡逻→学徒真相→修复齿轮→告别→狮心铜钥");
+    }finally{
+      S=savedState;window.showModal=oldModal;window.changeScene=oldChange;window.saveGame=oldSaveFn;window.renderHUD=oldRenderFn;window.toast=oldToast;
+    }
 
     const boundaries=[[1,1],[16,1],[17,2],[32,2],[33,3],[48,3],[49,4],[64,4],[65,5],[80,5],[81,6],[96,6],[97,7],[112,7]];
     check("七年日期边界",boundaries.every(x=>{S.day=x[0];return yearNumber()===x[1];}),"每学年16天，共112天");
@@ -100,6 +115,7 @@ function runTests(){
   }finally{
     S=originalState;
     NPCS.splice(0,NPCS.length,...originalNpcs);
+    FRIENDS.splice(0,FRIENDS.length,...originalFriends);
     try{if(hadSave)localStorage.setItem("hw_save",oldSave);else localStorage.removeItem("hw_save");}catch(e){}
   }
   return {passed:results.filter(x=>x.ok).length,failed:results.filter(x=>!x.ok).length,results:results};
