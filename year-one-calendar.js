@@ -46,7 +46,7 @@ window.todaySchedule=function(){
  }
  if(d>3&&!s.flags.year1PurpleWormDefeated)base[3]=(base[3]||[]).concat([battleAction("year1_purple_worm_retry","紫尾虫补充实战","classroom","purple_worm","紫尾虫仍未被制服，可以在自由时段再次挑战")]);
  if(d===4&&!s.flags.year1GobstonesDone)base[2]=(base[2]||[]).concat([eventAction("gobstones","高布石俱乐部","courtyard","和同学进行一局高布石，比较精准度、胆识与策略")]);
- if(d===4&&s.flags.year1BrushFound&&!s.flags.year1BrushAnalyzed)base[3]=(base[3]||[]).concat([eventAction("analyze_brush","分析古代画笔残段","library","检查木柄上的L.A.缩写，寻找画像学徒的身份线索")]);
+ if(d>=4&&s.flags.year1BrushFound&&!s.flags.year1BrushAnalyzed)base[3]=(base[3]||[]).concat([eventAction("analyze_brush","分析古代画笔残段","library","检查木柄上的L.A.缩写，寻找画像学徒的身份线索")]);
  if(d===5&&!s.flags.year1HerbologyLessonDone){
   replaceClass(1,classAction("history","class_history","魔法史","阅读纸条与四百年前的校史档案，辨认建筑学徒的失踪记录","◈"));
   replaceClass(2,classAction("herbology","class_herbology","草药学","照料跳跳球茎，观察根系与湿度变化","❀"));
