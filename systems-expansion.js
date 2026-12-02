@@ -12,7 +12,7 @@ const TOTAL_DAYS=112;
 const YEAR_NAMES=["一年级","二年级","三年级","四年级","五年级","六年级","七年级"];
 const YEAR_THEMES=[
 "初入城堡：认识校园、课程与第一批朋友",
-"雾潮与温室：禁林边缘出现反常的魔法痕迹",
+"禁林无声雾潮与温室风波：无声浓雾吞没禁林边缘，温室植物出现异常魔力",
 "霍格莫德：记忆黑市的传闻开始流传",
 "学院锦标赛：古塔与魁地奇接连出现异常",
 "O.W.L.s：调查官进驻学校，地下决斗社浮出水面",
@@ -24,7 +24,7 @@ const oldFreshState=window.freshState;
 window.freshState=function(name){
   const s=oldFreshState(name);
   s.day=1;s.year=1;s.period=0;
-  s.stats.magic=8;s.stats.insight=8;
+  s.stats.magic=8;s.stats.insight=8;s.stats.fame=0;
   s.flags=s.flags||{};
   s.flags.mailRead=false;
   s.flags.roomOfRequirement=false;
@@ -43,6 +43,7 @@ window.loadGame=function(){
   s.stats=s.stats||{};
   if(s.stats.magic===undefined)s.stats.magic=8;
   if(s.stats.insight===undefined)s.stats.insight=8;
+  if(s.stats.fame===undefined)s.stats.fame=0;
   s.flags=s.flags||{};
   if(s.flags.mailRead===undefined)s.flags.mailRead=false;
   if(s.flags.roomOfRequirement===undefined)s.flags.roomOfRequirement=false;
@@ -71,7 +72,7 @@ const oldStatsHtml=window.statsHtml;
 window.statsHtml=function(){
   if(!S)return oldStatsHtml();
   const defs=[
-    ["magic","魔咒","✦"],["knowledge","学识","◈"],["courage","胆识","⚔"],
+    ["magic","魔咒","✦"],["knowledge","学识","◈"],["courage","胆识","⚔"],["fame","名气","★"],
     ["insight","洞察","☷"],["charm","交际","❀"],
     ["energy","体力","⚡"],["mana","魔力","✧"]
   ];
@@ -411,6 +412,13 @@ window.newDay=function(){
       addJournal("学院杯","学年末宴会开始。四张长桌都在等待沙漏最后一次变化，教授们将公布学院杯归属。你也收到了自己的期末成绩与学年记录。");
       saveGame();
     }
+  }
+  if(S&&yearNumber()===2&&!S.flags.year2FameBonusApplied){
+    const bonus=Math.max(0,Number(S.flags.year2FameBonus)||0);
+    S.stats.fame=Math.min(100,(Number(S.stats.fame)||0)+bonus);
+    S.flags.year2FameBonusApplied=true;
+    if(bonus>0){addJournal("二年级开学","上一学年赢得学院杯的消息仍在校园里流传。你获得名气 +"+bonus+"，新同学开始主动认出你。");toast("二年级继承 · 名气 +"+bonus);}
+    saveGame();
   }
   return result;
 };
