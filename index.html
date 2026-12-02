@@ -403,7 +403,7 @@ function todaySchedule(){
   [1,2].forEach(p=>{
     const key=TIMETABLE[w][p],s=SUBJECTS[key];
     const req={id:CLASS_ACTION[key],n:s.name+" · 必修",i:s.icon,place:"classroom",required:true,subject:key,
-      d:"课表安排 · "+CLASS_MASTER[key]+"教授的课",fx:subjectFx(key)};
+      d:"课表安排 · "+CLASS_MASTER[key]+"教授的课",fx:[]};
     base[p]=[req].concat(SKIP_OPTIONS.map(o=>Object.assign({},o)));
   });
   return base;
@@ -868,6 +868,7 @@ function doAction(i){
     const cls=todayClass(S.period);
     if(cls&&(a.required||a.skip))extra=markAttendance(cls,a.required?"present":"skip");
     if(a.id==="class_potions"){startPotion(a,extra);return}
+    if(a.required&&a.subject&&a.subject!=="potions"){startSchoolGame(a,extra);return}
     if(a.battle){startBattle(a.id==="we_duel2"?"club2":"club",a);return}
     if(a.id==="sleep"){
       const t=ACTION_TEXT.sleep;addJournal(periodName(),"睡觉："+t);
@@ -2046,5 +2047,6 @@ window.addEventListener("DOMContentLoaded",()=>{if(hasSave())$("continueBtn").st
 <script src="./social-story.js?v=20261202-2"></script>
 <script src="./integration-tests.js?v=20261202-3"></script>
 <script src="./world-immersion.js?v=20261202-6"></script>
+<script src="./school-games.js?v=20261202-1"></script>
 </body>
 </html>
