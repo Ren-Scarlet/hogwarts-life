@@ -88,11 +88,10 @@ window.HWCardLibrary={all,byId,byName,url};
 function cardCollection(){if(!S.flags)S.flags={};if(!Array.isArray(S.flags.cardCollection))S.flags.cardCollection=[];return S.flags.cardCollection}
 function collectCard(id,source){
  const c=byId[id];if(!c)return false;
- const bag=cardCollection();if(bag.includes(id))return false;
- bag.push(id);
- if(c.kind==="spell"||c.kind==="advanced"){
-   if(c.kind==="advanced"&&id==="sectum"&&S.year<4){/* 高阶咒语可收藏研究，但暂不授予使用权 */ }
-   else if(!S.cards.includes(id))S.cards.push(id);
+ const bag=cardCollection();const already=bag.includes(id);
+ if(!already)bag.push(id);
+ if(c.kind==="spell"||(c.kind==="advanced"&&(S.year||1)>=4)){
+   if(!S.cards.includes(id))S.cards.push(id);
  }
  addJournal("咒语图鉴","获得收藏："+c.name+"（"+(source||"探索发现")+"）。");
  saveGame();return true;
@@ -123,7 +122,9 @@ function ownedPlayable(){
  return [...new Set(base.concat(S.cards||[]))].filter(id=>CARDS[id]&&!all.some(c=>c.id===id&&["restricted","restricted_skin","lore","artifact","creature","equipment"].includes(c.kind)));
 }
 function openSpellbook(){
- const owned=ownedPlayable(),col=cardCollection();
+ const col=cardCollection();
+ all.filter(x=>x.kind==="advanced"&&col.includes(x.id)&&(S.year||1)>=4).forEach(x=>{if(!S.cards.includes(x.id))S.cards.push(x.id)});
+ const owned=ownedPlayable();
  const typeLabel={attack:"攻击",defend:"防御",buff:"辅助",control:"控制"};
  let html="<p class='lead'>咒语书与卡牌图鉴。已掌握的咒语可进入决斗牌库；收藏品、外观和禁忌档案不会混入战斗牌库。</p><div class='rule'></div>";
  html+="<h3 style='margin:8px 0;color:var(--gold)'>已掌握咒语 · "+owned.length+" 张</h3><div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px'>";
