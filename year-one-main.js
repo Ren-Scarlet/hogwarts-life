@@ -22,7 +22,7 @@ function modal(title,html){if(window.showModal)window.showModal(title,html)}
 function nightOnly(){const s=state();return !!s&&Number(s.period)===4}
 function requireScene(id){
  const s=state();if(!s)return false;
- if(s.scene!==id){modal("线索指引","<p class='lead'>这段调查需要你亲自前往对应地点。当前地点："+((window.SCENES&&SCENES[s.scene]&&SCENES[s.scene].name)||s.scene)+"。</p>");return false}
+ if(s.scene!==id){modal("线索指引","<p class='lead'>这段调查需要你亲自前往对应地点。当前地点："+((typeof SCENES!=="undefined"&&SCENES[s.scene]&&SCENES[s.scene].name)||s.scene)+"。</p>");return false}
  return true;
 }
 function stageText(){
