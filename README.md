@@ -4,10 +4,10 @@
 
 ## 在线游玩
 
+- **GitHub Pages（主链接）**：https://ren-scarlet.github.io/hogwarts-life/
 - WorkBuddy 一键发布链接：https://hogwarts-life.app.workbuddy.host/?sharecode=MACC3MLF4N
-- GitHub Pages 链接：开通后填在这里，格式为 `https://<用户名>.github.io/<仓库名>/`
 
-两条链接互不影响，可以同时存在。
+两条链接互不影响，可以同时存在，内容相同。
 
 ## 游戏内容
 
@@ -28,22 +28,24 @@ python3 -m http.server 8000
 # 打开 http://localhost:8000
 ```
 
-## 推送到 GitHub
+## 仓库信息
 
-本目录已经是一个 git 仓库（分支 `main`，已有初始提交）。在 GitHub 上新建一个**空仓库**（不要勾选 README / LICENSE / .gitignore，避免冲突），然后：
+- GitHub 仓库：https://github.com/Ren-Scarlet/hogwarts-life （公开）
+- 分支 `main`，已关联远程 `origin`，初始提交已推送
+- GitHub Pages 已开启，来源为 `main` / `/root`，已验证可访问
+
+以后改完代码直接推送即可，Pages 会在几十秒内自动重新发布：
 
 ```bash
-git remote add origin https://github.com/<用户名>/<仓库名>.git
-git push -u origin main
+git add . && git commit -m "更新游戏"
+git push
 ```
 
-## 开启 GitHub Pages（让别人打开网址就能玩）
+> 本机 git 已配置走代理 `http://127.0.0.1:7897`（Clash Verge 的系统代理端口）。若代理端口变化，用 `git config --global https.proxy http://127.0.0.1:<新端口>` 更新即可。
 
-1. 打开仓库 → **Settings** → **Pages**
-2. Source 选 **Deploy from a branch**，Branch 选 `main`、目录选 `/root`
-3. 保存，等 1~2 分钟，访问 `https://<用户名>.github.io/<仓库名>/`
+## GitHub Pages 说明
 
-`index.html` 已在根目录，纯静态站点，无需构建、无需 Jekyll、无需任何配置文件。
+`index.html` 在仓库根目录，纯静态站点，无需构建、无需 Jekyll、无需任何配置文件。日后若要调整来源，位置在仓库 **Settings → Pages → Build and deployment**。
 
 ## 以后怎么更新
 
