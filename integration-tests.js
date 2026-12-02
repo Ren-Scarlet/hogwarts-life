@@ -46,6 +46,9 @@ function runTests(){
     const boundaries=[[1,1],[16,1],[17,2],[32,2],[33,3],[48,3],[49,4],[64,4],[65,5],[80,5],[81,6],[96,6],[97,7],[112,7]];
     check("七年日期边界",boundaries.every(x=>{S.day=x[0];return yearNumber()===x[1];}),"每学年16天，共112天");
     check("五时段保留",PERIODS.length===5&&PERIODS.map(x=>x.n).join("/")==="清晨/上午/下午/傍晚/夜晚","清晨、上午、下午、傍晚、夜晚");
+    S.day=9;S.flags.roomOfRequirementUnlocked=false;const requirementLocked=!todaySchedule()[3].some(a=>a.id==="exp_room");
+    S.day=10;S.flags.roomOfRequirementUnlocked=true;const requirementOpen=todaySchedule()[3].some(a=>a.id==="exp_room");
+    check("有求必应屋第十天解锁",requirementLocked&&requirementOpen,"第一学年此前不可进入；第十天发现后加入傍晚行动，保留玩家自由安排");
     S.flags.relics="旧格式";S.flags.sagaStages=[];S.relations.evelyn=150;S.clues={};
     api.stateReady();
     check("旧存档字段修复",Array.isArray(S.flags.relics)&&Array.isArray(S.clues)&&!Array.isArray(S.flags.sagaStages)&&S.relations.evelyn===100,"异常字段自动归一，关系值限制在0–100");
