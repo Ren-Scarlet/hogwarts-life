@@ -57,7 +57,7 @@ function runTests(){
         S.day=5;check("第五天魔法史与草药学",todaySchedule()[1].some(a=>a.subject==="history")&&todaySchedule()[2].some(a=>a.subject==="herbology"),"纸条档案与跳跳球茎课堂");
         S.day=6;check("第六天莱奥档案调查",todaySchedule()[3].some(a=>a.yearOneEvent==="archive"),"图书馆确认四百年前建筑学徒莱奥·阿什福德失踪");
     S.day=8;check("万圣节晚宴事件",todaySchedule()[3].some(a=>a.yearOneEvent==="halloween"),"万圣节晚宴与皮皮鬼臭墨水弹");
-        S.day=10;check("有求必应屋真实发现事件",todaySchedule()[3].some(a=>a.yearOneEvent==="room_discovery"),"三次往返后才解锁房间，不再自动赠送");
+        S.day=10;S.flags.roomOfRequirementUnlocked=false;check("有求必应屋真实发现事件",todaySchedule()[3].some(a=>a.yearOneEvent==="room_discovery"),"三次往返后才解锁房间，不再自动赠送");
         S.day=15;check("期末考试入口",todaySchedule()[3].some(a=>a.yearOneEvent==="exams")&&!todaySchedule()[3].some(a=>a.id==="exp_exam"),"魔咒、变形、魔药、魔法史四科O/E/A成绩");
         S.day=16;check("学院杯与学年告别入口",todaySchedule()[3].some(a=>a.yearOneEvent==="house_cup"),"揭晓学院杯、冠军徽章与二年级名气继承");
     S.flags.relics="旧格式";S.flags.sagaStages=[];S.relations.evelyn=150;S.clues={};
