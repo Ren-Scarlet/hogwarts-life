@@ -856,18 +856,39 @@ function choosePet(id){const p=PETS.find(x=>x.id===id);if(S.gold<p.price){toast(
 function startSorting(){quizStep=0;quizScore={gryffindor:0,slytherin:0,ravenclaw:0,hufflepuff:0};renderSort()}
 function renderSort(){
   if(quizStep>=QUIZ.length){
-    const h=Object.keys(quizScore).reduce((a,b)=>quizScore[a]>=quizScore[b]?a:b);S.house=h;applyTheme();
-    const H=HOUSES[h];showModal("分院仪式",`<p class="lead">帽子在你头顶停了很久。“嗯……我看到了你的心地，也看到了你的锋芒。<br>去 <em style='color:${H.color}'>${H.animal}</em> 那边吧！”<br><br>长桌上的掌声响了起来。你走向写着“${H.name}”的那一桌。</p><p class='center' style='font-size:22px;color:${H.color};margin-top:12px'>${H.name}</p><p class='small center'>${H.desc}</p><p class='small center' style='margin-top:10px;opacity:.7'>从现在起，这张长桌就是你的位置。</p>`,()=>{
-      S.chapter=3;S.px=620;S.py=470;
-      addJournal("开学宴","分院帽把我分到了"+H.name+"。长桌上的掌声响起来时，我走向了属于我的那一桌。");
-      renderHUD();saveGame();
-      setTimeout(()=>showModal("级长在等你",`<p class="lead">宴席快要散了。一位胸前别着${H.name}徽章的级长朝你走来：“新来的？跟我走，我带你回塔楼。”<br><br><b>走到级长面前按 E，跟着他回公共休息室。</b></p>`),450);
-    });
+    const h=Object.keys(quizScore).reduce((a,b)=>quizScore[a]>=quizScore[b]?a:b);
+    const H=HOUSES[h];
+    const html=`<p class="lead">帽子已经看见你的选择与潜质。它最推荐你加入 <b style="color:${H.color}">${H.name}</b>。</p><p class="small">${H.desc}</p><button class="choice" onclick='acceptSorting("${h}")'>接受分院帽的推荐</button><button class="choice" onclick='challengeSorting("${h}")'>我想为自己争取另一所学院</button><p class="small">你可以尊重帽子的判断，也可以用自己的意志说服它。</p>`;
+    showModal("分院帽 · 最终判断",html,null,true);
     return;
   }
   const q=QUIZ[quizStep];let html=`<p class="small">分院帽正在端详你 · 第 ${quizStep+1} / ${QUIZ.length} 题</p><p class="lead" style="margin:10px 0 16px">${q.q}</p>`;
   q.o.forEach((o,i)=>{html+=`<button class='choice' onclick='sortAnswer(${i})'>${String.fromCharCode(65+i)}. ${o[0]}</button>`});
   showModal("分院帽",html,null,true);
+}
+function finishSorting(h,success,attempted){
+  S.house=h;applyTheme();const H=HOUSES[h];
+  S.flags=S.flags||{};S.flags.sortingArgumentAttempted=!!attempted;S.flags.sortingPersuasionPassed=!!success;
+  const note=success?"你没有接受最初的推荐，而是清楚地说出了自己想成为怎样的人。分院帽沉默片刻，最终尊重了你的选择。":attempted?"你努力说服分院帽，但它仍认为"+H.name+"最适合你。它提醒你，勇气也包括接受自己的长处。":"你接受了分院帽的判断。";
+  showModal("分院仪式",`<p class="lead">帽子在你头顶停了很久。“嗯……我看到了你的心地，也看到了你的锋芒。”</p><p>${note}</p><p class="center" style="font-size:22px;color:${H.color};margin-top:12px">${H.name}</p><p class="small center">${H.desc}</p><p class="small center" style="margin-top:10px;opacity:.7">从现在起，这张长桌就是你的位置。</p>`,()=>{
+    S.chapter=3;S.px=620;S.py=470;
+    addJournal("开学宴","分院帽把我分到了"+H.name+"。"+note);
+    renderHUD();saveGame();
+    setTimeout(()=>showModal("级长在等你",`<p class="lead">宴席快要散了。一位胸前别着${H.name}徽章的级长朝你走来：“新来的？跟我走，我带你回塔楼。”<br><br><b>走到级长面前按 E，跟着他回公共休息室。</b></p>`),450);
+  });
+}
+function acceptSorting(h){finishSorting(h,false,false)}
+function challengeSorting(recommended){
+  const html=`<p class="lead">你想让帽子考虑另一种可能。选择你真正向往的学院；说服检定会参考你的交际、胆识与洞察。</p>`+Object.keys(HOUSES).map(h=>`<button class="choice" onclick='argueSorting("${h}","${recommended}")'>${HOUSES[h].name} · ${HOUSES[h].desc}</button>`).join("");
+  showModal("分院帽 · 争取自己的选择",html,null,true);
+}
+function argueSorting(chosen,recommended){
+  if(chosen===recommended){finishSorting(chosen,false,false);return}
+  const score=(S.stats.charm||0)+(S.stats.courage||0)+(S.stats.insight||0);
+  const roll=Math.floor(Math.random()*10)+1;
+  const success=score+roll>=38;
+  S.flags=S.flags||{};S.flags.sortingArgumentScore=score+roll;
+  finishSorting(success?chosen:recommended,success,true);
 }
 function sortAnswer(i){quizScore[QUIZ[quizStep].o[i][1]]+=2;quizStep++;renderSort()}
 
