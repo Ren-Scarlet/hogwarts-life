@@ -7,7 +7,7 @@ function shuffle(a){return a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).ma
 function startQuidditch(action){
  if(game)return;
  if(!action&&!dailyOnce("quidditch-practice")){showModal("今日训练已完成","<p class='lead'>你今天已经完成过一次魁地奇训练。队友正在整理球具，明天再来吧。</p>");return}
- game={action:action||null,stage:"flight",step:0,score:0,combo:0,miss:0,shots:0,saves:0,catches:0,tries:0,marker:0,dir:1,last:performance.now(),flight:[],keeper:[],snitchTime:0};
+ game={action:action||null,match:!!(action&&action.id==="we_quidditch"),opponentScore:65+Math.floor(Math.random()*36),stage:"flight",step:0,score:0,combo:0,miss:0,shots:0,saves:0,catches:0,tries:0,marker:0,dir:1,last:performance.now(),flight:[],keeper:[],snitchTime:0};
  game.flight=Array.from({length:6},()=>{const x=shuffle(["hoop","clear","bludger"]);return x});
  game.keeper=Array.from({length:3},()=>lanes[Math.floor(Math.random()*3)]);
  $("miniWrap").classList.add("on");
@@ -35,8 +35,9 @@ function render(){
    '<div class="q-catch"><button class="ov-btn" onclick="qCatch()">抓住金色飞贼！</button><span id="qAttempts">尝试 '+g.tries+'/5</span></div>'+
    '<p class="small center">抓捕窗口很窄；每次失误都会消耗一次机会。成功三次即可完成找球手考核。</p>';
  }else{
-   const grade=g.score>=75?"优秀":g.score>=48?"合格":"需要继续训练";
-   body='<div class="q-result"><div style="font-size:34px;color:#b8892b">✦</div><h2>魁地奇训练结束</h2><div class="q-final">'+g.score+' <small>分</small></div><h3>'+grade+'</h3><p class="lead">'+(g.score>=75?"你在空中保持了出色的节奏，封堵与抓捕都近乎完美。奥利弗把火弩箭的保养手册交给你。":g.score>=48?"你完成了追球、守门和找球手训练。队友认可了你的进步。":"几次碰撞打乱了节奏，但你已经熟悉球场规则。再练几次就能跟上队伍。")+'</p><div class="rule"></div><p class="small">追球手 '+g.shots+' 次得分机会 · 成功封堵 '+g.saves+'/3 · 抓捕 '+g.catches+'/3</p><button class="ov-btn" onclick="qFinish()">领取训练结果 →</button></div>';
+   const won=g.match&&g.catches>0&&g.score>g.opponentScore;
+   const grade=g.match?(won?"比赛胜利":"比赛失利"):(g.score>=75?"优秀":g.score>=48?"合格":"需要继续训练");
+   body='<div class="q-result"><div style="font-size:34px;color:#b8892b">✦</div><h2>'+(g.match?"魁地奇学院杯结束":"魁地奇训练结束")+'</h2><div class="q-final">'+g.score+' <small>分</small></div><h3>'+grade+'</h3><p class="lead">'+(g.score>=75?"你在空中保持了出色的节奏，封堵与抓捕都近乎完美。奥利弗把火弩箭的保养手册交给你。":g.score>=48?"你完成了追球、守门和找球手训练。队友认可了你的进步。":"几次碰撞打乱了节奏，但你已经熟悉球场规则。再练几次就能跟上队伍。")+'</p><div class="rule"></div><p class="small">追球手 '+g.shots+' 次得分机会 · 成功封堵 '+g.saves+'/3 · 抓捕 '+g.catches+'/3</p><button class="ov-btn" onclick="qFinish()">领取训练结果 →</button></div>';
  }
  $("potCard").innerHTML='<div class="ov-head"><h2>⚡ 魁地奇 · 飞行训练</h2><span class="sub">追球手 · 守门手 · 找球手</span></div>'+body+
  '<div class="q-bottom">'+(g.stage!=="result"?'<button class="ov-btn ghost" onclick="qQuit()">暂时离开</button>':'')+'</div>';
@@ -72,17 +73,22 @@ function startSnitchLoop(){
 function qCatch(){
  if(!game||game.stage!=="snitch")return;
  game.tries++;
- if(game.marker>=43&&game.marker<=57){game.catches++;game.score+=18;toast("抓住了！金色飞贼 +18")}
+ if(game.marker>=43&&game.marker<=57){game.catches++;game.score+=game.match?150:18;toast(game.match?"抓住金色飞贼！学院杯 +150 分":"抓住了！金色飞贼 +18")}
  else{game.score=Math.max(0,game.score-4);toast("飞贼从指尖掠过，再试一次")}
- if(game.catches>=3||game.tries>=5){clearInterval(timer);timer=0;game.stage="result";render();return}
+ if((game.match&&game.catches>=1)||(!game.match&&game.catches>=3)||game.tries>=5){clearInterval(timer);timer=0;game.stage="result";render();return}
  render();
 }
 function qFinish(){
  if(!game)return;
  const g=game,a=g.action;clearInterval(timer);timer=0;
- const first=dailyOnce("quidditch-reward");
+ const first=dailyOnce(g.match?"quidditch-match-reward":"quidditch-reward");
  let fx=[],text="";
- if(first&&g.score>=75){
+ if(g.match){
+  const won=g.catches>0&&g.score>g.opponentScore;
+  if(first&&won){fx=[["学院分","+40"],["勇气","+10"],["体力","-12"]];collectByName("飞天扫帚·火弩箭");collectByName("游走球");collectByName("韦斯莱烟花");text="你赢下魁地奇学院杯！抓住金色飞贼后反超比分，获得火弩箭、游走球与韦斯莱烟花挑战奖励。";}
+  else if(first){fx=[["学院分","+12"],["勇气","+4"],["体力","-10"]];text="比赛失利，但你完成了正式比赛并获得参与奖励。";}
+  else text="你再次参加了比赛，今天的学院杯奖励已经领取过了。";
+ }else if(first&&g.score>=75){
   fx=[["学院分","+18"],["勇气","+6"],["体力","-10"]];
   collectByName("飞天扫帚·火弩箭");collectByName("游走球");collectByName("韦斯莱烟花");
   text="你以优秀成绩完成三项位置训练，获得火弩箭收藏与韦斯莱烟花咒语卡。";
@@ -119,6 +125,6 @@ window.qChooseFlight=qChooseFlight;window.qChooseKeeper=qChooseKeeper;window.qCa
 if(typeof SCENES!=="undefined"&&SCENES.quidditch&&SCENES.quidditch.spots&&SCENES.quidditch.spots[0]){
  SCENES.quidditch.spots[0].label="开始魁地奇训练";
  SCENES.quidditch.spots[0].fn=()=>startQuidditch(null);
- SCENES.quidditch.hint="球场训练分为追球手路线、守门手判断与找球手抓捕三项考核";
+ SCENES.quidditch.hint="球场训练分为追球手路线、守门手判断与找球手抓捕三项考核；周末可参加学院杯正式比赛";
 }
 })();
