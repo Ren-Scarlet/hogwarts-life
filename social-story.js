@@ -146,11 +146,12 @@ function talkToCharacter(id){
   S.relations[id]=Math.min(100,old+10);
   const after=characterRank(c);
   const gained=!introduced||after>before;
-  const story=gained?characterEventText(c,introduced?after:1):"你们聊起课程、朋友和最近发生的小事。临别时，她说下次还想继续这个话题。";
+  const eventRank=introduced?after:1;
+  const story=gained?characterEventText(c,eventRank):"你们聊起课程、朋友和最近发生的小事。临别时，她说下次还想继续这个话题。";
   mod("charm",1);
   addJournal("人物羁绊",c.name+" · "+(gained?"Rank "+after+" · ":"")+story);
   const fx=[["交际","+1"],[c.name,"好感 +10"]];
-  showModal(c.name+(gained?" · Rank "+after:""),"<p class='lead'>"+story+"</p>"+fxHtml(fx)+"<p class='small' style='margin-top:10px'>这段关系需要持续的陪伴；每天认真交流一次，才能逐步解锁更深的个人事件。</p>",function(){
+  showModal(c.name+(gained?" · Rank "+eventRank:""),"<p class='lead'>"+story+"</p>"+fxHtml(fx)+"<p class='small' style='margin-top:10px'>这段关系需要持续的陪伴；每天认真交流一次，才能逐步解锁更深的个人事件。</p>",function(){
     spendTime(1);saveGame();renderHUD();
   });
   saveGame();renderHUD();
