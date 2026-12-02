@@ -75,6 +75,24 @@ const STATION_EVENTS=[
  ]}
 
 ];
+const TRAIN_EVENTS=[
+ {id:"train_lost_sketchbook",title:"座位底下的星图",text:"列车驶出伦敦后，一个黑发新生正趴在地上，试图从座椅底下够出一本硬皮素描簿。摊开的书页画着湖岸、山脊和一座旧钟楼，旁边写满了奇怪的路线标记。",opts:[
+  {label:"俯身帮他把素描簿取出来",stat:"energy",dc:10,ok:"你把素描簿递给他。他叫伊莱·温特，说这是姐姐留下的旅行笔记。他邀请你一起研究那张地图。",bad:"列车恰好晃了一下，素描簿滑到了更深处。伊莱道谢后自己取了出来。",success:{relation:{id:"eli_winter",name:"伊莱·温特",init:"伊",delta:15},item:"旧旅行星图"},fail:{}},
+  {label:"观察地图，指出路线上的疑点",stat:"knowledge",dc:13,ok:"你发现图上的钟楼被标在湖岸另一侧。伊莱惊讶地看着你，随后把地图摊开与你一起研究。",bad:"你没能看出地图的问题，伊莱把本子收好，但仍感谢你愿意帮忙。",success:{relation:{id:"eli_winter",name:"伊莱·温特",init:"伊",delta:12},clue:"train_old_map"},fail:{}},
+  {label:"坐到对面，先聊聊这趟旅程",stat:"charm",dc:11,ok:"伊莱原本有些拘谨，听你聊起入学后的打算后渐渐放松。他把靠窗的位置让给你。",bad:"你们的话题没能接上，便各自望向窗外。",success:{relation:{id:"eli_winter",name:"伊莱·温特",init:"伊",delta:10}},fail:{}},
+  {label:"不打扰他，安静看窗外",stat:null,dc:0,ok:"你没有打断他的专注。过了一会儿，伊莱主动问你是否也是第一次坐这趟列车。",success:{relation:{id:"eli_winter",name:"伊莱·温特",init:"伊",delta:5}},fail:{}}
+ ]},
+ {id:"train_muggle_coins",title:"口袋里的麻瓜零钱",text:"隔壁座位的女孩把几枚硬币摊在膝上，眉头越皱越紧。她听说糖果车只收巫师货币，却不知道该怎么处理手里的零钱。",opts:[
+  {label:"说明自己也来自麻瓜家庭，和她一起想办法",when:{origin:"muggle"},stat:"charm",dc:10,ok:"你们发现推车女巫愿意接受少量零钱作为找零的一部分。女孩松了口气，主动和你交换了地址。",bad:"你们没能谈妥兑换方式，但她很高兴遇到一个有相似经历的人。",success:{relation:{id:"maeve_clarke",name:"梅芙·克拉克",init:"梅",delta:15}},fail:{relation:{id:"maeve_clarke",name:"梅芙·克拉克",init:"梅",delta:7}}},
+  {label:"询问推车女巫是否能帮忙兑换",stat:"charm",dc:12,ok:"推车女巫替她换开零钱，还顺手送了你们一人一块太妃糖。",bad:"推车女巫没有零钱可换，女孩把硬币重新收了起来。",success:{relation:{id:"maeve_clarke",name:"梅芙·克拉克",init:"梅",delta:12},item:"蜂蜜太妃糖"},fail:{}},
+  {label:"帮她核对硬币面额和数量",stat:"knowledge",dc:11,ok:"你们把硬币分门别类，发现其中一枚是旧纪念币。她决定把它留下作纪念。",bad:"你们没能分清所有面额，只好等到站再处理。",success:{relation:{id:"maeve_clarke",name:"梅芙·克拉克",init:"梅",delta:10}},fail:{}}
+ ]},
+ {id:"train_cage_rattle",title:"不断晃动的鸟笼",text:"车厢连接处传来急促的拍翅声。一只灰羽猫头鹰的笼门没有扣紧，笼子随着列车摇晃，眼看就要从行李架边缘滑下来。旁边的新生吓得不敢动。",opts:[
+  {label:"站上座椅，稳稳扶住笼子",stat:"courage",dc:13,ok:"你在笼子滑落前抓住提手。猫头鹰安静下来，笼子的主人连声道谢。",bad:"你没能及时抓稳，笼子落在座椅上，所幸没有摔坏。",success:{courage:1,relation:{id:"rowan_pike",name:"罗温·派克",init:"罗",delta:15}},fail:{energy:-2}},
+  {label:"先安抚猫头鹰，再重新扣好门闩",stat:"charm",dc:12,ok:"猫头鹰停止扑腾，你趁它安静时扣紧门闩。主人送你一根脱落的灰羽作纪念。",bad:"猫头鹰受惊啄了你一下，主人赶紧把笼子抱下来。",success:{item:"灰色猫头鹰羽毛",relation:{id:"rowan_pike",name:"罗温·派克",init:"罗",delta:12}},fail:{energy:-1}},
+  {label:"提醒车厢里的乘客让出通道",stat:"charm",dc:10,ok:"几名学生迅速挪开行李，主人顺利取下笼子。",bad:"大家反应慢了一拍，主人自己把笼子抱了下来。",success:{relation:{id:"rowan_pike",name:"罗温·派克",init:"罗",delta:8}},fail:{}}
+ ]}
+];
 const DAILY_EVENTS=[
  {id:"library_whisper",scene:"library",title:"禁书区的低语",text:"书架深处传来轻微的敲击声，一本没有标题的书从高处滑出，落在你脚边。",opts:[
   {label:"仔细辨认书上的古代文字",stat:"knowledge",dc:14,ok:"你读懂了书页边缘的符号，记下一段被遗忘的校史。",bad:"文字在你眼前扭曲，书页自行合拢。",success:{knowledge:2,clue:"old_school"},fail:{mana:-2}},
@@ -120,6 +138,7 @@ function statName(k){return NAMES[STAT_TRAIT[k]||k]||k}
 function applyReward(rew){
  if(!rew||!S)return;
  for(const k of ATTRS)if(rew[k])S.stats[k]=clamp((S.stats[k]||0)+rew[k]);
+ if(rew.relation){const q=rew.relation;S.relations=S.relations||{};S.relations[q.id]=Math.min(100,(S.relations[q.id]||0)+q.delta);if(Array.isArray(window.FRIENDS)&&!window.FRIENDS.some(f=>f.id===q.id))window.FRIENDS.push({id:q.id,name:q.name,init:q.init,desc:"列车上结识的新朋友"});}
  if(rew.gold)S.gold=Math.max(0,(S.gold||0)+rew.gold);
  if(rew.item){S.items=S.items||[];if(!S.items.includes(rew.item))S.items.push(rew.item)}
  if(rew.clue&&typeof window.addClue==="function")window.addClue(rew.clue,true);
@@ -136,7 +155,7 @@ function renderEvent(ev,source){
  window.showModal(ev.title,html,null,true);
 }
 function resolve(source,id,index){
- const list=source==="station"?STATION_EVENTS:DAILY_EVENTS;
+ const list=source==="station"?STATION_EVENTS:source==="train"?TRAIN_EVENTS:DAILY_EVENTS;
  const ev=list.find(x=>x.id===id),o=ev&&ev.opts[index];if(!o||!S)return;
  const r=rollCheck(o.stat,o.dc),rew=r.success?o.success:o.fail;
  applyReward(rew);
@@ -145,7 +164,7 @@ function resolve(source,id,index){
  const details="<p class='lead'>"+msg+"</p><div class='rule'></div><p><b>"+statName(o.stat)+"检定：</b> D20 "+r.d+" "+(r.mod>=0?"+ ":"- ")+Math.abs(r.mod)+" = <b>"+r.total+"</b> / DC "+r.dc+"</p><p style='color:"+(r.success?"#367447":"#9b3a30")+";font-weight:bold'>"+(r.success?(r.critical?"大成功！":"检定成功"):(r.critical?"大失败！":"检定失败"))+"</p>";
  if(rew&&rew.gold)details+="<p>加隆 "+(rew.gold>0?"+":"")+rew.gold+"</p>";
  if(rew&&rew.item)details+="<p>获得物品："+rew.item+"</p>";
- if(rew&&rew.clue)details+="<p>记录了一条新的线索。</p>";
+ if(rew&&rew.clue)details+="<p>记录了一条新的线索。</p>";\n if(rew&&rew.relation)details+="<p>新朋友 · "+rew.relation.name+" 好感 +"+rew.relation.delta+"</p>";
  if(!S.lifeEvents)S.lifeEvents={};
  S.lifeEvents[id]=true;
  if(source==="station")S.lifeEvents.stationDone=true;
@@ -210,6 +229,11 @@ const oldChange=window.changeScene;
 if(typeof oldChange==="function")window.changeScene=function(id){
  const r=oldChange.apply(this,arguments);
  if(!S||!S.lifeEvents)return r;
+ if(id==="train"&&!S.lifeEvents.trainSpotAdded){
+  S.lifeEvents.trainSpotAdded=true;
+  const sc=window.SCENES&&window.SCENES.train;
+  if(sc&&Array.isArray(sc.spots))sc.spots.push({x:480,y:455,r:34,label:"走进相邻包厢",icon:"✦",fn:()=>{const ev=randomEvent(TRAIN_EVENTS);if(ev)renderEvent(ev,"train");else window.showModal("列车上的片刻安宁","<p class='lead'>你沿着车厢走了一圈，大家都在忙着自己的事。你回到座位，窗外的田野仍在向后退去。</p>")}});
+ }
  if((id==="platform"||id==="train")&&!S.lifeEvents.stationDone&&!S.lifeEvents.stationQueued){
   S.lifeEvents.stationQueued=true;
   setTimeout(()=>{if(!S||S.lifeEvents.stationDone)return;const ev=randomEvent(STATION_EVENTS);if(ev)renderEvent(ev,"station");},500);
@@ -234,7 +258,7 @@ if(typeof oldStatsHtml==="function")window.statsHtml=function(){
 window.HWLife={
  resolve,rollCheck,randomEvent,
  profile(){return S?{origin:S.originName,desc:S.originDesc,traits:Object.fromEntries(Object.keys(NAMES).map(k=>[NAMES[k],S.traits[k]]))}:null},
- events(){return {station:STATION_EVENTS.length,daily:DAILY_EVENTS.length,origins:ORIGINS.length,wands:WAND_POOL.length}},
+ events(){return {station:STATION_EVENTS.length,train:TRAIN_EVENTS.length,daily:DAILY_EVENTS.length,origins:ORIGINS.length,wands:WAND_POOL.length}},
  test(){const p=makeLifeProfile({stats:{}});return Object.values(p.traits).every(v=>v>=3&&v<=18)}
 };
 })();
