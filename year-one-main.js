@@ -44,7 +44,7 @@ function stageText(){
  ][q.stage];
 }
 function reward(){
- const s=state(),q=ensure();if(!s||!q||q.done)return;if(expectedStage!==undefined&&expectedStage!==q.stage){modal('这项选择已经过期',"<p class='lead'>调查进度已经变化，请根据最新线索重新选择。</p>");action();return;}
+ const s=state(),q=ensure();if(!s||!q||q.done)return;
  q.done=true;q.stage=6;
  s.flags.year1SilverInkDone=true;
  s.flags.year1ClocktowerFixed=true;
@@ -99,6 +99,7 @@ function action(){
 }
 function resolve(choice,expectedStage){
  const s=state(),q=ensure();if(!s||!q||q.done)return;
+ if(expectedStage!==undefined&&expectedStage!==q.stage){modal('这项选择已经过期',"<p class='lead'>调查进度已经变化，请根据最新线索重新选择。</p>");action();return;}
  const outcomes=[
   ["你从画框背面找到一道古老的封印裂纹。银墨正沿着裂纹向钟楼方向流动。","你发现银墨并非向下滴落，而是在追随钟楼的逆向节拍。","画中人没有回答，只抬起手指向城堡东侧。"],
   ["你记下了盔甲转向的间隔，发现每一次转向都发生在钟声倒退的瞬间。","石像底座刻着一行被磨损的建筑工匠铭文。","你们跟着队列穿过楼梯，找到了通往钟楼的旧门。"],
