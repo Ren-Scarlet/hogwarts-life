@@ -187,7 +187,7 @@ const EVENTS=[
 {label:"施展清理咒",stat:"magic",dc:13,ok:"桌面和羊皮纸都恢复干净，周围响起几声赞叹。",bad:"咒语把杯子也弄得一尘不染，却没清理干净汁液。",fx:{magic:1},fail:{mana:-2}},
 {label:"帮忙把其他书本移开",stat:"charm",dc:9,ok:"大家很快清出一块干燥的地方。",bad:"你来不及搬完，纸张还是沾湿了。",fx:{charm:1}}
 ]},
-{ id:"library_ivy_catalogue",place:"library",title:"艾薇的索书卡",when:{flag:"met_ivy"},text:"艾薇在目录柜前翻找一张早已泛黄的索书卡。她说这本书不在公开书架上，但旧目录里留下过记录。",opts:[
+{ id:"library_ivy_catalogue",place:"library",title:"艾薇的索书卡",when:{flag:"met_ivia"},text:"艾薇在目录柜前翻找一张早已泛黄的索书卡。她说这本书不在公开书架上，但旧目录里留下过记录。",opts:[
 {label:"帮她按编号查找旧目录",stat:"intellect",dc:13,ok:"你们找到一本被移入档案室的校史补遗。艾薇把抄录的编号交给你。",bad:"编号似乎被改过，你们暂时无从查起。",fx:{clue:"archive_catalogue",relation:{id:"ivia",delta:8}}},
 {label:"问她为什么对这本书这么执着",stat:"charm",dc:11,ok:"艾薇说她哥哥曾提到过这本书，之后却再也不肯谈起。",bad:"她把索书卡收起来，说现在还不是时候。",fx:{relation:{id:"ivia",delta:5}}},
 {label:"建议先完成当天的阅读任务",stat:null,dc:0,ok:"艾薇叹了口气，把卡片夹进课本。",fx:{relation:{id:"ivia",delta:2}}}
@@ -247,7 +247,7 @@ const EVENTS=[
 {label:"观察楼梯转动的节奏",stat:"intellect",dc:14,ok:"你找到转动间隙，带他从另一侧安全下来。",bad:"楼梯转得比你预想更快，你们只能等它停下。",fx:{knowledge:1}},
 {label:"大声呼叫附近的画像",stat:"charm",dc:10,ok:"画像骑士指引你们抓住栏杆，顺利脱困。",bad:"画像们互相争吵，没能给出一致建议。",fx:{charm:1}}
 ]},
-{ id:"staircase_portrait_riddle",place:"staircase",title:"画像骑士的谜语",when:{flag:"portrait"},text:"画像骑士今天没有抱怨画框歪斜。他清了清嗓子，说有一道谜语只告诉真正听过他故事的人。",opts:[
+{ id:"staircase_portrait_riddle",place:"staircase",title:"画像骑士的谜语",when:{flag:"met_portrait"},text:"画像骑士今天没有抱怨画框歪斜。他清了清嗓子，说有一道谜语只告诉真正听过他故事的人。",opts:[
 {label:"猜测答案与城堡的移动楼梯有关",stat:"intellect",dc:13,ok:"骑士满意地点头，告诉你一条通往旧走廊的近路。",bad:"他大笑三声，说你还没听懂谜面。",fx:{clue:"portrait_route"}},
 {label:"用礼貌换取一点提示",stat:"charm",dc:11,ok:"他透露答案与「被遗忘的门」有关。",bad:"他坚持要你自己猜。",fx:{relation:{id:"portrait",delta:2}}},
 {label:"承认自己暂时想不到",stat:null,dc:0,ok:"骑士说至少你比那些乱猜的人诚实。",fx:{courage:1}}
@@ -287,7 +287,7 @@ const EVENTS=[
 {label:"试着安抚猫头鹰",stat:"charm",dc:11,ok:"猫头鹰愿意叼起包裹，店员向你道谢。",bad:"它仍旧不肯动，店员决定换一只邮差鸟。",fx:{courage:1}},
 {label:"建议先联系收件人确认地址",stat:null,dc:0,ok:"店员把包裹暂时收好，等地址核实后再寄。",fx:{}}
 ]},
-{ id:"quidditch_oliver_practice",place:"quidditch",title:"奥利弗的临时训练",when:{flag:"met_oliver"},text:"奥利弗在球场边抛起一只旧鬼飞球。今天队伍缺人，他问你愿不愿意试着跑一遍传球路线。",opts:[
+{ id:"quidditch_oliver_practice",place:"quidditch",title:"奥利弗的临时训练",when:{flag:"met_finn"},text:"奥利弗在球场边抛起一只旧鬼飞球。今天队伍缺人，他问你愿不愿意试着跑一遍传球路线。",opts:[
 {label:"大胆冲向空档接球",stat:"courage",dc:13,ok:"你接住了球，奥利弗兴奋地喊了一声。他说你有比赛意识。",bad:"你和另一名学生撞在一起，球滚出了边线。",fx:{relation:{id:"oliver",delta:8},courage:1},fail:{energy:-3}},
 {label:"观察队友站位后再移动",stat:"intellect",dc:12,ok:"你准确填补了防守空档，奥利弗认可你的判断。",bad:"你犹豫太久，传球路线已经改变。",fx:{relation:{id:"oliver",delta:6},knowledge:1}},
 {label:"先帮忙整理球具",stat:"physique",dc:9,ok:"训练结束后奥利弗送你一副旧护腕。",bad:"你把球具搬得有些乱，但还是帮上了忙。",fx:{item:"旧护腕",relation:{id:"oliver",delta:4}}}
@@ -297,7 +297,7 @@ const EVENTS=[
 {label:"从不同角度观察反光",stat:"intellect",dc:11,ok:"你看出它来自草丛下的金属物件。",bad:"太阳被云遮住，线索断了。",fx:{knowledge:1}},
 {label:"叫奥利弗一起来找",when:{flag:"met_oliver"},stat:"charm",dc:10,ok:"两人很快找到袖扣，奥利弗认出那是旧队服上的配件。",bad:"奥利弗没找到东西，约你下次再来。",fx:{relation:{id:"oliver",delta:4}}}
 ]},
-{ id:"classroom_theo_followup",place:"classroom",title:"西奥的补习请求",when:{flag:"met_theo"},text:"西奥在课后等着你。他把练习纸递过来，上面同一个咒语被擦掉又重写了十几遍。",opts:[
+{ id:"classroom_theo_followup",place:"classroom",title:"西奥的补习请求",when:{flag:"met_theo_bennett"},text:"西奥在课后等着你。他把练习纸递过来，上面同一个咒语被擦掉又重写了十几遍。",opts:[
 {label:"陪他从最基础的手势练起",stat:"charm",dc:11,ok:"西奥终于成功施咒。他把写满笔记的练习纸分给你一份。",bad:"今天仍没有成功，但他决定继续练习。",fx:{item:"咒语练习笔记",relation:{id:"theo_bennett",delta:8}}},
 {label:"分析每次失败时魔力的变化",stat:"intellect",dc:14,ok:"你发现他总在最后一个音节过早收杖。",bad:"你们暂时找不到稳定的原因。",fx:{knowledge:2,relation:{id:"theo_bennett",delta:5}}},
 {label:"告诉他失败不代表没有天赋",stat:"charm",dc:10,ok:"西奥把练习纸收好，终于不再把它揉成一团。",bad:"他低声说自己知道，但还是有些沮丧。",fx:{relation:{id:"theo_bennett",delta:4}}}
@@ -348,7 +348,8 @@ function addYearOneNpcs(){if(typeof NPCS!=="undefined"){YEAR_ONE_NPCS.forEach(n=
 const oldFresh=window.freshState;if(typeof oldFresh==="function")window.freshState=function(name){const s=oldFresh(name);s.relations=s.relations||{};YEAR_ONE_NPCS.forEach(n=>s.relations[n.id]=8);return s};
 const oldLoad=window.loadGame;if(typeof oldLoad==="function")window.loadGame=function(){const s=oldLoad();if(s){s.relations=s.relations||{};YEAR_ONE_NPCS.forEach(n=>{if(s.relations[n.id]===undefined)s.relations[n.id]=8})}return s};
 
-function addYearOneSpots(){const s=state();if(!s||!SCENES)return;const map={train:"train",hall:"hall",library:"library",classroom:"classroom",courtyard:"courtyard",common:"common",staircase:"staircase",dorm:"dorm",forest:"forest",hogsmeade:"hogsmeade",quidditch:"quidditch"};Object.keys(map).forEach(place=>{const sc=SCENES[map[place]];if(!sc||!Array.isArray(sc.spots)||sc.spots.some(x=>x.label==="留意校园里的插曲"))return;const coords={train:[840,470],hall:[470,500],library:[820,500],classroom:[820,490],courtyard:[510,500],common:[820,470],staircase:[850,480],dorm:[800,470],forest:[820,480],hogsmeade:[830,470],quidditch:[850,480]}[place];sc.spots.push({x:coords[0],y:coords[1],r:34,label:"留意校园里的插曲",icon:"✦",show:()=>{const z=state();return !!z&&z.year===1&&z.chapter>=2&&candidates(place).length>0},fn:()=>open(place)})})}
+const oldNpcTalk=window.npcTalk;if(typeof oldNpcTalk==="function")window.npcTalk=function(id){const out=oldNpcTalk.apply(this,arguments);const s=state();if(s){s.flags=s.flags||{};s.flags["met_"+id]=true;if(window.saveGame)window.saveGame()}return out};
+function addYearOneSpots(){if(!SCENES)return;const map={train:"train",hall:"hall",library:"library",classroom:"classroom",courtyard:"courtyard",common:"common",staircase:"staircase",dorm:"dorm",forest:"forest",hogsmeade:"hogsmeade",quidditch:"quidditch"};Object.keys(map).forEach(place=>{const sc=SCENES[map[place]];if(!sc||!Array.isArray(sc.spots)||sc.spots.some(x=>x.label==="留意校园里的插曲"))return;const coords={train:[840,470],hall:[470,500],library:[820,500],classroom:[820,490],courtyard:[510,500],common:[820,470],staircase:[850,480],dorm:[800,470],forest:[820,480],hogsmeade:[830,470],quidditch:[850,480]}[place];sc.spots.push({x:coords[0],y:coords[1],r:34,label:"留意校园里的插曲",icon:"✦",show:()=>{const z=state();return !!z&&z.year===1&&z.chapter>=2&&candidates(place).length>0},fn:()=>open(place)})})}
 function addStreetSpot(){const sc=SCENES&&SCENES.diagon;if(!sc||!Array.isArray(sc.spots)||sc.spots.some(x=>x.label==="留意街上的动静"))return;sc.spots.push({x:430,y:365,r:32,label:"留意街上的动静",icon:"✦",fn:()=>open("street")})}
 function addShopPrompt(kind){const el=document.getElementById("modalContent");if(!el||el.querySelector("#hwStoryletPrompt"))return;const b=document.createElement("button");b.id="hwStoryletPrompt";b.className="choice";b.textContent="留意店内的动静";b.onclick=()=>open(kind);el.appendChild(b)}
 const originalShopAction=window.HWWorld&&window.HWWorld.shopAction;
