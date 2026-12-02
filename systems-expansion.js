@@ -80,6 +80,74 @@ window.statsHtml=function(){
   }).join("");
 };
 
+
+/* 新增可实际走入的生活地点：温室、魔药办公室、有求必应屋 */
+function addExpansionScene(id,name,subtitle,baseColor,accent,exitId,exitLabel){
+  if(SCENES[id])return;
+  SCENES[id]={
+    name:name,spawn:{x:480,y:500},hint:subtitle,
+    text:subtitle,
+    bounds:{x0:36,y0:100,x1:924,y1:548},walls:[],
+    lights:[{x:480,y:280,r:220}],
+    draw:function(c,t){
+      c.fillStyle=baseColor;c.fillRect(0,100,960,448);
+      c.fillStyle="rgba(255,255,255,.05)";c.fillRect(0,100,960,448);
+      c.fillStyle=accent;
+      for(let i=0;i<7;i++){
+        const x=90+i*130;
+        c.fillRect(x,145,7,300);
+        c.fillRect(x-28,205,64,8);
+        c.fillRect(x-28,300,64,8);
+        c.fillRect(x-28,395,64,8);
+      }
+      c.strokeStyle="rgba(220,190,120,.55)";c.lineWidth=2;
+      c.strokeRect(42,106,876,436);
+      c.fillStyle="rgba(255,230,180,.10)";
+      for(let i=0;i<10;i++){
+        const x=80+i*88;
+        c.beginPath();c.arc(x,130+Math.sin(t+i)*3,14,0,Math.PI*2);c.fill();
+      }
+      c.fillStyle="#e8d7b1";c.font="20px Georgia,serif";c.textAlign="center";
+      c.fillText(name,480,170);
+      c.fillStyle="rgba(232,215,177,.62)";c.font="12px Georgia,serif";
+      c.fillText("✦ "+subtitle+" ✦",480,195);
+      if(id==="greenhouse"){
+        for(let i=0;i<9;i++){
+          const x=100+i*94,y=470+(i%2)*12;
+          c.fillStyle="#5a3926";c.fillRect(x-20,y-24,40,26);
+          c.fillStyle=["#537c48","#71934c","#a1a95a"][i%3];
+          c.beginPath();c.ellipse(x,y-38,11,25,Math.sin(t+i)*.12,0,Math.PI*2);c.fill();
+        }
+      }else if(id==="requirement"){
+        c.fillStyle="rgba(201,162,39,.18)";c.beginPath();c.arc(480,340,125,0,Math.PI*2);c.fill();
+        c.strokeStyle="rgba(220,190,120,.7)";c.beginPath();c.arc(480,340,95,0,Math.PI*2);c.stroke();
+        c.fillStyle="#c9a227";c.font="46px Georgia,serif";c.fillText("✧",480,355);
+      }else{
+        c.fillStyle="#4b392a";c.fillRect(350,250,260,185);
+        c.fillStyle="#b7a17a";c.fillRect(365,265,230,12);
+        c.fillStyle="rgba(100,180,150,.55)";
+        for(let i=0;i<5;i++){c.beginPath();c.arc(390+i*44,335,15+Math.sin(t+i)*2,0,Math.PI*2);c.fill();}
+      }
+    },
+    spots:[{x:480,y:340,r:42,label:name+" · 查看",icon:"✦",fn:function(){
+      showModal(name,"<p class='lead'>"+subtitle+"。这里已经成为你日常生活的一部分。你可以通过下方行动安排来工作、练习或整理线索。</p>");
+    }}],
+    exits:[{x:406,y:514,w:148,h:26,label:exitLabel,to:exitId}]
+  };
+}
+addExpansionScene("greenhouse","温室","潮湿温暖的玻璃穹顶下，神奇植物在晨光中轻轻摇曳","#1c3028","#66834c","courtyard","返回庭院");
+addExpansionScene("potions_office","魔药办公室","架子上摆满药材、坩埚和标记清晰的玻璃瓶","#292331","#765d83","classroom","返回教室");
+addExpansionScene("requirement","有求必应屋","只有真正需要它的人，才能看见这扇门后的空间","#202a3a","#8b7549","corridor","返回画像走廊");
+if(ROUTES.courtyard&&!ROUTES.courtyard.includes("greenhouse"))ROUTES.courtyard.push("greenhouse");
+if(ROUTES.greenhouse===undefined)ROUTES.greenhouse=["courtyard"];
+if(ROUTES.classroom&&!ROUTES.classroom.includes("potions_office"))ROUTES.classroom.push("potions_office");
+if(ROUTES.potions_office===undefined)ROUTES.potions_office=["classroom"];
+if(ROUTES.corridor&&!ROUTES.corridor.includes("requirement"))ROUTES.corridor.push("requirement");
+if(ROUTES.requirement===undefined)ROUTES.requirement=["corridor"];
+if(SCENES.courtyard&&SCENES.courtyard.exits&&!SCENES.courtyard.exits.some(function(e){return e.to==="greenhouse";}))SCENES.courtyard.exits.push({x:40,y:410,w:56,h:80,label:"温室",to:"greenhouse"});
+if(SCENES.classroom&&SCENES.classroom.exits&&!SCENES.classroom.exits.some(function(e){return e.to==="potions_office";}))SCENES.classroom.exits.push({x:864,y:410,w:56,h:80,label:"魔药办公室",to:"potions_office"});
+if(SCENES.corridor&&SCENES.corridor.exits&&!SCENES.corridor.exits.some(function(e){return e.to==="requirement";}))SCENES.corridor.exits.push({x:864,y:410,w:56,h:80,label:"寻找有求必应屋",to:"requirement"});
+
 const oldTodaySchedule=window.todaySchedule;
 function makeExtraActions(period){
   const y=yearNumber();
@@ -90,13 +158,13 @@ function makeExtraActions(period){
   }
   if(period===1||period===2){
     out.push({id:"exp_study",n:"专题研究",i:"◈",place:"library",d:"深入研究一本魔法典籍 · 连续学习，占用2个时段",fx:[["学识","+7"],["洞察","+4"],["魔力","-4"],["体力","-7"]],duration:2,expansion:true,kind:"study"});
-    out.push({id:"exp_magic",n:"咒语实训",i:"⚔",place:"duelroom",d:"反复练习施法与控制 · 占用1个时段",fx:[["魔咒","+6"],["胆识","+2"],["魔力","-9"]],duration:1,expansion:true,kind:"magic"});
-    if(y>=1)out.push({id:"exp_greenhouse",n:"温室助理工作",i:"❀",place:"forest",d:"整理温室材料、照料神奇植物 · 占用2个时段，赚取加隆",fx:[["学识","+2"],["体力","-9"],["加隆","+9"]],duration:2,expansion:true,kind:"greenhouse"});
+    out.push({id:"exp_magic",n:"咒语实训",i:"⚔",place:"duelroom",d:"反复练习施法与控制 · 占用1个时段",fx:[["魔咒","+6"],["勇气","+2"],["魔力","-9"]],duration:1,expansion:true,kind:"magic"});
+    if(y>=1)out.push({id:"exp_greenhouse",n:"温室助理工作",i:"❀",place:"greenhouse",d:"整理温室材料、照料神奇植物 · 占用2个时段，赚取加隆",fx:[["学识","+2"],["体力","-9"],["加隆","+9"]],duration:2,expansion:true,kind:"greenhouse"});
   }
   if(period===3){
     out.push({id:"exp_social",n:"约朋友见面",i:"♡",place:"common",d:"认真经营一段关系 · 占用1个时段",fx:[["交际","+3"]],duration:1,expansion:true,kind:"social"});
-    out.push({id:"exp_potions_job",n:"魔药办公室勤工",i:"⚗",place:"classroom",d:"清理器材、分类药材并协助准备课程 · 占用2个时段",fx:[["学识","+2"],["魔咒","+1"],["体力","-8"],["加隆","+11"]],duration:2,expansion:true,kind:"potions_job"});
-    if(y>=2)out.push({id:"exp_room",n:"有求必应屋",i:"⌂",place:"corridor",d:"整理秘密基地、练习高阶咒语或复盘线索 · 占用2个时段",fx:[["洞察","+5"],["魔咒","+2"],["魔力","-8"]],duration:2,expansion:true,kind:"room"});
+    out.push({id:"exp_potions_job",n:"魔药办公室勤工",i:"⚗",place:"potions_office",d:"清理器材、分类药材并协助准备课程 · 占用2个时段",fx:[["学识","+2"],["魔咒","+1"],["体力","-8"],["加隆","+11"]],duration:2,expansion:true,kind:"potions_job"});
+    if(y>=2)out.push({id:"exp_room",n:"有求必应屋",i:"⌂",place:"requirement",d:"整理秘密基地、练习高阶咒语或复盘线索 · 占用2个时段",fx:[["洞察","+5"],["魔咒","+2"],["魔力","-8"]],duration:2,expansion:true,kind:"room"});
     if(y>=3)out.push({id:"exp_hogsmeade_job",n:"霍格莫德兼职",i:"☕",place:"hogsmeade",d:"在三把扫帚、蜂蜜公爵或佐科店轮班 · 占用2个时段",fx:[["交际","+2"],["体力","-10"],["加隆","+15"]],duration:2,expansion:true,kind:"hogsmeade_job"});
   }
   if(period===3&&yearDay()===16&&y<7){
@@ -237,6 +305,7 @@ window.applyFx=function(fx){
     const v=parseInt(String(f[1]).replace(/[^-\\d]/g,""),10);
     if(!Number.isFinite(v))return;
     if(f[0]==="魔咒")mod("magic",v);
+    else if(f[0]==="胆识")mod("courage",v);
     else if(f[0]==="洞察")mod("insight",v);
     else if(f[0]==="交际")mod("charm",v);
   });
@@ -267,6 +336,13 @@ window.spendTime=function(n){
   toast("日程已更新 · "+PERIODS[start].n+" 起连续占用 "+n+" 个时段");
   renderHUD();
   saveGame();
+};
+
+
+const oldNewDay=window.newDay;
+window.newDay=function(){
+  if(S){S.year=yearNumber();}
+  return oldNewDay();
 };
 
 const oldRenderTimeBar=window.renderTimeBar;
