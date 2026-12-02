@@ -37,7 +37,7 @@ function render(){
  }else{
    const won=g.match&&g.catches>0&&g.score>g.opponentScore;
    const grade=g.match?(won?"比赛胜利":"比赛失利"):(g.score>=75?"优秀":g.score>=48?"合格":"需要继续训练");
-   body='<div class="q-result"><div style="font-size:34px;color:#b8892b">✦</div><h2>'+(g.match?"魁地奇学院杯结束":"魁地奇训练结束")+'</h2><div class="q-final">'+g.score+' <small>分</small></div><h3>'+grade+'</h3><p class="lead">'+(g.score>=75?"你在空中保持了出色的节奏，封堵与抓捕都近乎完美。奥利弗把火弩箭的保养手册交给你。":g.score>=48?"你完成了追球、守门和找球手训练。队友认可了你的进步。":"几次碰撞打乱了节奏，但你已经熟悉球场规则。再练几次就能跟上队伍。")+'</p><div class="rule"></div><p class="small">追球手 '+g.shots+' 次得分机会 · 成功封堵 '+g.saves+'/3 · 抓捕 '+g.catches+(g.match?"/1 · 对手学院 "+g.opponentScore+" 分":"/3")+</p><button class="ov-btn" onclick="qFinish()">领取训练结果 →</button></div>';
+   body='<div class="q-result"><div style="font-size:34px;color:#b8892b">✦</div><h2>'+(g.match?"魁地奇学院杯结束":"魁地奇训练结束")+'</h2><div class="q-final">'+g.score+' <small>分</small></div><h3>'+grade+'</h3><p class="lead">'+(g.score>=75?"你在空中保持了出色的节奏，封堵与抓捕都近乎完美。奥利弗把火弩箭的保养手册交给你。":g.score>=48?"你完成了追球、守门和找球手训练。队友认可了你的进步。":"几次碰撞打乱了节奏，但你已经熟悉球场规则。再练几次就能跟上队伍。")+'</p><div class="rule"></div><p class="small">追球手 '+g.shots+' 次得分机会 · 成功封堵 '+g.saves+'/3 · 抓捕 '+g.catches+(g.match?"/1 · 对手学院 "+g.opponentScore+" 分":"/3")+'</p><button class="ov-btn" onclick="qFinish()">领取训练结果 →</button></div>';
  }
  $("potCard").innerHTML='<div class="ov-head"><h2>⚡ 魁地奇 · 飞行训练</h2><span class="sub">追球手 · 守门手 · 找球手</span></div>'+body+
  '<div class="q-bottom">'+(g.stage!=="result"?'<button class="ov-btn ghost" onclick="qQuit()">暂时离开</button>':'')+'</div>';
