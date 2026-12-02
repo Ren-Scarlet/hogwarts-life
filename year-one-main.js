@@ -164,11 +164,12 @@ function addSideScenes(){
  make("astronomy","天文塔","天文塔 · 夜空观测台","星图铺在石桌上，远处的黑湖映着月光。",{x:410,y:514,w:140,h:28,label:"返回主楼梯",to:"staircase"});
  make("dungeon","地窖走廊","地窖 · 魔药储藏区","潮湿石墙上挂着药剂标签，空气里有草药与坩埚的气味。",{x:410,y:514,w:140,h:28,label:"返回主楼梯",to:"staircase"});
  addExit("hall","kitchen",820,430,90,85,"厨房入口");
- addExit("staircase","astronomy",45,410,90,90,"天文塔");
+ addExit("staircase","astronomy",850,400,90,90,"天文塔");
  addExit("staircase","dungeon",155,410,90,90,"地窖");
  const addSpot=(scene,id,label)=>{
   const sc=SCENES[scene];if(!sc||!Array.isArray(sc.spots)||sc.spots.some(x=>x.label===label))return;
-  sc.spots.push({x:480,y:330,r:38,label,icon:"✦",show:()=>{const s=state();return !!s&&!(s.storylets&&s.storylets.seen&&s.storylets.seen[id])},fn:()=>{if(window.HWStorylets)window.HWStorylets.open(scene)}});
+  const p=scene==="clocktower"?[730,455]:scene==="duelroom"?[760,455]:[480,330];
+  sc.spots.push({x:p[0],y:p[1],r:38,label,icon:"✦",show:()=>{const s=state();return !!s&&!(s.storylets&&s.storylets.seen&&s.storylets.seen[id])},fn:()=>{if(window.HWStorylets)window.HWStorylets.open(scene)}});
  };
  addSpot("kitchen","core_24_kitchen_fruit_portrait","调查厨房果盘画像");
  addSpot("astronomy","core_27_astronomy_prophecy","调查天文塔星图");
