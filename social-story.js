@@ -11,6 +11,9 @@ function stateReady(){
   if(!S.flags)S.flags={};
   if(!S.relations)S.relations={};
   if(!S.flags.bondTalks)S.flags.bondTalks={};
+  if(!S.flags.bondIntroduced)S.flags.bondIntroduced={};
+  if(!S.clues)S.clues=[];
+  if(!S.items)S.items=[];
   if(!S.flags.bondFinals)S.flags.bondFinals={};
   if(!S.flags.bondChoices)S.flags.bondChoices={};
   if(!S.flags.sagaStages)S.flags.sagaStages={};
@@ -135,13 +138,15 @@ function talkToCharacter(id){
   if(S.flags.bondTalks[id]===S.day){
     showModal(c.name,"<p class='lead'>你们今天已经认真聊过了。她说：「明天再见吧，今天还有别的事等着你。」</p>");return;
   }
-  const before=characterRank(c);
+  const introduced=!!S.flags.bondIntroduced[id];
+  const before=introduced?characterRank(c):0;
   S.flags.bondTalks[id]=S.day;
+  S.flags.bondIntroduced[id]=true;
   const old=S.relations[id]||0;
   S.relations[id]=Math.min(100,old+10);
   const after=characterRank(c);
-  const gained=after>before;
-  const story=gained?characterEventText(c,after):"你们聊起课程、朋友和最近发生的小事。临别时，她说下次还想继续这个话题。";
+  const gained=!introduced||after>before;
+  const story=gained?characterEventText(c,introduced?after:1):"你们聊起课程、朋友和最近发生的小事。临别时，她说下次还想继续这个话题。";
   mod("charm",1);
   addJournal("人物羁绊",c.name+" · "+(gained?"Rank "+after+" · ":"")+story);
   const fx=[["交际","+1"],[c.name,"好感 +10"]];
@@ -292,6 +297,14 @@ function advanceSaga(index){
   });
   saveGame();
 }
+Object.assign(CLUES,{
+ lion_key:{n:"狮心铜钥",how:"完成第一学年的钟楼调查"},
+ badger_leaf:{n:"獾纹银叶",how:"在第二学年的温室雾潮中取得"},
+ star_chart:{n:"秘道星盘残片",how:"追查第三学年的记忆黑市"},
+ eagle_prism:{n:"鹰羽棱镜",how:"破解第四学年的古塔迷阵"},
+ time_hourglass:{n:"时之沙漏",how:"探索第五学年的有求必应屋"},
+ serpent_key:{n:"蛇纹秘匙",how:"进入第六学年的黑湖水下遗迹"}
+});
 function finishSagaEnding(choice){
   stateReady();
   if((S.flags.relics||[]).length<6)return;
