@@ -263,6 +263,27 @@ window.doAction=function(index){
  return oldDoAction.apply(this,arguments);
 };
 
+function forceExam(){
+ const s=state();if(!s)return;
+ s.done=(s.done||[]).filter(k=>k!==s.day+'-'+s.period);
+ run(eventAction('exams','第一学年期末考试','classroom','补做魔咒、变形、魔药与魔法史综合考试'));
+}
+function forceHouseCup(){
+ const s=state();if(!s)return;
+ s.done=(s.done||[]).filter(k=>k!==s.day+'-'+s.period);
+ run(eventAction('house_cup','学院杯揭晓与学年告别','hall','参加学年末宴会，查看学院杯、成绩与同伴告别'));
+}
+const oldCheckEnding=window.checkEnding;
+if(typeof oldCheckEnding==='function')window.checkEnding=function(next){
+ const s=state();
+ if(s&&isFirst()&&day()===15&&!s.flags.year1ExamDone){
+  modal('期末考试尚未完成',"<p class='lead'>今天的魔咒、变形、魔药与魔法史考试尚未完成。先补考，才能结束第一学年。</p><button class='choice' onclick='HWYearOneCalendar.forceExam()'>现在补做期末考试</button>");return;
+ }
+ if(s&&isFirst()&&day()===16&&!s.flags.year1HouseCupCeremonyDone){
+  modal('学院杯仪式尚未参加',"<p class='lead'>学年末宴会即将结束。先回到大礼堂见证学院杯揭晓，再乘坐返程列车。</p><button class='choice' onclick='HWYearOneCalendar.forceHouseCup()'>前往大礼堂参加学院杯</button>");return;
+ }
+ return oldCheckEnding.apply(this,arguments);
+};
 const oldBattleFinish=window.battleFinish;
 if(typeof oldBattleFinish==="function")window.battleFinish=function(){
  const kind=typeof battle!=="undefined"&&battle?battle.kind:"";
@@ -328,7 +349,7 @@ window.newDay=function(){
 };
 
 window.HWYearOneCalendar={
- run,choose,roomStep,
+ run,choose,roomStep,forceExam,forceHouseCup,
  progress:()=>{const s=state();return s?{day:day(),purpleWormDefeated:!!s.flags.year1PurpleWormDefeated,halloweenDone:!!s.flags.year1HalloweenDone,roomUnlocked:!!s.flags.roomOfRequirementUnlocked,examDone:!!s.flags.year1ExamDone,houseCupDone:!!s.flags.year1HouseCupCeremonyDone}:null;},
  test:()=>!!(window.todaySchedule&&window.todayClass&&window.doAction&&window.HWYearOne&&window.HWYearOne.progress)
 };
