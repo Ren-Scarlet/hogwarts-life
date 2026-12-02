@@ -144,6 +144,37 @@ function addClocktower(){
  if(!ROUTES.staircase.includes("clocktower"))ROUTES.staircase.push("clocktower");
  if(!ROUTES.clocktower)ROUTES.clocktower=["staircase"];
 }
+function addSideScenes(){
+ const addExit=(from,to,x,y,w,h,label)=>{
+  const a=SCENES[from];if(!a)return;a.exits=a.exits||[];
+  if(!a.exits.some(e=>e.to===to))a.exits.push({x,y,w,h,label,to});
+  ROUTES[from]=ROUTES[from]||[];if(!ROUTES[from].includes(to))ROUTES[from].push(to);
+  ROUTES[to]=ROUTES[to]||[];if(!ROUTES[to].includes(from))ROUTES[to].push(from);
+ };
+ const make=(id,name,heading,body,exit)=>{
+  if(!SCENES[id])SCENES[id]={name,spawn:{x:480,y:470},hint:heading,text:body,bounds:{x0:30,y0:90,x1:930,y1:550},walls:[],lights:[{x:480,y:280,r:220}],spots:[],exits:[exit],draw:function(ctx,t){
+   ctx.fillStyle="#242634";ctx.fillRect(0,90,960,460);ctx.fillStyle="#51473d";ctx.fillRect(75,130,810,360);
+   ctx.fillStyle="rgba(218,198,151,.85)";ctx.font="22px Georgia";ctx.textAlign="center";ctx.fillText(heading,480,175);
+   ctx.fillStyle="rgba(226,220,197,.55)";ctx.font="13px Georgia";ctx.fillText(body,480,215);
+   for(let i=0;i<6;i++){ctx.fillStyle=i%2?"#705d4a":"#85715a";ctx.fillRect(140+i*125,300,70,120);ctx.fillStyle="rgba(220,198,148,.6)";ctx.fillRect(148+i*125,308,54,8)}
+  }};
+ };
+ make("kitchen","霍格沃茨厨房","厨房 · 果盘画像","烤箱里传来面包香气，小精灵们忙着准备晚餐。",{x:410,y:514,w:140,h:28,label:"返回大礼堂",to:"hall"});
+ make("astronomy","天文塔","天文塔 · 夜空观测台","星图铺在石桌上，远处的黑湖映着月光。",{x:410,y:514,w:140,h:28,label:"返回主楼梯",to:"staircase"});
+ make("dungeon","地窖走廊","地窖 · 魔药储藏区","潮湿石墙上挂着药剂标签，空气里有草药与坩埚的气味。",{x:410,y:514,w:140,h:28,label:"返回主楼梯",to:"staircase"});
+ addExit("hall","kitchen",820,430,90,85,"厨房入口");
+ addExit("staircase","astronomy",45,410,90,90,"天文塔");
+ addExit("staircase","dungeon",155,410,90,90,"地窖");
+ const addSpot=(scene,id,label)=>{
+  const sc=SCENES[scene];if(!sc||!Array.isArray(sc.spots)||sc.spots.some(x=>x.label===label))return;
+  sc.spots.push({x:480,y:330,r:38,label,icon:"✦",show:()=>{const s=state();return !!s&&!(s.storylets&&s.storylets.seen&&s.storylets.seen[id])},fn:()=>{if(window.HWStorylets)window.HWStorylets.open(scene)}});
+ };
+ addSpot("kitchen","core_24_kitchen_fruit_portrait","调查厨房果盘画像");
+ addSpot("astronomy","core_27_astronomy_prophecy","调查天文塔星图");
+ addSpot("dungeon","core_37_fake_awake_potion","调查醒脑剂风波");
+ addSpot("duelroom","core_25_duelling_practice","参加决斗练习");
+ addSpot("clocktower","core_34_clock_bird","调查铜鸟零件");
+}
 function addVisuals(){
  const wrap=(id,paint)=>{
   const sc=SCENES[id];if(!sc||sc.__yearOneVisuals)return;
@@ -206,7 +237,7 @@ function go(){
 const oldBook=window.openStoryBook;
 function sideStory(){if(typeof oldBook==="function")oldBook()}
 function install(){
- addClocktower();addVisuals();addSpots();
+ addClocktower();addSideScenes();addVisuals();addSpots();
  const originalChange=window.changeScene;if(typeof originalChange==="function")window.changeScene=function(id){if(id==="dorm")ensureRoommate();return originalChange.apply(this,arguments)};
  if(state()&&state().scene==="dorm")ensureRoommate();
  const btn=document.querySelector('button[onclick="openStoryBook()"]');
