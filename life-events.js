@@ -52,20 +52,6 @@ const STATION_EVENTS=[
   {label:"帮他回忆最后一次拿出票的时间",stat:"insight",dc:12,ok:"你从他外套内袋里找到了车票。",bad:"你们没能找到车票，只好去服务台补办。",success:{charm:1},fail:{energy:-1}},
   {label:"检查座位和行李缝隙",stat:"knowledge",dc:11,ok:"车票果然卡在长椅缝里。",bad:"你翻找半天，列车员已经帮他补好了票。",success:{knowledge:1},fail:{}}
  ]}
-];
-const DAILY_EVENTS=[
- {id:"library_whisper",scene:"library",title:"禁书区的低语",text:"书架深处传来轻微的敲击声，一本没有标题的书从高处滑出，落在你脚边。",opts:[
-  {label:"仔细辨认书上的古代文字",stat:"knowledge",dc:14,ok:"你读懂了书页边缘的符号，记下一段被遗忘的校史。",bad:"文字在你眼前扭曲，书页自行合拢。",success:{knowledge:2,clue:"old_school"},fail:{mana:-2}},
-  {label:"用魔力稳住不断翻动的书页",stat:"mana",dc:13,ok:"书页停了下来，夹层里掉出一枚银西可。",bad:"书页突然合上，夹住了你的手指。",success:{gold:4},fail:{energy:-2}}
- ]},
- {id:"courtyard_duel",scene:"courtyard",title:"庭院里的小型决斗",text:"两名高年级学生正在争论谁的缴械咒更精准。他们看见你，邀请你做一次友谊练习。",opts:[
-  {label:"接受挑战，观察对方的起手动作",stat:"insight",dc:13,ok:"你准确判断了咒语方向，赢得一阵掌声。",bad:"你判断慢了一拍，魔杖飞到了草地上。",success:{courage:2},fail:{mana:-2}},
-  {label:"用言语化解争执",stat:"charm",dc:12,ok:"两人笑了起来，邀请你下次一起练习。",bad:"他们觉得你在说教，争论继续了。",success:{charm:1},fail:{}}
- ]},
- {id:"greenhouse",scene:"greenhouse",title:"温室里的稀有幼苗",text:"一株陌生幼苗正在枯萎，旁边的标签被水浸得模糊。教授暂时不在。",opts:[
-  {label:"根据叶脉和土壤判断习性",stat:"knowledge",dc:13,ok:"你判断出它需要阴凉和少量清水，幼苗恢复了生气。",bad:"你判断失误，叶片卷了起来。",success:{knowledge:2,item:"稀有种子"},fail:{}},
-  {label:"用温和魔力刺激根系",stat:"mana",dc:14,ok:"幼苗重新挺直，根部结出一颗种子。",bad:"魔力太强，幼苗短暂地发出一阵烟雾。",success:{mana:1},fail:{mana:-2}}
- ]},
  {id:"twins_prank",title:"双胞胎的恶作剧",text:"两个红头发的高年级学生正拿一只会喷泡沫的行李箱做实验。他们看见你，热情地问你愿不愿意帮忙测试。",opts:[
   {label:"帮他们调整魔法机关",stat:"knowledge",dc:13,ok:"机关稳定了，泡沫变成一串彩色小烟花。他们送你一颗恶作剧糖果。",bad:"箱子喷出一团泡沫，把你的头发粘成一缕。",success:{item:"泡泡糖果",knowledge:1},fail:{charm:-1}},
   {label:"提醒他们别伤到旁边的新生",stat:"charm",dc:12,ok:"他们收起了最危险的部分，还夸你有眼光。",bad:"他们笑着说你太谨慎，但还是把箱子移远了。",success:{charm:1},fail:{}}
@@ -86,6 +72,21 @@ const DAILY_EVENTS=[
   {label:"花 3 加隆买一份混合糖果",stat:"charm",dc:8,ok:"你和邻座分享了糖果，很快聊了起来。",bad:"你挑到了一颗味道古怪的糖，但大家都笑了。",success:{gold:-3,item:"霍格沃茨列车糖果"},fail:{gold:-3}},
   {label:"询问哪种糖果最受新生欢迎",stat:"knowledge",dc:10,ok:"女巫推荐了巧克力蛙，还多送你一张卡片。",bad:"她推荐的糖果卖完了，你只好作罢。",success:{item:"巧克力蛙卡"},fail:{}}
  ]}
+
+];
+const DAILY_EVENTS=[
+ {id:"library_whisper",scene:"library",title:"禁书区的低语",text:"书架深处传来轻微的敲击声，一本没有标题的书从高处滑出，落在你脚边。",opts:[
+  {label:"仔细辨认书上的古代文字",stat:"knowledge",dc:14,ok:"你读懂了书页边缘的符号，记下一段被遗忘的校史。",bad:"文字在你眼前扭曲，书页自行合拢。",success:{knowledge:2,clue:"old_school"},fail:{mana:-2}},
+  {label:"用魔力稳住不断翻动的书页",stat:"mana",dc:13,ok:"书页停了下来，夹层里掉出一枚银西可。",bad:"书页突然合上，夹住了你的手指。",success:{gold:4},fail:{energy:-2}}
+ ]},
+ {id:"courtyard_duel",scene:"courtyard",title:"庭院里的小型决斗",text:"两名高年级学生正在争论谁的缴械咒更精准。他们看见你，邀请你做一次友谊练习。",opts:[
+  {label:"接受挑战，观察对方的起手动作",stat:"insight",dc:13,ok:"你准确判断了咒语方向，赢得一阵掌声。",bad:"你判断慢了一拍，魔杖飞到了草地上。",success:{courage:2},fail:{mana:-2}},
+  {label:"用言语化解争执",stat:"charm",dc:12,ok:"两人笑了起来，邀请你下次一起练习。",bad:"他们觉得你在说教，争论继续了。",success:{charm:1},fail:{}}
+ ]},
+ {id:"greenhouse",scene:"greenhouse",title:"温室里的稀有幼苗",text:"一株陌生幼苗正在枯萎，旁边的标签被水浸得模糊。教授暂时不在。",opts:[
+  {label:"根据叶脉和土壤判断习性",stat:"knowledge",dc:13,ok:"你判断出它需要阴凉和少量清水，幼苗恢复了生气。",bad:"你判断失误，叶片卷了起来。",success:{knowledge:2,item:"稀有种子"},fail:{}},
+  {label:"用温和魔力刺激根系",stat:"mana",dc:14,ok:"幼苗重新挺直，根部结出一颗种子。",bad:"魔力太强，幼苗短暂地发出一阵烟雾。",success:{mana:1},fail:{mana:-2}}
+ ]},
 ];
 function rnd(n){return Math.floor(Math.random()*n)}
 function die(){return rnd(20)+1}
