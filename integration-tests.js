@@ -60,6 +60,10 @@ function runTests(){
         S.day=10;S.flags.roomOfRequirementUnlocked=false;check("有求必应屋真实发现事件",todaySchedule()[3].some(a=>a.yearOneEvent==="room_discovery"),"三次往返后才解锁房间，不再自动赠送");
         S.day=15;check("期末考试入口",todaySchedule()[3].some(a=>a.yearOneEvent==="exams")&&!todaySchedule()[3].some(a=>a.id==="exp_exam"),"魔咒、变形、魔药、魔法史四科O/E/A成绩");
         S.day=16;check("学院杯与学年告别入口",todaySchedule()[3].some(a=>a.yearOneEvent==="house_cup"),"揭晓学院杯、冠军徽章与二年级名气继承");
+        const gateShow=window.showModal;let gateTitle="";window.showModal=function(t){gateTitle=t};
+        S.day=15;S.flags.year1ExamDone=false;window.checkEnding(function(){});check("未考试不能跳过学年",gateTitle==="期末考试尚未完成","期末考试未完成时拦截进入学院杯");
+        S.day=16;S.flags.year1ExamDone=true;S.flags.year1HouseCupCeremonyDone=false;gateTitle="";window.checkEnding(function(){});check("未参加学院杯不能跳年",gateTitle==="学院杯仪式尚未参加","必须完成学院杯仪式后才可返程");
+        window.showModal=gateShow;
     S.flags.relics="旧格式";S.flags.sagaStages=[];S.relations.evelyn=150;S.clues={};
     api.stateReady();
     check("旧存档字段修复",Array.isArray(S.flags.relics)&&Array.isArray(S.clues)&&!Array.isArray(S.flags.sagaStages)&&S.relations.evelyn===100,"异常字段自动归一，关系值限制在0–100");
