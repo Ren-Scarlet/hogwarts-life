@@ -60,10 +60,14 @@ const records=[
 ["霹雳爆炸·爆裂逃亡","霹雳爆炸·爆裂逃亡.png","skin","attack",3,"霹雳爆炸的稀有外观。",null,{}],
 ["韦斯莱烟花","韦斯莱烟花.png","spell","attack",2,"施放一连串绚丽烟花，造成伤害并干扰对手。",11,{dmg:9,weaken:3}],
 ["韦斯莱烟花·盛放之夜","韦斯莱烟花·盛放之夜.png","skin","attack",2,"韦斯莱烟花的稀有外观。",null,{}],
-["游走球","游走球.png","equipment","lore",0,"魁地奇危险球具图鉴；完成魁地奇挑战后收藏。",null,{}]
+["游走球","游走球.png","equipment","lore",0,"魁地奇危险球具图鉴；完成魁地奇挑战后收藏。",null,{}],
+["变形咒","变形咒.png","skin","attack",2,"变形咒卡面。",null,{}],
+["呼神护卫","呼神护卫.png","skin","attack",3,"呼神护卫卡面。",null,{}],
+["火焰熊熊皮肤","火焰熊熊皮肤.png","skin","attack",2,"火焰熊熊的稀有外观。",null,{}],
+["闪电风暴·银色幻影","闪电风暴·银色幻影.png","skin","attack",3,"闪电风暴的稀有外观。",null,{}]
 ];
 const idMap={
-"万弹齐发":"manyshot","云雾缥缈":"mist","充气咒":"inflatus","八眼巨蛛的毒液":"spidervenom","冰冻咒":"freeze","多重冰冻咒":"multifreeze","愈合如初":"episkey","摄神取念":"legilimens","气象咒":"weather","水牢":"watercage","清水如泉":"aguamenti","火焰熊熊":"incendio","火盾护身":"fireguard","狼牙飞盘":"fangdisc","白鲜香精":"essence","神锋无影":"sectum","统统加护":"protego_maxima","肿胀药水":"swelling","速速禁锢":"incarcerous","闪回咒":"priori","闪电风暴":"thunderstorm","雪球咒":"snowball","霹雳爆炸":"confringo","飓风咒":"hurricane","飞沙走石":"depulso","随从显形":"apparition","韦斯莱烟花":"fireworks"
+"万弹齐发":"manyshot","云雾缥缈":"mist","充气咒":"inflatus","八眼巨蛛的毒液":"spidervenom","冰冻咒":"freeze","多重冰冻咒":"multifreeze","愈合如初":"episkey","摄神取念":"legilimens","气象咒":"weather","水牢":"watercage","清水如泉":"aguamenti","火焰熊熊":"incendio","火盾护身":"fireguard","狼牙飞盘":"fangdisc","白鲜香精":"essence","神锋无影":"sectum","统统加护":"protego_maxima","肿胀药水":"swelling","速速禁锢":"incarcerous","闪回咒":"priori","闪电风暴":"thunderstorm","雪球咒":"snowball","霹雳爆炸":"confringo","飓风咒":"hurricane","飞沙走石":"depulso","随从显形":"apparition","韦斯莱烟花":"fireworks","昏昏倒地":"stupefy","除你武器":"expelliarmus","盔甲护身":"protego","飞来咒":"accio","呼神护卫":"expecto","变形咒":"transfig"
 };
 const all=[];
 records.forEach(r=>{
@@ -76,6 +80,8 @@ records.forEach(r=>{
    else CARDS[id].img=url(file);
  }
 });
+const baseArt={"昏昏倒地":"stupefy","除你武器":"expelliarmus","盔甲护身":"protego","飞来咒":"accio","呼神护卫":"expecto","变形咒":"transfig"};
+all.forEach(x=>{const id=baseArt[x.name];if(id&&CARDS[id])CARDS[id].img=x.img;});
 const byId=Object.fromEntries(all.map(x=>[x.id,x]));
 const byName=Object.fromEntries(all.map(x=>[x.name,x]));
 window.HWCardLibrary={all,byId,byName,url};
