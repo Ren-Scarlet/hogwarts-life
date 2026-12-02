@@ -1066,7 +1066,7 @@ function potionFinish(){
             sc>=200?["良好","成色不错的"+P.name,2,[["学识","+5"],["魔力","+4"],["学院分","+4"]]]:
             sc>=120?["勉强","勉强能用的"+P.name,1,[["学识","+2"],["学院分","+1"]]]:
                      ["失败","一坨冒烟的糊状物",0,[["体力","-5"]]];
-  if(q[2]>=2)S.items.push(q[1]);
+  if(q[2]>=2){S.items.push(q[1]);if(typeof unlockCardForSubject==="function")unlockCardForSubject("potions",q[2]===3?90:60);}
   if(!S.potionBook)S.potionBook={};S.potionBook[P.name]=Math.max(S.potionBook[P.name]||0,q[2]);
   if(q[2]===3)addClue("potion");
   const text="坩埚里的"+P.name+"终于安静下来——"+q[1]+"。"+(q[2]===3?"斯内普教授走过来，破天荒地多看了一眼，什么也没说。":q[2]===0?"你把坩埚刷干净，决定下次一定先把配方背熟。":"你把成品装进小瓶，塞进长袍口袋。")+"（调制得分 "+sc+"/300 · "+q[0]+"）";
