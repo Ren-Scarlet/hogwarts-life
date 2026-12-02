@@ -20,6 +20,7 @@ function runTests(){
     S.house="gryffindor";S.chapter=5;S.day=1;S.period=0;
     api.stateReady();
     check("第一学年年度主线模块",!!window.HWYearOne&&window.HWYearOne.test(),"银墨画像、主楼梯与钟楼场景均已接入");
+    check("一年级38项核心事件已接入",!!window.HWStorylets&&window.HWStorylets.coreEvents&&window.HWStorylets.coreEvents()===37&&!!window.HWYearOne,"37项可分支核心事件 + 第38项银墨画像/钟楼年度主线");
     const matrix=window.HWStorylets&&window.HWStorylets.matrixStats?window.HWStorylets.matrixStats():null;
     check("随机事件矩阵超过千种组合",!!matrix&&matrix.validCombinations>=1000&&matrix.places===13&&matrix.incidents===32&&matrix.roles===6,matrix?matrix.validCombinations+"种有效地点×情境×角色组合":"矩阵模块未加载");
     S.house="gryffindor";window.HWYearOne.ensureRoommate();
