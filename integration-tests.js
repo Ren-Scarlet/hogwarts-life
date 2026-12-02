@@ -68,6 +68,11 @@ function runTests(){
 
     const missingScenes=api.characters.filter(c=>!SCENES[c.scene]).map(c=>c.name);
     check("12位角色场景引用",missingScenes.length===0,missingScenes.length?("缺少场景："+missingScenes.join("、")):"所有角色场景均存在");
+    const shopScenes=["gringotts_interior","ollivanders_interior","malkin_interior","flourish_interior","petshop_interior","leaky_interior"];
+    check("六家店铺室内场景",shopScenes.every(id=>!!SCENES[id]),"古灵阁、魔杖店、长袍店、书店、神奇动物商店与破釜酒吧均有独立室内场景");
+    check("对角巷店铺入口",SCENES.diagon.spots.some(x=>x.label==="古灵阁")&&SCENES.diagon.spots.some(x=>x.label==="丽痕书店"),"原有店铺互动入口已改为进入室内");
+    check("场景BGM映射",!!window.HWMusic&&["diagon","gringotts_interior","ollivanders_interior","flourish_interior","hogsmeade","duelroom"].every(id=>!!window.HWMusic.tracks[id]),"地点已有独立音乐资源路径，缺失曲目会列为待上传");
+    check("地图与音乐清单入口",!!document.getElementById("worldMapNavButton")&&!!document.getElementById("musicStatusButton"),"顶部新增地图与音乐清单入口");
     NPCS.splice(0,NPCS.length,...originalNpcs.filter(n=>!n.id||n.id.indexOf("bond_")!==0));
     S.day=1;S.house="gryffindor";api.addCharacterNpcs();
     const firstYearNpcs=NPCS.filter(n=>n.id&&n.id.indexOf("bond_")===0);
