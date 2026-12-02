@@ -8,18 +8,20 @@ window.__hwSocialSagaLoaded=true;
 
 function stateReady(){
   if(!S)return;
-  if(!S.flags)S.flags={};
-  if(!S.relations)S.relations={};
-  if(!S.flags.bondTalks)S.flags.bondTalks={};
-  if(!S.flags.bondIntroduced)S.flags.bondIntroduced={};
-  if(!S.clues)S.clues=[];
-  if(!S.items)S.items=[];
-  if(!S.flags.bondFinals)S.flags.bondFinals={};
-  if(!S.flags.bondChoices)S.flags.bondChoices={};
-  if(!S.flags.sagaStages)S.flags.sagaStages={};
-  if(!S.flags.relics)S.flags.relics=[];
-  if(!S.flags.sagaEnding)S.flags.sagaEnding="";
-  CHARACTERS.forEach(c=>{if(S.relations[c.id]===undefined)S.relations[c.id]=0;});
+  if(!S.flags||typeof S.flags!=="object"||Array.isArray(S.flags))S.flags={};
+  if(!S.relations||typeof S.relations!=="object"||Array.isArray(S.relations))S.relations={};
+  ["bondTalks","bondIntroduced","bondFinals","bondChoices","sagaStages"].forEach(k=>{
+    if(!S.flags[k]||typeof S.flags[k]!=="object"||Array.isArray(S.flags[k]))S.flags[k]={};
+  });
+  if(!Array.isArray(S.clues))S.clues=[];
+  if(!Array.isArray(S.items))S.items=[];
+  if(!Array.isArray(S.flags.relics))S.flags.relics=[];
+  S.flags.relics=[...new Set(S.flags.relics.filter(x=>typeof x==="string"))];
+  if(typeof S.flags.sagaEnding!=="string")S.flags.sagaEnding="";
+  CHARACTERS.forEach(c=>{
+    const v=Number(S.relations[c.id]);
+    S.relations[c.id]=Number.isFinite(v)?Math.max(0,Math.min(100,v)):0;
+  });
 }
 const CHARACTERS=[
 {id:"evelyn",name:"伊芙琳·雷德",house:"格兰芬多",role:"魁地奇王牌 · 元气青梅",scene:"quidditch",x:245,y:330,unlock:1,color:"#9a493c",hair:"#7b4b2d",hairStyle:"long",desc:"总是笑着冲在最前面，却怕黑，也怕深水。她习惯把不安藏在热闹里。",moments:{
@@ -115,7 +117,8 @@ const RANK_LINES={
 };
 function characterRank(c){
   const v=S.relations[c.id]||0;
-  return Math.min(yearNumber()>=6?10:9,1+Math.floor(v/10));
+  // Rank 1在初次相识时即可触发；Rank 10保留给六年级后的最终羁绊。
+  return Math.min(9,Math.max(1,Math.ceil(v/10)));
 }
 function addCharacterNpcs(){
   if(!S||!S.house)return;
@@ -151,10 +154,10 @@ function talkToCharacter(id){
   mod("charm",1);
   addJournal("人物羁绊",c.name+" · "+(gained?"Rank "+after+" · ":"")+story);
   const fx=[["交际","+1"],[c.name,"好感 +10"]];
-  showModal(c.name+(gained?" · Rank "+eventRank:""),"<p class='lead'>"+story+"</p>"+fxHtml(fx)+"<p class='small' style='margin-top:10px'>这段关系需要持续的陪伴；每天认真交流一次，才能逐步解锁更深的个人事件。</p>",function(){
-    spendTime(1);saveGame();renderHUD();
-  });
+  // 在弹窗出现前结算时段，避免刷新页面或关闭弹窗绕过时间成本。
+  spendTime(1);
   saveGame();renderHUD();
+  showModal(c.name+(gained?" · Rank "+eventRank:""),"<p class='lead'>"+story+"</p>"+fxHtml(fx)+"<p class='small' style='margin-top:10px'>这段关系需要持续的陪伴；每天认真交流一次，才能逐步解锁更深的个人事件。</p>");
 }
 function openBondCharacter(id){
   stateReady();
@@ -196,22 +199,37 @@ function travelToCharacter(id){
   changeScene(c.scene);
   toast("已抵达 · "+c.name+"常在的地方");
 }
+function canFinishBond(id,choice){
+  const c=CHARACTERS.find(x=>x.id===id);
+  return !!(c&&(choice==="romance"||choice==="friend")&&yearNumber()>=6&&
+    (S.relations[id]||0)>=90&&!S.flags.bondFinals[id]&&S.period<4&&!periodDone());
+}
 function finishBond(id,choice){
   stateReady();
-  const c=CHARACTERS.find(x=>x.id===id);if(!c||yearNumber()<6||(S.relations[id]||0)<90)return;
-  if(S.flags.bondFinals[id])return;
-  if(S.period>=4||periodDone()){showModal("时间不够","<p class='lead'>找一个还空闲的时段，再认真完成这次谈话吧。</p>");return}
+  const c=CHARACTERS.find(x=>x.id===id);if(!c)return;
+  if(!canFinishBond(id,choice)){
+    if(yearNumber()<6||(S.relations[id]||0)<90)return;
+    if(S.period>=4||periodDone())showModal("时间不够","<p class='lead'>找一个还空闲的时段，再认真完成这次谈话吧。</p>");
+    return;
+  }
   S.flags.bondFinals[id]=true;S.flags.bondChoices[id]=choice;
   const text=choice==="romance"?
     c.final+"你们没有急着许诺遥远的未来，只是认真地回应了此刻的心意。":
     c.final+"你们决定以挚友的身份继续同行，珍惜彼此给予的信任。";
   addJournal("最终羁绊",c.name+"："+(choice==="romance"?"回应心意":"成为挚友"));
-  showModal("Rank 10 · "+c.name,"<p class='lead'>"+text+"</p><p class='small'>这份关系已经成为你七年校园生活的一部分。</p>",function(){spendTime(1);saveGame();renderHUD();});
+  spendTime(1);saveGame();renderHUD();
+  showModal("Rank 10 · "+c.name,"<p class='lead'>"+text+"</p><p class='small'>这份关系已经成为你七年校园生活的一部分。</p>");
 }
 window.openBondBook=openBondBook;
 window.openBondCharacter=openBondCharacter;
 window.travelToCharacter=travelToCharacter;
 window.finishBond=finishBond;
+window.__hwSocialSagaTestAPI={
+  characters:CHARACTERS,saga:SAGA,stateReady:stateReady,
+  characterRank:characterRank,sagaCanStart:sagaCanStart,
+  canFinishBond:canFinishBond,canFinishSagaEnding:canFinishSagaEnding,
+  addCharacterNpcs:addCharacterNpcs
+};
 const oldNpcTalk=window.npcTalk;
 window.npcTalk=function(id){
   if(id&&id.indexOf("bond_")===0){talkToCharacter(id.slice(5));return;}
@@ -236,7 +254,8 @@ const SAGA=[
 ];
 function sagaStageDone(id){return !!(S.flags.sagaStages&&S.flags.sagaStages[id]);}
 function sagaCanStart(index){
-  const st=SAGA[index];if(!st||yearNumber()<st.year||sagaStageDone(st.id))return false;
+  const st=SAGA[index];
+  if(!st||index<0||index>=SAGA.length||yearNumber()<st.year||sagaStageDone(st.id))return false;
   if(index>0&&!sagaStageDone(SAGA[index-1].id))return false;
   if(st.final&&(S.flags.relics||[]).length<6)return false;
   return true;
@@ -293,10 +312,10 @@ function advanceSaga(index){
   const reward=st.relic?[["学识","+4"],["洞察","+3"],["学院分","+8"]]:[["学识","+3"],["交际","+2"],["学院分","+5"]];
   applyFx(reward);
   addJournal("星穹调查",st.year+"年级 · "+st.title+(st.relic?" · 获得「"+st.relic+"」":""));
-  showModal(st.title,"<p class='lead'>"+text+"</p>"+(st.relic?"<p class='lead' style='color:var(--gold)'>✦ 获得创始人信物："+st.relic+"</p>":"")+fxHtml(reward),function(){
-    spendTime(1);saveGame();renderHUD();
-  });
-  saveGame();
+  // 先完成状态与时间结算，再展示剧情，刷新/关闭弹窗都不会重复领取奖励。
+  spendTime(1);
+  saveGame();renderHUD();
+  showModal(st.title,"<p class='lead'>"+text+"</p>"+(st.relic?"<p class='lead' style='color:var(--gold)'>✦ 获得创始人信物："+st.relic+"</p>":"")+fxHtml(reward));
 }
 Object.assign(CLUES,{
  lion_key:{n:"狮心铜钥",how:"完成第一学年的钟楼调查"},
@@ -306,22 +325,28 @@ Object.assign(CLUES,{
  time_hourglass:{n:"时之沙漏",how:"探索第五学年的有求必应屋"},
  serpent_key:{n:"蛇纹秘匙",how:"进入第六学年的黑湖水下遗迹"}
 });
+function canFinishSagaEnding(choice){
+  return !!((choice==="restore"||choice==="seal")&&yearNumber()>=7&&
+    sagaCanStart(SAGA.length-1)&&!S.flags.sagaEnding&&S.period<4&&!periodDone());
+}
 function finishSagaEnding(choice){
   stateReady();
-  if((S.flags.relics||[]).length<6)return;
-  if(S.flags.sagaEnding)return;
+  if(!canFinishSagaEnding(choice)){
+    if((S.flags.relics||[]).length<6||!sagaStageDone("y7a"))showModal("最终试炼尚未完成","<p class='lead'>需要进入第七学年、完成前面的全部调查，并集齐六枚创始人信物，才能决定星穹核心的命运。</p>");
+    else if(S.period>=4||periodDone())showModal("时间不够","<p class='lead'>请在今天尚未安排的时段完成最终选择。</p>");
+    return;
+  }
   S.flags.sagaStages.y7b=true;
   S.flags.sagaEnding=choice;
+  S.flags.graduated=true;
   const bond=CHARACTERS.filter(c=>S.flags.bondFinals[c.id]);
   const route=bond.length?bond.map(c=>c.name+"（"+(S.flags.bondChoices[c.id]==="romance"?"心意相通":"挚友")+"）").join("、"):"你与一路同行的伙伴们";
   const text=choice==="restore"?
    "你没有让星穹核心成为任何人的愿望机器。你与伙伴们修复了它的裂痕，让六枚信物重新成为平衡的锁。城堡的灯火恢复稳定，魔法不再吞噬记忆。":
    "你们将六枚信物放回枢纽，亲手封存了星穹核心。它不再能被任何人开启，城堡失去了一部分古老力量，却终于不必再依赖一件可能被滥用的奇迹。";
   addJournal("毕业终章",text+" 共同走到最后的人："+route+"。");
-  showModal("毕业 · 星穹核心的结局","<p class='lead'>"+text+"</p><p class='small'>七年的课程、调查、友情与选择，最终构成了属于你的结局。</p><p class='small' style='margin-top:10px'>与你共同走到最后的人： "+route+"</p>",function(){
-    spendTime(1);S.flags.graduated=true;saveGame();renderHUD();
-  });
-  saveGame();
+  spendTime(1);saveGame();renderHUD();
+  showModal("毕业 · 星穹核心的结局","<p class='lead'>"+text+"</p><p class='small'>七年的课程、调查、友情与选择，最终构成了属于你的结局。</p><p class='small' style='margin-top:10px'>与你共同走到最后的人： "+route+"</p>");
 }
 window.openSagaBook=openSagaBook;
 window.advanceSaga=advanceSaga;
