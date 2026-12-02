@@ -65,7 +65,7 @@ function runTests(){
 
     const missingScenes=api.characters.filter(c=>!SCENES[c.scene]).map(c=>c.name);
     check("12位角色场景引用",missingScenes.length===0,missingScenes.length?("缺少场景："+missingScenes.join("、")):"所有角色场景均存在");
-    NPCS.splice(0,NPCS.length,...originalNpcs);
+    NPCS.splice(0,NPCS.length,...originalNpcs.filter(n=>!n.id||n.id.indexOf("bond_")!==0));
     S.day=1;S.house="gryffindor";api.addCharacterNpcs();
     const firstYearNpcs=NPCS.filter(n=>n.id&&n.id.indexOf("bond_")===0);
     check("一年级角色NPC生成",firstYearNpcs.length===api.characters.filter(c=>c.unlock===1).length,"仅生成当前年级已解锁角色");
