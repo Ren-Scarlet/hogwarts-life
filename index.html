@@ -863,7 +863,7 @@ function doAction(i){
   const rp=route(S.scene,a.place);
   const go=()=>{
     if(a.place!==S.scene)changeScene(a.place,true);
-    if(a.id==="train"){startQuidditch(a);return}
+    if(a.id==="train"||a.id==="we_quidditch"){startQuidditch(a);return}
     /* 上课时段：记录出勤或跷课 */
     let extra="";
     const cls=todayClass(S.period);
