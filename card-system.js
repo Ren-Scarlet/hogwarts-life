@@ -82,6 +82,14 @@ records.forEach(r=>{
 });
 const baseArt={"昏昏倒地":"stupefy","除你武器":"expelliarmus","盔甲护身":"protego","飞来咒":"accio","呼神护卫":"expecto","变形咒":"transfig"};
 all.forEach(x=>{const id=baseArt[x.name];if(id&&CARDS[id])CARDS[id].img=x.img;});
+if(CARDS.smoke)CARDS.smoke.img=all.find(x=>x.name==="云雾缥缈").img;
+if(CARDS.bind)CARDS.bind.img=all.find(x=>x.name==="速速禁锢").img;
+if(CARDS.memory)CARDS.memory.img=all.find(x=>x.name==="摄神取念").img;
+function makeFallbackArt(symbol,title){
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 190"><defs><radialGradient id="g"><stop stop-color="#d9bd72"/><stop offset="1" stop-color="#172238"/></radialGradient></defs><rect width="320" height="190" fill="url(#g)"/><rect x="8" y="8" width="304" height="174" rx="12" fill="none" stroke="#e4c779" stroke-width="3"/><circle cx="160" cy="78" r="48" fill="#101a2c" stroke="#e4c779" stroke-width="2"/><text x="160" y="96" text-anchor="middle" font-size="54" fill="#f5e7bd">'+symbol+'</text><text x="160" y="158" text-anchor="middle" font-size="17" fill="#fff0c8">'+title+'</text></svg>';
+ return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+}
+Object.keys(CARDS).forEach(id=>{if(!CARDS[id].img)CARDS[id].img=makeFallbackArt(({lumos:"✦",leviosa:"羽",friend_finn:"奥",friend_ivia:"艾",friend_luca:"卢",friend_nina:"妮"})[id]||"✧",CARDS[id].n);});
 const byId=Object.fromEntries(all.map(x=>[x.id,x]));
 const byName=Object.fromEntries(all.map(x=>[x.name,x]));
 window.HWCardLibrary={all,byId,byName,url};
