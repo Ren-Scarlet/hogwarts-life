@@ -21,7 +21,7 @@ function runTests(){
     api.stateReady();
     check("第一学年年度主线模块",!!window.HWYearOne&&window.HWYearOne.test(),"银墨画像、主楼梯与钟楼场景均已接入");
     const matrix=window.HWStorylets&&window.HWStorylets.matrixStats?window.HWStorylets.matrixStats():null;
-    check("随机事件矩阵超过千种组合",!!matrix&&matrix.validCombinations>=1000&&matrix.places===13&&matrix.incidents===24&&matrix.roles===6,matrix?matrix.validCombinations+"种有效地点×情境×角色组合":"矩阵模块未加载");
+    check("随机事件矩阵超过千种组合",!!matrix&&matrix.validCombinations>=1000&&matrix.places===13&&matrix.incidents===32&&matrix.roles===6,matrix?matrix.validCombinations+"种有效地点×情境×角色组合":"矩阵模块未加载");
     S.house="gryffindor";window.HWYearOne.ensureRoommate();
     check("分院后生成学院寝室伙伴",NPCS.some(n=>n.id==="roommate_gryffindor"&&n.scene==="dorm"),"寝室伙伴与当前学院对应");
     const savedState=S,oldModal=window.showModal,oldChange=window.changeScene,oldSaveFn=window.saveGame,oldRenderFn=window.renderHUD,oldToast=window.toast;
