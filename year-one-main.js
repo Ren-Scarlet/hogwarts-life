@@ -64,6 +64,30 @@ function reward(){
  notify("年度主线完成 · 获得狮心铜钥");
  save();
 }
+function startInkSpiritBattle(){
+ const s=state(),q=ensure();if(!s||!q||q.inkSpiritsDefeated)return;
+ if(typeof startBattle!=='function'){modal('银墨画灵',"<p class='lead'>战斗系统暂时没有响应。请稍后重新调查画像。</p>");return;}
+ s.flags.year1InkSpiritBattle=true;
+ startBattle('ink_spirits');
+}
+function inkSpiritBattleResult(won){
+ const s=state(),q=ensure();if(!s||!q||!s.flags.year1InkSpiritBattle)return false;
+ s.flags.year1InkSpiritBattle=false;
+ if(won){
+  q.inkSpiritsDefeated=true;q.stage=1;
+  s.items=Array.isArray(s.items)?s.items:[];
+  if(!s.items.includes('半截古代画笔（L.A.）'))s.items.push('半截古代画笔（L.A.）');
+  s.clues=Array.isArray(s.clues)?s.clues:[];
+  if(!s.clues.includes('ancient_brush'))s.clues.push('ancient_brush');
+  s.flags.year1BrushFound=true;
+  journal('东翼调查','两只银墨画灵从画像中扑出。击退它们后，你在画框背后的裂缝里找到半截古代画笔，木柄上刻着字母缩写“L.A.”。');
+  notify('击退银墨画灵 ×2 · 获得古代画笔残段（L.A.）');
+ }else{
+  journal('东翼调查','银墨画灵暂时将你逼退。画像仍在渗出冷光，你可以恢复体力后再次调查。');
+  notify('银墨画灵尚未击退 · 可以再次挑战');
+ }
+ save();return true;
+}
 function startClockworkBattle(){
  const s=state(),q=ensure();if(!s||!q||q.bossDefeated)return;
  if(typeof ENEMIES!=="undefined")ENEMIES.clockwork={n:"钟楼机械齿轮偶",hp:92,moves:[{t:"attack",v:13},{t:"attack",v:17},{t:"defend",v:12},{t:"charge"},{t:"attack",v:20}]};
@@ -88,10 +112,11 @@ function bossBattleResult(won){
 }
 const oldClockworkBattleFinish=window.battleFinish;
 if(typeof oldClockworkBattleFinish==="function")window.battleFinish=function(){
- const isClockwork=typeof battle!=="undefined"&&!!battle&&battle.kind==="clockwork";
- const won=isClockwork&&battle.win;
+ const kind=typeof battle!=="undefined"&&battle?battle.kind:"";
+ const won=!!(typeof battle!=="undefined"&&battle&&battle.win);
  const result=oldClockworkBattleFinish.apply(this,arguments);
- if(isClockwork)bossBattleResult(won);
+ if(kind==="clockwork")bossBattleResult(won);
+ else if(kind==="ink_spirits")inkSpiritBattleResult(won);
  return result;
 };
 function action(){
@@ -145,7 +170,7 @@ function resolve(choice,expectedStage){
  ];
  if(!Number.isInteger(choice)||!outcomes[q.stage]||!outcomes[q.stage][choice]){modal("无法处理这个选择","<p class='lead'>这个选项不属于当前调查阶段。请重新查看当前线索。</p>");action();return;}const text=outcomes[q.stage][choice];
  journal("年度调查",text);
- if(q.stage===0){q.stage=1;notify("发现线索：银墨与钟声有关")}
+ if(q.stage===0){q.choices.imageChoice=choice;save();startInkSpiritBattle();return;}
  else if(q.stage===1){q.stage=2;if(window.changeScene)window.changeScene("clocktower");notify("发现通往钟楼的旧门")}
  else if(q.stage===2){q.stage=3;notify("找到了建筑学徒留下的旧记录")}
  else if(q.stage===3){q.stage=4;notify("真相已经查明：现在修复钟楼")}
@@ -285,7 +310,7 @@ function openBook(){
  const q=ensure();if(!q)return;
  const s=state();
  let html="<p class='lead'><b>第一学年年度事件：哭泣的银墨画像 & 钟楼异变</b></p><p>东翼古画渗出冰冷银墨，深夜石像与盔甲无意识列队巡逻，钟楼齿轮甚至开始倒转。你和新生伙伴需要在宵禁后调查这一切。</p><div class='rule'></div><p><b>当前进度：</b>"+(q.done?"已完成":stageText())+"</p>";
- html+="<p class='small'>完成后获得 30 学院分与第一枚信物【狮心铜钥】。这枚钥匙会保留在重要物品栏，作为六枚信物长线的第一环。</p>";
+ html+="<p class='small'>完成后获得 20 学院分与第一枚信物【狮心铜钥】。调查画灵时还会找到刻有“L.A.”的古代画笔残段。这枚钥匙会保留在重要物品栏，作为六枚信物长线的第一环。</p>";
  if(q.done)html+="<p style='color:#39734a'><b>✓ 已完成 · 狮心铜钥已获得</b></p>";
  else html+="<p class='small'>调查按学年阶段逐步开放，不会占满每天的行动。画像与盔甲的夜间异象只能在夜晚时段（宵禁后）调查；未到线索窗口时，你可以自由安排课程、兼职、社交与探索。</p><p class='small'>当前阶段最早开放：第 "+(STAGE_EARLIEST[q.stage]||1)+" 天</p><button class='btn sm' onclick='HWYearOne.go()'>查看当前调查地点 →</button>";
  html+="<div class='rule'></div><button class='btn ghost sm' onclick='HWYearOne.sideStory()'>查看支线：《没有署名的日记》</button>";
@@ -309,6 +334,6 @@ function install(){
  if(typeof oldRender==="function")window.renderBulletin=function(){oldRender.apply(this,arguments);const s=state(),q=ensure(),el=document.getElementById("bulletinTip");if(!s||!el||s.chapter<5||!firstYear())return;el.innerHTML+="<br><b>年度主线：</b>"+stageText()+" · <a href='#' onclick='HWYearOne.open();return false' style='color:#c9a227'>查看</a>"};
  window.openStoryBook=openBook;
 }
-window.HWYearOne={open:openBook,go,action,resolve,sideStory,ensureRoommate,bossBattle:startClockworkBattle,bossBattleResult,progress:()=>{const q=ensure();return q?{stage:q.stage,done:q.done,bossDefeated:!!q.bossDefeated,gearAligned:!!q.gearAligned}:null},test:()=>!!(typeof SCENES!=="undefined"&&SCENES.clocktower&&SCENES.corridor&&SCENES.staircase&&SCENES.kitchen&&SCENES.astronomy&&SCENES.dungeon&&SCENES.duelroom&&typeof startBattle==="function"&&typeof ENEMIES!=="undefined")};
+window.HWYearOne={open:openBook,go,action,resolve,sideStory,ensureRoommate,bossBattle:startClockworkBattle,bossBattleResult,inkSpiritBattleResult,startInkSpiritBattle,progress:()=>{const q=ensure();return q?{stage:q.stage,done:q.done,bossDefeated:!!q.bossDefeated,gearAligned:!!q.gearAligned}:null},test:()=>!!(typeof SCENES!=="undefined"&&SCENES.clocktower&&SCENES.corridor&&SCENES.staircase&&SCENES.kitchen&&SCENES.astronomy&&SCENES.dungeon&&SCENES.duelroom&&typeof startBattle==="function"&&typeof ENEMIES!=="undefined"&&!!CARDS.bombarda)};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install);else install();
 })();
