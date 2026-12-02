@@ -29,6 +29,7 @@ window.todaySchedule=function(){
  const base=originalToday.apply(this,arguments);
  const s=state();if(!s||!isFirst())return base;
  const d=day();
+ if(d===4&&typeof WEEKEND_SCHEDULE!=="undefined"){for(let p=0;p<5;p++)base[p]=(WEEKEND_SCHEDULE[p]||[]).slice();}
  const replaceClass=(period,a)=>{const old=base[period]||[];base[period]=[a].concat(skipOptions(old));};
  if(d===1){
   replaceClass(1,classAction("transfiguration","class_trans","变形术","麦格教授指导你把火柴变成银针，注意控制形态与长度","✧"));
@@ -44,9 +45,11 @@ window.todaySchedule=function(){
   if(!s.flags.year1PurpleWormDefeated)base[2]=[battleAction("year1_purple_worm","紫尾虫课堂实战","classroom","purple_worm","紫尾虫从防护笼中逃出。先观察它的蓄力，再用控制咒限制它")].concat((base[2]||[]).filter(a=>a.id!=="year1_purple_worm"));
  }
  if(d===5&&!s.flags.year1HerbologyLessonDone){
+  replaceClass(1,classAction("history","class_history","魔法史","阅读纸条与四百年前的校史档案，辨认建筑学徒的失踪记录","◈"));
   replaceClass(2,classAction("herbology","class_herbology","草药学","照料跳跳球茎，观察根系与湿度变化","❀"));
  }
  if(d===8&&!s.flags.year1HalloweenDone)base[3]=(base[3]||[]).concat([eventAction("halloween","万圣节晚宴与皮皮鬼事件","hall","参加万圣节晚宴，处理皮皮鬼的臭墨水弹")]);
+ if(d===6&&!s.flags.year1LeoRecordFound)base[3]=(base[3]||[]).concat([eventAction("archive","图书馆 · 四百年前的失踪记录","library","查阅钟楼建筑档案，寻找失踪学徒莱奥·阿什福德")]);
  if(d===9&&!s.flags.year1CopperBirdVisited)base[3]=(base[3]||[]).concat([eventAction("copper_bird","寻找铜鸟零件","clocktower","前往钟楼塔梯间调查铜鸟零件与狮子纹章")]);
  if(d===10&&!s.flags.roomOfRequirementUnlocked)base[3]=(base[3]||[]).concat([eventAction("room_discovery","八楼挂毯 · 寻找有求必应屋","corridor","在八楼挂毯对面的空墙前来回走动三次")]);
  if(d===11&&!s.flags.year1ChristmasGatheringDone)base[3]=(base[3]||[]).concat([eventAction("christmas","圣诞礼物与雪夜聚会","common","拆开家人与亲近伙伴的礼物，在雪夜里度过节日")]);
@@ -123,6 +126,11 @@ function choose(choice){
    ["你把任务拆分给伙伴，确保每个人都知道自己的位置。", [["交际","+4"],["胆识","+3"]]]
   ];
   const v=options[choice]||options[0];journal("钟楼筹备",v[0]);finish(a,v[0],v[1]);return;
+ }
+ if(id==="archive"){
+  s.flags.year1LeoRecordFound=true;
+  const text="图书馆的旧校史记载：四百年前，建筑学徒莱奥·阿什福德在钟楼事故后失踪。档案最后一页写着，他负责校准发条铜鸟与主齿轮。";
+  journal("图书馆档案",text);finish(a,text,[["学识","+4"],["洞察","+3"]]);return;
  }
  if(id==="revision"){
   s.flags.year1RevisionDone=true;
@@ -225,6 +233,9 @@ function run(a){
   {label:"研究齿轮图纸与机械弱点",hint:"学识与魔咒"},
   {label:"分配伙伴任务",hint:"交际与团队配合"}
  ]);
+ else if(id==="archive"){
+  pending=a;modal("图书馆 · 四百年前的失踪记录","<p class=\"lead\">你翻开校史档案，发现一位名叫莱奥·阿什福德的建筑学徒在四百年前的钟楼事故后失踪。</p><button class=\"choice\" onclick=\"HWYearOneCalendar.choose(0)\">抄下记录并记住发条铜鸟的线索</button>");
+ }
  else if(id==="revision")openChoices(a,"期末复习小组","图书馆里，伙伴们把复习提纲摊在桌上。你决定把有限的时间投入哪一部分？",[
   {label:"咒语理论与发音",hint:"魔咒与学识"},
   {label:"变形结构与控制",hint:"洞察与魔咒"},
