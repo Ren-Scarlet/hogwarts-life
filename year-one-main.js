@@ -7,7 +7,7 @@
 if(window.__hwYearOneMainLoaded)return;
 window.__hwYearOneMainLoaded=true;
 const KEY="hwYearOneMain";
-const state=()=>window.S||null;
+const state=()=>typeof S!=="undefined"?S:null;
 function ensure(){
  const s=state();if(!s)return null;
  s.flags=s.flags||{};
@@ -101,7 +101,7 @@ function resolve(choice){
  save();action();
 }
 function addClocktower(){
- if(!window.SCENES||!window.ROUTES)return;
+ if(typeof SCENES==="undefined"||typeof ROUTES==="undefined")return;
  if(!SCENES.clocktower){
   SCENES.clocktower={name:"钟楼内部",spawn:{x:480,y:485},hint:"巨大的齿轮仍在缓缓转动。",text:"钟摆倒转，齿轮发出沉闷的摩擦声。",bounds:{x0:30,y0:90,x1:930,y1:550},walls:[],lights:[{x:480,y:280,r:240}],draw:function(c,t){
    c.fillStyle="#252332";c.fillRect(0,90,960,460);c.fillStyle="#4b3b32";c.fillRect(80,120,800,380);
@@ -118,7 +118,7 @@ function addClocktower(){
  if(!ROUTES.clocktower)ROUTES.clocktower=["staircase"];
 }
 function addSpots(){
- if(!window.SCENES)return;
+ if(typeof SCENES==="undefined")return;
  const add=(scene,spot)=>{const sc=SCENES[scene];if(sc&&Array.isArray(sc.spots)&&!sc.spots.some(x=>x.label===spot.label))sc.spots.push(spot)};
  add("corridor",{x:480,y:250,r:40,label:"调查银墨画像",icon:"✦",show:()=>{const q=ensure();return !!q&&q.stage===0&&!q.done},fn:action});
  add("staircase",{x:480,y:300,r:42,label:"观察列队巡逻",icon:"✦",show:()=>{const q=ensure();return !!q&&q.stage===1&&!q.done},fn:action});
@@ -151,6 +151,6 @@ function install(){
  if(typeof oldRender==="function")window.renderBulletin=function(){oldRender.apply(this,arguments);const s=state(),q=ensure(),el=document.getElementById("bulletinTip");if(!s||!el||s.chapter<5)return;el.innerHTML+="<br><b>年度主线：</b>"+stageText()+" · <a href='#' onclick='HWYearOne.open();return false' style='color:#c9a227'>查看</a>"};
  window.openStoryBook=openBook;
 }
-window.HWYearOne={open:openBook,go,action,resolve,sideStory,progress:()=>{const q=ensure();return q?{stage:q.stage,done:q.done}:null},test:()=>!!(window.SCENES&&SCENES.clocktower&&SCENES.corridor&&SCENES.staircase)};
+window.HWYearOne={open:openBook,go,action,resolve,sideStory,progress:()=>{const q=ensure();return q?{stage:q.stage,done:q.done}:null},test:()=>!!(typeof SCENES!=="undefined"&&SCENES.clocktower&&SCENES.corridor&&SCENES.staircase)};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install);else install();
 })();
