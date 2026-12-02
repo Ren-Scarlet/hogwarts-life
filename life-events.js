@@ -65,6 +65,26 @@ const DAILY_EVENTS=[
  {id:"greenhouse",scene:"greenhouse",title:"温室里的稀有幼苗",text:"一株陌生幼苗正在枯萎，旁边的标签被水浸得模糊。教授暂时不在。",opts:[
   {label:"根据叶脉和土壤判断习性",stat:"knowledge",dc:13,ok:"你判断出它需要阴凉和少量清水，幼苗恢复了生气。",bad:"你判断失误，叶片卷了起来。",success:{knowledge:2,item:"稀有种子"},fail:{}},
   {label:"用温和魔力刺激根系",stat:"mana",dc:14,ok:"幼苗重新挺直，根部结出一颗种子。",bad:"魔力太强，幼苗短暂地发出一阵烟雾。",success:{mana:1},fail:{mana:-2}}
+ ]},
+ {id:"twins_prank",title:"双胞胎的恶作剧",text:"两个红头发的高年级学生正拿一只会喷泡沫的行李箱做实验。他们看见你，热情地问你愿不愿意帮忙测试。",opts:[
+  {label:"帮他们调整魔法机关",stat:"knowledge",dc:13,ok:"机关稳定了，泡沫变成一串彩色小烟花。他们送你一颗恶作剧糖果。",bad:"箱子喷出一团泡沫，把你的头发粘成一缕。",success:{item:"泡泡糖果",knowledge:1},fail:{charm:-1}},
+  {label:"提醒他们别伤到旁边的新生",stat:"charm",dc:12,ok:"他们收起了最危险的部分，还夸你有眼光。",bad:"他们笑着说你太谨慎，但还是把箱子移远了。",success:{charm:1},fail:{}}
+ ]},
+ {id:"famous_boy",title:"隔壁车厢的男孩",text:"你路过一节车厢，看到一个戴圆眼镜、额头有闪电形伤疤的男孩，正和红头发的朋友研究一张会动的地图。",opts:[
+  {label:"礼貌地打招呼，询问地图",stat:"charm",dc:12,ok:"他们友好地让你看了一眼地图，你发现地图上有一处奇怪的空白。",bad:"他们显然不想让陌生人看见地图，你识趣地离开。",success:{charm:1,clue:"moving_map"},fail:{}},
+  {label:"观察地图上的墨迹变化",stat:"knowledge",dc:15,ok:"你看出墨迹并非普通墨水，而是在回应城堡的名字。",bad:"地图突然合上，男孩警惕地把它收了起来。",success:{knowledge:2},fail:{}}
+ ]},
+ {id:"hermione_train",title:"寻找蟾蜍的女孩",text:"一个棕色头发的女孩挨个车厢询问有没有见过蟾蜍。她说自己叫赫敏，已经找了快半小时。",opts:[
+  {label:"帮她检查行李架和座位底下",stat:"knowledge",dc:11,ok:"你在行李架后面找到了蟾蜍。赫敏松了口气，还和你聊起了变形术。",bad:"没有找到蟾蜍，但她感谢你的帮忙。",success:{knowledge:1,charm:1},fail:{energy:-1}},
+  {label:"用声音和食物引它出来",stat:"charm",dc:13,ok:"蟾蜍自己从座位底下爬了出来。",bad:"车厢里的猫头鹰被吓得扑腾起来。",success:{charm:1},fail:{}}
+ ]},
+ {id:"slytherin_rival",title:"傲慢的新生",text:"一个铂金色头发的男孩打量着你的行李，问你来自哪个家族，还暗示有些家庭不该出现在霍格沃茨。",opts:[
+  {label:"冷静地反问他凭什么评判别人",stat:"courage",dc:13,ok:"他哼了一声，没有继续挑衅。旁边的学生向你投来赞许的目光。",bad:"你的话没能压住他，争执引来了列车员。",success:{courage:2},fail:{charm:-1}},
+  {label:"用机智的话题转移他的注意",stat:"charm",dc:14,ok:"你把话题引向魁地奇，他意外地认真聊了起来。",bad:"他不吃这一套，转身离开。",success:{charm:2},fail:{}}
+ ]},
+ {id:"sweet_cart",title:"糖果车经过",text:"推车女巫停在你的车厢门口。南瓜馅饼、巧克力蛙和滋滋蜜蜂糖摆得满满当当。",opts:[
+  {label:"花 3 加隆买一份混合糖果",stat:"charm",dc:8,ok:"你和邻座分享了糖果，很快聊了起来。",bad:"你挑到了一颗味道古怪的糖，但大家都笑了。",success:{gold:-3,item:"霍格沃茨列车糖果"},fail:{gold:-3}},
+  {label:"询问哪种糖果最受新生欢迎",stat:"knowledge",dc:10,ok:"女巫推荐了巧克力蛙，还多送你一张卡片。",bad:"她推荐的糖果卖完了，你只好作罢。",success:{item:"巧克力蛙卡"},fail:{}}
  ]}
 ];
 function rnd(n){return Math.floor(Math.random()*n)}
