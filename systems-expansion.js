@@ -27,13 +27,25 @@ window.freshState=function(name){
   s.stats.magic=8;s.stats.insight=8;s.stats.fame=0;
   const bloodlines=["纯血巫师","混血巫师","麻瓜出身"];
   const bloodline=bloodlines[Math.floor(Math.random()*bloodlines.length)];
-  const families=[
-    {name:"古老巫师家庭",gold:150,fx:{charm:2,knowledge:1}},
-    {name:"稳定工薪巫师家庭",gold:115,fx:{courage:2,insight:1}},
-    {name:"麻瓜中产家庭",gold:100,fx:{knowledge:2,charm:1}},
-    {name:"拮据的混血家庭",gold:75,fx:{insight:2,courage:1}}
-  ];
-  const family=families[Math.floor(Math.random()*families.length)];
+  const families={
+    "纯血巫师":[
+      {name:"古老巫师家族",gold:150,fx:{charm:2,knowledge:1}},
+      {name:"低调守旧的纯血家庭",gold:115,fx:{knowledge:2,insight:1}},
+      {name:"经营魔法商铺的家族",gold:130,fx:{charm:1,insight:2}}
+    ],
+    "混血巫师":[
+      {name:"稳定工薪巫师家庭",gold:115,fx:{courage:2,insight:1}},
+      {name:"拮据的混血家庭",gold:80,fx:{insight:2,courage:1}},
+      {name:"普通双职工家庭",gold:100,fx:{knowledge:2,charm:1}}
+    ],
+    "麻瓜出身":[
+      {name:"麻瓜中产家庭",gold:100,fx:{knowledge:2,charm:1}},
+      {name:"麻瓜工薪家庭",gold:80,fx:{courage:2,insight:1}},
+      {name:"支持孩子求学的宽裕家庭",gold:140,fx:{knowledge:1,charm:2}}
+    ]
+  };
+  const familyPool=families[bloodline]||families["混血巫师"];
+  const family=familyPool[Math.floor(Math.random()*familyPool.length)];
   const talents=[
     {name:"魔咒直觉",fx:{magic:3},wand:"magic"},
     {name:"魔药亲和",fx:{knowledge:3},wand:"knowledge"},
