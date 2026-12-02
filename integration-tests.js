@@ -28,14 +28,14 @@ function runTests(){
     check("分院后生成学院寝室伙伴",NPCS.some(n=>n.id==="roommate_gryffindor"&&n.scene==="dorm"),"寝室伙伴与当前学院对应");
     const savedState=S,oldModal=window.showModal,oldChange=window.changeScene,oldSaveFn=window.saveGame,oldRenderFn=window.renderHUD,oldToast=window.toast,oldStartBattle=window.startBattle;
     try{
-      S=freshState("钟楼主线自检");S.house="gryffindor";S.chapter=5;S.period=4;S.scene="corridor";S.stats.points=0;
+      S=freshState("钟楼主线自检");S.house="gryffindor";S.chapter=5;S.day=3;S.period=4;S.scene="corridor";S.stats.points=0;
       window.showModal=function(){};window.changeScene=function(id){S.scene=id};window.saveGame=function(){};window.renderHUD=function(){};window.toast=function(){};
       window.startBattle=function(kind){S.flags.year1ClockworkBattle=true;};
       window.HWYearOne.action();window.HWYearOne.resolve(0);
-      S.scene="staircase";window.HWYearOne.action();window.HWYearOne.resolve(2);
-      window.HWYearOne.action();window.HWYearOne.resolve(0);
-      window.HWYearOne.action();window.HWYearOne.resolve(1);
-      window.HWYearOne.action();window.HWYearOne.resolve(2);
+      S.day=5;S.scene="staircase";window.HWYearOne.action();window.HWYearOne.resolve(2);
+      S.day=6;window.HWYearOne.action();window.HWYearOne.resolve(0);
+      S.day=7;window.HWYearOne.action();window.HWYearOne.resolve(1);
+      S.day=13;window.HWYearOne.action();window.HWYearOne.resolve(2);
       S.stats.points+=10;window.HWYearOne.bossBattleResult(true);
       window.HWYearOne.action();window.HWYearOne.resolve(0);
       check("钟楼Boss战与年度主线完整闭环",window.HWYearOne.progress().done&&window.HWYearOne.progress().bossDefeated&&S.items.includes("狮心铜钥")&&S.flags.relics.includes("狮心铜钥")&&S.flags.sagaStages.y1a&&S.flags.sagaStages.y1b&&S.stats.points===20,"画像调查→盔甲巡逻→学徒真相→齿轮机关→机械齿轮偶Boss战→告别→狮心铜钥");
