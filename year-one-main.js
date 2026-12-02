@@ -57,7 +57,7 @@ function reward(){
  s.stats=s.stats||{};
  if(!q.bossDefeated)s.stats.points=Math.max(0,Number(s.stats.points)||0)+30;
  q.houseAwarded=true;
- journal("年度主线","哭泣的银墨画像与钟楼异变：钟楼齿轮恢复运转，画中建筑学徒终于放下执念。学院获得 30 分。你在钟楼表盘暗格中发现第一枚信物【狮心铜钥】。");
+ journal("年度主线","哭泣的银墨画像与钟楼异变：钟楼齿轮恢复运转，画中建筑学徒终于放下执念。钟楼战斗与机关修复奖励共计 20 学院分。你在钟楼表盘暗格中发现第一枚信物【狮心铜钥】。");
  journal("重要物品","获得【狮心铜钥】。它是六枚创始人信物之一，钥匙齿间刻着一头仰首的狮子。");
  notify("年度主线完成 · 获得狮心铜钥");
  save();
@@ -150,7 +150,7 @@ function resolve(choice,expectedStage){
   q.gearAligned=true;journal("钟楼机关","你完成了齿轮定位，但主轴震动唤醒了守护机械。必须先击败钟楼机械齿轮偶，才能安全完成最后校准。");
   save();startClockworkBattle();return;
  }
- else if(q.stage===5){reward();modal("第一学年 · 年度事件完成","<p class='lead'>钟楼齿轮重新顺向转动。东翼走廊的银墨从画像边缘慢慢退去，石像与盔甲回到原位。被困在画中的建筑学徒终于解脱。</p><p><b>学院奖励：+30 学院分</b></p><p><b>重要信物：狮心铜钥</b>——从钟楼表盘暗格中取出的第一枚创始人信物。</p>");return}
+ else if(q.stage===5){reward();modal("第一学年 · 年度事件完成","<p class='lead'>钟楼齿轮重新顺向转动。东翼走廊的银墨从画像边缘慢慢退去，石像与盔甲回到原位。被困在画中的建筑学徒终于解脱。</p><p><b>钟楼战斗与修复奖励：+20 学院分</b>（行动前因夜间违规扣除 5 分）</p><p><b>重要信物：狮心铜钥</b>——从钟楼表盘暗格中取出的第一枚创始人信物。</p>");return}
  save();action();
 }
 
