@@ -1878,5 +1878,6 @@ window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false});
 cv.addEventListener("click",e=>{if(!S||modalOpen||potion||battle)return;const p=canvasPos(e),s=findSpot(p.x,p.y);if(s){const c=spotCenter(s),d=Math.hypot(c.x-S.px,c.y-S.py);if(d<70){interact(s);return}target=c;pending=s;return}if(!blocked(p.x,p.y)){target=p;pending=null}});
 window.addEventListener("DOMContentLoaded",()=>{if(hasSave())$("continueBtn").style.display="inline-block"});
 </script>
+<script src="./systems-expansion.js"></script>
 </body>
 </html>
