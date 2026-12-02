@@ -75,6 +75,7 @@ function runTests(){
     check("地图与音乐清单入口",!!document.getElementById("worldMapNavButton")&&!!document.getElementById("musicStatusButton"),"顶部新增地图与音乐清单入口");
     check("61张卡牌素材全部绑定",!!window.HWCardLibrary&&window.HWCardLibrary.all.length===61&&window.HWCardLibrary.all.every(c=>!!c.img),"卡牌图鉴中的61张图片均有仓库素材路径");
     check("基础决斗卡面已绑定",!!CARDS.expelliarmus.img&&!!CARDS.protego.img&&!!CARDS.stupefy.img&&!!CARDS.expecto.img,"除你武器、盔甲护身、昏昏倒地与呼神护卫均有对应卡面");
+    check("全部可用决斗卡都有卡面",Object.values(CARDS).every(c=>!!c.img),"没有空白卡面；缺少独立素材的旧卡使用专属符文卡面");
     const forbidden=window.HWCardLibrary?window.HWCardLibrary.all.filter(c=>["阿瓦达","摧心咒","默默然"].includes(c.name)):[];
     check("禁忌卡与可用技能隔离",forbidden.length===3&&forbidden.every(c=>c.kind==="restricted")&&!Object.values(CARDS).some(c=>["阿瓦达","摧心咒","默默然"].includes(c.n)),"不可饶恕咒与默默然只在收藏图鉴中出现，不进入战斗技能");
     check("魁地奇三位置训练入口",typeof window.startQuidditch==="function"&&SCENES.quidditch.spots[0].label==="开始魁地奇训练","追球手、守门手、找球手训练均已接入球场");
