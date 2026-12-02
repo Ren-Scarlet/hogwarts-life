@@ -49,13 +49,13 @@ window.todaySchedule=function(){
   replaceClass(1,classAction("history","class_history","魔法史","阅读纸条与四百年前的校史档案，辨认建筑学徒的失踪记录","◈"));
   replaceClass(2,classAction("herbology","class_herbology","草药学","照料跳跳球茎，观察根系与湿度变化","❀"));
  }
- if(d===8&&!s.flags.year1HalloweenDone)base[3]=(base[3]||[]).concat([eventAction("halloween","万圣节晚宴与皮皮鬼事件","hall","参加万圣节晚宴，处理皮皮鬼的臭墨水弹")]);
- if(d===6&&!s.flags.year1LeoRecordFound)base[3]=(base[3]||[]).concat([eventAction("archive","图书馆 · 四百年前的失踪记录","library","查阅钟楼建筑档案，寻找失踪学徒莱奥·阿什福德")]);
- if(d===9&&!s.flags.year1CopperBirdVisited)base[3]=(base[3]||[]).concat([eventAction("copper_bird","寻找铜鸟零件","clocktower","前往钟楼塔梯间调查铜鸟零件与狮子纹章")]);
- if(d===10&&!s.flags.roomOfRequirementUnlocked)base[3]=(base[3]||[]).concat([eventAction("room_discovery","八楼挂毯 · 寻找有求必应屋","corridor","在八楼挂毯对面的空墙前来回走动三次")]);
- if(d===11&&!s.flags.year1ChristmasGatheringDone)base[3]=(base[3]||[]).concat([eventAction("christmas","圣诞礼物与雪夜聚会","common","拆开家人与亲近伙伴的礼物，在雪夜里度过节日")]);
- if(d===12&&!s.flags.year1MinistryPreparationDone)base[3]=(base[3]||[]).concat([eventAction("ministry_prep","钟楼危机 · 周五夜行动筹备","library","在考试前整理线索、分配同伴任务并制定潜入计划")]);
- if(d===14&&!s.flags.year1RevisionDone)base[3]=(base[3]||[]).concat([eventAction("revision","期末复习小组","library","和同伴制定复习计划，补齐薄弱科目")]);
+ if(d>=8&&!s.flags.year1HalloweenDone)base[3]=(base[3]||[]).concat([eventAction("halloween","万圣节晚宴与皮皮鬼事件","hall","参加万圣节晚宴，处理皮皮鬼的臭墨水弹")]);
+ if(d>=6&&!s.flags.year1LeoRecordFound)base[3]=(base[3]||[]).concat([eventAction("archive","图书馆 · 四百年前的失踪记录","library","查阅钟楼建筑档案，寻找失踪学徒莱奥·阿什福德")]);
+ if(d>=9&&!s.flags.year1CopperBirdVisited)base[3]=(base[3]||[]).concat([eventAction("copper_bird","寻找铜鸟零件","clocktower","前往钟楼塔梯间调查铜鸟零件与狮子纹章")]);
+ if(d>=10&&!s.flags.roomOfRequirementUnlocked)base[3]=(base[3]||[]).concat([eventAction("room_discovery","八楼挂毯 · 寻找有求必应屋","corridor","在八楼挂毯对面的空墙前来回走动三次")]);
+ if(d>=11&&!s.flags.year1ChristmasGatheringDone)base[3]=(base[3]||[]).concat([eventAction("christmas","圣诞礼物与雪夜聚会","common","拆开家人与亲近伙伴的礼物，在雪夜里度过节日")]);
+ if(d>=12&&!s.flags.year1MinistryPreparationDone)base[3]=(base[3]||[]).concat([eventAction("ministry_prep","钟楼危机 · 周五夜行动筹备","library","在考试前整理线索、分配同伴任务并制定潜入计划")]);
+ if(d>=14&&!s.flags.year1RevisionDone)base[3]=(base[3]||[]).concat([eventAction("revision","期末复习小组","library","和同伴制定复习计划，补齐薄弱科目")]);
  if(d===15&&!s.flags.year1ExamDone){
   base[3]=(base[3]||[]).filter(a=>a.kind!=="exam"&&a.id!=="exp_exam");
   base[3].push(eventAction("exams","第一学年期末考试","classroom","完成魔咒、变形、魔药与魔法史综合考试"));
