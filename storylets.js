@@ -165,7 +165,7 @@ const EVENTS=[
 { id:"train_maeve_secret",place:"train",title:"梅芙的魔法课本",when:{flag:"met_maeve_clarke"},text:"梅芙把一本麻瓜世界的数学练习册塞进书包，下面压着一本崭新的《标准咒语》。她小声问你，是否也觉得魔法课本像是用另一种逻辑写成的。",opts:[
 {label:"陪她把两个世界的知识对照起来",stat:"intellect",dc:12,ok:"你们发现一些咒语的结构和数学规律很相似。梅芙兴奋地记下了几页笔记。",bad:"你们越讨论越糊涂，最后决定等上课再问教授。",fx:{knowledge:2,relation:{id:"maeve_clarke",delta:8}}},
 {label:"告诉她不懂很正常，慢慢来",stat:"charm",dc:10,ok:"她明显放松下来，答应以后一起复习。",bad:"她笑着说自己没那么紧张，只是随口问问。",fx:{relation:{id:"maeve_clarke",delta:5}}},
-{label:"借她一本自己的入学读物",when:{item:"《标准咒语，一级》"},stat:null,dc:0,ok:"梅芙接过书，答应下车前还给你。",bad:"",fx:{relation:{id:"maeve_clarke",delta:7}}}
+{label:"借她一本自己的入学读物",when:{books:true},stat:null,dc:0,ok:"梅芙接过书，答应下车前还给你。",bad:"",fx:{relation:{id:"maeve_clarke",delta:7}}}
 ]},
 { id:"train_rowan_owl",place:"train",title:"罗温不肯说的事",when:{flag:"met_rowan_pike"},text:"罗温一直在检查猫头鹰笼子的门闩。你注意到他手腕上有一道新鲜的抓痕，他却说只是被羽毛刮到了。",opts:[
 {label:"拿出干净布条帮他包扎",stat:"charm",dc:10,ok:"罗温终于承认猫头鹰是他偷偷带上车的受伤野鸟。他拜托你别告诉列车员。",bad:"他谢绝了你的帮助，但把笼子挪到了更稳的位置。",fx:{relation:{id:"rowan_pike",delta:7},item:"干净布条"}},
