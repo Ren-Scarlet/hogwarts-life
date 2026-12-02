@@ -22,6 +22,9 @@ function runTests(){
     const boundaries=[[1,1],[16,1],[17,2],[32,2],[33,3],[48,3],[49,4],[64,4],[65,5],[80,5],[81,6],[96,6],[97,7],[112,7]];
     check("七年日期边界",boundaries.every(x=>{S.day=x[0];return yearNumber()===x[1];}),"每学年16天，共112天");
     check("五时段保留",PERIODS.length===5&&PERIODS.map(x=>x.n).join("/")==="清晨/上午/下午/傍晚/夜晚","清晨、上午、下午、傍晚、夜晚");
+    S.flags.relics="旧格式";S.flags.sagaStages=[];S.relations.evelyn=150;S.clues={};
+    api.stateReady();
+    check("旧存档字段修复",Array.isArray(S.flags.relics)&&Array.isArray(S.clues)&&!Array.isArray(S.flags.sagaStages)&&S.relations.evelyn===100,"异常字段自动归一，关系值限制在0–100");
 
     S.day=1;S.flags.sagaStages={};S.flags.relics=[];
     check("主线首章开放",api.sagaCanStart(0),"一年级第一段调查应开放");
