@@ -389,7 +389,7 @@ const EVENTS=[
 {label:"和朋友一起等待结果",stat:"charm",dc:10,ok:"你们互相打趣，紧张的气氛轻松了不少。",bad:"大家都太紧张，谁也没说几句话。",fx:{charm:1}},
 {label:"为其他学院的努力鼓掌",stat:"courage",dc:9,ok:"你真诚地为获胜者鼓掌，身边的人也跟着站了起来。",bad:"掌声很快被欢呼声淹没，但你仍觉得这是应该做的。",fx:{courage:1}}
 ]},
-{ id:"year_end_departure",place:"platform",title:"回家前的最后一眼",when:{yearMax:1,dayMin:210},text:"返程列车即将出发。站台上，猫头鹰笼和行李箱堆成一排。你回头望向城堡的方向，忽然意识到自己已经不再是那个刚穿过砖墙的新生。",opts:[
+{ id:"year_end_departure",place:"hall",title:"返程前的约定",when:{yearMax:1,dayMin:210},text:"学年末宴会渐渐散场，远处传来返程列车的汽笛声。你回头望向城堡的方向，忽然意识到自己已经不再是那个刚穿过砖墙的新生。",opts:[
 {label:"和一路同行的朋友约定暑假通信",stat:"charm",dc:10,ok:"你们交换了地址，约定假期也要保持联系。",bad:"大家被家长和行李分散，只来得及匆匆挥手。",fx:{relation:{id:"eli_winter",delta:3}}},
 {label:"把这一年的经历写进日记",stat:"intellect",dc:11,ok:"你写下第一学年最难忘的三件事，把日记仔细收好。",bad:"你写了很久，最后只留下几行简短的文字。",fx:{item:"第一学年回忆页"}},
 {label:"最后看一眼霍格沃茨特快",stat:null,dc:0,ok:"汽笛声响起。你知道自己还会回到这里。",fx:{courage:1}}
