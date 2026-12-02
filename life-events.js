@@ -86,7 +86,28 @@ const DAILY_EVENTS=[
  {id:"greenhouse",scene:"greenhouse",title:"温室里的稀有幼苗",text:"一株陌生幼苗正在枯萎，旁边的标签被水浸得模糊。教授暂时不在。",opts:[
   {label:"根据叶脉和土壤判断习性",stat:"knowledge",dc:13,ok:"你判断出它需要阴凉和少量清水，幼苗恢复了生气。",bad:"你判断失误，叶片卷了起来。",success:{knowledge:2,item:"稀有种子"},fail:{}},
   {label:"用温和魔力刺激根系",stat:"mana",dc:14,ok:"幼苗重新挺直，根部结出一颗种子。",bad:"魔力太强，幼苗短暂地发出一阵烟雾。",success:{mana:1},fail:{mana:-2}}
+ ]},,
+ {id:"classroom_accident",scene:"classroom",title:"课堂上的失控咒语",text:"隔壁桌的咒语突然偏转，几本厚重课本朝你飞来。教授还没来得及转身。",opts:[
+  {label:"迅速施展盔甲护身",stat:"mana",dc:13,ok:"护盾及时展开，课本弹落在地。教授点头认可你的反应。",bad:"护盾成形太慢，你被课本砸中肩膀。",success:{mana:1,courage:1},fail:{energy:-3}},
+  {label:"判断轨迹，拉开旁边同学",stat:"insight",dc:12,ok:"你不仅躲开了课本，还帮同学避开了撞击。",bad:"你拉错了方向，两个人都踉跄了一下。",success:{charm:1},fail:{energy:-2}}
  ]},
+ {id:"common_secret",scene:"common",title:"壁炉后的纸条",text:"你在公共休息室壁炉旁发现一张折叠纸条，上面写着一串奇怪的数字和一句话：不要相信会走路的盔甲。",opts:[
+  {label:"解读数字与字母的对应关系",stat:"knowledge",dc:14,ok:"你破解了暗号，发现它指向城堡一处废弃楼梯。",bad:"纸条上的墨水突然褪去，只剩下一点灰烬。",success:{knowledge:2,clue:"armor_note"},fail:{}},
+  {label:"拿给级长查看",stat:"charm",dc:11,ok:"级长认出这是旧学生留下的恶作剧地图，仍告诉你一条秘密近路。",bad:"级长认为你在浪费时间，把纸条收走了。",success:{charm:1},fail:{}}
+ ]},
+ {id:"forest_tracks",scene:"forest",title:"禁林边缘的脚印",text:"禁林边缘出现一串巨大的脚印，旁边的灌木被压断。林中传来低沉的鼻息声。",opts:[
+  {label:"蹲下观察脚印和折断的树枝",stat:"knowledge",dc:14,ok:"你判断出那是一只受伤的大型生物，沿途留下了血迹。",bad:"你踩断枯枝，林中传来一声警告般的吼叫。",success:{knowledge:2,clue:"forest_beast"},fail:{courage:-1}},
+  {label:"保持距离，慢慢后退",stat:"courage",dc:10,ok:"你没有惊动它，安全回到小路。",bad:"你慌乱中踩进泥坑，弄脏了长袍。",success:{courage:1},fail:{energy:-2}}
+ ]},
+ {id:"hogsmeade_bargain",scene:"hogsmeade",title:"蜂蜜公爵的限量糖果",text:"店员正在清点一批限量糖果。最后一盒被两名学生同时看中，他们请你来评理。",opts:[
+  {label:"提出公平的抽签办法",stat:"charm",dc:12,ok:"两人接受了办法，店员送你一小包试吃糖。",bad:"两人都不满意，最后被店员请出了队伍。",success:{item:"限量糖果"},fail:{}},
+  {label:"用知识说明糖果的保存期限",stat:"knowledge",dc:11,ok:"你发现其中一盒包装有瑕疵，店员给你折扣。",bad:"你看错了标签，没能帮上忙。",success:{gold:3,knowledge:1},fail:{}}
+ ]},
+ {id:"courtyard_owl",scene:"courtyard",title:"受伤的猫头鹰",text:"一只猫头鹰落在庭院长椅下，翅膀似乎被什么划伤。它警惕地盯着靠近的人。",opts:[
+  {label:"轻声安抚它，再检查伤口",stat:"charm",dc:12,ok:"猫头鹰放松下来，你用简单的包扎处理了伤口。",bad:"它受惊飞走，羽毛落在你的手心。",success:{charm:1,item:"猫头鹰羽毛"},fail:{}},
+  {label:"用基础治疗咒处理伤口",stat:"mana",dc:14,ok:"伤口很快愈合，猫头鹰亲昵地蹭了蹭你的手。",bad:"咒语没有稳定下来，你只好停手避免伤到它。",success:{mana:2},fail:{mana:-2}}
+ ]}
+
 ];
 function rnd(n){return Math.floor(Math.random()*n)}
 function die(){return rnd(20)+1}
