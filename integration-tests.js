@@ -21,6 +21,7 @@ function runTests(){
     api.stateReady();
     check("第一学年年度主线模块",!!window.HWYearOne&&window.HWYearOne.test(),"银墨画像、主楼梯与钟楼场景均已接入");
     check("一年级38项核心事件已接入",!!window.HWStorylets&&window.HWStorylets.coreEvents&&window.HWStorylets.coreEvents()===37&&!!window.HWYearOne,"37项可分支核心事件 + 第38项银墨画像/钟楼年度主线");
+    if(window.HWStorylets&&window.HWStorylets.choose){const oldModal=window.showModal;let feedback="";window.showModal=function(t){feedback=t};window.HWStorylets.choose("__missing_event__",0);window.showModal=oldModal;check("无效事件选项不会静默卡住",feedback==="事件已失效","无效事件点击必须显示明确反馈");}
     const matrix=window.HWStorylets&&window.HWStorylets.matrixStats?window.HWStorylets.matrixStats():null;
     check("随机事件矩阵超过千种组合",!!matrix&&matrix.validCombinations>=1000&&matrix.places===13&&matrix.incidents===32&&matrix.roles===6,matrix?matrix.validCombinations+"种有效地点×情境×角色组合":"矩阵模块未加载");
     S.house="gryffindor";window.HWYearOne.ensureRoommate();
