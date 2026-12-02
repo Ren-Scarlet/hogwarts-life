@@ -142,6 +142,41 @@ function addClocktower(){
  if(!ROUTES.staircase.includes("clocktower"))ROUTES.staircase.push("clocktower");
  if(!ROUTES.clocktower)ROUTES.clocktower=["staircase"];
 }
+function addVisuals(){
+ const wrap=(id,paint)=>{
+  const sc=SCENES[id];if(!sc||sc.__yearOneVisuals)return;
+  const base=sc.draw;sc.draw=function(ctx,t){base.call(this,ctx,t);paint(ctx,t,ensure())};
+  sc.__yearOneVisuals=true;
+ };
+ wrap("corridor",(ctx,t,q)=>{
+  if(!q||q.done||(q.stage!==0&&q.stage!==5))return;
+  ctx.save();ctx.strokeStyle="rgba(195,218,232,"+(.45+.25*Math.sin(t*2.4))+")";ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(510,158);ctx.bezierCurveTo(488,180,526,202,505,222);ctx.bezierCurveTo(492,239,514,248,508,264);ctx.stroke();
+  ctx.fillStyle="rgba(190,214,232,.72)";ctx.beginPath();ctx.ellipse(508,268+Math.sin(t*2)*3,5,9,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="rgba(180,210,232,.10)";ctx.beginPath();ctx.arc(510,210,54,0,Math.PI*2);ctx.fill();ctx.restore();
+ });
+ wrap("staircase",(ctx,t,q)=>{
+  const s=state();if(!q||q.stage!==1||!s||s.period!==4)return;
+  ctx.save();[290,410,530,650].forEach((x,i)=>{
+   const y=348+Math.sin(t*2+i*.8)*4;
+   ctx.fillStyle="rgba(160,166,170,.92)";ctx.beginPath();ctx.arc(x,y-27,13,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle="rgba(90,99,108,.96)";ctx.fillRect(x-13,y-15,26,38);
+   ctx.fillStyle="rgba(205,194,165,.85)";ctx.fillRect(x-17,y-7,34,5);
+   ctx.strokeStyle="rgba(220,215,198,.8)";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+12,y-8);ctx.lineTo(x+23,y-34);ctx.stroke();
+  });ctx.restore();
+ });
+ wrap("clocktower",(ctx,t,q)=>{
+  if(!q||q.stage<2||q.stage>5)return;
+  ctx.save();const dir=q.stage>=5?1:-1;
+  [220,390,560,730].forEach((x,i)=>{
+   ctx.save();ctx.translate(x,285);ctx.rotate(dir*t*(.22+i*.035));ctx.strokeStyle="rgba(236,204,126,.9)";ctx.lineWidth=3;
+   for(let a=0;a<8;a++){ctx.rotate(Math.PI/4);ctx.beginPath();ctx.moveTo(0,-26);ctx.lineTo(0,-65);ctx.stroke()}
+   ctx.fillStyle="#d7b56d";ctx.beginPath();ctx.arc(0,0,8,0,Math.PI*2);ctx.fill();ctx.restore();
+  });
+  ctx.fillStyle="rgba(232,215,177,.72)";ctx.font="13px Georgia";ctx.textAlign="center";
+  ctx.fillText(dir<0?"齿轮逆转 · 时间倒流":"齿轮复位 · 时间向前",480,490);ctx.restore();
+ });
+}
 function addSpots(){
  if(typeof SCENES==="undefined")return;
  const add=(scene,spot)=>{const sc=SCENES[scene];if(sc&&Array.isArray(sc.spots)&&!sc.spots.some(x=>x.label===spot.label))sc.spots.push(spot)};
@@ -169,7 +204,7 @@ function go(){
 const oldBook=window.openStoryBook;
 function sideStory(){if(typeof oldBook==="function")oldBook()}
 function install(){
- addClocktower();addSpots();
+ addClocktower();addVisuals();addSpots();
  const originalChange=window.changeScene;if(typeof originalChange==="function")window.changeScene=function(id){if(id==="dorm")ensureRoommate();return originalChange.apply(this,arguments)};
  if(state()&&state().scene==="dorm")ensureRoommate();
  const btn=document.querySelector('button[onclick="openStoryBook()"]');
