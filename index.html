@@ -222,7 +222,7 @@
 .parchment .btn{background:linear-gradient(180deg,#713b3b,#49232b)!important;color:#fff2d4!important}
 .parchment .btn.ghost{background:linear-gradient(180deg,#514337,#302720)!important;color:#fff0d0!important}
 </style>
-</head>
+<style id="character-creator-and-bag">.creator-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.creator-grid label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#5d4934}.creator-grid select{width:100%;padding:9px;border:1px solid rgba(109,74,37,.35);border-radius:5px;background:#f4ead1;color:#382b20;font:inherit}.bag-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 4px;border-bottom:1px solid rgba(109,74,37,.2)}.bag-row .small{margin:3px 0;color:#78684f}@media(max-width:520px){.creator-grid{grid-template-columns:1fr}}</style></head>
 <body>
 
 <section id="s-title" class="screen on"><div class="wrap" style="padding-top:13vh">
@@ -268,7 +268,7 @@
     <div class="row1">
       <div class="brand"><span class="badge"></span><span id="hudName"></span> · <b id="hudHouse"></b><span style="color:#8f876e;margin-left:12px;font-size:11px" id="hudDate"></span></div>
       <div class="timebar" id="timeBar"></div>
-      <div><button class="btn ghost sm" onclick="openTimetable()">课表</button> <button class="btn ghost sm" onclick="openStoryBook()">主线</button> <button class="btn ghost sm" id="bondNavButton" onclick="openBondBook()">羁绊</button> <button class="btn ghost sm" id="sagaNavButton" onclick="openSagaBook()">星穹主线</button> <button class="btn ghost sm" id="integrationTestButton" style="display:none" onclick="runHogwartsIntegrationTests()">系统自检</button> <button class="btn ghost sm" onclick="openSpellbook()">咒语书</button> <button class="btn ghost sm" onclick="openDiary()">日记</button> <button class="btn ghost sm" onclick="openProfile()">档案</button> <button class="btn sm" onclick="saveGame(true)">存档</button></div>
+      <div><button class="btn ghost sm" onclick="openTimetable()">课表</button> <button class="btn ghost sm" onclick="openStoryBook()">主线</button> <button class="btn ghost sm" id="bondNavButton" onclick="openBondBook()">羁绊</button> <button class="btn ghost sm" id="sagaNavButton" onclick="openSagaBook()">星穹主线</button> <button class="btn ghost sm" id="integrationTestButton" style="display:none" onclick="runHogwartsIntegrationTests()">系统自检</button> <button class="btn ghost sm" onclick="openSpellbook()">咒语书</button> <button class="btn ghost sm" onclick="openInventory()">背包</button> <button class="btn ghost sm" onclick="openDiary()">日记</button> <button class="btn ghost sm" onclick="openProfile()">档案</button> <button class="btn sm" onclick="saveGame(true)">存档</button></div>
     </div>
     <div class="guide" id="guideBox"></div>
   </div>
@@ -462,7 +462,7 @@ function chance(p){return Math.random()<p}
 function fmt(n){return Math.round(n)}
 function shade(hex,amt){const n=parseInt(hex.slice(1),16);let r=clamp((n>>16)+amt,0,255),g=clamp(((n>>8)&255)+amt,0,255),b=clamp((n&255)+amt,0,255);return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
 
-function freshState(name){return{name:name,house:"",day:1,period:0,scene:"diagon",px:150,py:310,chapter:0,
+function freshState(name){return{name:name,gender:"未选择",appearance:{hair:"short",hairColor:"#3a2a1c",skin:"#e9c8a0"},house:"",day:1,period:0,scene:"diagon",px:150,py:310,chapter:0,
   stats:{energy:85,mana:70,knowledge:8,charm:8,courage:8,points:30},gold:0,
   wand:"",robe:false,books:false,pet:"",relations:{finn:10,ivia:10,luca:5,nina:10},
   journal:[],todayLog:[],story:0,flags:{},subjects:{},items:[],done:[],nextGoal:"",
@@ -471,7 +471,7 @@ function periodName(){return PERIODS[S.period].n}
 function hasSave(){try{return!!localStorage.getItem("hw_save")}catch(e){return false}}
 function saveGame(manual){try{localStorage.setItem("hw_save",JSON.stringify(S));if(manual)toast("进度已记入日记")}catch(e){}}
 function loadGame(){try{const d=JSON.parse(localStorage.getItem("hw_save"));if(!d)return null;
-  if(d.chapter===undefined)d.chapter=d.house?5:0;
+  if(d.chapter===undefined)d.chapter=d.house?5:0;if(!d.gender)d.gender="未选择";if(!d.appearance)d.appearance={hair:"short",hairColor:"#3a2a1c",skin:"#e9c8a0"};if(!Array.isArray(d.items))d.items=[];
   const def={once:{},socialDay:0,socialCount:0,attendance:{},warnings:0,clues:[],storyChapter:0,storyDone:[],cards:[],deck:[],potionBook:{},duels:0,year:1,done:[],items:[],subjects:{},flags:{},relations:{finn:10,ivia:10,luca:5,nina:10}};
   for(const k in def)if(d[k]===undefined)d[k]=def[k];
   if(d.stats.points===undefined)d.stats.points=30;
@@ -592,7 +592,12 @@ function nextCut(){
 }
 $("cutWrap").addEventListener("click",e=>{if(e.target.tagName!=="BUTTON")nextCut()});
 
-function writeName(){const n=$("nameInput").value.trim();if(!n){$("nameInput").focus();return}S=freshState(n);applyTheme();journeyStep=0;show("s-journey");renderJourney()}
+function openCharacterCreator(){
+const html='<p class="lead">在收到霍格沃茨的正式通知前，先留下你的学生档案。</p><div class="creator-grid"><label>性别<select id="creatorGender"><option value="女">女</option><option value="男">男</option><option value="其他/不透露">其他 / 不透露</option></select></label><label>发型<select id="creatorHair"><option value="short">短发</option><option value="long">长发</option><option value="curly">卷发</option></select></label><label>发色<select id="creatorHairColor"><option value="#3a2a1c">深棕色</option><option value="#171717">黑色</option><option value="#8a623c">浅棕色</option><option value="#b08a45">金棕色</option><option value="#9a493d">红棕色</option></select></label><label>肤色<select id="creatorSkin"><option value="#e9c8a0">浅肤色</option><option value="#c99570">小麦色</option><option value="#9b684b">棕色</option><option value="#704936">深棕色</option></select></label></div><p class="small">外观之后也可以在个人档案中修改。</p>';
+showModal("新生档案",html,null,true);$("modalFoot").style.display="block";$("modalFoot").innerHTML='<button class="btn" onclick="confirmCharacterCreator()">确认外观，继续</button>';
+}
+function confirmCharacterCreator(){S.gender=$("creatorGender").value;S.appearance={hair:$("creatorHair").value,hairColor:$("creatorHairColor").value,skin:$("creatorSkin").value};$("modalBg").classList.remove("on");modalOpen=false;modalLocked=false;modalCb=null;applyTheme();journeyStep=0;show("s-journey");renderJourney();saveGame()}
+function writeName(){const n=$("nameInput").value.trim();if(!n){$("nameInput").focus();return}S=freshState(n);openCharacterCreator()}
 function renderJourney(){
   const j=JOURNEY[journeyStep],full=j.text(S.name);
   $("journeyArt").innerHTML=j.art;$("journeyStep").textContent=j.step;
@@ -1211,12 +1216,12 @@ function chat(fid){const f=FRIENDS.find(x=>x.id===fid);
   saveGame();renderHUD()}
 function npcTalk(id){
   const n=NPCS.find(x=>x.id===id);if(!n)return;
-  const fresh=dailyOnce("talk-"+id)&&(!n.friend||socialGain());
+  const fresh=dailyOnce("talk-"+id);
   let line,fx=[];
   if(n.friend&&S.relations[id]!==undefined){
     const v=S.relations[id];
-    if(fresh){const inc=chance(.4)?3:2;S.relations[id]=clamp(v+inc,0,100);mod("charm",2);
-      fx=[["魅力","+2"],[n.name,"+"+inc]];line=pick(v>=25?n.close:n.lines);
+    if(fresh){const inc=1;S.relations[id]=clamp(v+inc,0,100);
+      fx=[[n.name,"+"+inc]];line=pick(v>=25?n.close:n.lines);
       addJournal("朋友",n.name+"："+line.replace(/[“”]/g,""))}
     else line=pick([`「今天先这样吧，」${n.name}把书合上，「明天见。」`,`${n.name}冲你扬了扬下巴。你们已经打过招呼了，此刻只是安静地各做各的。`,`你又走到${n.name}身边，但一时想不到新的话题。`]);
   }else{
@@ -1431,6 +1436,14 @@ function openSpellbook(){
 function exploreHall(){const t=pick(["楼梯在你脚下忽然转了个方向。你扶住墙，等它停下来。","一幅画像里的骑士抱怨他的画框被挪歪了三英寸，坚持要你主持公道。","你在走廊捡到一张巧克力蛙卡片，上面的巫师冲你眨了眨眼。","皮皮鬼从天花板垂下来，抢走你的帽子扔进花瓶。你决定不追究。"]);
   const fresh=dailyOnce("exploreHall");if(fresh)mod("courage",2);
   addJournal("探索",t);showModal("城堡一角",`<p class="lead">${t}</p>`+(fresh?fxHtml([["勇气","+2"]]):"<p class='small center' style='margin-top:10px;opacity:.7'>（这段走廊今天已经逛过了）</p>"));saveGame()}
+function openInventory(){
+const counts={};(S.items||[]).forEach(x=>{counts[x]=(counts[x]||0)+1});
+const keys=Object.keys(counts),desc={"巧克力蛙":"会动的巫师卡藏在巧克力里。食用恢复体力与魔力。","礼服长袍":"霍格沃茨学生的黑色校袍。","一年级课本套装":"一年级必修课程教材。","家中小金库":"古灵阁登记的家庭金库。"};
+let html='<p class="small">随身携带 '+keys.reduce((n,k)=>n+counts[k],0)+' 件物品</p>';
+html+=keys.length?keys.map(k=>'<div class="bag-row"><div><b>'+k+'</b><p class="small">'+(desc[k]||"旅途中获得的物品。")+'</p><span class="small">数量 ×'+counts[k]+'</span></div>'+(k==="巧克力蛙"?'<button class="btn sm" onclick="useInventoryItem(\\'巧克力蛙\\')">食用</button>':"")+'</div>').join(""):'<p class="lead">背包空空的。去商店看看，或在旅途中寻找物品吧。</p>';
+showModal("随身背包",html);
+}
+function useInventoryItem(name){const i=S.items.indexOf(name);if(i<0){toast("物品不存在");return}if(name==="巧克力蛙"){S.items.splice(i,1);mod("energy",8);mod("mana",5);S.cards=S.cards||[];S.cards.push("巧克力蛙卡片");addJournal("背包","吃掉了一只巧克力蛙，卡片留了下来。");saveGame();renderHUD();openInventory();toast("体力 +8 · 魔力 +5")}}
 function openDiary(){const items=S.journal.slice().reverse().slice(0,40);const html=`<p class='small' style='margin-bottom:14px'>共记录 ${S.journal.length} 件小事</p>`+(items.length?items.map(j=>`<div style='border-left:2px solid var(--gold);padding:3px 0 9px 13px;margin-left:5px;font-size:12px;line-height:1.7;color:var(--ink2)'><div style='color:var(--gold);font-size:11px'>${j.date} · ${j.tag}</div>${j.text}</div>`).join(""):"<p class='lead'>日记还是空白的。</p>");showModal("我的魔法日记",html)}
 function openProfile(){const subj=Object.keys(S.subjects).map(k=>SUBJECTS[k].name+" ×"+S.subjects[k]).join(" · ")||"还没有上过课";
   showModal("档案",`<p class="lead">${S.name} · ${S.house?HOUSES[S.house].name+"学院":"尚未分院"} · 入学第 ${S.day} 天</p><div class='rule'></div><p class='small'>课程：${subj}</p><p class='small' style='margin-top:8px'>随身物品：${S.items.join(" · ")||"无"}</p><p class='small' style='margin-top:8px'>学院分 ${S.stats.points} ｜ 加隆 ${S.gold}</p><div class='rule'></div><button class='btn sm ghost' onclick='if(confirm("重新开始？当前进度将清除。")){localStorage.removeItem("hw_save");location.reload()}'>重新入学</button>`)}
@@ -1449,13 +1462,13 @@ function fireplace(x,y,t){rr(x-46,y-30,92,62,6,"#2a2723","#1a1815",3);rr(x-34,y-
 function tree(x,y,r){ctx.fillStyle="rgba(0,0,0,.28)";ctx.beginPath();ctx.ellipse(x+6,y+8,r*.9,r*.45,0,0,7);ctx.fill();ctx.fillStyle="#5a3b22";ctx.fillRect(x-5,y-4,10,r*.7);ctx.fillStyle="#2f5a2f";ctx.beginPath();ctx.arc(x,y-r*.35,r,0,7);ctx.fill();ctx.fillStyle="#3c6b36";ctx.beginPath();ctx.arc(x-r*.3,y-r*.55,r*.7,0,7);ctx.arc(x+r*.3,y-r*.5,r*.65,0,7);ctx.fill()}
 function bookshelf(x,y,w,h){rr(x,y,w,h,2,"#5a3d24");rr(x+3,y+3,w-6,h-6,1,"#2b1d12");for(let sy=y+6;sy<y+h-6;sy+=16){for(let sx=x+6;sx<x+w-8;sx+=9){const c=["#8c3b34","#3a5f7a","#7a6a2e","#4a6b43","#6b4560","#996b34"][hash(sx,sy)];ctx.fillStyle=c;ctx.fillRect(sx,sy,7,12)}}}
 function drawChar(x,y,color,t,moving,label,hat,opts){
-  opts=opts||{};const skin=opts.skin||"#e9c8a0",hair=opts.hair||"#33251c",style=opts.hairStyle||"short",scarf=opts.scarf||null,uniform=!!opts.uniform,tie=opts.tie||color;
+  opts=opts||{};const skin=opts.skin||"#e9c8a0",hair=opts.hairColor||opts.hair||"#33251c",style=opts.hairStyle||opts.hair||"short",scarf=opts.scarf||null,uniform=!!opts.uniform,tie=opts.tie||color;
   const stride=moving?Math.sin(t*11)*4:0,bob=moving?Math.abs(Math.sin(t*11))*1.6:Math.sin(t*1.8)*.6;
   ctx.save();ctx.translate(x,y);
   ctx.fillStyle="rgba(0,0,0,.32)";ctx.beginPath();ctx.ellipse(0,12,14,6,0,0,7);ctx.fill();ctx.translate(0,bob);
   ctx.fillStyle="#2c2620";ctx.fillRect(-7+stride*.4,4,5,9);ctx.fillRect(2-stride*.4,4,5,9);
   rr(-9+stride*.4,11,7,4,2,"#1a1714");rr(1-stride*.4,11,7,4,2,"#1a1714");
-  ctx.fillStyle=uniform?"#252a32":color;ctx.beginPath();ctx.moveTo(-9,-10);ctx.quadraticCurveTo(-12,0,-13,12);ctx.quadraticCurveTo(0,15,13,12);ctx.quadraticCurveTo(12,0,9,-10);ctx.closePath();ctx.fill();
+  ctx.fillStyle=uniform?"#101319":color;ctx.beginPath();ctx.moveTo(-8,-11);ctx.lineTo(8,-11);ctx.lineTo(11,13);ctx.quadraticCurveTo(0,17,-11,13);ctx.closePath();ctx.fill();
   if(uniform){ctx.fillStyle="#e9e5d8";ctx.beginPath();ctx.moveTo(-5,-12);ctx.lineTo(0,-5);ctx.lineTo(5,-12);ctx.lineTo(3,-14);ctx.lineTo(-3,-14);ctx.closePath();ctx.fill();ctx.fillStyle="#b9b5aa";ctx.beginPath();ctx.moveTo(-6,-12);ctx.lineTo(0,-5);ctx.lineTo(6,-12);ctx.lineTo(4,8);ctx.lineTo(-4,8);ctx.closePath();ctx.fill();ctx.fillStyle=tie;ctx.beginPath();ctx.moveTo(-2,-12);ctx.lineTo(2,-12);ctx.lineTo(3,-8);ctx.lineTo(0,1);ctx.lineTo(-3,-8);ctx.closePath();ctx.fill();ctx.fillStyle="rgba(255,255,255,.18)";ctx.fillRect(-8,-8,2,17);ctx.fillRect(6,-8,2,17);}
   ctx.strokeStyle="rgba(0,0,0,.18)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-5,-4);ctx.lineTo(-7,10);ctx.moveTo(5,-4);ctx.lineTo(7,10);ctx.stroke();
   ctx.fillStyle="rgba(255,255,255,.10)";ctx.beginPath();ctx.moveTo(-9,-9);ctx.lineTo(-3,-9);ctx.lineTo(-5,12);ctx.lineTo(-13,12);ctx.closePath();ctx.fill();
@@ -1862,7 +1875,7 @@ function render(t){
     ctx.beginPath();ctx.ellipse(n.x,n.y+9,near?23:19,near?8:7,0,0,7);ctx.stroke();ctx.restore();
     drawChar(n.x,n.y,n.color,t,false,n.name,false,{hair:n.hair,hairStyle:n.hairStyle,scarf:(HOUSES[S.house]||{}).color});
   });
-  drawChar(S.px,S.py,"#252a32",t,!!S.moving,S.name,false,{hair:"#3a2a1c",hairStyle:"short",uniform:true,tie:(HOUSES[S.house]||{color:"#6b5a3a"}).color});
+  drawChar(S.px,S.py,"#101319",t,!!S.moving,S.name,false,{hair:(S.appearance||{}).hair||"short",hairColor:(S.appearance||{}).hairColor||"#3a2a1c",skin:(S.appearance||{}).skin||"#e9c8a0",uniform:true,tie:(HOUSES[S.house]||{color:"#6b5a3a"}).color});
   const p=S.period;
   if(p===0){ctx.fillStyle="rgba(255,205,140,.08)";ctx.fillRect(0,0,W,H)}
   else if(p===3){ctx.fillStyle="rgba(8,12,34,.46)";ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation="lighter";(sc.lights||[]).forEach(l=>{const g=ctx.createRadialGradient(l.x,l.y,0,l.x,l.y,l.r);g.addColorStop(0,"rgba(255,180,90,.30)");g.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=g;ctx.fillRect(l.x-l.r,l.y-l.r,l.r*2,l.r*2)});const g=ctx.createRadialGradient(S.px,S.py,0,S.px,S.py,90);g.addColorStop(0,"rgba(255,210,140,.20)");g.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=g;ctx.fillRect(S.px-90,S.py-90,180,180);ctx.globalCompositeOperation="source-over"}
