@@ -394,7 +394,7 @@ const EVENTS=[
 ]}
 
 ,
-{id:"core_01_owl_window",core:true,place:"diagon",title:"猫头鹰的敲窗方式",when:{yearMax:1,dayMax:1},text:"你刚走进对角巷，一只灰白色猫头鹰便落在橱窗外。它没有立刻递信，而是先用喙轻敲玻璃：两短、一长、再一短。店员说，这像是某个巫师家庭约定的暗号。",opts:[
+{id:"core_01_owl_window",core:true,place:"street",title:"猫头鹰的敲窗方式",when:{yearMax:1},text:"你刚走进对角巷，一只灰白色猫头鹰便落在橱窗外。它没有立刻递信，而是先用喙轻敲玻璃：两短、一长、再一短。店员说，这像是某个巫师家庭约定的暗号。",opts:[
 {label:"按相同节奏轻敲玻璃回应",stat:"insight",dc:12,ok:"猫头鹰把一张折好的便笺递给你。上面写着：‘欢迎来到魔法世界，别忘了抬头看路。’",bad:"猫头鹰歪头看了你一会儿，最后还是把信交给店员。",fx:{knowledge:1,clue:"owl_knock"}},
 {label:"请店员检查猫头鹰脚环",stat:"charm",dc:10,ok:"脚环里藏着一张入学清单的补充页，你提前知道了几件容易忘记的物品。",bad:"店员没找到额外信息，只提醒你不要惊扰送信的猫头鹰。",fx:{charm:1}},
 {label:"安静等待它自己决定",stat:null,dc:0,ok:"猫头鹰确认你没有恶意，轻轻把信封放在窗台。",fx:{item:"猫头鹰便笺"}}
@@ -419,32 +419,32 @@ const EVENTS=[
 {label:"进入猫头鹰商店，请店员帮忙辨认",stat:"charm",dc:11,ok:"店员认出那是某种遮光咒留下的残痕，并提醒你不要独自靠近翻倒巷。",bad:"店员只让你先挑选宠物，不愿谈论巷子。",fx:{knowledge:1}},
 {label:"追向巷口一探究竟",stat:"courage",dc:15,ok:"你在巷口找到一枚黑羽，随后及时退回人多的街道。",bad:"巷内传来脚步声，你立刻退了回来，体力消耗不少。",fx:{item:"黑色猫头鹰羽毛",clue:"knockturn_shadow"},fail:{energy:-4}}
 ]},
-{id:"core_07_platform_wall",core:true,place:"diagon",title:"隔墙之前的最后一刻",when:{yearMax:1,chapterMin:1,dayMax:4,after:"core_06_knockturn_owl"},text:"九又四分之三站台的入口就在眼前。身后的家人还在叮嘱你，行李车上的猫头鹰也开始不安地拍翅。你只剩下最后一点时间决定如何穿过那面看似普通的砖墙。",opts:[
+{id:"core_07_platform_wall",core:true,place:"street",title:"隔墙之前的最后一刻",when:{yearMax:1,chapterMin:1,after:"core_06_knockturn_owl"},text:"九又四分之三站台的入口就在眼前。身后的家人还在叮嘱你，行李车上的猫头鹰也开始不安地拍翅。你只剩下最后一点时间决定如何穿过那面看似普通的砖墙。",opts:[
 {label:"深吸一口气，坚定地推车冲向隔墙",stat:"courage",dc:5,ok:"你穿过砖墙时耳边响起列车汽笛。胆识+1，你第一次真正相信自己属于这个世界。",bad:"行李车撞在墙边，你踉跄着退了回来，列车员赶来帮忙。",fx:{courage:1},fail:{energy:-3}},
 {label:"先安抚担心的家人，再寻找入口",stat:"charm",dc:12,ok:"你让家人放心后顺利穿过屏障，口袋里多了一块麻瓜巧克力。",bad:"告别拖得太久，最后由站台工作人员带你穿过入口。",fx:{item:"麻瓜巧克力"}},
 {label:"帮助一位迷路的家长找到正确入口",stat:"insight",dc:11,ok:"你发现对方一直盯着错误的砖墙，带他找到入口，也听到一则学院传闻。",bad:"你们一起绕了一圈，最终还是列车员指出了正确位置。",fx:{clue:"platform_rumor"}}
 ]},
-{id:"core_08_train_luggage",core:true,place:"train",title:"列车走廊的行李箱事故",when:{yearMax:1,chapterMin:1,dayMax:5,after:"core_07_platform_wall"},text:"列车转弯时，一个沉重的行李箱从架子上滑落，正朝赛琳娜·弗利砸去。她手里的星图散了一地，另一只手还抓着快要掉下来的猫头鹰笼。",opts:[
+{id:"core_08_train_luggage",core:true,place:"train",title:"列车走廊的行李箱事故",when:{yearMax:1,chapterMin:1,after:"core_07_platform_wall"},text:"列车转弯时，一个沉重的行李箱从架子上滑落，正朝赛琳娜·弗利砸去。她手里的星图散了一地，另一只手还抓着快要掉下来的猫头鹰笼。",opts:[
 {label:"冲过去护住赛琳娜并接住行李箱",stat:"physique",dc:7,ok:"你稳稳接住箱子。赛琳娜好感+12，胆识+1。",bad:"箱子擦过你的肩膀，但赛琳娜及时躲开。她仍感谢你提醒，好感+3。",fx:{relation:{id:"selena",delta:12},courage:1},fail:{relation:{id:"selena",delta:3},energy:-3}},
 {label:"施展漂浮咒托住行李箱",stat:"magic",dc:10,ok:"箱子在半空停住，星图没有损坏。赛琳娜好感+15，魔力亲和+1。",bad:"咒语偏了一点，笔记边缘被烧黑。赛琳娜好感-2。",fx:{relation:{id:"selena",delta:15},magic:1},fail:{relation:{id:"selena",delta:-2},mana:-3}},
 {label:"提醒她躲开，自己不冒险接箱",stat:"charm",dc:9,ok:"赛琳娜及时闪开，行李箱砸在空座位上。",bad:"你喊得太晚，箱子撞在座椅边缘。",fx:{charm:1}}
 ]},
-{id:"core_09_every_flavor_beans",core:true,place:"train",title:"餐车与比比多味豆的陷阱",when:{yearMax:1,chapterMin:1,dayMax:5,after:"core_08_train_luggage"},text:"餐车推过车厢。汉娜·阿博特把一盒比比多味豆递给你，笑着说里面有草莓、柠檬，也可能有耳垢、泥土和臭袜子味。",opts:[
+{id:"core_09_every_flavor_beans",core:true,place:"train",title:"餐车与比比多味豆的陷阱",when:{yearMax:1,chapterMin:1,after:"core_08_train_luggage"},text:"餐车推过车厢。汉娜·阿博特把一盒比比多味豆递给你，笑着说里面有草莓、柠檬，也可能有耳垢、泥土和臭袜子味。",opts:[
 {label:"闭上眼睛，勇敢地直接吃一颗",stat:null,dc:0,ok:"你咬到一颗意外好吃的水果味豆子。汉娜好感+12。",bad:"一股臭袜子味直冲鼻腔，你差点把豆子吐出来。",fx:{relation:{id:"hannah_abbott",delta:12},courage:1},fail:{energy:-2}},
 {label:"先观察颜色与气味，挑一颗草莓味",stat:"insight",dc:9,ok:"你挑中了草莓味。汉娜好感+8，洞察+1。",bad:"你判断失误，咬到一颗辣椒味豆子。",fx:{relation:{id:"hannah_abbott",delta:8},knowledge:1},fail:{energy:-2}},
 {label:"拿出自己准备的三明治分享",stat:null,dc:0,when:{origin:["poor"]},ok:"你们交换了食物，汉娜称赞你的准备很周到。",fx:{relation:{id:"nora",delta:6},energy:3}}
 ]},
-{id:"core_10_frost_potion",core:true,place:"train",title:"车厢冷气与意外泄露的冰霜药剂",when:{yearMax:1,chapterMin:1,dayMax:5,after:"core_09_every_flavor_beans"},text:"隔壁车厢突然冷得像冬夜。一个药剂瓶从行李袋里滚出，瓶口裂开，蓝白色冰霜沿着地板蔓延。格温和艾琳·韦斯特正试图让其他新生远离。",opts:[
+{id:"core_10_frost_potion",core:true,place:"train",title:"车厢冷气与意外泄露的冰霜药剂",when:{yearMax:1,chapterMin:1,after:"core_09_every_flavor_beans"},text:"隔壁车厢突然冷得像冬夜。一个药剂瓶从行李袋里滚出，瓶口裂开，蓝白色冰霜沿着地板蔓延。格温和艾琳·韦斯特正试图让其他新生远离。",opts:[
 {label:"用温和的火焰咒烘暖瓶口",stat:"magic",dc:13,ok:"冰霜停止蔓延，瓶子被安全封住。格温认可你的冷静。",bad:"火焰太强，瓶口发出一声脆响，你立刻停手。",fx:{magic:1,relation:{id:"gwen",delta:5}},fail:{mana:-3}},
 {label:"提醒大家不要直接倒热水，先辨认药剂",stat:"intellect",dc:12,ok:"你判断出药剂受热会爆裂，诺拉赶来用正确方法处理。",bad:"你没能辨认成分，只好退到安全距离等待教授。",fx:{knowledge:1,relation:{id:"nora",delta:6}}},
 {label:"关上车厢门，组织大家暂时等待",stat:"charm",dc:10,ok:"冷气没有扩散到其他车厢，艾琳向你点头致谢。",bad:"大家仍然冻得发抖，但没有人受伤。",fx:{relation:{id:"erin",delta:5},charm:1}}
 ]},
-{id:"core_11_black_lake_ferry",core:true,place:"hall",title:"暴风雨中的黑湖渡船",when:{yearMax:1,chapterMin:2,dayMax:6,after:"core_10_frost_potion"},text:"抵达霍格沃茨前，暴风雨突然压向黑湖。渡船剧烈摇晃，一只蟾蜍从船沿滑落，诺拉伸手去抓，却差点失去平衡。湖面下有巨大的影子一闪而过。",opts:[
+{id:"core_11_black_lake_ferry",core:true,place:"hall",title:"暴风雨中的黑湖渡船",when:{yearMax:1,chapterMin:2,after:"core_10_frost_potion"},text:"抵达霍格沃茨前，暴风雨突然压向黑湖。渡船剧烈摇晃，一只蟾蜍从船沿滑落，诺拉伸手去抓，却差点失去平衡。湖面下有巨大的影子一闪而过。",opts:[
 {label:"冒险伸手捞回蟾蜍",stat:"courage",dc:14,ok:"你抓住蟾蜍，也被一股从水下托起的力量推回船内。胆识+1。",bad:"你没抓住蟾蜍，自己也被淋得透湿。",fx:{courage:1,relation:{id:"nora",delta:8}},fail:{energy:-4}},
 {label:"用动物亲和安抚蟾蜍并召回它",stat:"insight",dc:13,ok:"蟾蜍顺着你的声音跳回船上。水下的巨影短暂托住船身，像是在回应你。",bad:"蟾蜍被浪花卷走，诺拉仍向你道谢。",fx:{relation:{id:"nora",delta:10},clue:"black_lake_shadow"}},
 {label:"抓紧船帮，提醒所有人降低重心",stat:"physique",dc:11,ok:"渡船平稳度过风浪，大家都没有落水。",bad:"你被浪花打湿，但成功稳住身体。",fx:{energy:2}}
 ]},
-{id:"core_13_house_welcome",core:true,place:"common",title:"第一夜的公共休息室迎新",when:{yearMax:1,chapterMin:4,dayMax:5,after:"sorting_hat_whisper"},text:"回到公共休息室后，高年级学生为新生准备了小小的迎新仪式。每个学院的传统都不一样，大家都在等你参与。",opts:[
+{id:"core_13_house_welcome",core:true,place:"common",title:"第一夜的公共休息室迎新",when:{yearMax:1,chapterMin:4,after:"sorting_hat_whisper"},text:"回到公共休息室后，高年级学生为新生准备了小小的迎新仪式。每个学院的传统都不一样，大家都在等你参与。",opts:[
 {label:"格兰芬多：接过学长递来的棉花糖，讲一个勇敢的小故事",stat:"courage",dc:10,when:{house:"gryffindor"},ok:"你的故事引来一阵欢呼。你得到一枚红金色小徽章。",bad:"故事讲得有些磕绊，但大家仍然为你鼓掌。",fx:{courage:1,item:"格兰芬多迎新徽章"}},
 {label:"拉文克劳：解开鹰环谜题，打开迎新礼盒",stat:"intellect",dc:13,when:{house:"ravenclaw"},ok:"鹰环发出清脆声响，礼盒开启。赛琳娜对你的推理表示认可。",bad:"你没解开谜题，学长给了你一条提示。",fx:{knowledge:1,relation:{id:"selena",delta:5}}},
 {label:"赫奇帕奇：按正确顺序敲击木桶，避免醋喷出来",stat:"insight",dc:12,when:{house:"hufflepuff"},ok:"木桶盖弹开，里面是蜂蜜蛋糕和温热饮料。",bad:"木桶喷出一点醋，大家笑着帮你擦干净。",fx:{item:"蜂蜜蛋糕",relation:{id:"nora",delta:5}}},
@@ -678,7 +678,7 @@ const oldFresh=window.freshState;if(typeof oldFresh==="function")window.freshSta
 const oldLoad=window.loadGame;if(typeof oldLoad==="function")window.loadGame=function(){const s=oldLoad();if(s){s.relations=s.relations||{};YEAR_ONE_NPCS.forEach(n=>{if(s.relations[n.id]===undefined)s.relations[n.id]=8})}return s};
 
 const oldNpcTalk=window.npcTalk;if(typeof oldNpcTalk==="function")window.npcTalk=function(id){const out=oldNpcTalk.apply(this,arguments);const s=state();if(s){s.flags=s.flags||{};s.flags["met_"+id]=true;if(window.saveGame)window.saveGame()}return out};
-function addYearOneSpots(){if(!SCENES)return;const map={train:"train",hall:"hall",library:"library",classroom:"classroom",courtyard:"courtyard",common:"common",staircase:"staircase",dorm:"dorm",forest:"forest",hogsmeade:"hogsmeade",quidditch:"quidditch",corridor:"corridor",greenhouse:"greenhouse"};Object.keys(map).forEach(place=>{const sc=SCENES[map[place]];if(!sc||!Array.isArray(sc.spots)||sc.spots.some(x=>x.label==="留意校园里的插曲"))return;const coords={train:[840,470],hall:[470,500],library:[820,500],classroom:[820,490],courtyard:[510,500],common:[820,470],staircase:[850,480],dorm:[800,470],forest:[820,480],hogsmeade:[830,470],quidditch:[850,480],corridor:[820,470],greenhouse:[820,470]}[place];sc.spots.push({x:coords[0],y:coords[1],r:34,label:"留意校园里的插曲",icon:"✦",show:()=>{const z=state();if(!z||z.year!==1||z.chapter<2)return false;const st=ensure(),g=st.encounters;const core=candidates(place).some(e=>e.core);if(g.day===(z.day||1)&&!core&&(g.places[place]||g.count>=3))return false;return candidates(place).length>0||!!MATRIX_PLACES[place]},fn:()=>open(place)})})}
+function addYearOneSpots(){if(!SCENES)return;const map={train:"train",hall:"hall",library:"library",classroom:"classroom",courtyard:"courtyard",common:"common",staircase:"staircase",dorm:"dorm",forest:"forest",hogsmeade:"hogsmeade",quidditch:"quidditch",corridor:"corridor",greenhouse:"greenhouse"};Object.keys(map).forEach(place=>{const sc=SCENES[map[place]];if(!sc||!Array.isArray(sc.spots)||sc.spots.some(x=>x.label==="留意校园里的插曲"))return;const coords={train:[840,470],hall:[470,500],library:[820,500],classroom:[820,490],courtyard:[510,500],common:[820,470],staircase:[850,480],dorm:[800,470],forest:[820,480],hogsmeade:[830,470],quidditch:[850,480],corridor:[820,470],greenhouse:[820,470]}[place];sc.spots.push({x:coords[0],y:coords[1],r:34,label:"留意校园里的插曲",icon:"✦",show:()=>{const z=state();if(!z||z.year!==1||(z.chapter<2&&place!=="train"))return false;const st=ensure(),g=st.encounters;const core=candidates(place).some(e=>e.core);if(g.day===(z.day||1)&&!core&&(g.places[place]||g.count>=3))return false;return candidates(place).length>0||!!MATRIX_PLACES[place]},fn:()=>open(place)})})}
 function addStreetSpot(){const sc=SCENES&&SCENES.diagon;if(!sc||!Array.isArray(sc.spots)||sc.spots.some(x=>x.label==="留意街上的动静"))return;sc.spots.push({x:430,y:365,r:32,label:"留意街上的动静",icon:"✦",fn:()=>open("street")})}
 function addShopPrompt(kind){const el=document.getElementById("modalContent");if(!el||el.querySelector("#hwStoryletPrompt"))return;const b=document.createElement("button");b.id="hwStoryletPrompt";b.className="choice";b.textContent="留意店内的动静";b.onclick=()=>open(kind);el.appendChild(b)}
 const originalShopAction=window.HWWorld&&window.HWWorld.shopAction;
