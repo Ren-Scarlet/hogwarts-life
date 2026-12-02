@@ -87,7 +87,7 @@ const DAILY_EVENTS=[
  {id:"greenhouse",scene:"classroom",title:"温室里的稀有幼苗",text:"一株陌生幼苗正在枯萎，旁边的标签被水浸得模糊。教授暂时不在。",opts:[
   {label:"根据叶脉和土壤判断习性",stat:"knowledge",dc:13,ok:"你判断出它需要阴凉和少量清水，幼苗恢复了生气。",bad:"你判断失误，叶片卷了起来。",success:{knowledge:2,item:"稀有种子"},fail:{}},
   {label:"用温和魔力刺激根系",stat:"mana",dc:14,ok:"幼苗重新挺直，根部结出一颗种子。",bad:"魔力太强，幼苗短暂地发出一阵烟雾。",success:{mana:1},fail:{mana:-2}}
- ]},,
+ ]},
  {id:"classroom_accident",scene:"classroom",title:"课堂上的失控咒语",text:"隔壁桌的咒语突然偏转，几本厚重课本朝你飞来。教授还没来得及转身。",opts:[
   {label:"迅速施展盔甲护身",stat:"mana",dc:13,ok:"护盾及时展开，课本弹落在地。教授点头认可你的反应。",bad:"护盾成形太慢，你被课本砸中肩膀。",success:{mana:1,courage:1},fail:{energy:-3}},
   {label:"判断轨迹，拉开旁边同学",stat:"insight",dc:12,ok:"你不仅躲开了课本，还帮同学避开了撞击。",bad:"你拉错了方向，两个人都踉跄了一下。",success:{charm:1},fail:{energy:-2}}
