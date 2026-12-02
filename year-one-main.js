@@ -158,6 +158,22 @@ function addSideScenes(){
    ctx.fillStyle="rgba(218,198,151,.85)";ctx.font="22px Georgia";ctx.textAlign="center";ctx.fillText(heading,480,175);
    ctx.fillStyle="rgba(226,220,197,.55)";ctx.font="13px Georgia";ctx.fillText(body,480,215);
    for(let i=0;i<6;i++){ctx.fillStyle=i%2?"#705d4a":"#85715a";ctx.fillRect(140+i*125,300,70,120);ctx.fillStyle="rgba(220,198,148,.6)";ctx.fillRect(148+i*125,308,54,8)}
+   if(id==="kitchen"){
+    ctx.fillStyle="#3d3029";ctx.fillRect(390,245,180,190);ctx.strokeStyle="#c9a66b";ctx.lineWidth=8;ctx.strokeRect(390,245,180,190);
+    ctx.fillStyle="#6f9c54";ctx.beginPath();ctx.ellipse(480,338,40,53,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#d6b84e";ctx.beginPath();ctx.arc(480,320,30,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#557b42";ctx.fillRect(475,278,10,22);ctx.fillText("轻挠梨子，画像会笑",480,455);
+   }else if(id==="astronomy"){
+    ctx.fillStyle="#101a34";ctx.fillRect(335,245,290,190);ctx.strokeStyle="#bda36c";ctx.lineWidth=8;ctx.strokeRect(335,245,290,190);
+    for(let i=0;i<24;i++){const x=350+(i*47)%260,y=260+(i*31)%150;ctx.fillStyle="rgba(244,231,190,"+(.45+.45*Math.sin(t+i))+")";ctx.beginPath();ctx.arc(x,y,1.5+(i%3),0,Math.PI*2);ctx.fill()}
+    ctx.strokeStyle="#d9c18a";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(390,390);ctx.lineTo(480,300);ctx.lineTo(570,370);ctx.stroke();
+    ctx.fillStyle="#d9c18a";ctx.fillText("钟声少了一次，银墨便会寻找回家的路",480,455);
+   }else if(id==="dungeon"){
+    ctx.fillStyle="#172a25";ctx.fillRect(370,250,220,180);ctx.strokeStyle="#8ba08b";ctx.lineWidth=5;ctx.strokeRect(370,250,220,180);
+    ctx.fillStyle="#273b37";ctx.beginPath();ctx.ellipse(480,390,78,32,0,0,Math.PI*2);ctx.fill();ctx.fillRect(402,320,156,70);
+    ctx.fillStyle="rgba(102,191,151,.6)";ctx.beginPath();ctx.ellipse(480,322,68,14,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#d4c39a";ctx.fillText("醒脑剂 · 请勿随意饮用",480,455);
+   }
   }};
  };
  make("kitchen","霍格沃茨厨房","厨房 · 果盘画像","烤箱里传来面包香气，小精灵们忙着准备晚餐。",{x:410,y:514,w:140,h:28,label:"返回大礼堂",to:"hall"});
