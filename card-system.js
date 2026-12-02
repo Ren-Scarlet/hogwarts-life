@@ -149,7 +149,7 @@ if(typeof oldBattleRewards==="function"){
  window.battleRewards=function(){
    const reward=oldBattleRewards();
    if(typeof battle!=="undefined"&&battle&&battle.win&&(S.duels||0)>0&&(S.duels%2===0)){
-     const pool=["weather","watercage","incendio","thunderstorm","apparition","depulso","fireworks"];
+     const pool=["weather","watercage","incendio","thunderstorm","apparition","depulso","fireworks"].concat((S.year||1)>=4?["sectum"]:[]);
      const available=pool.filter(id=>!S.cards.includes(id));
      if(available.length){
        const id=available[Math.floor(Math.random()*available.length)];
