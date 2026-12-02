@@ -23,6 +23,7 @@ function runTests(){
         const originProbe=freshState("随机出身自检"),savedProbe=S;S=originProbe;const wandProbe=matchedWand();S=savedProbe;
         check("随机血统、家境、五维与天赋",!!originProbe.origin&&["纯血巫师","混血巫师","麻瓜出身"].includes(originProbe.origin.bloodline)&&originProbe.origin.bankBalance>=75&&originProbe.origin.bankBalance<=150&&["magic","knowledge","insight","charm","courage"].every(k=>Number.isFinite(originProbe.stats[k]))&&!!originProbe.origin.talent,"新角色生成血统、家庭存款、五项核心能力与天赋");
         check("奥利凡德唯一魔杖匹配",!!wandProbe&&wandProbe.affinity===originProbe.origin.wandAffinity,"根据角色天赋与能力匹配唯一魔杖，不再提供通用三选一");
+        const statSnap={...S.stats};applyFx([["魔咒","+1"],["洞察","+1"],["胆识","+1"],["名气","+1"]]);check("五维与名气奖励正确生效",S.stats.magic===statSnap.magic+1&&S.stats.insight===statSnap.insight+1&&S.stats.courage===statSnap.courage+1&&S.stats.fame===statSnap.fame+1,"课堂、节庆与学年奖励写入真实属性");S.stats=statSnap;
     check("一年级38项核心事件已接入",!!window.HWStorylets&&window.HWStorylets.coreEvents&&window.HWStorylets.coreEvents()===37&&!!window.HWYearOne,"37项可分支核心事件 + 第38项银墨画像/钟楼年度主线");
     if(window.HWStorylets&&window.HWStorylets.choose){const oldModal=window.showModal;let feedback="";window.showModal=function(t){feedback=t};window.HWStorylets.choose("__missing_event__",0);window.showModal=oldModal;check("无效事件选项不会静默卡住",feedback==="事件已失效","无效事件点击必须显示明确反馈");}
     const matrix=window.HWStorylets&&window.HWStorylets.matrixStats?window.HWStorylets.matrixStats():null;
