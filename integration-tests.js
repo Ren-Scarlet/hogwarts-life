@@ -70,10 +70,10 @@ function runTests(){
     const firstYearNpcs=NPCS.filter(n=>n.id&&n.id.indexOf("bond_")===0);
     check("一年级角色NPC生成",firstYearNpcs.length===api.characters.filter(c=>c.unlock===1).length,"仅生成当前年级已解锁角色");
 
-    S.day=97;S.flags.sagaEnding="seal";S.relations.evelyn=70;
+    S.day=97;S.flags.sagaEnding="seal";S.flags.sagaStages={y1a:true,y7a:true};S.flags.relics=["狮心铜钥"];S.flags.bondFinals={evelyn:true};S.relations.evelyn=70;
     saveGame();
     const loaded=loadGame();
-    check("本地存档往返",!!loaded&&loaded.flags.sagaEnding==="seal"&&loaded.relations.evelyn===70,"写入后重新读取，主线与羁绊数据保持一致");
+    check("本地存档往返",!!loaded&&loaded.flags.sagaEnding==="seal"&&loaded.relations.evelyn===70&&loaded.flags.sagaStages.y7a&&loaded.flags.relics[0]==="狮心铜钥"&&loaded.flags.bondFinals.evelyn,"主线阶段、信物、羁绊和结局均能写入并重新读取");
   }catch(e){
     check("自检执行异常",false,String(e&&e.stack||e));
   }finally{
