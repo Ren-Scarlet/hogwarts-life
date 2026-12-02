@@ -28,7 +28,8 @@ function addTrainProgress(key){
  save();
  if(j.progress>=3){
   toast("列车广播：霍格沃茨站即将到达。可以前往车尾准备下车了。");
-  const sc=typeof SCENES!=="undefined"&&SCENES.train;if(sc)sc.hint="列车即将到站 · 已完成 "+j.progress+" 项旅途调查 · 前往车尾下车";
+  setArrivalDoorVisible(true);
+  const sc=typeof SCENES!=="undefined"?SCENES.train:null;if(sc)sc.hint="列车即将到站 · 已完成 "+j.progress+" 项旅途调查 · 前往车尾下车";
  }else toast("旅途记录 "+j.progress+" / 3 · 继续在车厢里看看");
  return true;
 }
