@@ -42,7 +42,7 @@ function runTests(){
     check("14段主线顺序",chainOk,"七年A/B线与终章均按顺序开放");
     check("六枚信物数据",api.saga.filter(x=>x.relic).length===6,"六枚信物各对应一段主线");
 
-    S.day=1;S.stats.courage=0;S.stats.insight=0;
+    S.day=1;S.flags.sagaStages={};S.flags.relics=[];S.stats.courage=0;S.stats.insight=0;
     const courageStage=api.saga.find(x=>x.stat==="courage");
     const low=api.sagaStatCheck(courageStage);
     S.stats.courage=courageStage.threshold;
