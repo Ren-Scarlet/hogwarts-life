@@ -284,6 +284,11 @@ window.newDay=function(){
  const result=oldNewDay.apply(this,arguments);
  const s=state();if(!s||!isFirst())return result;
  const d=day();
+ if(d===3&&!s.flags.year1EastWingSealed){
+  s.flags.year1EastWingSealed=true;
+  journal("东翼封锁","紫尾虫事件后，教授宣布暂时封锁东翼走廊。学生被要求远离旧画像与废弃教室；你却注意到封锁线后仍有银色墨迹在墙上移动。");
+  toast("东翼暂时封锁 · 夜间仍有异常迹象");
+ }
  if(d===6&&!s.flags.year1ClockBell){
   s.flags.year1ClockBell=true;
   journal("钟楼异变","夜里钟楼突然敲响十三下。最后一声落下时，指针竟然向后倒转。你决定去图书馆查阅四百年前的建筑档案。");
