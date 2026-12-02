@@ -45,6 +45,7 @@ window.todaySchedule=function(){
   if(!s.flags.year1PurpleWormDefeated)base[2]=[battleAction("year1_purple_worm","紫尾虫课堂实战","classroom","purple_worm","紫尾虫从防护笼中逃出。先观察它的蓄力，再用控制咒限制它")].concat((base[2]||[]).filter(a=>a.id!=="year1_purple_worm"));
  }
  if(d>3&&!s.flags.year1PurpleWormDefeated)base[3]=(base[3]||[]).concat([battleAction("year1_purple_worm_retry","紫尾虫补充实战","classroom","purple_worm","紫尾虫仍未被制服，可以在自由时段再次挑战")]);
+ if(d===4&&!s.flags.year1GobstonesDone)base[2]=(base[2]||[]).concat([eventAction("gobstones","高布石俱乐部","courtyard","和同学进行一局高布石，比较精准度、胆识与策略")]);
  if(d===5&&!s.flags.year1HerbologyLessonDone){
   replaceClass(1,classAction("history","class_history","魔法史","阅读纸条与四百年前的校史档案，辨认建筑学徒的失踪记录","◈"));
   replaceClass(2,classAction("herbology","class_herbology","草药学","照料跳跳球茎，观察根系与湿度变化","❀"));
@@ -105,6 +106,19 @@ function choose(choice){
    ["你先安抚被吓到的新生，再和伙伴一起收拾礼堂。", [["学院分","+8"],["交际","+4"],["体力","+5"]]]
   ];
   const v=options[choice]||options[0];journal("万圣节",v[0]);finish(a,v[0],v[1]);return;
+ }
+ if(id==="gobstones"){
+  s.flags.year1GobstonesDone=true;
+  const stats=[Number(s.stats.insight)||0,Number(s.stats.courage)||0,Number(s.stats.charm)||0];
+  const labels=["精准投掷","强力击球","心理战术"];
+  const skill=stats[choice]||0;
+  const roll=Math.floor(Math.random()*8)+1;
+  const won=skill+roll>=13;
+  const text=won?"你判断好石子的旋转与落点，最后一击把对手的石子撞出得分区。围观同学为你鼓掌。":"你的石子停在边缘，差一点就能得分。对手赢下这一局，但愿意下次再和你比试。";
+  const fx=won?[["洞察","+3"],["胆识","+2"],["加隆","+4"]]:[["洞察","+1"],["体力","+3"]];
+  if(won)s.flags.gobstonesWins=(Number(s.flags.gobstonesWins)||0)+1;
+  journal("高布石",labels[choice]+"： "+text);
+  finish(a,text,fx);return;
  }
  if(id==="christmas"){
   s.flags.year1ChristmasGatheringDone=true;
@@ -235,6 +249,11 @@ function run(a){
   {label:"规划潜入路线",hint:"洞察与胆识"},
   {label:"研究齿轮图纸与机械弱点",hint:"学识与魔咒"},
   {label:"分配伙伴任务",hint:"交际与团队配合"}
+ ]);
+ else if(id==="gobstones")openChoices(a,"高布石俱乐部","石子在石盘上滑过，发出清脆的碰撞声。对手把最后一枚石子放在掌心：“你来决定，怎么赢下这一局？”",[
+  {label:"精准投掷",hint:"依靠洞察判断角度与距离"},
+  {label:"强力击球",hint:"依靠胆识与稳定的手法"},
+  {label:"心理战术",hint:"用交际扰乱对手节奏"}
  ]);
  else if(id==="archive"){
   pending=a;modal("图书馆 · 四百年前的失踪记录","<p class=\"lead\">你翻开校史档案，发现一位名叫莱奥·阿什福德的建筑学徒在四百年前的钟楼事故后失踪。</p><button class=\"choice\" onclick=\"HWYearOneCalendar.choose(0)\">抄下记录并记住发条铜鸟的线索</button>");
