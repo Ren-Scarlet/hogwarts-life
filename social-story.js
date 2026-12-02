@@ -162,7 +162,7 @@ function talkToCharacter(id){
 function openBondCharacter(id){
   stateReady();
   const c=CHARACTERS.find(x=>x.id===id);if(!c)return;
-  const v=S.relations[id]||0,rank=characterRank(c);
+  const v=S.relations[id]||0,rank=S.flags.bondFinals[id]?10:characterRank(c);
   const unlocked=yearNumber()>=c.unlock;
   const finalReady=yearNumber()>=6&&v>=90&&!S.flags.bondFinals[id];
   const finalDone=!!S.flags.bondFinals[id];
@@ -226,7 +226,7 @@ window.travelToCharacter=travelToCharacter;
 window.finishBond=finishBond;
 window.__hwSocialSagaTestAPI={
   characters:CHARACTERS,saga:SAGA,stateReady:stateReady,
-  characterRank:characterRank,sagaCanStart:sagaCanStart,
+  characterRank:characterRank,sagaCanStart:sagaCanStart,sagaStatCheck:sagaStatCheck,
   canFinishBond:canFinishBond,canFinishSagaEnding:canFinishSagaEnding,
   addCharacterNpcs:addCharacterNpcs
 };
@@ -285,6 +285,12 @@ function openSagaBook(){
   if(S.flags.sagaEnding)html+="<p class='lead'>最终结局："+(S.flags.sagaEnding==="restore"?"修复星穹核心":"封存星穹核心")+"</p>";
   showModal("七年主线 · 星穹核心",html);
 }
+function sagaStatCheck(st){
+  const labels={courage:"胆识",knowledge:"学识",insight:"洞察",magic:"魔咒"};
+  if(!st||!st.stat)return {label:"",value:0,threshold:0,strong:false};
+  const value=(S.stats[st.stat]||0)+(S.stats.insight||0)*.25;
+  return {label:labels[st.stat]||st.stat,value:value,threshold:st.threshold||0,strong:value>=(st.threshold||0)};
+}
 function advanceSaga(index){
   stateReady();
   const st=SAGA[index];
@@ -296,9 +302,9 @@ function advanceSaga(index){
     return;
   }
   let text=st.text;
-  const stat=st.stat?({courage:"胆识",knowledge:"学识",insight:"洞察",magic:"魔咒"})[st.stat]:null;
-  const value=st.stat?((S.stats[st.stat]||0)+(S.stats.insight||0)*.25):0;
-  const strong=!!st.stat&&value>=st.threshold;
+  const statCheck=sagaStatCheck(st);
+  const stat=statCheck.label;
+  const strong=statCheck.strong;
   if(st.relic){
     text+="<br><br>"+(strong?"你凭借扎实的"+stat+"与敏锐判断，迅速找到了正确的解法。":"你没有足够把握一次破解机关，于是放慢速度，逐个排除错误。虽然多花了些力气，仍然成功取得信物。");
   }
