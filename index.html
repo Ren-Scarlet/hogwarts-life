@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>霍格沃茨来信 · 你的魔法学年</title>
+<style>
+  :root{--parch:#f3e6c8;--ink:#3b2b1d;--ink2:#6b5740;--gold:#b8892b;--night:#0e1424;--house:#7f2f28;--house2:#c9a227;--line:rgba(59,43,29,.22)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Georgia,"Times New Roman","Songti SC","SimSun",serif;color:var(--ink);background:var(--night);
+    background-image:radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 78% 12%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 34% 72%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 64% 44%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 88% 80%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 22% 90%,#fff 50%,transparent 51%),radial-gradient(900px 700px at 50% -10%,#1b2a4a 0%,transparent 70%);
+    background-attachment:fixed;min-height:100vh}
+  .screen{display:none;min-height:100vh;padding:24px 16px}
+  .screen.on{display:block;animation:fade .6s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .wrap{max-width:1080px;margin:0 auto}
+  .parchment{position:relative;background:var(--parch);background-image:linear-gradient(180deg,#f6ecd4,#ead9b4);border:1px solid rgba(184,137,43,.5);border-radius:4px;box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 0 60px rgba(139,94,30,.12);padding:36px 40px}
+  .parchment:after{content:"";position:absolute;inset:7px;border:1px solid rgba(184,137,43,.28);border-radius:2px;pointer-events:none}
+  h1,h2,h3{font-weight:normal;line-height:1.3}
+  .title-main{font-size:34px;letter-spacing:4px;text-align:center;color:#f0dfb8;text-shadow:0 2px 20px rgba(0,0,0,.6)}
+  .title-sub{text-align:center;color:#bda97f;letter-spacing:6px;margin-top:10px;font-size:13px}
+  .center{text-align:center}.lead{font-size:15px;line-height:1.9;color:var(--ink2)}.small{font-size:12px;color:var(--ink2)}
+  .rule{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:22px 0}
+  .btn{font-family:inherit;font-size:14px;letter-spacing:1px;color:var(--parch);background:var(--house);border:1px solid var(--gold);border-radius:3px;padding:10px 22px;cursor:pointer;transition:.2s;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+  .btn:hover{transform:translateY(-2px)}.btn.ghost{background:transparent;color:var(--house);border-color:var(--house)}
+  .btn.sm{padding:6px 12px;font-size:12px}
+  input.nameinput{font-family:inherit;font-size:18px;text-align:center;background:transparent;border:none;border-bottom:2px solid var(--gold);color:var(--ink);padding:8px 12px;width:260px;outline:none}
+  .owl svg{animation:fly 2.4s ease-in-out infinite}@keyframes fly{0%,100%{transform:translate(0,0) rotate(-4deg)}50%{transform:translate(26px,-10px) rotate(4deg)}}
+  .seal{width:72px;height:72px;border-radius:50%;margin:0 auto 18px;background:radial-gradient(circle at 35% 30%,#c0392b,#7b1e14);border:3px solid #5a140c;box-shadow:0 4px 12px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;color:#f0d8a8;font-size:30px;cursor:pointer;transition:.3s}
+  .seal:hover{transform:scale(1.06)}.seal.open{transform:rotate(18deg) scale(.7);opacity:0;pointer-events:none}
+  .letter-body{display:none;animation:unfold .8s ease}.letter-body.on{display:block}@keyframes unfold{from{opacity:0;transform:scaleY(.6)}to{opacity:1;transform:none}}
+  .hat svg{animation:think 1s ease-in-out infinite;display:inline-block}@keyframes think{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+  .choice{display:block;width:100%;text-align:left;margin:8px 0;padding:11px 14px;font-family:inherit;font-size:13px;line-height:1.6;color:var(--ink);background:rgba(255,255,255,.35);border:1px solid var(--line);border-radius:3px;cursor:pointer}
+  .choice:hover{background:rgba(184,137,43,.16);border-color:var(--gold)}
+  .house-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:20px 0}
+  .house-card{border:2px solid;padding:16px;background:rgba(255,255,255,.25)}.house-card h3{font-size:18px;margin-bottom:6px}.house-card p{font-size:12px;line-height:1.6;color:var(--ink2)}
+
+  .hud{background:linear-gradient(180deg,rgba(20,28,48,.96),rgba(12,17,30,.96));border:1px solid rgba(184,137,43,.35);border-radius:6px 6px 0 0;padding:12px 18px;color:#e8dbc0;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+  .hud .who{font-size:15px}.hud .who b{color:var(--house2);font-weight:normal}
+  .hud .meta{font-size:12px;color:#a99c80;letter-spacing:1px}
+  .badge{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--house);border:2px solid var(--house2);vertical-align:-1px;margin-right:6px}
+  .stage{background:#0b1020;border:1px solid rgba(184,137,43,.35);border-top:none;border-radius:0 0 6px 6px;position:relative;overflow:hidden}
+  canvas{display:block;width:100%;height:auto;aspect-ratio:960/600;cursor:pointer}
+  .stage-hint{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(6,10,20,.85));color:#d8c9a6;font-size:12px;letter-spacing:1px;text-align:center;padding:22px 10px 9px;pointer-events:none}
+  .toast{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:rgba(12,17,30,.92);border:1px solid var(--gold);color:#f0dfb8;padding:8px 20px;border-radius:20px;font-size:13px;opacity:0;transition:.3s;pointer-events:none;z-index:5}
+  .toast.on{opacity:1}
+  .cols{display:grid;grid-template-columns:1fr 268px;gap:14px;margin-top:14px}
+  @media(max-width:780px){.cols{grid-template-columns:1fr}.house-grid{grid-template-columns:1fr}}
+  .panel{background:rgba(243,230,200,.92);border:1px solid rgba(184,137,43,.5);border-radius:4px;padding:16px 18px;box-shadow:0 10px 26px rgba(0,0,0,.3)}
+  .panel h3{font-size:12px;letter-spacing:2px;color:var(--gold);border-bottom:1px solid var(--line);padding-bottom:7px;margin-bottom:10px}
+  .stat{margin:7px 0}.stat .lbl{font-size:11px;color:var(--ink2);display:flex;justify-content:space-between}.bar{height:5px;background:rgba(59,43,29,.15);border-radius:3px;margin-top:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--house);transition:width .4s}
+  .check{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px dashed var(--line)}
+  .friend{display:flex;align-items:center;gap:9px;margin:9px 0;font-size:12px}.dot{width:28px;height:28px;border-radius:50%;background:var(--house);color:#f4e6c8;display:flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+  .friend .bar{flex:1;margin:0}.friend .nm{color:var(--ink);margin-bottom:3px}
+  .modal-bg{position:fixed;inset:0;background:transparent;display:none;align-items:flex-end;justify-content:center;z-index:50;padding:0 20px 26px}
+  .modal-bg.on{display:flex;animation:riseIn .3s ease}
+  @keyframes riseIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  .modal{max-width:740px;width:100%;max-height:46vh;overflow:auto;background:linear-gradient(180deg,#f8efd9,#ead8b2);border:2px solid var(--gold);border-radius:6px;box-shadow:0 -4px 28px rgba(0,0,0,.6),0 22px 50px rgba(0,0,0,.55)}
+  .speaker{display:inline-block;background:var(--house);color:#f6e8c8;font-size:11px;letter-spacing:2px;padding:4px 13px;border-radius:12px;margin-bottom:10px}
+  .fx{display:inline-block;padding:2px 8px;margin:3px 4px 3px 0;border-radius:12px;font-size:11px;background:rgba(184,137,43,.18);border:1px solid var(--gold)}
+  .fx.neg{background:rgba(160,50,40,.12);border-color:#a03228;color:#8a2a20}
+  .footnote{text-align:center;color:#7e735f;font-size:11px;margin-top:16px;letter-spacing:1px}
+
+  /* 当前目标 */
+  .objective{background:linear-gradient(90deg,rgba(184,137,43,.18),rgba(184,137,43,.02));border-left:3px solid var(--gold);padding:9px 13px;margin-bottom:13px;font-size:13px;line-height:1.7;color:var(--ink)}
+  .objective .tag{font-size:10px;letter-spacing:2px;color:var(--gold);display:block;margin-bottom:3px}
+  .objective.done{opacity:.6;border-left-color:#3a7a4a}
+  /* 小说式过场 */
+  .cut-wrap{position:fixed;inset:0;z-index:80;background:radial-gradient(ellipse at 50% 18%,#1c2742 0%,#0b1020 62%,#060911 100%);display:none;align-items:center;justify-content:center;padding:20px}
+  .cut-wrap.on{display:flex;animation:fade .5s ease}
+  .cut-card{width:100%;max-width:720px;max-height:94vh;overflow:auto;text-align:center;color:#e9dcc0}
+  .cut-chapter{font-size:11px;letter-spacing:5px;color:#b8892b;margin-bottom:8px}
+  .cut-title{font-size:29px;letter-spacing:2px;color:#f4e7c8;margin-bottom:4px}
+  .cut-art{height:200px;display:flex;align-items:center;justify-content:center;margin:16px 0 12px;filter:drop-shadow(0 8px 20px rgba(0,0,0,.55))}
+  .cut-art svg{max-width:100%;max-height:200px}
+  .cut-text{min-height:120px;max-width:610px;margin:0 auto;font-size:16px;line-height:2.15;letter-spacing:.4px;color:#ded0af;text-align:left;white-space:pre-line}
+  .cut-dots{display:flex;gap:7px;justify-content:center;margin:18px 0 12px}
+  .cut-dots i{width:6px;height:6px;border-radius:50%;background:rgba(232,220,192,.24);transition:.3s}
+  .cut-dots i.on{background:#c9a227;box-shadow:0 0 9px #c9a227;transform:scale(1.3)}
+  .cut-tip{font-size:11px;color:#9c8f72;margin-top:12px;letter-spacing:1px}
+
+  /* ===== 魔法游戏界面风格（参考魔法觉醒 / 霍格沃茨之遗） ===== */
+  .game-shell{max-width:1180px;margin:0 auto}
+  .topbar{background:linear-gradient(180deg,rgba(10,15,28,.97),rgba(16,22,40,.94));border:1px solid rgba(201,162,39,.45);border-bottom:none;border-radius:8px 8px 0 0;padding:11px 20px;box-shadow:0 0 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,235,180,.08)}
+  .topbar .row1{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .brand{font-size:13px;letter-spacing:3px;color:#d9c79a}.brand b{color:var(--house2);font-weight:normal}
+  .timebar{display:flex;gap:4px;align-items:center}
+  .tp{position:relative;min-width:74px;text-align:center;padding:6px 8px;border-radius:4px;background:rgba(255,255,255,.04);border:1px solid rgba(201,162,39,.18);color:#8f876e;font-size:11px;letter-spacing:1px;transition:.3s}
+  .tp .ic{display:block;font-size:15px;margin-bottom:2px;color:inherit}
+  .tp.done{color:#b6a878;background:rgba(184,137,43,.10)}
+  .tp.now{color:#fff3d0;background:linear-gradient(180deg,rgba(201,162,39,.32),rgba(201,162,39,.10));border-color:var(--house2);box-shadow:0 0 14px rgba(201,162,39,.4)}
+  .tp.now:after{content:"";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--house2)}
+  .guide{margin-top:10px;background:linear-gradient(90deg,rgba(201,162,39,.16),rgba(201,162,39,.02));border:1px solid rgba(201,162,39,.3);border-left:3px solid var(--house2);border-radius:3px;padding:9px 14px;color:#ecdcb4;font-size:12.5px;line-height:1.7}
+  .guide .lab{color:var(--house2);letter-spacing:2px;font-size:10px;margin-right:10px}
+  .guide .route{color:#b9d0e8}
+  .main-grid{display:grid;grid-template-columns:1fr 292px;gap:0}
+  @media(max-width:900px){.main-grid{grid-template-columns:1fr}}
+  .stage-col{background:#0b1020;border:1px solid rgba(201,162,39,.35)}
+  .side-col{background:linear-gradient(180deg,rgba(16,22,40,.96),rgba(10,14,26,.96));border:1px solid rgba(201,162,39,.35);border-left:none;padding:14px;color:#d8cba8}
+  @media(max-width:900px){.side-col{border-left:1px solid rgba(201,162,39,.35);border-top:none}}
+  .side-col h3{font-size:11px;letter-spacing:2px;color:var(--house2);border-bottom:1px solid rgba(201,162,39,.25);padding-bottom:6px;margin:2px 0 10px}
+  .sched-row{display:flex;align-items:center;gap:9px;padding:6px 0;border-bottom:1px dashed rgba(201,162,39,.16);font-size:11.5px}
+  .sched-row .tm{width:36px;color:#9c9277;flex:none}
+  .sched-row .dot2{width:14px;height:14px;border-radius:50%;border:1px solid rgba(201,162,39,.5);flex:none;display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--house2)}
+  .sched-row.ok .dot2{background:var(--house);color:#fff;border-color:var(--house2)}
+  .sched-row.now{color:#fff0c8}.sched-row.now .tm{color:var(--house2)}
+  .sched-row .what{color:#8e856e;font-size:10.5px}
+  .sched-row.ok .what{color:#b9ae90}
+  .mag-stat{margin:8px 0}.mag-stat .lbl{font-size:10.5px;color:#a89d80;display:flex;justify-content:space-between}.mag-bar{height:4px;background:rgba(255,255,255,.08);border-radius:2px;margin-top:3px;overflow:hidden}.mag-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--house),var(--house2))}
+  .actbar{background:linear-gradient(180deg,rgba(14,20,36,.96),rgba(9,13,24,.98));border:1px solid rgba(201,162,39,.35);border-top:none;border-radius:0 0 8px 8px;padding:12px 18px 14px}
+  .actbar .ttl{font-size:11px;letter-spacing:2px;color:var(--house2);margin-bottom:9px;display:flex;justify-content:space-between}
+  .act-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px}
+  .acard{position:relative;text-align:left;padding:11px 12px 10px 46px;border-radius:5px;background:linear-gradient(135deg,rgba(40,48,74,.7),rgba(20,26,44,.8));border:1px solid rgba(201,162,39,.28);color:#e6d8b4;cursor:pointer;transition:.2s;font-family:inherit;min-height:62px}
+  .acard:hover{transform:translateY(-3px);border-color:var(--house2);box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 16px rgba(201,162,39,.18)}
+  .acard:disabled{opacity:.35;cursor:not-allowed;transform:none}
+  .acard .ai{position:absolute;left:11px;top:11px;font-size:22px;color:var(--house2)}
+  .acard .an{font-size:13px;margin-bottom:3px}
+  .acard .ad{font-size:10.5px;color:#a89d80;line-height:1.5}
+  .acard .af{position:absolute;right:9px;top:8px;font-size:9.5px;color:#9dc79a}
+  /* 必修 / 跷课 / 战斗卡 */
+  .acard.req{border-color:rgba(201,162,39,.85);background:linear-gradient(135deg,rgba(86,68,32,.85),rgba(38,32,22,.9))}
+  .acard.req:before{content:"";position:absolute;inset:0;border-radius:5px;box-shadow:inset 0 0 18px rgba(201,162,39,.22);pointer-events:none}
+  .acard.skip{border-color:rgba(160,80,60,.5)}
+  .acard.duel{border-color:rgba(150,90,180,.6);background:linear-gradient(135deg,rgba(58,36,72,.8),rgba(24,20,40,.9))}
+  .abadge{position:absolute;right:8px;bottom:7px;font-size:9px;letter-spacing:1px;padding:1px 6px;border-radius:8px;border:1px solid}
+  .abadge.req{color:#ffe0a0;border-color:var(--house2);background:rgba(201,162,39,.18)}
+  .abadge.skip{color:#d69a86;border-color:#a0523c}
+  .abadge.duel{color:#d6b0ea;border-color:#9060b4}
+  .abadge.mini{color:#a8e0c0;border-color:#4a9a6a}
+  /* 本周课表 */
+  .tt-row{display:flex;align-items:center;gap:8px;padding:5px 6px;border-bottom:1px dashed rgba(201,162,39,.14);font-size:11px;color:#bfb28f}
+  .tt-row.now{background:rgba(201,162,39,.14);color:#fff0c8;border-radius:3px}
+  .tt-row .tt-d{width:34px;color:#9c9277;flex:none}
+  .tt-row .tt-c{flex:1}
+  .tt-row .tt-mark{color:var(--house2);font-size:9.5px}
+  .tt-note{font-size:10px;color:#8e856e;line-height:1.6;margin-top:8px}
+
+  /* ===== 全屏覆盖层：魔药小游戏 / 咒语对决 ===== */
+  .overlay{position:fixed;inset:0;z-index:95;background:radial-gradient(ellipse at 50% 18%,#1b2742 0%,#0a0e1c 62%,#05070e 100%);display:none;align-items:center;justify-content:center;padding:16px;overflow:auto}
+  .overlay.on{display:flex;animation:fade .35s ease}
+  .ov-card{width:100%;max-width:880px;max-height:94vh;overflow:auto;background:linear-gradient(180deg,#f8efd9,#e9d7b0);border:2px solid var(--gold);border-radius:8px;box-shadow:0 26px 70px rgba(0,0,0,.75);padding:20px 24px;color:var(--ink)}
+  .ov-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:14px}
+  .ov-head h2{font-size:20px;letter-spacing:2px}
+  .ov-head .sub{font-size:11px;color:var(--ink2)}
+  .ov-btn{font-family:inherit;font-size:13px;color:var(--parch);background:var(--house);border:1px solid var(--gold);border-radius:3px;padding:8px 18px;cursor:pointer}
+  .ov-btn:hover{filter:brightness(1.12)}.ov-btn.ghost{background:transparent;color:var(--house)}
+  /* 魔药 */
+  .pot-grid{display:grid;grid-template-columns:220px 1fr;gap:18px}
+  @media(max-width:680px){.pot-grid{grid-template-columns:1fr}}
+  .pot-cauldron{text-align:center;background:rgba(58,44,28,.10);border:1px solid var(--line);border-radius:6px;padding:12px}
+  .pot-cauldron svg{max-width:100%}
+  .pot-liquid{transition:fill .4s}
+  .pot-recipe{font-size:12.5px;line-height:1.9;color:var(--ink2)}
+  .pot-step{display:inline-block;padding:3px 9px;margin:0 4px 6px 0;border-radius:10px;font-size:11px;border:1px solid var(--line);background:rgba(255,255,255,.3)}
+  .pot-step.on{background:var(--house);color:#f6e8c8;border-color:var(--gold)}
+  .pot-step.ok{background:rgba(58,122,74,.18);border-color:#3a7a4a;color:#2f6a40}
+  .pot-q{font-size:15px;line-height:1.8;margin:8px 0 12px}
+  .ing-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+  @media(max-width:680px){.ing-grid{grid-template-columns:repeat(2,1fr)}}
+  .ing{font-family:inherit;font-size:12.5px;padding:10px 6px;border-radius:4px;border:1px solid var(--line);background:rgba(255,255,255,.4);cursor:pointer;line-height:1.5}
+  .ing:hover{background:rgba(184,137,43,.2);border-color:var(--gold)}
+  .ing small{display:block;color:var(--ink2);font-size:10px;margin-top:3px}
+  .timing{position:relative;height:30px;border-radius:15px;background:linear-gradient(90deg,#c9bca0,#e0d2b0);border:1px solid rgba(59,43,29,.3);overflow:hidden;margin:10px 0}
+  .timing .zone{position:absolute;top:0;bottom:0;background:rgba(58,122,74,.55);border-left:1px solid #2f6a40;border-right:1px solid #2f6a40}
+  .timing .zone.perfect{background:rgba(201,162,39,.6)}
+  .timing .needle{position:absolute;top:-3px;width:3px;height:36px;background:#8a2a20;box-shadow:0 0 6px rgba(138,42,32,.7)}
+  .pot-msg{min-height:20px;font-size:12px;color:var(--ink2);margin:6px 0}
+  .pot-score{font-size:12px;color:var(--gold);letter-spacing:1px}
+  /* 战斗 */
+  .bt-top{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:12px}
+  @media(max-width:680px){.bt-top{grid-template-columns:1fr}}
+  .bt-unit{background:rgba(58,44,28,.10);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+  .bt-unit .nm{font-size:15px;margin-bottom:6px;display:flex;justify-content:space-between}
+  .hpbar{height:12px;background:rgba(59,43,29,.18);border-radius:6px;overflow:hidden;margin:6px 0}
+  .hpbar i{display:block;height:100%;background:linear-gradient(90deg,#a03228,#d06048);transition:width .35s}
+  .hpbar.me i{background:linear-gradient(90deg,#3a7a4a,#6fae72)}
+  .bt-intent{display:inline-block;font-size:11.5px;padding:4px 10px;border-radius:12px;background:rgba(160,50,40,.12);border:1px solid #a03228;color:#8a2a20;margin-top:4px}
+  .bt-stat{font-size:11.5px;color:var(--ink2);display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+  .bt-stat b{color:var(--ink)}
+  .bt-log{height:78px;overflow:auto;background:rgba(30,24,16,.08);border:1px solid var(--line);border-radius:4px;padding:8px 11px;font-size:11.5px;line-height:1.7;color:var(--ink2);margin-bottom:12px}
+  .bt-log div{margin-bottom:2px}.bt-log .hl{color:#8a2a20}
+  .bt-hand{display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));gap:9px}
+  .card{position:relative;text-align:left;font-family:inherit;padding:11px 10px 10px;border-radius:5px;border:1.5px solid;cursor:pointer;min-height:96px;transition:.18s;background:rgba(255,255,255,.55)}
+  .card:hover:not(.disabled){transform:translateY(-4px);box-shadow:0 8px 18px rgba(0,0,0,.22)}
+  .card.disabled{opacity:.42;cursor:not-allowed}
+  .card .cost{position:absolute;right:7px;top:7px;width:21px;height:21px;border-radius:50%;background:var(--house);color:#f6e8c8;font-size:12px;display:flex;align-items:center;justify-content:center;border:1px solid var(--gold)}
+  .card .cn{font-size:13px;font-weight:bold;margin-bottom:5px;padding-right:22px}
+  .card .cd{font-size:10.5px;line-height:1.5;color:var(--ink2)}
+  .card .ct{display:block;font-size:9.5px;letter-spacing:1px;margin-top:7px;opacity:.7}
+  .card.attack{border-color:#a03228;background:linear-gradient(160deg,rgba(200,120,100,.22),rgba(255,255,255,.5))}
+  .card.defend{border-color:#2b5a8a;background:linear-gradient(160deg,rgba(100,150,200,.22),rgba(255,255,255,.5))}
+  .card.buff{border-color:#b8892b;background:linear-gradient(160deg,rgba(220,190,100,.24),rgba(255,255,255,.5))}
+  .card.control{border-color:#6a4a8a;background:linear-gradient(160deg,rgba(150,110,190,.22),rgba(255,255,255,.5))}
+  .bt-foot{display:flex;justify-content:space-between;align-items:center;margin-top:13px;gap:12px;flex-wrap:wrap}
+  .bt-tip{font-size:11px;color:var(--ink2)}
+  .result-box{text-align:center;padding:10px 0}
+  .result-box .big{font-size:26px;letter-spacing:3px;color:var(--house);margin:8px 0}
+  /* 主线手记 */
+  .story-ch{border-left:3px solid var(--gold);padding:8px 0 10px 14px;margin:0 0 10px 6px}
+  .story-ch.done{border-left-color:#3a7a4a;opacity:.72}
+  .story-ch.locked{border-left-color:rgba(59,43,29,.25);opacity:.5}
+  .story-ch .t{font-size:13px}.story-ch .d{font-size:11.5px;color:var(--ink2);line-height:1.7;margin-top:3px}
+  .story-ch .s{font-size:10px;letter-spacing:1px;color:var(--gold)}
+  /* 学院公告：填补画面下方并常驻提示 */
+  .bulletin{background:linear-gradient(180deg,rgba(14,20,36,.96),rgba(9,13,24,.98));border:1px solid rgba(201,162,39,.35);border-top:none;border-radius:0 0 8px 8px;padding:11px 18px 14px;color:#c9bc9a;font-size:11.5px;line-height:1.85}
+  .bulletin h3{font-size:10px;letter-spacing:2px;color:var(--house2);margin-bottom:6px}
+  .bulletin .bl{display:flex;gap:8px;flex-wrap:wrap}
+  .bulletin .bl span{padding:3px 9px;border-radius:10px;background:rgba(201,162,39,.09);border:1px solid rgba(201,162,39,.22)}
+  .bulletin .bl span b{color:#f0dfb8;font-weight:normal}
+  /* 覆盖层星尘与暗角 */
+  .overlay:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;background-image:
+    radial-gradient(1px 1px at 9% 17%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 23% 71%,#fff 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 41% 29%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 57% 82%,#fff 50%,transparent 51%),
+    radial-gradient(1px 1px at 74% 13%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 88% 62%,#fff 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 95% 34%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 34% 92%,#fff 50%,transparent 51%);
+    box-shadow:inset 0 0 180px rgba(0,0,0,.65)}
+</style>
+</head>
+<body>
+
+<section id="s-title" class="screen on"><div class="wrap" style="padding-top:13vh">
+  <div class="center"><span class="owl"><svg width="76" height="76" viewBox="0 0 64 64" fill="none" stroke="#c9a227" stroke-width="1.8" stroke-linejoin="round"><path d="M20 13 L14 5 L16 19 Q10 27 12 39 Q14 54 32 57 Q50 54 52 39 Q54 27 48 19 L50 5 L44 13 Q32 7 20 13Z"/><circle cx="24" cy="31" r="6"/><circle cx="40" cy="31" r="6"/><circle cx="24" cy="31" r="2.5" fill="#c9a227" stroke="none"/><circle cx="40" cy="31" r="2.5" fill="#c9a227" stroke="none"/><path d="M32 37 L28 43 L36 43 Z" fill="#c9a227" stroke="none"/></svg></span></div>
+  <h1 class="title-main" style="margin-top:14px">霍格沃茨来信</h1><div class="title-sub">你 的 魔 法 学 年</div>
+  <div class="parchment" style="max-width:560px;margin:38px auto 0">
+    <p class="lead center">一封盖着蜡封的信，即将改变你的人生。<br>去对角巷备齐行装，登上霍格沃茨特快，<br>在城堡里，过属于你的每一天。</p>
+    <div class="rule"></div><div class="center">
+      <button class="btn" onclick="startLetter()">拆开那封信</button>
+      <button class="btn ghost sm" id="continueBtn" style="display:none;margin-left:8px" onclick="continueGame()">继续我的学年</button>
+    </div>
+  </div><div class="footnote">WASD / 方向键走动 · 点击地面自动寻路 · E 互动</div>
+</div></section>
+
+<section id="s-letter" class="screen"><div class="wrap" style="max-width:620px;padding-top:7vh"><div class="parchment">
+  <div class="seal" id="seal" onclick="openSeal()">H</div>
+  <div class="letter-body" id="letterBody">
+    <p class="small" style="letter-spacing:2px">致 <span id="whoName">未来的学生</span>：</p>
+    <p class="lead" style="margin-top:16px">我们愉快地通知你，你已被<b>霍格沃茨魔法学校</b>录取。<br><br>请于开学前前往<b>对角巷</b>购置行装：魔杖、长袍与课本。九月一日，在九又四分之三站台登上霍格沃茨特快。<br><br>期待在城堡见到你。</p>
+    <p style="text-align:right;margin-top:20px;color:var(--gold)">霍格沃茨校长办公室</p>
+    <div class="rule"></div><div class="center">
+      <p class="small" style="margin-bottom:10px">那么，先告诉我你的名字吧。</p>
+      <input class="nameinput" id="nameInput" placeholder="输入你的名字" maxlength="12">
+      <div style="margin-top:18px"><button class="btn" onclick="writeName()">写下名字，等待回信</button></div>
+    </div>
+  </div>
+</div></div></section>
+
+<section id="s-journey" class="screen"><div class="wrap" style="max-width:660px;padding-top:7vh">
+  <div class="parchment" id="journeyCard" style="text-align:center">
+    <div id="journeyArt" style="height:98px;display:flex;align-items:center;justify-content:center"></div>
+    <p class="small" id="journeyStep" style="letter-spacing:3px;color:var(--gold);margin-top:4px"></p>
+    <h2 id="journeyTitle" style="font-size:23px;margin:10px 0 18px"></h2>
+    <p class="lead" id="journeyText" style="min-height:92px;text-align:left"></p>
+    <div class="rule"></div>
+    <button class="btn" id="journeyBtn" onclick="nextJourney()">继续</button>
+    <p class="small" id="journeyTip" style="margin-top:12px;opacity:.6">文字正在显现 · 点击可立即读完</p>
+  </div>
+</div></section>
+
+<section id="s-game" class="screen"><div class="game-shell">
+  <div class="topbar">
+    <div class="row1">
+      <div class="brand"><span class="badge"></span><span id="hudName"></span> · <b id="hudHouse"></b><span style="color:#8f876e;margin-left:12px;font-size:11px" id="hudDate"></span></div>
+      <div class="timebar" id="timeBar"></div>
+      <div><button class="btn ghost sm" onclick="openTimetable()">课表</button> <button class="btn ghost sm" onclick="openStoryBook()">主线</button> <button class="btn ghost sm" onclick="openSpellbook()">咒语书</button> <button class="btn ghost sm" onclick="openDiary()">日记</button> <button class="btn ghost sm" onclick="openProfile()">档案</button> <button class="btn sm" onclick="saveGame(true)">存档</button></div>
+    </div>
+    <div class="guide" id="guideBox"></div>
+  </div>
+  <div class="main-grid">
+    <div class="stage-col">
+      <div class="stage"><canvas id="cv" width="960" height="600"></canvas><div class="toast" id="toast"></div><div class="stage-hint" id="stageHint">WASD / 方向键移动 · 点击地面走动 · 靠近标记按 E 互动</div></div>
+      <div class="actbar"><div class="ttl"><span>✦ 此刻可做 · <span id="actPeriod"></span></span><span style="color:#8f876e" id="hudGold"></span></div><div class="act-cards" id="actCards"></div></div>
+      <div class="bulletin"><h3>✦ 学院公告 · 随时可查</h3><div class="bl" id="bulletinBox"></div><div id="bulletinTip" style="margin-top:7px;opacity:.75"></div></div>
+    </div>
+    <div class="side-col">
+      <h3>今日行程 · <span id="dayTag" style="color:#d8c9a6"></span></h3><div id="schedBox"></div>
+      <div class="rule" style="border-color:rgba(201,162,39,.2)"></div>
+      <h3>本周课表</h3><div id="ttBox"></div>
+      <div class="rule" style="border-color:rgba(201,162,39,.2)"></div>
+      <h3>此刻</h3><div id="narrative" style="font-size:12px;line-height:1.8;color:#b7ab8d"></div>
+      <div class="rule" style="border-color:rgba(201,162,39,.2)"></div>
+      <div id="sideBox"></div>
+    </div>
+  </div>
+</div></section>
+
+<div class="modal-bg" id="modalBg"><div class="parchment modal"><div id="modalContent"></div><div id="modalFoot" class="center" style="margin-top:14px"><button class="btn sm" onclick="closeModal()">继续 →</button><div class="small" style="margin-top:6px;opacity:.6">按 Esc 也可关闭</div></div></div></div>
+
+<div class="cut-wrap" id="cutWrap"><div class="cut-card">
+  <div class="cut-chapter" id="cutChapter"></div>
+  <div class="cut-title" id="cutTitle"></div>
+  <div class="cut-art" id="cutArt"></div>
+  <div class="cut-text" id="cutText"></div>
+  <div class="cut-dots" id="cutDots"></div>
+  <button class="btn" id="cutBtn" onclick="nextCut()">继续 →</button>
+  <div class="cut-tip" id="cutTip">点击继续 · 再点一次可立即读完这段文字</div>
+</div></div>
+
+<div class="overlay" id="miniWrap"><div class="ov-card" id="potCard"></div></div>
+<div class="overlay" id="battleWrap"><div class="ov-card" id="btCard"></div></div>
+
+<script>
+"use strict";
+const W=960,H=600,cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+const HOUSES={gryffindor:{name:"格兰芬多",color:"#7f2f28",gold:"#c9a227",animal:"狮子",desc:"勇气、胆识与骑士精神。"},slytherin:{name:"斯莱特林",color:"#1a4738",gold:"#b9c2b6",animal:"蛇",desc:"野心、精明与不屈的意志。"},ravenclaw:{name:"拉文克劳",color:"#2b3a67",gold:"#b08d57",animal:"鹰",desc:"智慧、求知与独到的见解。"},hufflepuff:{name:"赫奇帕奇",color:"#b8912b",gold:"#2a2418",animal:"獾",desc:"忠诚、耐心与公平的胸怀。"}};
+const QUIZ=[
+ {q:"深夜，你独自走在城堡长廊，听见一幅画像在哭泣。你会——",o:[["上前询问，想办法帮忙","gryffindor"],["先观察四周，判断是不是陷阱","slytherin"],["好奇地研究它为什么会哭","ravenclaw"],["安静陪着它，直到它平静","hufflepuff"]]},
+ {q:"魔药课上，坩埚突然冒出奇怪的绿色泡泡。你的第一反应是——",o:[["伸手去搅动看看","gryffindor"],["记录现象，也许是个发现","slytherin"],["翻课本查对应的配方","ravenclaw"],["提醒邻座后退，去找教授","hufflepuff"]]},
+ {q:"如果只能拥有一件魔法物品，你会选——",o:[["飞得最快的扫帚","gryffindor"],["能看到未来的镜子","slytherin"],["写满未知知识的书","ravenclaw"],["让朋友永远和睦的护身符","hufflepuff"]]},
+ {q:"朋友被当众刁难，而你并不确定自己能赢。你会——",o:[["立刻站到他身边","gryffindor"],["找出对方破绽，一击制胜","slytherin"],["用机智的话让对方自讨没趣","ravenclaw"],["拉住朋友的手，一起离开","hufflepuff"]]},
+ {q:"学期结束，你最希望别人这样评价你——",o:[["他很勇敢，从不退缩","gryffindor"],["她注定要做大事","slytherin"],["他懂得比教授还多","ravenclaw"],["和他在一起，总是安心","hufflepuff"]]}
+];
+const FRIENDS=[{id:"finn",name:"奥利弗·瑞德",init:"奥",desc:"魁地奇追球手"},{id:"ivia",name:"艾薇·索恩",init:"艾",desc:"图书馆的常客"},{id:"luca",name:"卢卡·布雷斯",init:"卢",desc:"言辞锋利的高年级"},{id:"nina",name:"妮娜·奥格登",init:"妮",desc:"总带着草药香"}];
+const NPCS=[
+ {id:"finn",name:"奥利弗·瑞德",scene:"hall",x:680,y:250,color:"#7f2f28",hair:"#4a2c1a",hairStyle:"short",friend:true,
+  lines:["“等天气好，我带你去球场转转。扫帚这东西，得亲自骑上才知道。”","奥利弗一边擦扫帚一边说：“格兰芬多今年有戏，真的。”","“你的魔杖是什么芯？龙心弦？那可配得上球场上的风。”"],
+  close:["“上次那次配合你记得吧？我早想找个这样的队友。”","奥利弗把一副手套塞给你：“拿着，训练时用。”"]},
+ {id:"portrait",name:"画像骑士",scene:"hall",x:250,y:245,color:"#6b5a3a",hair:"#2a2420",hairStyle:"long",
+  lines:["画像里的骑士气呼呼地敲着画框：“我的画歪了三英寸！三英寸！谁干的？”","他忽然压低声音：“我在这城堡待了两百年，见过一间只在迷路时出现的教室。”","“别学我，”骑士说，“我连胡子都长霉了。”"]},
+ {id:"pipsqueak",name:"皮皮鬼",scene:"hall",x:800,y:430,color:"#7a5a8a",hair:"#3a2a3a",hairStyle:"curly",
+  lines:["一个脑袋从吊灯后面探出来，尖叫着把你的帽子抢走扔进花瓶。你决定不追究。","皮皮鬼咯咯笑着把墨水倒进你的书包。至少他没碰你的课本。","“嘘——”他指了指走廊尽头，“教授来了。你可没看见我。”"]},
+ {id:"ivia",name:"艾薇·索恩",scene:"library",x:300,y:300,color:"#2b3a67",hair:"#2a1e16",hairStyle:"long",friend:true,
+  lines:["艾薇从书里抬起头：“《魔法药剂与药水》第三章，你看了吗？考试会考。”","“我在这本书的夹页里发现过一张旧地图，”她压低声音，“标着一间不存在的教室。”","她把书签递给你：“用这个吧。书读多了，人也会像书页一样安静。”"],
+  close:["“你来了。”艾薇把旁边的位置挪出来，“我留了这个位置，不知道为什么。”"]},
+ {id:"luca",name:"卢卡·布雷斯",scene:"courtyard",x:700,y:400,color:"#1a4738",hair:"#1a1410",hairStyle:"short",friend:true,
+  lines:["卢卡懒洋洋地靠在柱子上：“新生总以为城堡很大。其实它只是喜欢藏东西。”","“别相信会自己换方向的楼梯，”他说，“除非你赶时间——那它反而特别听话。”","他挑了挑眉：“听说你在找一间教室？有趣。大多数人只听说，不去找。”"],
+  close:["“你比我想的有意思，”卢卡说，“还有，别把那本旧日记弄丢了。”"]},
+ {id:"nina",name:"妮娜·奥格登",scene:"common",x:660,y:360,color:"#b8912b",hair:"#6b3f22",hairStyle:"curly",friend:true,
+  lines:["妮娜的口袋里总装着草药：“这个压碎了泡茶，能让人睡个好觉。别问我从哪摘的。”","“禁林边缘有片月光草，”她小声说，“只在满月时发光。不过教授不让去。”","她笑着递给你一小束干花：“给你的。就当认识新朋友的纪念。”"],
+  close:["“我就知道你会来这边，”妮娜说，“这座城堡里，愿意停下来闻一闻花的人不多。”"]},
+ {id:"trolley",name:"巧克力蛙女巫",scene:"train",x:660,y:350,color:"#5d4056",hair:"#8a8a8a",hairStyle:"curly",
+  lines:["“巧克力蛙！刚到的！”女巫推着车挤过来，“卡面上的人物还会动呢，一盒只要两个加隆。”","“买一只吧，”她眨眨眼，“说不定卡上的人认识你。”"]},
+ {id:"student",name:"同车的新生",scene:"train",x:320,y:330,color:"#4a4a5c",hair:"#3a2a1a",hairStyle:"short",
+  lines:["同车的新生紧张地攥着笼子：“你说……分院帽会不会当着所有人的面说出我的缺点？”","“我听说礼堂的天花板是魔法变的，”他眼睛发亮，“真的假的？”","“到站了你会紧张吗？”他问，“我连魔杖都还没敢拿出来。”"]}
+];
+const SUBJECTS={charms:{name:"魔咒学",icon:"✦",gain:{knowledge:4,mana:6}},potions:{name:"魔药学",icon:"⚗",gain:{knowledge:5,charm:2}},defense:{name:"黑魔法防御术",icon:"⚔",gain:{courage:5,mana:3}},transfiguration:{name:"变形术",icon:"✧",gain:{knowledge:5,mana:4}},herbology:{name:"草药学",icon:"❀",gain:{knowledge:3,energy:2}},history:{name:"魔法史",icon:"◈",gain:{knowledge:5}}};
+const PERIODS=[
+ {n:"清晨",t:"06:00",i:"☾"},{n:"上午",t:"09:00",i:"☀"},{n:"下午",t:"14:00",i:"◐"},{n:"傍晚",t:"18:00",i:"◕"},{n:"夜晚",t:"21:00",i:"★"}
+];
+/* 一天的活动菜单（女神异闻录式：每个时段能做的事不同） */
+const SCHEDULE=[
+ [ /* 清晨 */
+  {id:"breakfast",n:"大礼堂早餐",i:"☕",place:"hall",d:"和同学一起吃早餐，恢复体力",fx:[["体力","+18"]]},
+  {id:"morningwalk",n:"庭院晨间散步",i:"❀",place:"courtyard",d:"在喷泉边呼吸新鲜空气",fx:[["魅力","+3"]]},
+  {id:"earlystudy",n:"图书馆早读",i:"◈",place:"library",d:"趁人少背一会儿咒语",fx:[["学识","+4"],["魔力","+2"]]}
+ ],
+ [ /* 上午 —— 上课 */
+  {id:"class_charms",n:"魔咒学",i:"✦",place:"classroom",d:"弗立维教授的课",fx:[["魔力","+6"],["学识","+4"]]},
+  {id:"class_potions",n:"魔药学",i:"⚗",place:"classroom",d:"斯内普教授的课，别出错",fx:[["学识","+5"],["魔力","+2"]]},
+  {id:"class_defense",n:"黑魔法防御术",i:"⚔",place:"classroom",d:"练习防御咒",fx:[["勇气","+5"],["魔力","+3"]]},
+  {id:"class_trans",n:"变形术",i:"✧",place:"classroom",d:"麦格教授的课",fx:[["学识","+5"],["魔力","+4"]]}
+ ],
+ [ /* 下午 */
+  {id:"study",n:"图书馆自习",i:"◈",place:"library",d:"安静地钻研课本与旧书",fx:[["学识","+7"],["魔力","+3"]]},
+  {id:"train",n:"魁地奇训练",i:"⚡",place:"quidditch",d:"和奥利弗一起飞几圈",fx:[["勇气","+8"],["体力","-14"]]},
+  {id:"explore",n:"探索城堡",i:"➤",place:"staircase",d:"穿过会移动的楼梯与画像",fx:[["勇气","+3"]]},
+  {id:"forest",n:"禁林边缘",i:"☾",place:"forest",d:"冒险走进幽暗的林子",fx:[["勇气","+5"],["魔力","+3"]]}
+ ],
+ [ /* 傍晚 */
+  {id:"dinner",n:"大礼堂晚餐",i:"☕",place:"hall",d:"四张长桌摆满银盘",fx:[["体力","+16"]]},
+  {id:"social",n:"找朋友聊天",i:"❀",place:"common",d:"在休息室和伙伴们说笑",fx:[["魅力","+3"]]},
+  {id:"courtyard",n:"庭院小坐",i:"✿",place:"courtyard",d:"夕阳下的彩色玻璃窗",fx:[["魅力","+2"],["魔力","+1"]]}
+ ],
+ [ /* 夜晚 */
+  {id:"nightstudy",n:"深夜自习",i:"◈",place:"library",d:"图书馆快关门了",fx:[["学识","+5"],["体力","-5"]]},
+  {id:"fireside",n:"壁炉边休息",i:"✦",place:"common",d:"陷进扶手椅，听木柴噼啪",fx:[["体力","+12"],["魔力","+8"]]},
+  {id:"sleep",n:"回宿舍睡觉",i:"☾",place:"dorm",d:"结束今天，迎接新的一天",fx:[]}
+ ]
+];
+/* ===== 每周固定课表：周一~周五，上午/下午各一节必修 ===== */
+const TIMETABLE=[
+ {1:"charms",2:"herbology"},         /* 星期一 */
+ {1:"transfiguration",2:"history"},  /* 星期二 */
+ {1:"potions",2:"defense"},          /* 星期三 */
+ {1:"charms",2:"herbology"},         /* 星期四 */
+ {1:"defense",2:"transfiguration"}   /* 星期五 */
+];
+const CLASS_ACTION={charms:"class_charms",potions:"class_potions",defense:"class_defense",transfiguration:"class_trans",herbology:"class_herb",history:"class_hist"};
+const CLASS_MASTER={charms:"弗立维",potions:"斯内普",defense:"奇洛",transfiguration:"麦格",herbology:"斯普劳特",history:"宾斯"};
+const SKIP_OPTIONS=[
+ {id:"skip_study",n:"图书馆自习",i:"◈",place:"library",d:"缺席必修课，独自看书",fx:[["学识","+7"],["魔力","+3"]],skip:true},
+ {id:"skip_walk",n:"庭院散心",i:"❀",place:"courtyard",d:"缺席必修课，在喷泉边发呆",fx:[["魅力","+3"],["体力","+4"]],skip:true},
+ {id:"skip_train",n:"魁地奇训练",i:"⚡",place:"quidditch",d:"缺席必修课，去球场飞几圈",fx:[["勇气","+6"],["体力","-12"]],skip:true}
+];
+function subjectFx(k){const s=SUBJECTS[k],m={energy:"体力",mana:"魔力",knowledge:"学识",charm:"魅力",courage:"勇气"};return Object.keys(s.gain).map(x=>[m[x],(s.gain[x]>0?"+":"")+s.gain[x]])}
+function todaySchedule(){
+  const w=weekIndex();
+  if(w>=5)return WEEKEND_SCHEDULE;
+  const base=SCHEDULE.map(a=>a.slice());
+  [1,2].forEach(p=>{
+    const key=TIMETABLE[w][p],s=SUBJECTS[key];
+    const req={id:CLASS_ACTION[key],n:s.name+" · 必修",i:s.icon,place:"classroom",required:true,subject:key,
+      d:"课表安排 · "+CLASS_MASTER[key]+"教授的课",fx:subjectFx(key)};
+    base[p]=[req].concat(SKIP_OPTIONS.map(o=>Object.assign({},o)));
+  });
+  return base;
+}
+function todayClass(p){const w=weekIndex();return w>=5?null:(TIMETABLE[w][p]||null)}
+/* ===== 周末自由日：没有必修课，能去霍格莫德与决斗俱乐部 ===== */
+const WEEKEND_SCHEDULE=[
+ [
+  {id:"we_liein",n:"睡个懒觉",i:"☾",place:"dorm",d:"难得不用赶早课",fx:[["体力","+22"],["魔力","+6"]]},
+  {id:"we_owl",n:"猫头鹰邮差",i:"✉",place:"entrance",d:"在门厅等家里的信",fx:[["魅力","+2"],["加隆","+3"]]},
+  {id:"we_market",n:"庭院晨市",i:"❀",place:"courtyard",d:"高年级在摆摊交换卡片",fx:[["魅力","+3"]]}
+ ],
+ [
+  {id:"we_hogsmeade",n:"去霍格莫德村",i:"➤",place:"hogsmeade",d:"周末才开放的村庄 · 逛商店与三把扫帚",fx:[["魅力","+4"],["加隆","-4"]]},
+  {id:"we_duel",n:"决斗俱乐部",i:"⚔",place:"duelroom",d:"和高年级来一场咒语对决 · 真正的战斗",fx:[],battle:true},
+  {id:"we_quidditch",n:"看魁地奇比赛",i:"⚡",place:"quidditch",d:"为学院队加油",fx:[["勇气","+4"],["魅力","+2"]]},
+  {id:"we_study",n:"图书馆自习",i:"◈",place:"library",d:"补上这周的笔记",fx:[["学识","+7"],["魔力","+3"]]}
+ ],
+ [
+  {id:"we_butterbeer",n:"三把扫帚",i:"☕",place:"hogsmeade",d:"一杯黄油啤酒，听邻桌聊城堡的传闻",fx:[["体力","+12"],["魅力","+3"],["加隆","-2"]]},
+  {id:"we_duel2",n:"决斗俱乐部 · 再战",i:"⚔",place:"duelroom",d:"再打一场，练练新咒语",fx:[],battle:true},
+  {id:"we_forest",n:"禁林深处",i:"☾",place:"forest",d:"周末才有胆量往里走",fx:[["勇气","+6"],["魔力","+4"]]},
+  {id:"we_friends",n:"和朋友过周末",i:"❀",place:"common",d:"窝在扶手椅里聊一整个下午",fx:[["魅力","+5"]]}
+ ],
+ [
+  {id:"we_dinner",n:"大礼堂晚餐",i:"☕",place:"hall",d:"周末的餐桌格外热闹",fx:[["体力","+16"]]},
+  {id:"we_sunset",n:"黑湖边看日落",i:"✿",place:"courtyard",d:"湖面被染成金色",fx:[["魅力","+2"],["魔力","+2"]]},
+  {id:"we_letter",n:"写信回家",i:"✉",place:"dorm",d:"把这一周写进信里",fx:[["魅力","+2"]]}
+ ],
+ [
+  {id:"nightstudy",n:"深夜自习",i:"◈",place:"library",d:"图书馆快关门了",fx:[["学识","+5"],["体力","-5"]]},
+  {id:"fireside",n:"壁炉边休息",i:"✦",place:"common",d:"陷进扶手椅，听木柴噼啪",fx:[["体力","+12"],["魔力","+8"]]},
+  {id:"sleep",n:"回宿舍睡觉",i:"☾",place:"dorm",d:"结束今天，迎接新的一天",fx:[]}
+ ]
+];
+/* 真实霍格沃茨场景连通图 —— 房间之间必须经由枢纽 */
+const ROUTES={
+ diagon:["platform"],platform:["diagon","train"],train:["entrance"],
+ entrance:["hall","staircase","courtyard","train"],
+ hall:["entrance"],
+ staircase:["entrance","library","classroom","corridor","duelroom"],
+ corridor:["staircase","common"],
+ common:["corridor","dorm"],
+ dorm:["common"],
+ library:["staircase"],
+ classroom:["staircase"],
+ duelroom:["staircase"],
+ courtyard:["entrance","quidditch","forest","hogsmeade"],
+ quidditch:["courtyard"],forest:["courtyard"],hogsmeade:["courtyard"]
+};
+function route(from,to){if(from===to)return[from];const q=[[from]],seen={};seen[from]=1;while(q.length){const p=q.shift(),last=p[p.length-1];for(const nx of(ROUTES[last]||[])){if(seen[nx])continue;const np=p.concat(nx);if(nx===to)return np;seen[nx]=1;q.push(np)}}return null}
+const WEEK=["星期一","星期二","星期三","星期四","星期五","星期六","星期日"];
+const WANDS=[{id:"holly",name:"冬青木 · 凤凰尾羽",desc:"适合勇于自我牺牲的人",fx:{courage:6}},{id:"hawthorn",name:"山楂木 · 龙心弦",desc:"适合内心矛盾却追求卓越的人",fx:{charm:6}},{id:"hazel",name:"榛木 · 独角兽毛",desc:"忠诚可靠，不易动摇",fx:{energy:10}}];
+const PETS=[{id:"owl",name:"雪枭",price:12,desc:"会在黄昏为你送信"},{id:"cat",name:"姜黄猫",price:10,desc:"喜欢蜷在窗台晒太阳"},{id:"toad",name:"蟾蜍",price:6,desc:"安静，但偶尔会逃走"}];
+
+let S=null,quizStep=0,quizScore={},modalCb=null,keys={},target=null,pending=null,modalOpen=false,modalLocked=false,toastTimer=0,interactCd=0,journeyStep=0,journeyTyping=null,cut=null,cutTimer=null,cutTyping=false;
+
+function $(id){return document.getElementById(id)}
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));$(id).classList.add("on");window.scrollTo(0,0)}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function chance(p){return Math.random()<p}
+function fmt(n){return Math.round(n)}
+function shade(hex,amt){const n=parseInt(hex.slice(1),16);let r=clamp((n>>16)+amt,0,255),g=clamp(((n>>8)&255)+amt,0,255),b=clamp((n&255)+amt,0,255);return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
+
+function freshState(name){return{name:name,house:"",day:1,period:0,scene:"diagon",px:150,py:310,chapter:0,
+  stats:{energy:85,mana:70,knowledge:8,charm:8,courage:8,points:30},gold:0,
+  wand:"",robe:false,books:false,pet:"",relations:{finn:10,ivia:10,luca:5,nina:10},
+  journal:[],todayLog:[],story:0,flags:{},subjects:{},items:[],done:[],nextGoal:"",
+  once:{},socialDay:0,socialCount:0,attendance:{},warnings:0,clues:[],storyChapter:0,storyDone:[],cards:[],deck:[],potionBook:{},duels:0,year:1}}
+function periodName(){return PERIODS[S.period].n}
+function hasSave(){try{return!!localStorage.getItem("hw_save")}catch(e){return false}}
+function saveGame(manual){try{localStorage.setItem("hw_save",JSON.stringify(S));if(manual)toast("进度已记入日记")}catch(e){}}
+function loadGame(){try{const d=JSON.parse(localStorage.getItem("hw_save"));if(!d)return null;
+  if(d.chapter===undefined)d.chapter=d.house?5:0;
+  const def={once:{},socialDay:0,socialCount:0,attendance:{},warnings:0,clues:[],storyChapter:0,storyDone:[],cards:[],deck:[],potionBook:{},duels:0,year:1,done:[],items:[],subjects:{},flags:{},relations:{finn:10,ivia:10,luca:5,nina:10}};
+  for(const k in def)if(d[k]===undefined)d[k]=def[k];
+  if(d.stats.points===undefined)d.stats.points=30;
+  return d}catch(e){return null}}
+/* 每日一次：同一天同一个互动只结算一次收益 */
+function dailyOnce(key){if(!S.once)S.once={};const k=S.day+"-"+key;if(S.once[k])return false;S.once[k]=1;return true}
+/* 每天最多三次「深聊」能带来属性成长，防止跑遍全城堡刷一圈 */
+function socialGain(){if(S.socialDay!==S.day){S.socialDay=S.day;S.socialCount=0}if(S.socialCount>=3)return false;S.socialCount++;return true}
+/* 当前时段是否已经做过事 */
+function periodDone(){return !!(S.done&&S.done.indexOf(S.day+"-"+S.period)>=0)}
+function weekIndex(){return(S.day-1)%7}
+function isWeekend(){return weekIndex()>=5}
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("on"),2200)}
+function dateText(){const m=9+Math.floor((S.day-1)/30),d=((S.day-1)%30)+1;return m+"月"+d+"日 · "+WEEK[(S.day-1)%7]}
+function addJournal(tag,text){S.journal.push({tag:tag,text:text,date:dateText()});if(S.todayLog.length<6)S.todayLog.push(text)}
+function mod(k,v){const lo=k==="points"?-30:0,hi=k==="points"?999:100;S.stats[k]=clamp(S.stats[k]+v,lo,hi);return v}
+function fxHtml(fx){return fx&&fx.length?"<div style='margin-top:12px'>"+fx.map(f=>"<span class='fx "+(String(f[1]).startsWith("-")?"neg":"")+"'>"+f[0]+" "+f[1]+"</span>").join("")+"</div>":""}
+
+function startLetter(){show("s-letter");if(S&&S.name)$("whoName").textContent=S.name}
+
+const JOURNEY=[
+ {step:"序章 · 墨迹未干",title:"你的名字落在纸上",btn:"等一封回信",
+  art:`<svg width="112" height="92" viewBox="0 0 112 92" fill="none" stroke="#b8892b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10h60v66H10z" fill="rgba(255,255,255,.28)"/><path d="M18 26h32M18 38h40M18 50h24"/><path d="M62 74 L92 20 Q98 10 91 6 Q84 2 79 12 L56 62 Z" fill="rgba(184,137,43,.14)"/><path d="M56 62 L62 74 M79 12 Q74 34 64 54"/><path d="M10 76h60" stroke-dasharray="3 3"/></svg>`,
+  text:n=>`你在信封上一笔一画写下「${n}」。墨迹在烛光下慢慢洇开，羊皮纸微微发烫——像是有什么东西，终于确认了你。`},
+ {step:"第一章 · 猫头鹰的回信",title:"三天后，清晨",btn:"收拾行李",
+  art:`<svg width="112" height="92" viewBox="0 0 112 92" fill="none" stroke="#b8892b" stroke-width="1.6" stroke-linejoin="round"><path d="M43 18 L33 6 L36 24 Q26 34 28 50 Q30 70 56 74 Q82 70 84 50 Q86 34 76 24 L79 6 L69 18 Q56 10 43 18Z" fill="rgba(184,137,43,.10)"/><circle cx="47" cy="42" r="8"/><circle cx="65" cy="42" r="8"/><circle cx="47" cy="42" r="3" fill="#b8892b" stroke="none"/><circle cx="65" cy="42" r="3" fill="#b8892b" stroke="none"/><path d="M56 51 L51 58 L61 58 Z" fill="#b8892b" stroke="none"/><path d="M28 68 L20 80 M84 68 L92 80"/><rect x="44" y="70" width="24" height="14" rx="2" fill="rgba(255,255,255,.3)"/><path d="M44 74 L56 80 L68 74"/></svg>`,
+  text:n=>`窗玻璃被轻轻敲响。一只雪枭停在窗台上，脚环里卷着羊皮纸：名单上，「${n}」的名字已经用绿墨水写好。信纸背面，是一张通往对角巷的手绘图。`},
+ {step:"第二章 · 砖墙之后",title:"破釜酒吧的门前",btn:"推开砖墙",
+  art:`<svg width="112" height="92" viewBox="0 0 112 92" fill="none" stroke="#b8892b" stroke-width="1.5" stroke-linejoin="round"><path d="M6 86 V40 Q56 -2 106 40 V86" fill="rgba(184,137,43,.08)"/><path d="M20 86 V46 Q56 14 92 46 V86"/><path d="M6 56h100M6 70h100M30 40v16M56 32v24M82 40v16" opacity=".5"/><path d="M48 86V66h16v20" fill="rgba(255,255,255,.2)"/><circle cx="56" cy="52" r="3" fill="#b8892b" stroke="none"/></svg>`,
+  text:()=>`你拎着箱子站在破釜酒吧门口。按信上说的数着砖块敲了三下——墙面像水面一样泛起涟漪，一条鹅卵石道路在眼前缓缓展开。`},
+ {step:"第三章 · 抵达",title:"对角巷",btn:"开始入学采购",
+  art:`<svg width="112" height="92" viewBox="0 0 112 92" fill="none" stroke="#b8892b" stroke-width="1.5" stroke-linejoin="round"><path d="M4 86 V30 h26 v56 M40 86 V16 h34 v70 M82 86 V36 h26 v50" fill="rgba(184,137,43,.07)"/><path d="M10 44h14M10 56h14M46 30h22M46 42h22M88 50h14M88 62h14" opacity=".55"/><path d="M14 86V68h10v18M50 86V62h14v24M90 86V70h10v16"/><path d="M0 86h112"/><circle cx="56" cy="10" r="3" fill="#b8892b" stroke="none"/></svg>`,
+  text:()=>`招牌在两侧依次排开：奥利凡德、摩金夫人、丽痕书店……空气里有旧书、糖果和马粪的味道。深吸一口气，你迈出了第一步。`}
+];
+/* ============ 章节目标：让玩家始终知道"现在该做什么" ============ */
+function currentObjective(){
+  const ch=S.chapter||0;let name="",text="";
+  if(ch===0){name="第一章 · 对角巷";const need=[!S.wand&&"魔杖",!S.robe&&"长袍",!S.books&&"课本"].filter(Boolean);
+    text=need.length?("置办入学行装 — 还差 "+need.join("、")):"行装齐了 — 前往九又四分之三站台";}
+  else if(ch===1){name="第二章 · 霍格沃茨特快";text="旅程已经开始 — 找乘客聊聊，或走到车尾准备下车";}
+  else if(ch===2){name="第三章 · 开学宴";const r=route(S.scene,"hall");text=S.scene==="hall"?"走到教授席前，接受分院帽的挑选":"走进大礼堂（"+r.slice(1).map(id=>SCENES[id].name).join(" → ")+"）· 找分院帽";}
+  else if(ch===3){name="第四章 · "+HOUSES[S.house].name;text="宴会散场 — 跟随级长前往"+HOUSES[S.house].name+"公共休息室";}
+  else if(ch===4){name="第五章 · 安顿下来";text="去宿舍放下行李 — 今晚是整个学年第一夜";}
+  else{name=(HOUSES[S.house]?HOUSES[S.house].name:"霍格沃茨")+" · 第 "+(S.year||1)+" 学年";
+    text=isWeekend()?"周末自由日 — 去霍格莫德、决斗俱乐部，或按下方日程安排这一天":"按课表过完五个时段 — 上课、交友、探索，慢慢攒齐《没有署名的日记》的线索";}
+  return{name:name,text:text}
+}
+
+/* ============ 小说式过场：补全没有画面的过程 ============ */
+const PASSWORDS={gryffindor:"龙焰",slytherin:"深渊",ravenclaw:"睿智",hufflepuff:"忠诚"};
+const ART={
+ trainNight:`<svg width="440" height="180" viewBox="0 0 440 180" fill="none" stroke="#c9a227" stroke-width="1.6" stroke-linejoin="round"><path d="M0 152h440v28H0z" fill="rgba(26,31,46,.7)" stroke="none"/><path d="M0 152h440" opacity=".5"/><rect x="26" y="58" width="286" height="94" rx="11" fill="rgba(127,47,40,.38)"/><rect x="26" y="58" width="286" height="22" rx="9" fill="rgba(127,47,40,.55)"/><rect x="48" y="92" width="38" height="36" rx="3" fill="rgba(255,220,150,.32)"/><rect x="102" y="92" width="38" height="36" rx="3" fill="rgba(255,220,150,.32)"/><rect x="156" y="92" width="38" height="36" rx="3" fill="rgba(255,220,150,.32)"/><rect x="210" y="92" width="38" height="36" rx="3" fill="rgba(255,220,150,.32)"/><circle cx="80" cy="152" r="13" fill="#141a28"/><circle cx="140" cy="152" r="13" fill="#141a28"/><circle cx="268" cy="152" r="13" fill="#141a28"/><path d="M312 96q34-18 62-4q-18-24 12-40q-34 6-42-12" opacity=".4"/><path d="M120 58q-12-24 8-40q22-16 0-30" opacity=".28"/><path d="M380 152v-32M380 120l-7-22M380 120l7-22M372 152h16" stroke-width="2"/><circle cx="366" cy="118" r="5" fill="#ffd489" stroke="none"/><path d="M363 112h6v10h-6z" fill="#ffd489" stroke="none"/></svg>`,
+ boat:`<svg width="460" height="180" viewBox="0 0 460 180" fill="none" stroke="#c9a227" stroke-width="1.4" stroke-linejoin="round"><path d="M0 148h460v32H0z" fill="rgba(36,66,86,.45)" stroke="none"/><path d="M18 158h56M108 168h74M256 156h64M352 170h80" opacity=".4"/><path d="M246 148l26-26 18 8 16-32 22-12 24-38 24 12 16-30 20 22 16 44 26 14 18 38z" fill="rgba(28,34,54,.85)"/><path d="M334 44l-8-24 8 8 8-8-8 24" fill="rgba(28,34,54,.9)"/><path d="M300 50l-6-18 6 6 6-6-6 18" fill="rgba(28,34,54,.9)"/><rect x="292" y="62" width="8" height="11" fill="#ffd489" stroke="none"/><rect x="316" y="56" width="8" height="11" fill="#ffd489" stroke="none"/><rect x="344" y="66" width="8" height="11" fill="#ffd489" stroke="none"/><rect x="370" y="78" width="8" height="11" fill="#ffd489" stroke="none"/><rect x="396" y="94" width="8" height="11" fill="#ffd489" stroke="none"/><path d="M56 136q36 20 82 0l-10 14H66z" fill="rgba(100,68,38,.65)"/><path d="M92 136v-34M92 102l-10-14" stroke-width="2"/><circle cx="66" cy="132" r="4" fill="#ffd489" stroke="none"/></svg>`,
+ hallDoor:`<svg width="440" height="180" viewBox="0 0 440 180" fill="none" stroke="#c9a227" stroke-width="1.5" stroke-linejoin="round"><path d="M100 180V72q120-96 240 0v108" fill="rgba(38,34,30,.55)"/><path d="M140 180V92q80-64 160 0v88" fill="rgba(16,18,28,.8)"/><path d="M176 180v-64q44-36 88 0v64" stroke-dasharray="4 5" opacity=".7"/><circle cx="220" cy="96" r="3" fill="#ffd489" stroke="none"/><circle cx="196" cy="110" r="2" fill="#ffd489" stroke="none"/><circle cx="244" cy="110" r="2" fill="#ffd489" stroke="none"/><path d="M154 180v-14a8 8 0 0116 0v14" fill="rgba(184,137,43,.3)"/><path d="M186 180v-18a8 8 0 0116 0v18" fill="rgba(184,137,43,.3)"/><path d="M254 180v-18a8 8 0 0116 0v18" fill="rgba(184,137,43,.3)"/><path d="M282 180v-14a8 8 0 0116 0v14" fill="rgba(184,137,43,.3)"/><circle cx="162" cy="158" r="6" fill="rgba(184,137,43,.45)" stroke="none"/><circle cx="194" cy="156" r="6" fill="rgba(184,137,43,.45)" stroke="none"/><circle cx="262" cy="156" r="6" fill="rgba(184,137,43,.45)" stroke="none"/><circle cx="290" cy="158" r="6" fill="rgba(184,137,43,.45)" stroke="none"/></svg>`,
+ corridor:`<svg width="460" height="180" viewBox="0 0 460 180" fill="none" stroke="#c9a227" stroke-width="1.4" stroke-linejoin="round"><path d="M0 180V30h460v150" fill="rgba(46,38,32,.4)"/><rect x="34" y="52" width="66" height="76" rx="3" fill="rgba(184,137,43,.16)"/><circle cx="67" cy="78" r="10"/><path d="M52 104q15-14 30 0" /><rect x="126" y="46" width="66" height="82" rx="3" fill="rgba(184,137,43,.12)"/><circle cx="159" cy="74" r="10"/><path d="M144 102q15-16 30 0"/><rect x="218" y="52" width="66" height="76" rx="3" fill="rgba(184,137,43,.16)"/><circle cx="251" cy="78" r="10"/><path d="M236 104q15-14 30 0"/><path d="M330 180l18-26h44l18-26h-44l18-26h44" stroke-width="2.4" opacity=".8"/><path d="M330 154h80M348 128h44M366 102h44" opacity=".55"/><path d="M406 70v-24" stroke-width="2"/><path d="M400 46q6-14 12 0" fill="rgba(255,190,90,.5)" stroke="none"/><circle cx="406" cy="42" r="7" fill="rgba(255,190,90,.3)" stroke="none"/></svg>`,
+ portrait:`<svg width="440" height="180" viewBox="0 0 440 180" fill="none" stroke="#c9a227" stroke-width="1.5" stroke-linejoin="round"><rect x="104" y="16" width="232" height="152" rx="5" fill="rgba(184,137,43,.12)"/><ellipse cx="220" cy="92" rx="58" ry="62" fill="rgba(12,14,24,.9)" stroke-dasharray="6 5"/><path d="M162 92a58 62 0 00116 0" opacity=".5"/><ellipse cx="146" cy="94" rx="20" ry="30" fill="rgba(150,70,60,.35)"/><circle cx="142" cy="80" r="5" fill="#c9a227" stroke="none"/><path d="M128 108q14-12 28 0" opacity=".7"/><path d="M294 92q28-14 44 8" opacity=".4"/></svg>`,
+ dawn:`<svg width="460" height="180" viewBox="0 0 460 180" fill="none" stroke="#c9a227" stroke-width="1.4" stroke-linejoin="round"><path d="M0 0h460v180H0z" fill="rgba(30,44,72,.5)" stroke="none"/><circle cx="340" cy="120" r="34" fill="rgba(255,200,120,.35)" stroke="none"/><path d="M0 132q60-24 120 0t120 0t120 0t100 0v48H0z" fill="rgba(22,32,50,.85)"/><path d="M120 132V70l24-20 24 20v62M200 132V84l18-14 18 14v48M300 132V60l20-16 20 16v72" fill="rgba(14,20,34,.9)"/><path d="M132 78h24M132 94h24M208 92h20M308 70h24" stroke="rgba(255,205,130,.5)"/><path d="M60 60l14-10M90 44l10-6M420 56l-14-10M44 84l10-4" opacity=".6"/><path d="M0 150h460" opacity=".4"/></svg>`,
+ common:`<svg width="460" height="180" viewBox="0 0 460 180" fill="none" stroke="#c9a227" stroke-width="1.4" stroke-linejoin="round"><path d="M0 30h460v150H0z" fill="rgba(58,40,30,.4)"/><rect x="32" y="42" width="34" height="56" fill="rgba(127,47,40,.55)"/><rect x="78" y="42" width="34" height="56" fill="rgba(127,47,40,.4)"/><rect x="124" y="42" width="34" height="56" fill="rgba(127,47,40,.55)"/><rect x="180" y="78" width="104" height="78" rx="4" fill="rgba(20,16,12,.85)"/><path d="M232 152q-26-34 0-64q26 30 0 64z" fill="rgba(255,150,60,.65)" stroke="none"/><circle cx="232" cy="112" r="24" fill="rgba(255,170,80,.2)" stroke="none"/><rect x="56" y="118" width="58" height="48" rx="10" fill="rgba(127,47,40,.5)"/><rect x="346" y="118" width="58" height="48" rx="10" fill="rgba(127,47,40,.5)"/><path d="M310 180v-30q22-20 44 0v30" fill="rgba(184,137,43,.25)"/><path d="M0 168h460" opacity=".5"/></svg>`
+};
+const CUTSCENES={
+ arrival:{chapter:"第三章 · 抵达霍格沃茨",scenes:[
+  {art:ART.trainNight,title:"终点站",lines:[
+   "车轮在铁轨上发出最后一声长叹，霍格沃茨特快停了下来。窗外是黑沉沉的站台，湿冷的空气从门缝里钻进来。",
+   "你拎起箱子跟着人流走下车。远处，一个提着灯笼的高大男人正朝新生招手——「这边！第一次来的，跟我走！」"]},
+  {art:ART.boat,title:"黑湖上的渡船",lines:[
+   "小船轻轻晃着离开码头。湖水黑得像墨，桨划破水面，发出单调的声响。有人压低声音说，湖里住着巨大的乌贼。",
+   "然后城堡出现了——它在山崖上，无数扇窗户亮着灯，像有人把星星别在了石头上。你听见身边有人倒吸了一口气。",
+   "石阶一级一级向上延伸。走到顶端时，礼堂的大门正敞开着，里面传来几百人低语的声音。"]},
+  {art:ART.hallDoor,title:"新生们",lines:[
+   "门厅里挤满了和你一样大的孩子，猫头鹰笼和行李箱堆在脚边。一个瘦小的男孩正在问旁边的人：「他们说不能选错桌子……什么意思？」",
+   "你没有回答。你跟着人群穿过拱门——烛光、银盘、四张长长的桌子，还有数百张仰起的面孔。",
+   "开学宴，开始了。"]}
+ ]},
+ tour:{chapter:"第四章 · 回到塔楼",scenes:[
+  {art:ART.corridor,title:"穿过长廊",lines:S=>{
+   const H=HOUSES[S.house]||HOUSES.gryffindor;return[
+   "宴会散去时，一位级长走到你们面前，胸前的"+H.name+"色徽章在火光里发亮。「"+H.name+"的新生，跟我来。」",
+   "火把把长廊照得忽明忽暗。墙上的画像纷纷从画框里探出头：一位穿蓬蓬裙的女士嫌弃地挪了挪，好让出路来；几个骑士在小声打赌你们会被分到哪张长桌。",
+   "楼梯在你脚下忽然转了个方向。级长头也不回地说：「别紧张，它认识我们。」"]}},
+  {art:ART.portrait,title:"口令",lines:S=>{const pw=PASSWORDS[S.house]||"龙焰";return[
+   "你们停在一幅画像前。画上的胖夫人抱着双臂，懒洋洋地问：「口令？」",
+   "「"+pw+"」，级长答道。画像咯咯笑着旋开，露出一个圆形的洞口。",
+   "你弯腰钻过去——然后，暖意扑面而来。"]}},
+  {art:ART.common,title:"这里就是你的地方",lines:S=>{const H=HOUSES[S.house]||HOUSES.gryffindor;return[
+   "壁炉里的火烧得正旺，扶手椅陷进去就不想起来。墙上挂着"+H.name+"的旗帜，几个高年级学生朝你们点点头。",
+   "「从今晚起，这里就是你的地方了。」级长说完，指了指通往宿舍的楼梯。",
+   "你终于有了一张属于自己的床。"]}}
+ ]},
+ wake:{chapter:"新的一天",scenes:[
+  {art:ART.dawn,title:S=>dateText(),lines:S=>[
+   "天还没全亮，猫头鹰已经在窗外扑棱翅膀。你从四柱床里坐起来，帷幔上还凝着夜里的凉意。",
+   (S.todayLog&&S.todayLog[0])||"走廊里传来遥远的脚步声和画像的低语——城堡醒得比你更早。",
+   isWeekend()?"今天是周末，没有必修课。霍格莫德村开着，决斗俱乐部也热闹——这一整天都由你安排。":
+    (function(){const w=weekIndex();return"今天是"+WEEK[w]+"。上午"+SUBJECTS[TIMETABLE[w][1]].name+"，下午"+SUBJECTS[TIMETABLE[w][2]].name+"——别忘了看右侧的今日行程。"})()] }
+ ]}
+};
+function playCut(key,onDone){cut={key:key,si:0,li:0,timer:null,typing:false,onDone:onDone||null};$("cutWrap").classList.add("on");renderCut()}
+function renderCut(){
+ const c=CUTSCENES[cut.key],sc=c.scenes[cut.si],lines=typeof sc.lines==="function"?sc.lines(S):sc.lines,full=lines[cut.li];
+ $("cutChapter").textContent=c.chapter;$("cutTitle").textContent=typeof sc.title==="function"?sc.title():sc.title;$("cutArt").innerHTML=sc.art;
+ $("cutDots").innerHTML=c.scenes.map((_,i)=>"<i class='"+(i===cut.si?"on":"")+"'></i>").join("");
+ $("cutTip").style.opacity=".8";$("cutText").textContent="";let i=0;cut.typing=true;
+ clearInterval(cutTimer);cutTimer=setInterval(()=>{
+  $("cutText").textContent=full.slice(0,++i);
+  if(i>=full.length){clearInterval(cutTimer);cutTimer=null;cut.typing=false;$("cutTip").style.opacity="0"}
+ },18);
+}
+function nextCut(){
+ if(!cut)return;
+ if(cut.typing){clearInterval(cutTimer);cutTimer=null;cut.typing=false;
+  const c=CUTSCENES[cut.key],sc=c.scenes[cut.si],lines=typeof sc.lines==="function"?sc.lines(S):sc.lines;
+  $("cutText").textContent=lines[cut.li];$("cutTip").style.opacity="0";return}
+ const c=CUTSCENES[cut.key],sc=c.scenes[cut.si],lines=typeof sc.lines==="function"?sc.lines(S):sc.lines;
+ cut.li++;
+ if(cut.li>=lines.length){cut.si++;cut.li=0;
+  if(cut.si>=c.scenes.length){const cb=cut.onDone;$("cutWrap").classList.remove("on");cut=null;saveGame();if(cb)cb();return}}
+ renderCut();
+}
+$("cutWrap").addEventListener("click",e=>{if(e.target.tagName!=="BUTTON")nextCut()});
+
+function writeName(){const n=$("nameInput").value.trim();if(!n){$("nameInput").focus();return}S=freshState(n);applyTheme();journeyStep=0;show("s-journey");renderJourney()}
+function renderJourney(){
+  const j=JOURNEY[journeyStep],full=j.text(S.name);
+  $("journeyArt").innerHTML=j.art;$("journeyStep").textContent=j.step;
+  $("journeyTitle").textContent=j.title;$("journeyBtn").textContent=j.btn;
+  $("journeyTip").style.opacity=".6";
+  const card=$("journeyCard");card.style.animation="none";void card.offsetWidth;card.style.animation="fade .45s ease";
+  const el=$("journeyText");el.textContent="";let i=0;clearInterval(journeyTyping);
+  journeyTyping=setInterval(()=>{el.textContent=full.slice(0,++i);if(i>=full.length){clearInterval(journeyTyping);journeyTyping=null;$("journeyTip").style.opacity="0"}},20);
+}
+function nextJourney(){
+  if(journeyTyping){clearInterval(journeyTyping);journeyTyping=null;$("journeyText").textContent=JOURNEY[journeyStep].text(S.name);$("journeyTip").style.opacity="0";return}
+  journeyStep++;
+  if(journeyStep>=JOURNEY.length){
+    clearInterval(journeyTyping);journeyTyping=null;
+    addJournal("启程","我收到了霍格沃茨的录取信，今天终于站在了对角巷的鹅卵石路上。");
+    enterGame();toast("先去古灵阁取出存款吧");return;
+  }
+  renderJourney();
+}
+function openSeal(){$("seal").classList.add("open");setTimeout(()=>$("letterBody").classList.add("on"),320)}
+function beginShopping(){const n=$("nameInput").value.trim();if(!n){$("nameInput").focus();return}S=freshState(n);applyTheme();enterGame();toast("先去古灵阁取出存款吧")}
+function continueGame(){const d=loadGame();if(!d)return;S=d;applyTheme();enterGame()}
+function applyTheme(){const h=HOUSES[S.house]||{color:"#6b5a3a",gold:"#b8892b"};document.documentElement.style.setProperty("--house",h.color);document.documentElement.style.setProperty("--house2",h.gold)}
+function enterGame(){show("s-game");target=null;pending=null;applyTheme();changeScene(S.scene||"diagon",true);renderHUD();
+  if(!S.flags.welcomed){S.flags.welcomed=true;setTimeout(()=>showModal("你到了，对角巷",`<p class="lead">${S.name}，你终于站在了这里。<br><br>这里是魔法世界离你最近的地方。用 <b>WASD / 方向键</b> 或<b>点击地面</b>在场景中走动，靠近发光的标记按 <b>E</b> 互动。<br><br>先去古灵阁取出存款，再置办行装——<b>魔杖、长袍、课本</b>三样缺一不可。</p>`),600)}}
+
+function changeScene(id,silent){const sc=SCENES[id];if(!sc)return;S.scene=id;const sp=sc.spawn||{x:480,y:300};S.px=sp.x;S.py=sp.y;target=null;pending=null;renderHUD();if(!silent)toast("到达 · "+sc.name);saveGame()}
+function showModal(title,html,cb,locked){
+  $("modalContent").innerHTML="<div class='speaker'>"+title+"</div><div style='font-size:14px;line-height:1.85'>"+html+"</div>";
+  modalCb=cb||null;modalLocked=!!locked;modalOpen=true;
+  $("modalFoot").style.display=locked?"none":"block";
+  $("modalBg").classList.add("on");
+}
+function closeModal(){
+  if(modalLocked)return;
+  $("modalBg").classList.remove("on");modalOpen=false;
+  const cb=modalCb;modalCb=null;modalLocked=false;
+  renderHUD();saveGame();if(cb)cb();
+}
+$("modalBg").addEventListener("click",e=>{if(e.target===$("modalBg"))closeModal()});
+window.addEventListener("keydown",e=>{if(e.key==="Escape"&&modalOpen)closeModal()});
+
+function renderHUD(){
+  $("hudName").textContent=S.name;
+  $("hudHouse").textContent=S.house?HOUSES[S.house].name:"尚未分院";
+  $("hudDate").textContent=dateText();
+  $("hudGold").textContent=S.gold+" 加隆";
+  const sc=SCENES[S.scene];
+  $("narrative").innerHTML=typeof sc.text==="function"?sc.text():sc.text;
+  $("stageHint").textContent=typeof sc.hint==="function"?sc.hint():(sc.hint||"WASD / 方向键移动 · 点击地面走动 · 靠近标记按 E 互动");
+  renderTimeBar();renderGuide();renderSchedule();renderActions();renderTimetable();renderBulletin();
+  if(!S.house){
+    const ck=[["魔杖",!!S.wand],["长袍",S.robe],["课本",S.books],["宠物（可选）",!!S.pet]];
+    $("sideBox").innerHTML="<h3 style='color:var(--house2)'>入学清单</h3>"+ck.map(c=>"<div style='display:flex;justify-content:space-between;font-size:11px;padding:4px 0;border-bottom:1px dashed rgba(201,162,39,.15)'><span>"+c[0]+"</span><span style='color:"+(c[1]?"#8fc08a":"#c07a6a")+"'>"+(c[1]?"✓ 已备好":"未购买")+"</span></div>").join("")+
+      "<div style='height:10px'></div><h3 style='color:var(--house2)'>随身物品</h3><div style='font-size:11px;color:#a89d80'>"+(S.items.length?S.items.join(" · "):"空空如也")+"</div>"+statsHtml();
+  }else{
+    $("sideBox").innerHTML="<h3 style='color:var(--house2)'>我的状态</h3>"+statsHtml()+"<div style='height:10px'></div><h3 style='color:var(--house2)'>朋友</h3>"+FRIENDS.map(f=>{const v=S.relations[f.id];return"<div style='display:flex;align-items:center;gap:8px;margin:7px 0;font-size:11px'><div style='width:24px;height:24px;border-radius:50%;background:var(--house);color:#f4e6c8;display:flex;align-items:center;justify-content:center;flex:none'>"+f.init+"</div><div style='flex:1'><div style='color:#e0d3b0'>"+f.name+" <span style='color:#9c9277'>"+fmt(v)+"</span></div><div class='mag-bar'><i style='width:"+v+"%'></i></div></div></div>"}).join("");
+  }
+}
+function periodDoneAt(i){return !!(S.done&&S.done.indexOf(S.day+"-"+i)>=0)}
+function renderTimeBar(){
+  $("timeBar").innerHTML=PERIODS.map((p,i)=>"<div class='tp "+(i<S.period?"done":i===S.period?"now":"")+"'><span class='ic'>"+p.i+"</span>"+p.n+"<span style='font-size:9px;opacity:.6'>"+p.t+"</span></div>").join("");
+  $("dayTag").textContent=(isWeekend()?"周末自由日":WEEK[weekIndex()])+" · 第 "+S.day+" 天";
+}
+function renderSchedule(){
+  const sched=todaySchedule();
+  $("schedBox").innerHTML=PERIODS.map((p,i)=>{
+    const done=periodDoneAt(i);
+    let what="—";
+    if(isWeekend()&&(i===1||i===2))what="自由日";
+    else if(!isWeekend()&&(i===1||i===2)){const k=todayClass(i);what=k?SUBJECTS[k].name+" · 必修":"—"}
+    const rec=S.attendance&&S.attendance[S.day+"-"+i];
+    if(rec)what=rec.status==="present"?"已出勤":rec.status==="skip"?"跷课":"—";
+    return "<div class='sched-row "+(done?"ok":"")+" "+(i===S.period?"now":"")+"'><span class='tm'>"+p.t+"</span><span class='dot2'>"+(done?"✓":"")+"</span><span>"+p.n+"</span><span class='what' style='margin-left:auto"+(rec&&rec.status==="skip"?";color:#d08a72":"")+"'>"+(done?what:i===S.period?"进行中":what)+"</span></div>"
+  }).join("");
+}
+function renderGuide(){
+  const g=$("guideBox");let label,routeTxt="";
+  if(!S.house){label=currentObjective().text}
+  else{
+    const acts=todaySchedule()[S.period],first=acts[0];
+    if(isWeekend())label="今天是<b>周末自由日</b> · 没有必修课，选择下方一件日程去做";
+    else if(first.required)label="此刻是<b>"+periodName()+"</b> · <b style='color:#ffd98a'>必修："+SUBJECTS[first.subject].name+"</b> · 若选择别的事会被教授记名";
+    else label="此刻是<b>"+periodName()+"</b> · 选择下方一件日程去做（每件事都会推进时间）";
+    const rp=route(S.scene,first.place);
+    if(rp&&rp.length>1)routeTxt=" <span class='route'>· 当前在「"+SCENES[S.scene].name+"」，去「"+SCENES[first.place].name+"」的路线："+rp.map(id=>SCENES[id].name).join(" → ")+"</span>";
+  }
+  g.innerHTML="<span class='lab'>▸ 指引</span>"+label+routeTxt+(typeof storyHintText==="function"?storyHintText():"");
+}
+function renderActions(){
+  const acts=S.house?todaySchedule()[S.period]:[];
+  $("actPeriod").textContent=periodName()+(isWeekend()?" · 周末自由日":"");
+  if(!acts.length){$("actCards").innerHTML="<div style='font-size:11px;color:#8f876e;padding:6px'>入学前请先在对角巷购物，完成后前往车站分院。</div>";return}
+  const done=periodDone();
+  $("actCards").innerHTML=acts.map((a,i)=>{
+    const cls=a.required?"req":a.skip?"skip":a.battle?"duel":"";
+    const badge=a.required?"<span class='abadge req'>必修</span>":a.skip?"<span class='abadge skip'>跷课</span>":a.battle?"<span class='abadge duel'>战斗</span>":a.id==="class_potions"?"<span class='abadge mini'>小游戏</span>":"";
+    return "<button class='acard "+cls+"'"+(done&&a.id!=="sleep"?" disabled":"")+" onclick='doAction("+i+")'>"+badge+"<span class='ai'>"+a.i+"</span><div class='an'>"+a.n+"</div><div class='ad'>"+a.d+" · "+SCENES[a.place].name+"</div>"+(a.fx.length?"<div class='af'>"+a.fx.map(f=>f[0]+f[1]).join(" ")+"</div>":"")+"</button>";
+  }).join("");
+}
+/* 本周课表 */
+function renderTimetable(){
+  const w=weekIndex();let html="";
+  for(let i=0;i<7;i++){
+    const today=i===w,weekend=i>=5;
+    const cell=weekend?"<span style='color:#9dc79a'>周末 · 自由日</span>":(SUBJECTS[TIMETABLE[i][1]].name+" <span style='opacity:.45'>/</span> "+SUBJECTS[TIMETABLE[i][2]].name);
+    html+="<div class='tt-row "+(today?"now":"")+"'><span class='tt-d'>"+WEEK[i].replace("星期","周")+"</span><span class='tt-c'>"+cell+"</span>"+(today?"<span class='tt-mark'>今天</span>":"")+"</div>";
+  }
+  html+="<div class='tt-note'>记名 "+(S.warnings||0)+" 次 · 学院分 "+fmt(S.stats.points)+"<br>跷课会扣分并被教授记名，累计 3 次院长会找你谈话。</div>";
+  $("ttBox").innerHTML=html;
+}
+function renderBulletin(){
+  const b=$("bulletinBox");if(!b||typeof STORY_CHAPTERS==="undefined"||typeof CLUES==="undefined")return;
+  const w=weekIndex(),toWe=w>=5?0:5-w;
+  const cards=5+(S.cards||[]).length;
+  b.innerHTML="<span>第 "+(S.year||1)+" 学年 · 第 "+S.day+" 天</span>"+
+    "<span>学院分 <b>"+fmt(S.stats.points)+"</b></span>"+
+    "<span>记名 <b>"+(S.warnings||0)+"</b> 次</span>"+
+    "<span>咒语卡 <b>"+cards+"</b> 张</span>"+
+    "<span>"+(isWeekend()?"周末自由日":"距周末 <b>"+toWe+"</b> 天")+"</span>";
+  const ch=STORY_CHAPTERS[S.storyChapter];
+  $("bulletinTip").innerHTML="主线《没有署名的日记》· "+(ch?ch.label+"「"+ch.title+"」":"长线更新中")+
+    " · 线索 "+(S.clues||[]).length+"/"+Object.keys(CLUES).length+" — 点顶部「主线」查看进度与阅读章节。";
+}
+function openTimetable(){
+  const w=weekIndex();let h="<p class='lead'>霍格沃茨第一学年 · 每周固定课表。上午与下午各有一节必修课，周末没有课。</p><div style='margin-top:12px'>";
+  for(let i=0;i<7;i++){
+    const wk=i>=5,cur=i===w;
+    h+="<div style='display:flex;gap:10px;padding:7px 9px;margin-bottom:4px;border-radius:3px;background:"+(cur?"rgba(184,137,43,.18)":"rgba(255,255,255,.28)")+";font-size:12px'><b style='width:52px;color:"+(cur?"#8a5a1a":"#6b5740")+"'>"+WEEK[i]+"</b><span style='flex:1'>"+(wk?"<span style='color:#3a7a4a'>周末自由日 · 无必修课</span>":SUBJECTS[TIMETABLE[i][1]].name+"（上午） · "+SUBJECTS[TIMETABLE[i][2]].name+"（下午）")+"</span>"+(cur?"<span style='color:#8a5a1a'>← 今天</span>":"")+"</div>";
+  }
+  h+="</div><div class='rule'></div><p class='small'>本周出勤："+(S.warnings?("已被记名 <b>"+S.warnings+"</b> 次"):"全勤，尚未被记名")+" ｜ 学院分 <b>"+fmt(S.stats.points)+"</b></p><p class='small' style='margin-top:6px;opacity:.75'>认真上课会积累学识并为学院加分；缺席必修课也能去做别的事，但要承担后果。</p>";
+  showModal("第一学年 · 课程表",h);
+}
+function statsHtml(){const defs=[["energy","体力","⚡"],["mana","魔力","✦"],["knowledge","学识","◈"],["charm","魅力","❀"],["courage","勇气","⚔"]];return defs.map(d=>"<div class='mag-stat'><div class='lbl'><span>"+d[2]+" "+d[1]+"</span><span>"+fmt(S.stats[d[0]])+"</span></div><div class='mag-bar'><i style='width:"+S.stats[d[0]]+"%'></i></div></div>").join("")}
+
+function spendTime(n){n=n||1;const from=PERIODS[S.period].n,cur=S.day+"-"+S.period;
+  if(!S.done)S.done=[];if(S.done.indexOf(cur)<0)S.done.push(cur);
+  S.period+=n;
+  if(S.period>=PERIODS.length){S.period=PERIODS.length-1;renderHUD();saveGame();return}
+  toast("时光流逝 · "+from+" → "+PERIODS[S.period].n);renderHUD();saveGame()}
+function newDay(){mod("energy",22);mod("mana",16);S.todayLog=[];
+  let ev=pick(["夜里下了一场雨，清晨的石阶还是湿的。","你被窗外猫头鹰的叫声吵醒，干脆早起了一会儿。","昨晚宿舍里有人打呼噜，你几乎没睡好。","醒来时，枕边多了一根金色的羽毛。"]);
+  S.todayLog.push(ev);
+  if(S.day===7){addClue("diary");addJournal("传闻","开学一周了。你总感觉城堡里藏着什么——那幅会消失的画像，和一本旧日记。")}
+  addJournal("新的一天",dateText()+"。"+ev);
+  playCut("wake",()=>{
+    changeScene("dorm",true);renderHUD();toast("新的一天 · 查看右侧今日行程与下方日程");
+    if(S.flags.headTalk&&!S.flags.headTalkDone){
+      S.flags.headTalkDone=true;S.warnings=0;mod("points",-5);
+      addJournal("院长办公室","因为连续缺席必修课，我被叫去谈了一次话。名册上留着三道红线。");saveGame();
+      setTimeout(()=>playCut("headmaster",()=>{changeScene("common",true);renderHUD();saveGame()}),400);
+    }
+  })}
+
+function buyShop(shop){
+  if(shop==="gringotts"){
+    if(S.flags.bank){showModal("古灵阁",`<p class="lead">“${S.name} 先生/小姐，你的金库已经取空了，要省着点花啊。”</p>`);return}
+    S.flags.bank=true;S.gold+=150;S.items.push("家中小金库");
+    showModal("古灵阁巫师银行",`<p class="lead">妖精职员推来一箱金币。“这是你父母留下的储蓄——<em style='color:var(--gold)'>150 加隆</em>。魔杖、长袍和课本，够你在第一年过得体面。”</p>${fxHtml([["加隆","+150"]])}`);
+    addJournal("对角巷","在古灵阁取出了 150 加隆。");renderHUD();saveGame();return;
+  }
+  if(shop==="ollivander"){
+    if(S.wand){showModal("奥利凡德魔杖店",`<p class="lead">“你的魔杖已经选定了你，${S.name}。好好待它。”</p>`);return}
+    if(!S.flags.bank){showModal("奥利凡德魔杖店",`<p class="lead">“哦，你还没有钱吗？先去街那头的古灵阁取些加隆吧。”</p>`);return}
+    let html="<p class='lead'>“魔杖会选择它的主人。”奥利凡德先生量了量你的手臂。“试试这几根——哪一根让你指尖发烫？”</p>";
+    WANDS.forEach(w=>{html+=`<button class='choice' onclick='chooseWand("${w.id}")'>${w.name} <span class='small'>— ${w.desc}</span></button>`});
+    html+="<p class='small center' style='margin-top:12px'>每根 10 加隆</p><p class='small center' style='margin-top:6px;opacity:.6'>选一根——这一步不能跳过</p>";showModal("奥利凡德魔杖店",html,null,true);return;
+  }
+  if(shop==="malkin"){
+    if(S.robe){showModal("摩金夫人长袍店",`<p class="lead">“你的长袍已经做好了，穿着合身吗？”</p>`);return}
+    if(!S.flags.bank){showModal("摩金夫人长袍店",`<p class="lead">“先去取钱吧，孩子，这里可不赊账。”</p>`);return}
+    showModal("摩金夫人长袍店",`<p class="lead">摩金夫人拿软尺绕着你量了一圈。“霍格沃茨的礼服长袍，镶边按你未来的学院配色——不过那要等分院之后啦。”</p><p class='small'>一套长袍 · 15 加隆</p><button class='choice' onclick='buyRobe()'>买下长袍（15 加隆）</button>`);return;
+  }
+  if(shop==="flourish"){
+    if(S.books){showModal("丽痕书店",`<p class="lead">“课本都在这儿了，别忘了一年级的《魔法药剂与药水》。”</p>`);return}
+    if(!S.flags.bank){showModal("丽痕书店",`<p class="lead">“没钱可买不走这些书，孩子。”</p>`);return}
+    showModal("丽痕书店",`<p class="lead">书架高得快要碰到天花板。店员抱来一摞书：《魔法史》《变形术指南》《魔法药剂与药水》……空气中全是油墨和旧纸的味道。</p><p class='small'>一年级课本套装 · 20 加隆</p><button class='choice' onclick='buyBooks()'>买下课本套装（20 加隆）</button>`);return;
+  }
+  if(shop==="pet"){
+    if(S.pet){showModal("神奇动物商店",`<p class="lead">“你的${S.pet==="owl"?"雪枭":S.pet==="cat"?"姜黄猫":"蟾蜍"}已经等在笼子里了。”</p>`);return}
+    let html="<p class='lead'>笼子里传来各种声响。你会带哪一个上车？</p>";
+    PETS.forEach(p=>{html+=`<button class='choice' onclick='choosePet("${p.id}")'>${p.name} · ${p.price} 加隆 <span class='small'>— ${p.desc}</span></button>`});
+    showModal("神奇动物商店",html,null,true);return;
+  }
+}
+function buyRobe(){if(S.gold<15){toast("加隆不够");return}S.gold-=15;S.robe=true;S.items.push("礼服长袍");addJournal("对角巷","在摩金夫人那里定做了一套长袍。");closeModal();toast("长袍已备好")}
+function buyBooks(){if(S.gold<20){toast("加隆不够");return}S.gold-=20;S.books=true;S.items.push("一年级课本套装");addJournal("对角巷","在丽痕书店买齐了课本。");closeModal();toast("课本已备好")}
+function chooseWand(id){if(S.gold<10){toast("加隆不够");return}S.gold-=10;S.wand=id;const w=WANDS.find(x=>x.id===id);for(const k in w.fx)mod(k,w.fx[k]);S.items.push(w.name);
+  showModal("魔杖选择了你",`<p class="lead">你握住${w.name}的一瞬，指尖涌起一阵温暖的刺痛。奥利凡德先生笑了：“果然如此。这根魔杖会跟着你很久，${S.name}。”</p>${fxHtml(Object.keys(w.fx).map(k=>[({energy:"体力",charm:"魅力",courage:"勇气"})[k],"+"+w.fx[k]]))}`);
+  addJournal("对角巷","奥利凡德的魔杖选择了我："+w.name+"。");renderHUD();saveGame()}
+function choosePet(id){const p=PETS.find(x=>x.id===id);if(S.gold<p.price){toast("加隆不够");return}S.gold-=p.price;S.pet=id;S.items.push(p.name);
+  showModal("新的伙伴",`<p class="lead">你把它抱在怀里。从现在起，它就是你入学行装的一部分了——也会是你在城堡里第一个真正意义上的朋友。</p>`);
+  addJournal("对角巷","我买了一只"+p.name+"作为宠物。");renderHUD();saveGame()}
+
+function startSorting(){quizStep=0;quizScore={gryffindor:0,slytherin:0,ravenclaw:0,hufflepuff:0};renderSort()}
+function renderSort(){
+  if(quizStep>=QUIZ.length){
+    const h=Object.keys(quizScore).reduce((a,b)=>quizScore[a]>=quizScore[b]?a:b);S.house=h;applyTheme();
+    const H=HOUSES[h];showModal("分院仪式",`<p class="lead">帽子在你头顶停了很久。“嗯……我看到了你的心地，也看到了你的锋芒。<br>去 <em style='color:${H.color}'>${H.animal}</em> 那边吧！”<br><br>长桌上的掌声响了起来。你走向写着“${H.name}”的那一桌。</p><p class='center' style='font-size:22px;color:${H.color};margin-top:12px'>${H.name}</p><p class='small center'>${H.desc}</p><p class='small center' style='margin-top:10px;opacity:.7'>从现在起，这张长桌就是你的位置。</p>`,()=>{
+      S.chapter=3;S.px=620;S.py=470;
+      addJournal("开学宴","分院帽把我分到了"+H.name+"。长桌上的掌声响起来时，我走向了属于我的那一桌。");
+      renderHUD();saveGame();
+      setTimeout(()=>showModal("级长在等你",`<p class="lead">宴席快要散了。一位胸前别着${H.name}徽章的级长朝你走来：“新来的？跟我走，我带你回塔楼。”<br><br><b>走到级长面前按 E，跟着他回公共休息室。</b></p>`),450);
+    });
+    return;
+  }
+  const q=QUIZ[quizStep];let html=`<p class="small">分院帽正在端详你 · 第 ${quizStep+1} / ${QUIZ.length} 题</p><p class="lead" style="margin:10px 0 16px">${q.q}</p>`;
+  q.o.forEach((o,i)=>{html+=`<button class='choice' onclick='sortAnswer(${i})'>${String.fromCharCode(65+i)}. ${o[0]}</button>`});
+  showModal("分院帽",html,null,true);
+}
+function sortAnswer(i){quizScore[QUIZ[quizStep].o[i][1]]+=2;quizStep++;renderSort()}
+
+function spendOrBlock(){
+  if(periodDone()){showModal("这个时段已经过去了",`<p class="lead">${periodName()}已经做过事了。<br>从下方日程选择下一件，或回宿舍睡觉迎接明天。</p>`);return false}
+  if(S.period>=PERIODS.length-1){showModal("今天已经很晚了",`<p class="lead">五个时段都过去了。回宿舍睡一觉，明天继续吧。</p>`);return false}return true}
+
+/* ===== 日程行动：先按真实路线抵达地点，再做这件事，然后推进时段 ===== */
+function doAction(i){
+  if(modalOpen||cut)return;
+  const a=todaySchedule()[S.period][i];if(!a)return;
+  if(periodDone()&&a.id!=="sleep"){showModal("这个时段已经过去了",`<p class="lead">${periodName()}已经做过了。选择下方下一件日程吧。</p>`);return}
+  const rp=route(S.scene,a.place);
+  const go=()=>{
+    if(a.place!==S.scene)changeScene(a.place,true);
+    /* 上课时段：记录出勤或跷课 */
+    let extra="";
+    const cls=todayClass(S.period);
+    if(cls&&(a.required||a.skip))extra=markAttendance(cls,a.required?"present":"skip");
+    if(a.id==="class_potions"){startPotion(a,extra);return}
+    if(a.battle){startBattle(a.id==="we_duel2"?"club2":"club",a);return}
+    if(a.id==="sleep"){
+      const t=ACTION_TEXT.sleep;addJournal(periodName(),"睡觉："+t);
+      if(!S.done)S.done=[];S.done.push(S.day+"-"+S.period);S.nextGoal="";
+      showModal("晚安",`<p class="lead">${t}</p><p class='small center' style='margin-top:10px'>按继续，迎接新的一天。</p>`,()=>{
+        checkEnding(()=>{S.period=0;S.day++;mod("energy",55);mod("mana",35);saveGame();newDay()});
+      });
+      renderHUD();saveGame();return;
+    }
+    completeAction(a,{extra:extra});
+  };
+  if(rp&&rp.length>1){
+    toast("前往 "+SCENES[a.place].name+" · "+rp.slice(1).map(id=>SCENES[id].name).join(" → "));
+    rp.slice(1).forEach(id=>changeScene(id,true));
+    go();
+  }else go();
+}
+/* 统一结算一次行动（小游戏/战斗也会调用） */
+function completeAction(a,opts){
+  opts=opts||{};
+  applyFx(a.fx);if(opts.fx)applyFx(opts.fx);
+  const fx=a.fx.concat(opts.fx||[]);
+  const t=(opts.text||ACTION_TEXT[a.id]||a.d)+(opts.extra||"");
+  addJournal(periodName(),a.n+"："+String(t).replace(/<[^>]+>/g,""));
+  if(!S.done)S.done=[];S.done.push(S.day+"-"+S.period);S.nextGoal="";
+  if(opts.silent){spendTime();renderHUD();saveGame();return}
+  showModal(a.n,`<p class="lead">${t}</p>${fxHtml(fx)}`,()=>{spendTime();renderHUD()});
+  renderHUD();saveGame();
+}
+function markAttendance(subject,status){
+  if(!S.attendance)S.attendance={};
+  S.attendance[S.day+"-"+S.period]={subject:subject,status:status};
+  if(status==="present"){
+    mod("points",5);S.subjects[subject]=(S.subjects[subject]||0)+1;
+    unlockCardForSubject(subject);
+    return "<br><br><span class='small' style='color:#3a7a4a'>✓ 出勤已记入名册 · 学院分 +5</span>";
+  }
+  S.warnings=(S.warnings||0)+1;mod("points",-5);
+  let extra="<br><br><b style='color:#a03228'>你缺席了"+SUBJECTS[subject].name+"。教授在名册上记了一笔 · 学院分 -5</b>";
+  addJournal("旷课","我缺席了"+SUBJECTS[subject].name+"，"+CLASS_MASTER[subject]+"教授记了我的名字。");
+  if(S.warnings===3){mod("points",-10);extra+="<br><br><b style='color:#a03228'>这已经是第三次了。院长助理在走廊叫住你，说明天要去办公室谈话。</b>";S.flags.headTalk=true}
+  return extra;
+}
+function applyFx(fx){(fx||[]).forEach(f=>{const k=({"体力":"energy","魔力":"mana","学识":"knowledge","魅力":"charm","勇气":"courage","加隆":"gold","学院分":"points"})[f[0]];const v=parseInt(String(f[1]).replace(/[^-\d]/g,""));if(isNaN(v))return;if(k==="gold")S.gold=Math.max(0,S.gold+v);else if(k)mod(k,v)})}
+const ACTION_TEXT={
+ breakfast:"银盘里凭空堆满了烤牛肉、约克郡布丁和南瓜汁。你和新认识的同学边吃边聊，把早晨吃得很饱。",
+ morningwalk:"喷泉的水珠溅在手背上，凉丝丝的。几个高年级从你身边走过，长袍下摆扫过石板路。",
+ earlystudy:"平斯夫人还没来。你挑了靠窗的位置，就着晨光把昨天的笔记重新看了一遍。",
+ class_charms:"弗立维教授踮着脚演示了一个让羽毛飞起来的咒语。你跟着念了三遍，羽毛终于颤巍巍地浮了起来。",
+ class_potions:"坩埚里的药水从浑浊慢慢变得清澈。斯内普教授走过来瞥了一眼，破天荒地点了下头。",
+ class_defense:"你举起魔杖喊出咒语，红光从杖尖弹出，在空中凝成一道屏障。这一刻你真的觉得自己像个巫师。",
+ class_trans:"麦格教授把一只玻璃杯变成了一只猪。轮到你时，你至少让它长出了一条尾巴。",
+ study:"图书馆安静得能听见羽毛笔划过羊皮纸的声音。你在书架间转了三圈，最后抱着五本书坐下。",
+ train:"扫帚在风里发抖。你俯身冲刺，抓住飞贼的一瞬间，整个球场都在欢呼。",
+ explore:"楼梯在你脚下忽然转了个方向。你扶住墙，等它停下来——在霍格沃茨，迷路是家常便饭。",
+ forest:"月光透过枝叶洒在小径上。林子深处传来低沉的呜咽，你握紧魔杖，决定不再往里走。",
+ dinner:"银盘里凭空出现了热腾腾的食物。你坐在自己的学院长桌旁，听人们谈论着明天的课。",
+ social:"你把行李箱靠在扶手椅边，和伙伴们挤在壁炉前说笑。炉火把每个人的脸都照得暖洋洋的。",
+ courtyard:"夕阳把彩色玻璃窗的影子投在草地上。你坐在喷泉边，看光线一点点变成金色。",
+ nightstudy:"图书馆的蜡烛一支支熄灭。你借着最后一点光，把今天的笔记补完。",
+ fireside:"你陷进扶手椅里，火光在长袍上跳动。没有人说话，只有木柴的噼啪声。",
+ sleep:"你钻进四柱床，帷幔隔绝了外面的烛光。窗外猫头鹰掠过，城堡慢慢安静下来。"
+};
+Object.assign(ACTION_TEXT,{
+ class_herb:"温室里闷热潮湿。你给一盆会咬人的植物换土，它试图咬你的手套，被斯普劳特教授轻轻拍了一下。",
+ class_hist:"宾斯教授飘进教室，用单调得能催眠的声音讲一四七三年的妖精叛乱。你努力睁着眼睛记笔记。",
+ skip_study:"你没去上课，在图书馆靠窗坐下。翻开书时，远处教室传来同学们齐声念咒的声音，你有点走神。",
+ skip_walk:"你逃了课，在庭院喷泉边坐了一整个时段。水声很好听，但心里总惦记着没点到的名。",
+ skip_train:"你抱着扫帚溜去球场。风很痛快，只是飞过教室窗口时，你看见了教授站在讲台前的影子。",
+ we_liein:"没有早课的早晨，你一直睡到阳光爬上被角。帷幔外有人轻手轻脚地起床，没人叫你。",
+ we_owl:"门厅里挤满了等信的学生。一只灰斑猫头鹰落在你手腕上，带来家里捎的几枚加隆和一小包糖。",
+ we_market:"高年级在拱廊下摆开毯子交换巧克力蛙卡片。你用一张重复的换到了一张没见过的。",
+ we_hogsmeade:"沿着吊桥走出城堡，雪在靴子下咯吱作响。村子里飘着黄油啤酒和烤栗子的味道——这是属于周末的自由。",
+ we_duel:"决斗台上，对面的高年级朝你欠了欠身。魔杖举起的那一刻，围观的人安静下来。",
+ we_quidditch:"看台上挤满了人。当找球手俯冲下去时，整片看台都站了起来，你也跟着喊到嗓子发哑。",
+ we_butterbeer:"黄油啤酒烫得刚好，泡沫沾在上唇。邻桌几个高年级压低声音聊着城堡里一间会消失的教室。",
+ we_duel2:"你又站上了决斗台。这一次，你想起上次被打飞的魔杖，握杖的手稳了一些。",
+ we_forest:"周末的白天，禁林没那么吓人。你沿着小径往里走了一段，在树根下发现几枚发亮的蘑菇。",
+ we_friends:"壁炉边挤了五六个人，有人弹起了走调的曲子。你靠着扶手椅，什么都不想做，也什么都不想。",
+ we_dinner:"周末的晚餐比平时热闹，长桌上摆着南瓜馅饼。有人把一盘糖浆馅饼推到你面前。",
+ we_sunset:"黑湖被夕阳染成金色，巨大的乌贼在远处浮了一下又沉下去。你靠着栏杆看了很久。",
+ we_letter:"你把这一周写进信里：课、朋友、一场决斗、还有那间据说会消失的教室。写完时天已经黑了。"
+});
+
+/* ===================== 魔药课 · 调制小游戏 ===================== */
+const POTIONS=[
+ {name:"清醒剂",color:"#8fd0a8",steps:[
+  {q:"第一步 · 坩埚底部先倒入什么？",hint:"配方：「以蒸馏水打底，再加干料」",ings:[["蒸馏水","无色，最基础的底液"],["缬草根","切碎的浅褐根块"],["月石粉","银灰色细粉"],["苦艾汁","深绿色浓液"]],ok:0,act:"顺时针搅拌三圈"},
+  {q:"第二步 · 该加入哪味干料？",hint:"配方：「两撮缬草根，不可多放」",ings:[["月石粉","银灰色细粉"],["缬草根","切碎的浅褐根块"],["独角兽毛","银白长毛"],["南瓜籽","烘过的种子"]],ok:1,act:"小火加热，等第一次冒泡"},
+  {q:"第三步 · 收尾要撒什么？",hint:"配方：「离火后撒月石粉，静置」",ings:[["苦艾汁","深绿色浓液"],["水仙根粉","灰白粉末"],["月石粉","银灰色细粉"],["蝙蝠脾","皱缩的暗块"]],ok:2,act:"离火静置，默数三下"}
+ ]},
+ {name:"遗忘药水",color:"#9a8fd0",steps:[
+  {q:"第一步 · 先放哪一种液体？",hint:"配方：「以忘忧水为底，切忌用错底液」",ings:[["苦艾汁","深绿色浓液"],["忘忧水","近乎透明的淡蓝"],["南瓜汁","橙色，早餐剩下的"],["蒸馏水","无色，最基础的底液"]],ok:1,act:"逆时针搅拌两圈"},
+  {q:"第二步 · 加入哪种粉末？",hint:"配方：「晒干的水仙根粉，研至极细」",ings:[["月石粉","银灰色细粉"],["缬草根","切碎的浅褐根块"],["水仙根粉","灰白粉末"],["龙血粉","暗红色，很危险"]],ok:2,act:"保持微沸，别让它溢出"},
+  {q:"第三步 · 最后滴入什么？",hint:"配方：「三滴缬草浸液，即刻封瓶」",ings:[["蝙蝠脾","皱缩的暗块"],["独角兽毛","银白长毛"],["月石粉","银灰色细粉"],["缬草浸液","深褐色小瓶"]],ok:3,act:"滴完立刻封瓶"}
+ ]},
+ {name:"荣光药剂",color:"#e8bf68",steps:[
+  {q:"第一步 · 底液选哪一种？",hint:"配方：「以晨露与蒸馏水各半」",ings:[["晨露","清晨收集的透明水珠"],["苦艾汁","深绿色浓液"],["南瓜汁","橙色，早餐剩下的"],["忘忧水","近乎透明的淡蓝"]],ok:0,act:"缓缓搅动，不要起泡"},
+  {q:"第二步 · 该放哪种材料？",hint:"配方：「月石粉一撮，见光即融」",ings:[["水仙根粉","灰白粉末"],["月石粉","银灰色细粉"],["缬草根","切碎的浅褐根块"],["蝙蝠脾","皱缩的暗块"]],ok:1,act:"移到火上，等它变成金色"},
+  {q:"第三步 · 收尾加什么？",hint:"配方：「离火后放一片金盏花瓣」",ings:[["金盏花瓣","干燥的橙黄花瓣"],["独角兽毛","银白长毛"],["龙血粉","暗红色，很危险"],["月石粉","银灰色细粉"]],ok:0,act:"静置到表面浮起光泽"}
+ ]}
+];
+let potion=null,potionTimer=null;
+function startPotion(a,extra){
+  potion={a:a||{id:"class_potions",n:"魔药课",fx:[],place:"classroom"},extra:extra||"",
+    p:POTIONS[(S.day-1)%POTIONS.length],step:0,phase:"ing",score:0,log:[],msg:"",needle:0,dir:1,zoneZ:25};
+  $("miniWrap").classList.add("on");renderPotion();
+}
+function stopPotionTimer(){if(potionTimer){clearInterval(potionTimer);potionTimer=null}}
+function startPotionTimer(){
+  stopPotionTimer();
+  potionTimer=setInterval(()=>{
+    if(!potion||potion.phase!=="timing"){stopPotionTimer();return}
+    potion.needle+=potion.dir*1.7;
+    if(potion.needle>=100){potion.needle=100;potion.dir=-1}
+    if(potion.needle<=0){potion.needle=0;potion.dir=1}
+    const el=$("potNeedle");if(el)el.style.left=potion.needle+"%";
+  },24);
+}
+function cauldronSVG(color,step){
+  const bubbles=step+1;let b="";
+  for(let i=0;i<bubbles*2;i++){const x=62+i*9,y=64-(i%3)*6;b+='<circle cx="'+x+'" cy="'+y+'" r="'+(2+i%3)+'" fill="rgba(255,255,255,.45)"/>'}
+  return '<svg width="180" height="152" viewBox="0 0 180 152" fill="none" stroke="#b8892b" stroke-width="1.6" stroke-linejoin="round">'+
+   '<path d="M42 58 Q40 132 90 132 Q140 132 138 58 Z" fill="#2b2b30"/>'+
+   '<path d="M36 58 Q34 138 90 138 Q146 138 144 58" opacity=".45"/>'+
+   '<ellipse cx="90" cy="58" rx="52" ry="14" fill="#1c1c20"/>'+
+   '<ellipse class="pot-liquid" cx="90" cy="60" rx="46" ry="10" fill="'+color+'" stroke="none"/>'+b+
+   '<path d="M40 132 L32 146 M140 132 L148 146" stroke-width="3"/>'+
+   '<path d="M60 44 q10-14 20 0 M100 40 q10-14 20 0" opacity=".35"/>'+
+   '<path d="M90 148 h36" opacity=".4"/></svg>';
+}
+function renderPotion(){
+  if(!potion)return;
+  const P=potion.p,idx=Math.min(potion.step,2),st=P.steps[idx];
+  let stepsHtml="";
+  for(let i=0;i<3;i++)stepsHtml+="<span class='pot-step "+(i<potion.step?"ok":i===potion.step?"on":"")+"'>第 "+(i+1)+" 步"+(i<potion.step?" ✓":"")+"</span>";
+  let head='<div class="ov-head"><h2>⚗ 魔药课 · 坩埚台</h2><span class="sub">'+P.name+' · 第 '+(potion.step+1)+' / 3 步 · 得分 <b class="pot-score">'+potion.score+'</b> / 300</span></div>';
+  let body="";
+  if(potion.phase==="result"){
+    const sc=potion.score,q=sc>=260?["完美","闪耀的一瓶",3]:sc>=200?["良好","成色不错",2]:sc>=120?["勉强","勉强能用",1]:["失败","一坨冒烟的糊状物",0];
+    body='<div class="result-box"><div class="small">坩埚里的'+P.name+'终于安静下来。</div><div class="big">'+q[0]+'</div>'+
+      '<p class="lead">'+q[1]+'。'+(q[0]==="完美"?"斯内普教授走过来，破天荒地多看了一眼，什么也没说就走开了。":q[0]==="失败"?"你把坩埚刷干净，决定下次一定先把配方背熟。":"你把成品装进小瓶，塞进长袍口袋。")+'</p>'+
+      '<p class="small" style="margin-top:10px">最终得分 '+sc+' / 300 · 材料与火候都会影响成色</p>'+
+      '<div style="margin-top:16px"><button class="ov-btn" onclick="potionFinish()">收好药剂，下课 →</button></div></div>';
+  }else{
+    const liquid=potion.step===0?"#8aa8b0":potion.step===1?shade(P.color,-30):P.color;
+    const ingHtml=st.ings.map((g,i)=>"<button class='ing' onclick='potionPick("+i+")'>"+g[0]+"<small>"+g[1]+"</small></button>").join("");
+    let lower="";
+    if(potion.phase==="ing"){
+      lower='<div class="ing-grid">'+ingHtml+'</div><p class="pot-msg">'+potion.msg+'</p>';
+    }else{
+      const z=potion.zoneZ;
+      lower='<div class="pot-q">'+st.act+' —— <b>在指针进入金色区时按下「动手」</b></div>'+
+        '<div class="timing"><div class="zone" style="left:'+z+'%;width:30%"></div><div class="zone perfect" style="left:'+(z+9)+'%;width:12%"></div><div class="needle" id="potNeedle" style="left:'+potion.needle+'%"></div></div>'+
+        '<div style="text-align:center;margin-top:8px"><button class="ov-btn" onclick="potionHit()">✦ 动手</button></div>'+
+        '<p class="pot-msg">'+potion.msg+'</p>';
+    }
+    body='<div class="pot-grid"><div class="pot-cauldron">'+cauldronSVG(liquid,potion.step)+'<div class="small" style="margin-top:6px">'+P.name+'</div></div>'+
+      '<div><div>'+stepsHtml+'</div><div class="pot-recipe" style="margin:8px 0 14px">'+st.hint+'</div>'+
+      '<div class="pot-q">'+st.q+'</div>'+lower+
+      '<div class="small" style="margin-top:10px;opacity:.7">键盘：1–4 选材料 · 空格 / 回车 在时机条上动手</div></div></div>';
+  }
+  $("potCard").innerHTML=head+body;
+  if(potion.phase==="timing")startPotionTimer();
+}
+function potionPick(i){
+  if(!potion||potion.phase!=="ing")return;
+  const st=potion.p.steps[potion.step],right=i===st.ok;
+  potion.score+=right?50:0;
+  potion.msg=right?("✓ 放对了 · "+st.ings[i][0]+"落进坩埚，液体开始变化。"):("✗ 放错了 · "+st.ings[i][0]+"不是配方要的，正确应是 "+st.ings[st.ok][0]+"。这一步没拿到分。");
+  potion.log.push((right?"✓":"✗")+" 第"+(potion.step+1)+"步材料：" +st.ings[i][0]);
+  potion.phase="timing";potion.needle=0;potion.dir=1;potion.zoneZ=16+Math.random()*58;
+  renderPotion();
+}
+function potionHit(){
+  if(!potion||potion.phase!=="timing")return;
+  stopPotionTimer();
+  const n=potion.needle,z=potion.zoneZ;
+  let gain=5,word="太早或太晚了，火候没掌握好";
+  if(n>=z+9&&n<=z+21){gain=50;word="完美的时机！"}
+  else if(n>=z&&n<=z+30){gain=30;word="还不错，勉强赶上"}
+  potion.score+=gain;
+  potion.log.push("◆ 第"+(potion.step+1)+"步火候："+word+"（+"+gain+"）");
+  potion.step++;
+  if(potion.step>=3){potion.phase="result";renderPotion();return}
+  potion.phase="ing";potion.needle=0;potion.dir=1;
+  potion.msg="◆ "+word+"（+"+gain+"）。下一样材料是什么？";
+  renderPotion();
+}
+function potionFinish(){
+  if(!potion)return;
+  stopPotionTimer();
+  const A=potion.a,extra=potion.extra,P=potion.p,sc=potion.score;
+  const q=sc>=260?["完美","一瓶闪耀的"+P.name,3,[["学识","+8"],["魔力","+8"],["学院分","+8"]]]:
+            sc>=200?["良好","成色不错的"+P.name,2,[["学识","+5"],["魔力","+4"],["学院分","+4"]]]:
+            sc>=120?["勉强","勉强能用的"+P.name,1,[["学识","+2"],["学院分","+1"]]]:
+                     ["失败","一坨冒烟的糊状物",0,[["体力","-5"]]];
+  if(q[2]>=2)S.items.push(q[1]);
+  if(!S.potionBook)S.potionBook={};S.potionBook[P.name]=Math.max(S.potionBook[P.name]||0,q[2]);
+  if(q[2]===3)addClue("potion");
+  const text="坩埚里的"+P.name+"终于安静下来——"+q[1]+"。"+(q[2]===3?"斯内普教授走过来，破天荒地多看了一眼，什么也没说。":q[2]===0?"你把坩埚刷干净，决定下次一定先把配方背熟。":"你把成品装进小瓶，塞进长袍口袋。")+"（调制得分 "+sc+"/300 · "+q[0]+"）";
+  $("miniWrap").classList.remove("on");potion=null;
+  completeAction(A,{text:text,fx:q[3],extra:extra,silent:true});
+  toast("魔药调制 · "+q[0]+" · "+sc+"/300");
+}
+
+/* ===================== 咒语卡牌对决（回合制） ===================== */
+const CARDS={
+ expelliarmus:{n:"除你武器",cost:2,type:"attack",d:"造成 8 点伤害，并削弱敌人本回合 3 点攻势",dmg:8,weaken:3},
+ protego:{n:"铁甲咒",cost:1,type:"defend",d:"获得 8 点护盾",block:8},
+ stupefy:{n:"昏昏倒地",cost:2,type:"attack",d:"造成 13 点伤害",dmg:13},
+ lumos:{n:"荧光闪烁",cost:0,type:"buff",d:"抽 1 张牌，回复 1 点魔力",draw:1,mana:1},
+ accio:{n:"飞来咒",cost:1,type:"control",d:"抽 2 张牌",draw:2},
+ leviosa:{n:"漂浮咒",cost:2,type:"control",d:"造成 6 点伤害，抽 1 张牌",dmg:6,draw:1,from:"魔咒学"},
+ smoke:{n:"隐形烟雾",cost:1,type:"defend",d:"获得 10 点护盾，抽 1 张牌",block:10,draw:1,from:"魔药学"},
+ expecto:{n:"呼神护卫",cost:3,type:"attack",d:"造成 20 点伤害，获得 6 点护盾",dmg:20,block:6,from:"黑魔法防御术"},
+ transfig:{n:"变形咒",cost:2,type:"attack",d:"造成 11 点伤害，大幅削弱敌人攻势",dmg:11,weaken:6,from:"变形术"},
+ bind:{n:"草药束缚",cost:1,type:"control",d:"造成 5 点伤害，削弱敌人 5 点攻势",dmg:5,weaken:5,from:"草药学"},
+ memory:{n:"记忆咒",cost:0,type:"buff",d:"抽 2 张牌，回复 1 点魔力",draw:2,mana:1,from:"魔法史"},
+ friend_finn:{n:"奥利弗 · 助威",cost:2,type:"attack",d:"造成 12 点伤害，获得 4 点护盾",dmg:12,block:4,from:"与奥利弗成为朋友"},
+ friend_ivia:{n:"艾薇 · 查阅",cost:1,type:"buff",d:"抽 2 张牌，回复 2 点魔力",draw:2,mana:2,from:"与艾薇成为朋友"},
+ friend_luca:{n:"卢卡 · 讥讽",cost:2,type:"control",d:"造成 9 点伤害，大幅削弱敌人攻势",dmg:9,weaken:7,from:"与卢卡成为朋友"},
+ friend_nina:{n:"妮娜 · 草药",cost:1,type:"defend",d:"回复 8 点体力，获得 5 点护盾",heal:8,block:5,from:"与妮娜成为朋友"}
+};
+const CARD_UNLOCK={charms:"leviosa",potions:"smoke",defense:"expecto",transfiguration:"transfig",herbology:"bind",history:"memory"};
+function unlockCardForSubject(sub){
+  const id=CARD_UNLOCK[sub];if(!id)return;
+  if(!S.cards)S.cards=[];if(S.cards.indexOf(id)>=0)return;
+  S.cards.push(id);addJournal("咒语书","在"+SUBJECTS[sub].name+"课上学会了新咒语：「"+CARDS[id].n+"」。它已经加入我的决斗卡牌。");
+  toast("✦ 解锁咒语卡 · "+CARDS[id].n);
+}
+function battleDeck(){
+  if(!S.cards)S.cards=[];
+  const d=["expelliarmus","expelliarmus","protego","protego","stupefy","lumos","accio"].concat(S.cards.filter(c=>CARDS[c]));
+  FRIENDS.forEach(f=>{if((S.relations[f.id]||0)>=25)d.push("friend_"+f.id)});
+  for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
+  return d;
+}
+const ENEMIES={
+ club:{n:"高年级决斗者",hp:46,moves:[{t:"attack",v:9},{t:"attack",v:13},{t:"defend",v:9},{t:"charge"}]},
+ club2:{n:"决斗俱乐部冠军",hp:62,moves:[{t:"attack",v:12},{t:"attack",v:16},{t:"defend",v:12},{t:"charge"}]},
+ forest:{n:"禁林里的黑影",hp:58,moves:[{t:"attack",v:14},{t:"attack",v:11},{t:"charge"},{t:"defend",v:10}]},
+ story:{n:"画像里的黑袍人",hp:74,moves:[{t:"attack",v:15},{t:"attack",v:18},{t:"defend",v:14},{t:"charge"}]}
+};
+let battle=null;
+function startBattle(kind,a){
+  const e=ENEMIES[kind]||ENEMIES.club;
+  const maxhp=32+Math.round(S.stats.courage/3);
+  battle={kind:kind,a:a||null,enemy:{n:e.n,hp:e.hp,maxhp:e.hp,block:0,moves:e.moves},
+    me:{hp:maxhp,maxhp:maxhp,block:0,mana:3,maxmana:3},deck:battleDeck(),hand:[],discard:[],
+    turn:1,boost:1,intent:null,log:[],plays:0,over:false,win:false};
+  pickIntent();drawCards(5);
+  blog("决斗开始。对手是「"+e.n+"」。",true);
+  $("battleWrap").classList.add("on");renderBattle();
+}
+function pickIntent(){
+  const m=pick(battle.enemy.moves);
+  battle.intent={t:m.t,v:m.v||0,boost:battle.boost};battle.boost=1;
+}
+function intentLabel(){
+  const i=battle.intent;if(!i)return"";
+  if(i.t==="attack")return"意图：攻击 "+Math.round(i.v*i.boost)+(i.boost>1?"（蓄力 ×"+i.boost+"）":"");
+  if(i.t==="defend")return"意图：架起护盾 +"+i.v;
+  return"意图：正在蓄力，下回合攻势更猛";
+}
+function drawCards(n){
+  for(let k=0;k<n;k++){
+    if(!battle.deck.length){battle.deck=battle.discard.splice(0);if(!battle.deck.length)return;
+      for(let i=battle.deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[battle.deck[i],battle.deck[j]]=[battle.deck[j],battle.deck[i]]}}
+    battle.hand.push(battle.deck.pop());
+  }
+}
+function blog(s,hl){battle.log.push({s:s,hl:!!hl});if(battle.log.length>40)battle.log.shift()}
+function renderBattle(){
+  if(!battle)return;
+  if(battle.over){renderBattleResult();return}
+  const E=battle.enemy,M=battle.me;
+  const head='<div class="ov-head"><h2>⚔ 咒语对决</h2><span class="sub">第 '+battle.turn+' 回合 · 牌库 '+battle.deck.length+' 张 · 弃牌 '+battle.discard.length+' 张</span></div>';
+  const units='<div class="bt-top">'+
+    '<div class="bt-unit"><div class="nm"><b>'+E.n+'</b><span class="small">'+E.hp+' / '+E.maxhp+'</span></div>'+
+      '<div class="hpbar"><i style="width:'+Math.max(0,E.hp/E.maxhp*100)+'%"></i></div>'+
+      '<div class="bt-stat"><span>护盾 <b>'+E.block+'</b></span></div>'+
+      '<div class="bt-intent">'+intentLabel()+'</div></div>'+
+    '<div class="bt-unit"><div class="nm"><b>'+S.name+'</b><span class="small">'+M.hp+' / '+M.maxhp+'</span></div>'+
+      '<div class="hpbar me"><i style="width:'+Math.max(0,M.hp/M.maxhp*100)+'%"></i></div>'+
+      '<div class="bt-stat"><span>魔力 <b>'+M.mana+' / '+M.maxmana+'</b></span><span>护盾 <b>'+M.block+'</b></span></div>'+
+      '<div class="small" style="margin-top:6px;opacity:.7">护盾每回合清空 · 魔力每回合回满</div></div></div>';
+  const log='<div class="bt-log" id="btLog">'+battle.log.slice(-14).map(l=>"<div class='"+(l.hl?"hl":"")+"'>"+l.s+"</div>").join("")+'</div>';
+  const hand='<div class="bt-hand">'+battle.hand.map((id,i)=>{
+    const c=CARDS[id];if(!c)return"";
+    const usable=M.mana>=c.cost&&battle.plays<8;
+    return "<button class='card "+c.type+(usable?"":" disabled")+"' onclick='battlePlay("+i+")'>"+
+      "<span class='cost'>"+c.cost+"</span><div class='cn'>"+c.n+"</div><div class='cd'>"+c.d+"</div>"+
+      "<span class='ct'>"+({attack:"攻击咒",defend:"防御咒",buff:"辅助咒",control:"控制咒"})[c.type]+"</span></button>";
+  }).join("")+'</div>';
+  const foot='<div class="bt-foot"><span class="bt-tip">本回合咒语 '+battle.plays+' / 8 · 点击卡牌打出 · 空格 / 回车 结束回合</span><button class="ov-btn" onclick="battleEndTurn()">结束回合 →</button></div>';
+  $("btCard").innerHTML=head+units+log+hand+foot;
+  const lg=$("btLog");if(lg)lg.scrollTop=lg.scrollHeight;
+}
+function battlePlay(i){
+  if(!battle||battle.over)return;
+  if(battle.plays>=8){toast("本回合已经打出 8 张咒语，该收杖了");return}
+  const id=battle.hand[i],c=CARDS[id];if(!c)return;
+  if(battle.me.mana<c.cost){toast("魔力不够，这张咒语需要 "+c.cost+" 点");return}
+  battle.me.mana-=c.cost;battle.plays++;
+  const E=battle.enemy,M=battle.me;
+  if(c.dmg){let dmg=c.dmg;if(E.block>0){const ab=Math.min(E.block,dmg);E.block-=ab;dmg-=ab}E.hp-=dmg;blog("「"+c.n+"」命中，造成 "+dmg+" 点伤害。")}
+  if(c.block){M.block+=c.block;blog("「"+c.n+"」撑起护盾 +"+c.block+"。")}
+  if(c.heal){M.hp=Math.min(M.maxhp,M.hp+c.heal);blog("「"+c.n+"」让你恢复了 "+c.heal+" 点体力。")}
+  if(c.weaken&&battle.intent){battle.intent.v=Math.max(0,battle.intent.v-c.weaken);blog("敌人的攻势被削弱了 "+c.weaken+" 点。")}
+  if(c.mana){M.mana+=c.mana;blog("魔力回复 +"+c.mana+"。")}
+  battle.hand.splice(i,1);battle.discard.push(id);
+  if(c.draw){drawCards(c.draw);blog("抽了 "+c.draw+" 张牌。")}
+  if(E.hp<=0){E.hp=0;battle.over=true;battle.win=true;renderBattleResult();return}
+  renderBattle();
+}
+function battleEndTurn(){
+  if(!battle||battle.over)return;
+  const E=battle.enemy,M=battle.me,i=battle.intent;
+  if(i.t==="attack"){
+    const raw=Math.round(i.v*i.boost),dmg=Math.max(0,raw-M.block);
+    M.hp-=dmg;blog("敌人发起攻击 "+raw+" 点，护盾挡下 "+(raw-dmg)+"，你失去 "+dmg+" 点体力。",true);
+  }else if(i.t==="defend"){E.block+=i.v;blog("敌人架起护盾 +"+i.v+"。")}
+  else{battle.boost=1.8;blog("敌人在蓄力，下回合攻势会更猛。",true)}
+  M.block=0;
+  if(M.hp<=0){M.hp=0;battle.over=true;battle.win=false;renderBattleResult();return}
+  battle.discard=battle.discard.concat(battle.hand);battle.hand=[];
+  battle.turn++;M.mana=M.maxmana;battle.plays=0;
+  pickIntent();drawCards(5);
+  blog("—— 第 "+battle.turn+" 回合 ——",true);
+  renderBattle();
+}
+function battleRewards(){
+  const win=battle.win,kind=battle.kind;
+  let fx=[],text="";
+  if(win){
+    S.duels=(S.duels||0)+1;
+    const pts=kind==="story"?20:kind==="club2"?14:10;
+    mod("points",pts);S.gold+=6+Math.floor(Math.random()*6);
+    mod("courage",4);mod("mana",5);
+    fx=[["学院分","+"+pts],["勇气","+4"],["魔力","+5"]];
+    text="你收起魔杖，对手朝你点了点头。围观的人鼓起掌来——这场决斗你赢了。";
+    blog("✦ 胜利！学院分 +"+pts+"。",true);
+    /* 胜利解锁新卡 / 剧情线索 */
+    const locked=Object.keys(CARD_UNLOCK).map(k=>CARD_UNLOCK[k]).filter(id=>(S.cards||[]).indexOf(id)<0);
+    if(locked.length&&chance(.55)){const id=pick(locked);if(!S.cards)S.cards=[];S.cards.push(id);text+="<br><br>你在对决里顿悟了一个新咒语：<b>"+CARDS[id].n+"</b>。";blog("✦ 解锁咒语卡 · "+CARDS[id].n,true)}
+    if(kind==="story")addClue("duel");
+  }else{
+    mod("energy",-12);mod("knowledge",3);
+    fx=[["体力","-12"],["学识","+3"]];
+    text="魔杖被打飞，你扶着石台喘气。输了，但你记住了对方出杖的节奏——下次会好一些。";
+    blog("决斗结束 · 你输了，但学到了东西。",true);
+  }
+  return{fx:fx,text:text};
+}
+function renderBattleResult(){
+  const r=battle.reward||(battle.reward=battleRewards());
+  const head='<div class="ov-head"><h2>⚔ 咒语对决</h2><span class="sub">'+(battle.win?"胜利":"落败")+' · 共 '+battle.turn+' 回合</span></div>';
+  $("btCard").innerHTML=head+'<div class="result-box"><div class="big" style="color:'+(battle.win?"#3a7a4a":"#a03228")+'">'+(battle.win?"✦ 胜 利":"✧ 落 败")+'</div>'+
+    '<p class="lead">'+r.text+'</p><div style="margin:12px 0">'+fxHtml(r.fx)+'</div>'+
+    '<div class="bt-log" style="text-align:left;height:auto;max-height:110px">'+battle.log.slice(-8).map(l=>"<div>"+l.s+"</div>").join("")+'</div>'+
+    '<div style="margin-top:16px"><button class="ov-btn" onclick="battleFinish()">离开决斗台 →</button></div></div>';
+}
+function battleFinish(){
+  if(!battle)return;
+  const A=battle.a,r=battle.reward||battleRewards();
+  $("battleWrap").classList.remove("on");
+  const kind=battle.kind,win=battle.win;battle=null;
+  if(A)completeAction(A,{text:r.text,fx:r.fx,silent:true,extra:""});
+  else{saveGame();renderHUD();toast(win?"决斗胜利 · 学院分已计入":"决斗结束")}
+  if(win&&kind==="story")addClue("duel");
+}
+function study(){if(!spendOrBlock())return;mod("knowledge",7);mod("mana",3);const fx=[["学识","+7"],["魔力","+3"]];const t=pick(["图书馆安静得能听见羽毛笔划过羊皮纸的声音。你在书架间转了三圈，最后抱着五本书坐下。","平斯夫人瞪了你一眼，因为你差点把梯子推倒。你赶紧低头翻开书页。","你在《魔法史》的夹页里发现一行褪色的手写批注，字迹很认真。"]);
+  if(chance(.45))addClue("diary");
+  else if(S.clues.indexOf("diary")>=0&&chance(.55))addClue("clue1");
+  addJournal("图书馆",t);showModal("图书馆",`<p class="lead">${t}</p>${fxHtml(fx)}`);spendTime()}
+function attendClass(){const keys=Object.keys(SUBJECTS);let html="<p class='lead'>今天想认真听哪一堂课？</p>";keys.forEach(k=>{const s=SUBJECTS[k];html+=`<button class='choice' onclick='takeClass("${k}")'>${s.icon} ${s.name}</button>`});showModal("课程表",html,null,true)}
+function takeClass(k){if(!spendOrBlock())return;const s=SUBJECTS[k],fx=[];for(const key in s.gain){mod(key,s.gain[key]);fx.push([({energy:"体力",mana:"魔力",knowledge:"学识",charm:"魅力",courage:"勇气"})[key],(s.gain[key]>0?"+":"")+s.gain[key]])}
+  S.subjects[k]=(S.subjects[k]||0)+1;const t=pick(["教授在黑板上写下一长串公式，你跟着念了三遍才勉强记住。","你举手回答了一个问题，教授点了点头——那感觉还不赖。","同桌的坩埚差点炸了，教授叹了口气，把你的笔记当成了范例。"]);
+  addJournal("课堂",t);showModal(s.name+"课",`<p class="lead">${t}</p>${fxHtml(fx)}`);spendTime()}
+function chat(fid){const f=FRIENDS.find(x=>x.id===fid);
+  const fresh=dailyOnce("chat-"+fid)&&socialGain();
+  if(fresh){const inc=chance(.4)?3:2;S.relations[fid]=clamp(S.relations[fid]+inc,0,100);mod("charm",2);
+    const t=pick([`你和${f.name}坐在窗台上聊了很久，话题从作业一路扯到各自的梦想。`,`${f.name}讲了个笑话，你笑得差点从长凳上掉下去。`,`你们在庭院散步。${f.name}说起刚入学时也和你一样紧张，你忽然觉得没那么孤单了。`]);
+    addJournal("朋友",t);showModal(f.name,`<p class="lead">${t}</p>${fxHtml([["魅力","+2"],[f.name,"+"+inc]])}`)}
+  else showModal(f.name,`<p class="lead">${f.name}朝你点点头。今天已经聊得够久了——有些话，留到明天说也不迟。</p><p class='small center' style='margin-top:10px;opacity:.7'>（今天的交谈已经记进日记，明天再来会有新的话题）</p>`);
+  saveGame();renderHUD()}
+function npcTalk(id){
+  const n=NPCS.find(x=>x.id===id);if(!n)return;
+  const fresh=dailyOnce("talk-"+id)&&(!n.friend||socialGain());
+  let line,fx=[];
+  if(n.friend&&S.relations[id]!==undefined){
+    const v=S.relations[id];
+    if(fresh){const inc=chance(.4)?3:2;S.relations[id]=clamp(v+inc,0,100);mod("charm",2);
+      fx=[["魅力","+2"],[n.name,"+"+inc]];line=pick(v>=25?n.close:n.lines);
+      addJournal("朋友",n.name+"："+line.replace(/[“”]/g,""))}
+    else line=pick([`「今天先这样吧，」${n.name}把书合上，「明天见。」`,`${n.name}冲你扬了扬下巴。你们已经打过招呼了，此刻只是安静地各做各的。`,`你又走到${n.name}身边，但一时想不到新的话题。`]);
+  }else{
+    line=fresh?pick(n.lines):"你又见到了"+n.name+"。对方朝你点了点头，没有多说什么。";
+    if(id==="trolley"&&fresh&&!S.flags.chocFrog){
+      if(S.gold>=2){S.gold-=2;S.flags.chocFrog=true;S.items.push("巧克力蛙");line+="<br><br>你花 2 加隆买了一只。卡面上的人冲你眨了眨眼。";addJournal("列车上","买了一只巧克力蛙。")}
+      else line+="<br><br>你摸了摸口袋，加隆不够。女巫把车推走了。";
+    }
+    if(id==="portrait"&&fresh)addClue("portrait");
+    if(id==="pipsqueak"&&fresh&&!S.flags.pipCourage){S.flags.pipCourage=true;mod("courage",1)}
+  }
+  showModal(n.name,"<p class='lead'>"+line+"</p>"+(fx.length?fxHtml(fx):(fresh?"":"<p class='small center' style='margin-top:10px;opacity:.7'>（今天已经打过招呼了 · 明天再来）</p>")));
+  saveGame();renderHUD();
+}
+function trainWindow(){
+  const fresh=dailyOnce("trainWindow");
+  const t=pick(["田野向后退去。一群白色的羊在夕阳下像散落的珍珠。","远处有一座城堡的尖顶，在暮色里一闪而过。你会不会就在那里生活？","一个男孩把脸贴在玻璃上，对着掠过的湖面做鬼脸。","天色慢慢暗下来，车窗变成了镜子。你看见自己的眼睛里有灯火。"]);
+  if(fresh)mod("charm",1);
+  addJournal("列车上",t);showModal("车窗外","<p class='lead'>"+t+"</p>"+(fresh?fxHtml([["魅力","+1"]]):"<p class='small center' style='margin-top:10px;opacity:.7'>（景色还是那片景色，今天已经看过了）</p>"));saveGame();
+}
+function train(){if(!spendOrBlock())return;mod("courage",8);mod("energy",-16);S.relations.finn=clamp(S.relations.finn+2,0,100);
+  const t=pick(["扫帚在风里发抖。你俯身冲刺，抓住飞贼的一瞬间，整个球场都在欢呼。","你从半空摔下来，膝盖青了一块，但笑着爬了起来——训练嘛，哪有不摔的。","奥利弗·瑞德冲你喊：“再快一点！”你咬紧牙关，风从耳边呼啸而过。"]);
+  addJournal("魁地奇",t);showModal("魁地奇训练",`<p class="lead">${t}</p>${fxHtml([["勇气","+8"],["体力","-16"]])}`);spendTime()}
+function forest(){if(!spendOrBlock())return;mod("courage",5);mod("energy",-12);mod("mana",3);
+  let t,fx=[["勇气","+5"],["体力","-12"],["魔力","+3"]];
+  if(chance(.35)){const d=pick([8,10]);mod("energy",-d);t="林子深处传来低沉的呜咽。你后退时踩断一根树枝，黑暗里有什么一闪而过。你跑回城堡时心跳还没平复。";fx.push(["体力","-"+d])}
+  else{const g=pick([3,5,8]);S.gold+=g;t="月光透过枝叶洒在小径上。你在一棵老树的树洞里发现了一小袋加隆——大概是某个学生藏的零花钱。";fx.push(["加隆","+"+g])}
+  if(S.clues.indexOf("clue1")>=0&&chance(.55))addClue("passage");
+  addJournal("禁林",t);showModal("禁林边缘",`<p class="lead">${t}</p>${fxHtml(fx)}`);spendTime()}
+function sleep(){
+  const firstNight=S.chapter===4;
+  if(firstNight){S.chapter=5;addJournal("宿舍","来到霍格沃茨的第一个夜晚。我钻进四柱床，帷幔隔绝了外面的烛光，窗外是城堡的尖顶和陌生的星空。");
+    renderHUD();saveGame();
+    showModal("第一夜",`<p class="lead">你躺在陌生的床上，听见有人均匀的呼吸声，还有远处猫头鹰掠过窗台的扑翼。<br><br>箱子靠在床脚，里面有你的魔杖、长袍和课本。明天开始，你要去上课了。<br><br><b>你的霍格沃茨生活，从明天正式开始。</b></p>`,()=>{S.period=0;S.day++;saveGame();newDay()});return}
+  checkEnding(()=>{S.period=0;S.day++;mod("energy",55);mod("mana",35);saveGame();newDay()})
+}
+function checkEnding(next){checkStory();next()}
+
+/* ===================== 长线主线 · 《没有署名的日记》 ===================== */
+Object.assign(ART,{
+ diary:`<svg width="440" height="180" viewBox="0 0 440 180" fill="none" stroke="#c9a227" stroke-width="1.5" stroke-linejoin="round"><path d="M0 0h440v180H0z" fill="rgba(24,28,42,.55)" stroke="none"/><path d="M120 34h200v120H120z" fill="rgba(122,86,48,.55)"/><path d="M132 34v120M308 34v120" opacity=".6"/><path d="M150 62h140M150 80h120M150 98h136M150 116h90" opacity=".55"/><circle cx="220" cy="148" r="12" fill="rgba(201,162,39,.25)"/><path d="M214 148h12M220 142v12" opacity=".7"/><path d="M60 60l16-10M70 90l12-6M370 50l-14-10M360 84l-12-6" opacity=".4"/></svg>`,
+ mirror:`<svg width="440" height="180" viewBox="0 0 440 180" fill="none" stroke="#c9a227" stroke-width="1.5" stroke-linejoin="round"><path d="M0 0h440v180H0z" fill="rgba(20,26,44,.7)" stroke="none"/><rect x="150" y="12" width="140" height="156" rx="70" fill="rgba(201,162,39,.16)"/><rect x="162" y="24" width="116" height="132" rx="58" fill="rgba(90,120,150,.32)"/><path d="M186 48q34-18 68 0" opacity=".45"/><path d="M220 66v18M220 90v10" opacity=".5"/><circle cx="205" cy="78" r="3" fill="#c9a227" stroke="none"/><circle cx="235" cy="78" r="3" fill="#c9a227" stroke="none"/><path d="M200 106q20 14 40 0" opacity=".6"/><path d="M220 168v-16" opacity=".6"/><path d="M60 40l14-8M70 140l12-6M370 44l-14-8M366 138l-12-6" opacity=".4"/></svg>`
+});
+const CLUES={
+ diary:{n:"没有署名的旧日记",how:"在图书馆自习时偶然翻到"},
+ portrait:{n:"画像骑士的闲话",how:"和大礼堂的画像骑士聊天"},
+ clue1:{n:"日记残页 · 第七间教室",how:"带着旧日记再去图书馆"},
+ passage:{n:"挂毯后的通道",how:"禁林探索时留心树后的路"},
+ butterbeer:{n:"三把扫帚的传闻",how:"周末去霍格莫德喝一杯黄油啤酒"},
+ potion:{n:"教授多看了一眼",how:"在魔药课上调出一瓶完美的药剂"},
+ duel:{n:"黑袍人的挑战",how:"在主线手记里接受挑战并取胜"},
+ mirror:{n:"镜中的自己",how:"读完「画像里的黑袍人」"}
+};
+const STORY_CHAPTERS=[
+ {id:"ch1",title:"书架后的旧日记",label:"第一学年 · 第一章",need:["diary"],
+  reward:[["学识","+6"],["魔力","+4"],["学院分","+5"]],
+  after:"你把日记塞进箱子最底层。它安静地躺在那里，像在等你自己翻开下一页。",
+  scenes:[
+   {art:ART.diary,title:"最里排书架",lines:[
+    "图书馆最里排的书架和墙之间有一道窄缝。你伸手去够掉进去的羽毛笔，却摸到一本没有署名的旧日记——封皮被翻得发软，纸页边缘起了毛。",
+    "第一页只有一句话：「他们把我从所有名册上抹掉了，所以我把自己写在这里。」没有日期，没有姓名。"]},
+   {art:ART.common,title:"熄灯以后",lines:[
+    "你把它带回宿舍。熄灯后，借着魔杖尖的一点光翻到中间——字迹忽然变了，像是另一个人接着写下去：",
+    "「如果你读到这行，说明你也迷路了。别急，城堡会慢慢告诉你。」你合上本子，半天没睡着。"]}
+  ]},
+ {id:"ch2",title:"只在迷路时出现的教室",label:"第一学年 · 第二章",need:["portrait","clue1"],
+  reward:[["勇气","+5"],["学识","+4"]],
+  after:"画像骑士打了个哈欠，又回到他的画框里。你却记住了那句「让它找到你」。",
+  scenes:[
+   {art:ART.portrait,title:"骑士说漏了嘴",lines:[
+    "「我的画歪了三英寸！」画像骑士照例抱怨。你顺口问起旧日记，他的表情忽然认真起来。",
+    "「两百年前，城堡里有一间第七间教室。校董会命人把它的门从所有平面图上抹掉——它只在人真正迷路的时候才出现。」说完他哼了一声：「我什么都没说。」"]},
+   {art:ART.diary,title:"残页与楼梯",lines:[
+    "日记的夹页里掉出一张手绘楼梯图，背面写着「第七间教室」，还有一行很小的字：",
+    "「别去找它。让它找到你。」"]}
+  ]},
+ {id:"ch3",title:"挂毯后面的通道",label:"第一学年 · 第三章",need:["passage"],
+  reward:[["勇气","+6"],["魔力","+5"]],
+  after:"你退回走廊时，挂毯已经恢复了原样。但墙上那行字，你一个字都没忘。",
+  scenes:[
+   {art:ART.corridor,title:"三楼的挂毯",lines:[
+    "禁林回来那晚，你又路过三楼。一幅挂毯的下摆被穿堂风掀起一角，露出后面一道不该存在的窄缝。",
+    "你侧身挤进去。石壁上刻着一行字：「唯有迷失者方能抵达。」"]},
+   {art:ART.hallDoor,title:"数不到的第八级",lines:[
+    "通道尽头不是门，是一段向下的楼梯。你数着台阶：一、二、三……七。",
+    "第八级怎么也踩不到。楼梯停在那里，像在等你真正迷一次路。"]}
+  ]},
+ {id:"ch4",title:"被抹去的名字",label:"第一学年 · 第四章",need:["butterbeer","potion"],
+  reward:[["学识","+8"],["学院分","+10"]],
+  after:"日记新写的那行字让你有点不安。你开始留意走廊里每一幅空着的画框。",
+  scenes:[
+   {art:ART.common,title:"三把扫帚的角落",lines:[
+    "霍格莫德的周末，邻桌一个老巫师压低声音讲起旧事：五十年前有个学生，一夜之间从所有照片、名册和记忆里消失。",
+    "「没人记得他叫什么，」老巫师抿了口黄油啤酒，「可我总觉得，有本日记还记得。」"]},
+   {art:ART.diary,title:"教授多看了一眼",lines:[
+    "那瓶完美的药剂交上去时，斯内普教授破天荒地多看了你一眼，什么也没说。",
+    "当天夜里，日记自己翻到新的一页，墨迹还没干：「魔药对了。现在，有人要来阻止你了。」"]}
+  ]},
+ {id:"ch5",title:"画像里的黑袍人",label:"第一学年 · 第五章",need:["duel"],grant:["mirror"],
+  reward:[["勇气","+10"],["学院分","+15"]],
+  after:"画布上的字慢慢淡去。你把魔杖握得更紧了一些——他说「还会再来」，你相信。",
+  scenes:[
+   {art:ART.portrait,title:"空画框里的人",lines:[
+    "画像走廊尽头那幅一直空着的画，今晚多了一个穿黑袍的人。他没等你开口，魔杖已经抬了起来。",
+    "「把日记留下。」声音像从很远的走廊尽头传来。你后退半步，抽出自己的魔杖。"]},
+   {art:ART.diary,title:"退回去的字",lines:[
+    "最后一道咒语把黑袍人推回画框。画布上慢慢浮出一行字：",
+    "「你还没走到那一步。等你走到，我会再来。」然后墨迹褪尽，画框又空了。"]}
+  ]},
+ {id:"ch6",title:"镜中的另一个人",label:"第一学年 · 终章（不是结局）",need:["mirror"],
+  reward:[["体力","+5"],["魔力","+5"],["学识","+5"],["魅力","+5"],["勇气","+5"],["学院分","+20"]],
+  after:"第一学年结束了。日记后面还有很多空白页，故事会一页一页继续写下去。",
+  scenes:[
+   {art:ART.mirror,title:"第七间教室",lines:[
+    "这一次，门真的开了。房间里只有一张桌子，桌上摆着一面镜子。",
+    "镜中的你穿着一件从没见过的长袍，比你年长几岁，神情是你还不熟悉的那一种笃定。"]},
+   {art:ART.dawn,title:"照常醒来的城堡",lines:[
+    "「你终于来了。」镜中的你说，「但这不是结局——只是第一年。日记后面还有很多空白页，我会一页一页写给你看。」",
+    "光芒散去时天已经亮了。上课铃照常响起，长桌照常摆满银盘。你把日记收进箱底，下楼去吃早餐。你的霍格沃茨生活，还在继续。"]}
+  ]},
+ {id:"ch7",title:"第二学年 · 会呼吸的地图",label:"第二学年 · 待续",coming:true,need:[]},
+ {id:"ch8",title:"第三学年 · 消失的学院杯",label:"第三学年 · 待续",coming:true,need:[]},
+ {id:"ch9",title:"更往后的空白页",label:"长线更新中",coming:true,need:[]}
+];
+STORY_CHAPTERS.forEach(ch=>{if(!ch.coming)CUTSCENES["story_"+ch.id]={chapter:ch.label,scenes:ch.scenes}});
+Object.assign(CUTSCENES,{
+ headmaster:{chapter:"一次谈话",scenes:[
+  {art:ART.corridor,title:"院长办公室门口",lines:[
+   "早饭前，一位高年级在走廊叫住你：「院长想见你。现在。」",
+   "你跟着他穿过画像走廊，心里把最近缺席的课数了一遍。石门上刻着一只石兽，它看了你一眼，才缓缓旋开。"]},
+  {art:ART.portrait,title:"名册上的红笔",lines:[
+   "院长没有提高声音，只是把名册转过来给你看——你的名字旁边，有三道细细的红线。",
+   "「霍格沃茨不缺聪明的孩子，」她说，「缺的是会来的孩子。学院分我记下了，希望下星期这里干净一点。」",
+   "你点点头。走出办公室时，走廊里的画像都装作没在看热闹。"]}
+ ]}
+});
+function storyReady(ch){return !!ch&&!ch.coming&&S.clues&&ch.need.every(c=>S.clues.indexOf(c)>=0)}
+function addClue(id,quiet){
+  if(!S.clues)S.clues=[];
+  if(S.clues.indexOf(id)>=0)return false;
+  S.clues.push(id);const c=CLUES[id]||{n:id,how:""};
+  addJournal("线索",c.n+(quiet?"":" —— "+c.how));
+  if(!quiet)toast("✦ 发现线索 · "+c.n);
+  checkStory();saveGame();renderHUD();return true;
+}
+function checkStory(){
+  const ch=STORY_CHAPTERS[S.storyChapter];
+  if(ch&&storyReady(ch)&&!S.flags["hint_"+ch.id]){
+    S.flags["hint_"+ch.id]=true;
+    addJournal("主线","线索已经凑齐。「"+ch.title+"」可以在「主线」手记里阅读了。");
+    toast("✦ 主线章节可阅读 · "+ch.title);
+  }
+}
+function storyHintText(){
+  if(!S||S.chapter<5||typeof STORY_CHAPTERS==="undefined")return"";
+  const ch=STORY_CHAPTERS[S.storyChapter];
+  return ch&&storyReady(ch)?" <span style='color:#c9a227'>· ✦ 主线「"+ch.title+"」已可阅读（点顶部「主线」）</span>":"";
+}
+function openStoryBook(){
+  if(!S.clues)S.clues=[];if(!S.storyDone)S.storyDone=[];
+  const total=STORY_CHAPTERS.filter(c=>!c.coming).length;
+  let h=`<p class='lead'>第 ${S.year||1} 学年 · <b>《没有署名的日记》</b><br><span class='small'>这是一段长线故事：靠在城堡里生活、上课、交朋友、探索慢慢攒齐线索，一章一章读下去。第一学年只是开始。</span></p>`+
+   `<p class='small' style='margin-top:8px'>进度：已读 <b>${S.storyDone.length} / ${total}</b> 章 · 已获得线索 <b>${S.clues.length} / ${Object.keys(CLUES).length}</b></p><div class='rule'></div>`;
+  STORY_CHAPTERS.forEach((ch,i)=>{
+    const done=S.storyDone.indexOf(ch.id)>=0,ready=storyReady(ch),cur=i===S.storyChapter;
+    if(ch.coming){h+="<div class='story-ch locked'><div class='s'>"+ch.label+"</div><div class='t'>？？？</div><div class='d'>后续学年 · 持续更新中</div></div>";return}
+    if(done){h+="<div class='story-ch done'><div class='s'>✓ 已阅读 · "+ch.label+"</div><div class='t'>"+ch.title+"</div></div>";return}
+    if(ready&&cur){h+="<div class='story-ch' style='border-left-color:#c9a227'><div class='s' style='color:#8a5a1a'>✦ 线索齐了 · 可以阅读</div><div class='t'>"+ch.title+"</div><div class='d'>"+ch.label+"</div><div style='margin-top:8px'><button class='btn sm' onclick='readStoryChapter("+i+")'>阅读本章 →</button></div></div>";return}
+    if(ready){h+="<div class='story-ch'><div class='s'>✦ 线索已齐 · "+ch.label+"</div><div class='t'>"+ch.title+"</div><div class='d'>先读完前面的章节，故事才会接着往下走。</div></div>";return}
+    if(cur){
+      h+="<div class='story-ch'><div class='s'>▶ 当前章节 · "+ch.label+"</div><div class='t'>"+ch.title+"</div><div class='d'>还需要线索：</div>";
+      ch.need.forEach(c=>{const got=S.clues.indexOf(c)>=0,cl=CLUES[c]||{n:c,how:""};
+        h+="<div style='font-size:11px;margin:3px 0;color:"+(got?"#3a7a4a":"#8a6a4a")+"'>"+(got?"✓ ":"○ ")+cl.n+" <span style='opacity:.7'>· "+cl.how+"</span></div>"});
+      h+="</div>";return;
+    }
+    h+="<div class='story-ch locked'><div class='s'>"+ch.label+"</div><div class='t'>？？？</div><div class='d'>先读完前面的章节</div></div>";
+  });
+  /* 黑袍人挑战：第四章读完后出现 */
+  if(S.storyDone.indexOf("ch4")>=0&&S.clues.indexOf("duel")<0&&S.storyDone.indexOf("ch5")<0){
+    h+="<div class='rule'></div><div style='background:rgba(160,50,40,.10);border:1px solid #a03228;border-radius:4px;padding:12px'><div class='small' style='color:#8a2a20'>⚔ 画像走廊尽头，那幅空画框今晚好像有了影子……</div><div style='margin-top:9px'><button class='btn sm' onclick='acceptStoryDuel()'>举起魔杖 · 接受挑战</button></div></div>";
+  }
+  if(S.clues.length){h+="<div class='rule'></div><p class='small' style='letter-spacing:1px;color:var(--gold)'>已记下的线索</p><p class='small' style='margin-top:6px;line-height:1.9'>"+S.clues.map(c=>(CLUES[c]||{n:c}).n).join(" · ")+"</p>"}
+  h+="<div class='rule'></div><p class='small center' style='opacity:.7'>没有通关，也没有终局。慢慢过你的学年，故事会一直往下写。</p>";
+  showModal("主线手记",h);
+}
+function acceptStoryDuel(){closeModal();startBattle("story",null)}
+function readStoryChapter(i){
+  const ch=STORY_CHAPTERS[i];if(!ch||ch.coming||!storyReady(ch)||i!==S.storyChapter)return;
+  closeModal();
+  playCut("story_"+ch.id,()=>{
+    if(!S.storyDone)S.storyDone=[];S.storyDone.push(ch.id);S.storyChapter=Math.max(S.storyChapter||0,i+1);
+    applyFx(ch.reward);
+    (ch.grant||[]).forEach(c=>addClue(c,true));
+    addJournal("主线","读完了「"+ch.title+"」。");
+    if(ch.id==="ch6"){S.flags.year1Done=true;addJournal("学年","第一学年结束了。日记后面还有很多空白页——故事还在继续。")}
+    checkStory();renderHUD();saveGame();
+    showModal("主线 · "+ch.title,`<p class='lead'>${ch.after}</p>${fxHtml(ch.reward)}<p class='small center' style='margin-top:12px;opacity:.75'>${i+1<STORY_CHAPTERS.length&&!STORY_CHAPTERS[i+1].coming?"下一段故事需要新的线索。继续在城堡里生活吧。":"第一学年的故事暂告一段落，但你的学年还在继续。"}</p>`);
+  });
+}
+function openSpellbook(){
+  if(!S.cards)S.cards=[];
+  const owned=["expelliarmus","protego","stupefy","lumos","accio"].concat(S.cards);
+  FRIENDS.forEach(f=>{if((S.relations[f.id]||0)>=25)owned.push("friend_"+f.id)});
+  let h=`<p class='lead'>你的咒语书 · 决斗时可打出的卡牌。<br><span class='small'>上课、推进主线、赢下决斗都会解锁新咒语；和朋友好感度到 25 会出现伙伴卡。</span></p><div class='rule'></div>`;
+  h+="<p class='small' style='color:var(--gold);letter-spacing:1px'>已掌握（"+owned.length+"）</p><div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:9px'>";
+  owned.forEach(id=>{const c=CARDS[id];if(!c)return;h+="<div style='border:1px solid var(--line);border-left:3px solid "+({attack:"#a03228",defend:"#2b5a8a",buff:"#b8892b",control:"#6a4a8a"})[c.type]+";border-radius:3px;padding:8px 10px;background:rgba(255,255,255,.3)'><div style='font-size:12.5px'><b>"+c.n+"</b> <span class='small'>· "+c.cost+" 魔力</span></div><div style='font-size:11px;color:var(--ink2);line-height:1.6;margin-top:3px'>"+c.d+"</div></div>"});
+  h+="</div><div class='rule'></div><p class='small' style='color:var(--gold);letter-spacing:1px'>尚未学会</p>";
+  Object.keys(CARDS).forEach(id=>{if(owned.indexOf(id)>=0)return;const c=CARDS[id];h+="<div style='font-size:11.5px;padding:5px 0;border-bottom:1px dashed var(--line);color:var(--ink2)'>？？？ <span style='opacity:.75'>· "+(c.from||"在决斗中顿悟")+"</span></div>"});
+  h+="<div class='rule'></div><p class='small center' style='opacity:.7'>去上课、去交朋友、去决斗俱乐部——卡牌会一张张多起来。</p>";
+  showModal("咒语书",h);
+}
+function exploreHall(){const t=pick(["楼梯在你脚下忽然转了个方向。你扶住墙，等它停下来。","一幅画像里的骑士抱怨他的画框被挪歪了三英寸，坚持要你主持公道。","你在走廊捡到一张巧克力蛙卡片，上面的巫师冲你眨了眨眼。","皮皮鬼从天花板垂下来，抢走你的帽子扔进花瓶。你决定不追究。"]);
+  const fresh=dailyOnce("exploreHall");if(fresh)mod("courage",2);
+  addJournal("探索",t);showModal("城堡一角",`<p class="lead">${t}</p>`+(fresh?fxHtml([["勇气","+2"]]):"<p class='small center' style='margin-top:10px;opacity:.7'>（这段走廊今天已经逛过了）</p>"));saveGame()}
+function openDiary(){const items=S.journal.slice().reverse().slice(0,40);const html=`<p class='small' style='margin-bottom:14px'>共记录 ${S.journal.length} 件小事</p>`+(items.length?items.map(j=>`<div style='border-left:2px solid var(--gold);padding:3px 0 9px 13px;margin-left:5px;font-size:12px;line-height:1.7;color:var(--ink2)'><div style='color:var(--gold);font-size:11px'>${j.date} · ${j.tag}</div>${j.text}</div>`).join(""):"<p class='lead'>日记还是空白的。</p>");showModal("我的魔法日记",html)}
+function openProfile(){const subj=Object.keys(S.subjects).map(k=>SUBJECTS[k].name+" ×"+S.subjects[k]).join(" · ")||"还没有上过课";
+  showModal("档案",`<p class="lead">${S.name} · ${S.house?HOUSES[S.house].name+"学院":"尚未分院"} · 入学第 ${S.day} 天</p><div class='rule'></div><p class='small'>课程：${subj}</p><p class='small' style='margin-top:8px'>随身物品：${S.items.join(" · ")||"无"}</p><p class='small' style='margin-top:8px'>学院分 ${S.stats.points} ｜ 加隆 ${S.gold}</p><div class='rule'></div><button class='btn sm ghost' onclick='if(confirm("重新开始？当前进度将清除。")){localStorage.removeItem("hw_save");location.reload()}'>重新入学</button>`)}
+
+/* ===================== 绘画工具 ===================== */
+function rr(x,y,w,h,r,fill,stroke,lw){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.lineWidth=lw||1;ctx.strokeStyle=stroke;ctx.stroke()}}
+function txt(s,x,y,size,color,align,weight){ctx.font=(weight||"")+" "+size+"px Georgia,serif";ctx.fillStyle=color;ctx.textAlign=align||"center";ctx.textBaseline="middle";ctx.fillText(s,x,y)}
+function hash(x,y){return Math.abs((x*73856093)^(y*19349663))%7}
+function cobble(x0,y0,w,h,b){ctx.fillStyle=b||"#33352f";ctx.fillRect(x0,y0,w,h);const s=32;for(let y=y0;y<y0+h;y+=s)for(let x=x0;x<x0+w;x+=s){const c=["#4a4a40","#525247","#45453c","#57564a","#4e4e43"][hash(x,y)];rr(x+1,y+1,s-2,s-2,5,c)}}
+function wood(x0,y0,w,h,c1,c2){ctx.fillStyle=c1||"#6b4a2f";ctx.fillRect(x0,y0,w,h);const s=26;for(let y=y0;y<y0+h;y+=s){ctx.fillStyle=c2||"#5c3f28";ctx.fillRect(x0,y+s-3,w,2);for(let x=x0+hash(y,3)*40;x<x0+w;x+=90){ctx.fillStyle="rgba(0,0,0,.12)";ctx.fillRect(x,y+3,1,s-6)}}}
+function grass(x0,y0,w,h){ctx.fillStyle="#3c5b34";ctx.fillRect(x0,y0,w,h);for(let i=0;i<230;i++){const x=x0+hash(i,1)*w/7,y=y0+hash(i,2)*h/7;ctx.fillStyle=i%3?"rgba(120,170,80,.35)":"rgba(200,190,100,.18)";ctx.fillRect(x,y,2,4)}}
+function stone(x0,y0,w,h){ctx.fillStyle="#4c4b45";ctx.fillRect(x0,y0,w,h);const s=60;for(let y=y0;y<y0+h;y+=s)for(let x=x0;x<x0+w;x+=s){ctx.strokeStyle="rgba(0,0,0,.25)";ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,s-2,s-2);ctx.fillStyle="rgba(255,255,255,.03)";ctx.fillRect(x+3,y+3,s-6,s-6)}}
+function wall(x,y,w,h,c){ctx.fillStyle=c||"#403d36";ctx.fillRect(x,y,w,h);ctx.fillStyle="rgba(255,255,255,.10)";ctx.fillRect(x,y,w,7);ctx.fillStyle="rgba(0,0,0,.30)";ctx.fillRect(x,y+h-8,w,8)}
+function candle(x,y,t,sc){sc=sc||1;ctx.save();ctx.translate(x,y);ctx.fillStyle="rgba(255,200,110,.13)";ctx.beginPath();ctx.arc(0,0,34*sc,0,7);ctx.fill();ctx.fillStyle="#efe0c0";ctx.fillRect(-2*sc,-2*sc,4*sc,12*sc);const f=Math.sin(t*9+x)*2;ctx.fillStyle="#ffd166";ctx.beginPath();ctx.ellipse(0,-6*sc+f*.4,3*sc,6*sc,0,0,7);ctx.fill();ctx.fillStyle="#fff3c0";ctx.beginPath();ctx.arc(0,-6*sc+f*.4,1.4*sc,0,7);ctx.fill();ctx.restore()}
+function fireplace(x,y,t){rr(x-46,y-30,92,62,6,"#2a2723","#1a1815",3);rr(x-34,y-16,68,46,4,"#120f0c");const g=ctx.createRadialGradient(x,y+8,2,x,y+8,40);g.addColorStop(0,"rgba(255,180,70,.75)");g.addColorStop(1,"rgba(255,90,20,0)");ctx.fillStyle=g;ctx.fillRect(x-44,y-24,88,60);for(let i=0;i<3;i++){ctx.fillStyle=["#ff8a3d","#ffb347","#ff6b2c"][i];const fx=Math.sin(t*7+i*2)*5;ctx.beginPath();ctx.moveTo(x-14+i*14,y+24);ctx.quadraticCurveTo(x-20+i*14+fx,y-2,x-10+i*14,y-18+i*4);ctx.quadraticCurveTo(x+i*14-fx,y-2,x-14+i*14,y+24);ctx.fill()}}
+function tree(x,y,r){ctx.fillStyle="rgba(0,0,0,.28)";ctx.beginPath();ctx.ellipse(x+6,y+8,r*.9,r*.45,0,0,7);ctx.fill();ctx.fillStyle="#5a3b22";ctx.fillRect(x-5,y-4,10,r*.7);ctx.fillStyle="#2f5a2f";ctx.beginPath();ctx.arc(x,y-r*.35,r,0,7);ctx.fill();ctx.fillStyle="#3c6b36";ctx.beginPath();ctx.arc(x-r*.3,y-r*.55,r*.7,0,7);ctx.arc(x+r*.3,y-r*.5,r*.65,0,7);ctx.fill()}
+function bookshelf(x,y,w,h){rr(x,y,w,h,2,"#5a3d24");rr(x+3,y+3,w-6,h-6,1,"#2b1d12");for(let sy=y+6;sy<y+h-6;sy+=16){for(let sx=x+6;sx<x+w-8;sx+=9){const c=["#8c3b34","#3a5f7a","#7a6a2e","#4a6b43","#6b4560","#996b34"][hash(sx,sy)];ctx.fillStyle=c;ctx.fillRect(sx,sy,7,12)}}}
+function drawChar(x,y,color,t,moving,label,hat,opts){
+  opts=opts||{};const skin=opts.skin||"#e9c8a0",hair=opts.hair||"#33251c",style=opts.hairStyle||"short",scarf=opts.scarf||null;
+  const stride=moving?Math.sin(t*11)*4:0,bob=moving?Math.abs(Math.sin(t*11))*1.6:Math.sin(t*1.8)*.6;
+  ctx.save();ctx.translate(x,y);
+  ctx.fillStyle="rgba(0,0,0,.32)";ctx.beginPath();ctx.ellipse(0,12,14,6,0,0,7);ctx.fill();ctx.translate(0,bob);
+  ctx.fillStyle="#2c2620";ctx.fillRect(-7+stride*.4,4,5,9);ctx.fillRect(2-stride*.4,4,5,9);
+  rr(-9+stride*.4,11,7,4,2,"#1a1714");rr(1-stride*.4,11,7,4,2,"#1a1714");
+  ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(-9,-10);ctx.quadraticCurveTo(-12,0,-13,12);ctx.quadraticCurveTo(0,15,13,12);ctx.quadraticCurveTo(12,0,9,-10);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="rgba(0,0,0,.18)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-5,-4);ctx.lineTo(-7,10);ctx.moveTo(5,-4);ctx.lineTo(7,10);ctx.stroke();
+  ctx.fillStyle="rgba(255,255,255,.10)";ctx.beginPath();ctx.moveTo(-9,-9);ctx.lineTo(-3,-9);ctx.lineTo(-5,12);ctx.lineTo(-13,12);ctx.closePath();ctx.fill();
+  ctx.strokeStyle=color;ctx.lineWidth=5;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-8,-7);ctx.lineTo(-12+stride*.5,4);ctx.moveTo(8,-7);ctx.lineTo(12-stride*.5,4);ctx.stroke();
+  ctx.fillStyle=skin;ctx.beginPath();ctx.arc(-12+stride*.5,5,2.4,0,7);ctx.arc(12-stride*.5,5,2.4,0,7);ctx.fill();
+  if(scarf){rr(-8,-11,16,5,2,scarf);ctx.fillStyle=scarf;ctx.fillRect(5,-9,4,10);ctx.fillStyle="rgba(255,255,255,.22)";ctx.fillRect(-8,-11,16,1)}
+  ctx.fillStyle=skin;ctx.fillRect(-3,-15,6,5);ctx.beginPath();ctx.ellipse(0,-21,8,9,0,0,7);ctx.fill();ctx.beginPath();ctx.arc(-8,-20,2,0,7);ctx.arc(8,-20,2,0,7);ctx.fill();
+  ctx.fillStyle=hair;
+  if(style==="long"){ctx.beginPath();ctx.ellipse(0,-24,9,7,0,Math.PI,0);ctx.fill();ctx.fillRect(-9,-24,3,14);ctx.fillRect(6,-24,3,14)}
+  else if(style==="curly"){for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(-6+i*3,-27+Math.sin(i)*2,4,0,7);ctx.fill()}}
+  else{ctx.beginPath();ctx.ellipse(0,-25,8.5,6,0,Math.PI,0);ctx.fill();ctx.beginPath();ctx.moveTo(-8,-25);ctx.quadraticCurveTo(-2,-31,6,-25);ctx.fill()}
+  ctx.fillStyle="#3a2a20";ctx.beginPath();ctx.arc(-3,-20,1,0,7);ctx.arc(3,-20,1,0,7);ctx.fill();
+  if(hat!==false){ctx.fillStyle=shade(color,-28);ctx.beginPath();ctx.moveTo(-11,-28);ctx.quadraticCurveTo(-4,-48,0,-50);ctx.quadraticCurveTo(4,-48,11,-28);ctx.closePath();ctx.fill();rr(-13,-29,26,4,2,shade(color,-42));ctx.fillStyle="rgba(255,255,255,.12)";ctx.fillRect(-1,-44,2,12)}
+  if(label){const top=hat===false?-46:-64;ctx.font="12px Georgia,serif";const w=ctx.measureText(label).width;rr(-w/2-6,top,w+12,16,8,"rgba(10,10,16,.78)");txt(label,0,top+8,12,"#f2e4c4")}
+  ctx.restore()}
+function spotMark(s,t,active){const pulse=1+Math.sin(t*3+s.x)*.07,label=spotLabel(s);ctx.save();ctx.beginPath();ctx.arc(s.x,s.y,(s.r||30)*pulse,0,7);ctx.fillStyle="rgba(220,180,90,.10)";ctx.fill();ctx.setLineDash([5,5]);ctx.lineWidth=1.6;ctx.strokeStyle=active?"rgba(255,225,140,.95)":"rgba(220,180,90,.5)";ctx.stroke();ctx.setLineDash([]);
+  txt(s.icon||"✦",s.x,s.y-1,20,"#ffe6a8");
+  if(label){ctx.font="12px Georgia,serif";const w=ctx.measureText(label).width+18;rr(s.x-w/2,s.y+(s.r||30)+5,w,20,10,"rgba(10,12,20,.72)");txt(label,s.x,s.y+(s.r||30)+15,12,"#f2e2bd")}
+  ctx.restore()}
+function doorMark(e){ctx.save();const cx=e.x+e.w/2,cy=e.y+e.h/2;rr(e.x,e.y,e.w,e.h,4,"rgba(120,90,40,.35)","rgba(235,200,120,.75)",1.5);txt("➤",cx,cy-2,16,"#ffe8b0");txt(e.label,cx,cy+e.h/2+13,12,"#f0dfb8");ctx.restore()}
+
+/* ===================== 场景 ===================== */
+const SCENES={};
+SCENES.diagon={name:"对角巷",spawn:{x:150,y:310},hint:"走进店铺按 E 购物 · 备齐魔杖、长袍、课本后从右侧前往车站",
+ text:"鹅卵石街道湿漉漉地反着光。三楼高的招牌在风里轻轻摇晃，巫师们抱着猫头鹰和长袍盒来来往往。这是魔法世界离你最近的地方。",
+ bounds:{x0:28,y0:78,x1:932,y1:556},walls:[],lights:[{x:250,y:300,r:170},{x:500,y:300,r:170},{x:750,y:300,r:170}],
+ draw(ctx,t){
+  ctx.fillStyle="#20242c";ctx.fillRect(0,0,W,H);
+  for(let i=0;i<40;i++){const x=hash(i,4)*W/6,y=hash(i,5)*80;ctx.fillStyle="rgba(255,255,255,"+(.2+hash(i,6)*.1)+")";ctx.beginPath();ctx.arc(x,y,1,0,7);ctx.fill()}
+  cobble(0,180,W,300,"#2c2e2a");
+  const shops=[{x:60,y:96,w:180,h:88,name:"古灵阁",c:"#3a4a3e",ico:"◈"},{x:310,y:96,w:180,h:88,name:"奥利凡德",c:"#5b3b2a",ico:"✧"},{x:560,y:96,w:180,h:88,name:"摩金夫人",c:"#4b3a56",ico:"▤"},{x:810,y:96,w:180,h:88,name:"丽痕书店",c:"#33465c",ico:"◧"},{x:60,y:420,w:180,h:88,name:"神奇动物",c:"#4a5230",ico:"❀"},{x:560,y:420,w:180,h:88,name:"破釜酒吧",c:"#4a3a2a",ico:"☕"}];
+  shops.forEach(s=>{rr(s.x,s.y,s.w,s.h,4,shade(s.c,-18),s.c,3);rr(s.x+6,s.y+6,s.w-12,s.h-12,2,s.c);
+    ctx.fillStyle="rgba(255,220,140,.13)";ctx.fillRect(s.x+14,s.y+16,22,26);ctx.fillRect(s.x+s.w-36,s.y+16,22,26);
+    rr(s.x+18,s.y+s.h-30,s.w-36,22,3,"rgba(20,16,12,.75)");txt(s.ico+" "+s.name,s.x+s.w/2,s.y+s.h-19,13,"#f2dfae")});
+  for(let i=0;i<3;i++){const x=250+i*250;ctx.fillStyle="#3a3326";ctx.fillRect(x-3,230,6,120);ctx.fillStyle="#ffd489";ctx.beginPath();ctx.arc(x,230,8,0,7);ctx.fill();ctx.fillStyle="rgba(255,190,90,.10)";ctx.beginPath();ctx.arc(x,230,60,0,7);ctx.fill()}
+  drawChar(820,470,"#5a4a32",t,false,"路人",true);drawChar(430,230,"#3f5a48",t,false,"",true);
+  ctx.fillStyle="rgba(255,235,190,.05)";ctx.fillRect(0,180,W,300);
+ },
+ spots:[
+  {x:150,y:228,r:34,label:"古灵阁",icon:"◈",fn:()=>buyShop("gringotts")},
+  {x:400,y:228,r:34,label:"奥利凡德魔杖",icon:"✧",fn:()=>buyShop("ollivander")},
+  {x:650,y:228,r:34,label:"摩金夫人长袍",icon:"▤",fn:()=>buyShop("malkin")},
+  {x:900,y:228,r:34,label:"丽痕书店",icon:"◧",fn:()=>buyShop("flourish")},
+  {x:150,y:400,r:32,label:"神奇动物商店",icon:"❀",fn:()=>buyShop("pet")}
+ ],
+ exits:[{x:872,y:330,w:60,h:110,label:"前往车站",to:"platform",require:()=>{if(!(S.wand&&S.robe&&S.books)){showModal("还不能去车站",`<p class="lead">奥利凡德先生说过，入学要带魔杖、长袍和课本。<br>你的清单还差：<b>${[!S.wand&&"魔杖",!S.robe&&"长袍",!S.books&&"课本"].filter(Boolean).join("、")}</b>。</p>`);return false}return true}}]
+};
+
+SCENES.platform={name:"九又四分之三站台",spawn:{x:130,y:330},hint:"走到蒸汽火车旁按 E 上车，旅程才刚刚开始",
+ text:"砖墙里嵌着一道拱门，穿过它就是九又四分之三站台。深红色的蒸汽火车喷着白雾，行李推车和猫头鹰笼挤满了站台。",
+ bounds:{x0:30,y0:110,x1:930,y1:540},walls:[],lights:[{x:640,y:300,r:220}],
+ draw(ctx,t){
+  ctx.fillStyle="#24262d";ctx.fillRect(0,0,W,H);cobble(0,120,W,420,"#33332f");
+  rr(70,150,110,300,6,"#5a3c2c","#2a1a12",4);rr(84,166,82,268,90,"#191a1f");txt("9¾",125,300,34,"#e8d6a8");
+  for(let i=0;i<5;i++){const x=250+i*130;ctx.fillStyle="#1a1c22";ctx.fillRect(x,470,70,12);ctx.fillStyle="#8a8a8a";ctx.fillRect(x+33,450,4,20)}
+  rr(520,190,400,190,14,"#5c1c22","#2a0c10",5);rr(520,190,400,44,10,"#7a2730");
+  for(let i=0;i<8;i++){rr(545+i*47,250,32,40,4,"rgba(255,220,150,.35)","#2a0c10",2)}
+  txt("霍格沃茨特快",720,214,22,"#f2dcae");
+  for(let i=0;i<7;i++){const r=26+i*4;ctx.fillStyle="rgba(230,230,235,"+(.10-i*.01)+")";ctx.beginPath();ctx.arc(560+i*36,180-Math.sin(t+i)*12-(i%3)*14,r,0,7);ctx.fill()}
+  drawChar(330,430,"#4a4a5c",t,false,"",true);
+  ctx.fillStyle="rgba(255,220,160,.05)";ctx.fillRect(0,120,W,420);
+ },
+ spots:[{x:520,y:410,r:40,label:"登上火车",icon:"➤",fn:()=>{S.chapter=1;changeScene("train");addJournal("启程","我登上了霍格沃茨特快，把伦敦和麻瓜世界都留在了车窗外。");renderHUD()}}],
+ exits:[{x:30,y:250,w:60,h:130,label:"回对角巷",to:"diagon"}]
+};
+
+SCENES.train={name:"霍格沃茨特快",spawn:{x:480,y:470},hint:"窗外风景在飞逝 · 找乘客聊聊，或走到车尾准备下车",
+ text:"车厢里弥漫着糖果车的甜味和煤烟味。窗外，田野和村庄向后退去。行李架上的猫头鹰笼随着车身轻轻晃动。",
+ bounds:{x0:60,y0:120,x1:900,y1:530},walls:[],lights:[{x:480,y:300,r:200}],
+ draw(ctx,t){
+  ctx.fillStyle="#2a1f18";ctx.fillRect(0,0,W,H);wood(0,120,W,410,"#6b4a2f","#553722");
+  for(let i=0;i<4;i++){
+   const x=110+i*200;rr(x,150,160,140,6,"#2a1c12","#c9a227",3);
+   ctx.save();ctx.beginPath();ctx.rect(x+6,156,148,128);ctx.clip();
+   ctx.fillStyle="#7aa6c4";ctx.fillRect(x+6,156,148,128);
+   for(let k=0;k<3;k++){const ox=((t*20+k*62)%200)-34;ctx.fillStyle="rgba(255,255,255,.5)";ctx.beginPath();ctx.ellipse(x+ox,186+k*15,26,8,0,0,7);ctx.fill()}
+   ctx.fillStyle="#6f8a52";ctx.beginPath();ctx.moveTo(x+6,248);ctx.quadraticCurveTo(x+50,220+Math.sin(t+i)*4,x+100,248);ctx.quadraticCurveTo(x+140,232,x+154,248);ctx.lineTo(x+154,284);ctx.lineTo(x+6,284);ctx.fill();
+   ctx.fillStyle="#456035";ctx.fillRect(x+6,270,148,14);ctx.restore();
+   ctx.strokeStyle="rgba(255,255,255,.14)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+80,156);ctx.lineTo(x+80,284);ctx.stroke();
+  }
+  [[180,380],[420,380],[660,380],[300,455],[600,455]].forEach(([x,y])=>{rr(x-55,y-20,110,40,6,"#5a2a2a","#331616",2);rr(x-55,y-26,110,10,4,"#7a3a3a")});
+  rr(100,128,760,18,3,"#4a3320");for(let i=0;i<5;i++)rr(150+i*150,104,50,24,3,"#6b4a2c","#3a2818",1);
+  candle(480,132,t,.7);rr(880,300,60,180,4,"#3a2618","#20140c",2);txt("车尾",910,390,12,"#e8d4a4");
+  ctx.fillStyle="rgba(255,190,90,.05)";ctx.fillRect(0,120,W,410);
+ },
+ spots:[
+  {x:250,y:205,r:34,label:"看窗外的风景",icon:"✧",fn:trainWindow},
+  {x:610,y:205,r:34,label:"看窗外的风景",icon:"✧",fn:trainWindow}
+ ],
+ exits:[{x:406,y:514,w:148,h:26,label:"到站 · 进入城堡",fn:()=>playCut("arrival",()=>{
+   S.chapter=2;addJournal("抵达","火车停在霍格沃茨站。我跟着人群上了渡船，黑湖的水黑得看不见底。城堡在山崖上亮着灯——那就是我要生活的地方。");
+   changeScene("entrance",true);renderHUD();
+   setTimeout(()=>showModal("城堡门厅",`<p class="lead">你穿过大理石门厅。头顶是旋转的楼梯，右侧传来大礼堂里的说话声——开学宴正在进行。<br><br><b>走进大礼堂，轮到你分院了。</b></p>`),500);
+ })}]
+};
+
+SCENES.hall={name:"大礼堂",spawn:{x:480,y:520},hint:()=>S.chapter===2?"走到教授席前的分院帽，按 E 开始开学宴":S.chapter===3?"跟随级长 · 走到他面前按 E":S.chapter===4?"先去宿舍安顿下来":"走到门口按 E 前往其他地方 · 在长桌间自由穿行",
+ text:()=>S.chapter===2?"开学宴开始了。四张长桌坐满了学生，数百支蜡烛悬浮在空中。教授席上放着那顶破旧的分院帽——轮到你了。":S.chapter===3?"宴席散去，学生们陆续离开。你学院的级长站在不远处等着你——该回塔楼了。":"天花板高得看不见尽头，白天时它就像一片真正的天空。四张长桌摆满银盘，数百支蜡烛悬浮在空中。",
+ bounds:{x0:40,y0:80,x1:920,y1:552},walls:[],lights:[],
+ draw(ctx,t){
+  ctx.fillStyle="#151d33";ctx.fillRect(0,0,W,H);
+  for(let i=0;i<70;i++){const x=hash(i,21)*W/5,y=hash(i,22)*80/5;ctx.fillStyle="rgba(255,255,255,"+(.25+hash(i,23)*.5)+")";ctx.beginPath();ctx.arc(x,y,hash(i,24)?.9:1.4,0,7);ctx.fill()}
+  txt("✦ 天花板是一片真正的夜空 ✦",480,42,13,"rgba(220,210,180,.55)");
+  stone(0,80,W,472);
+  wall(0,80,W,26,"#3b3830");wall(0,526,W,26,"#3b3830");wall(0,80,36,472,"#3b3830");wall(924,80,36,472,"#3b3830");
+  for(let i=0;i<11;i++)candle(90+i*80,150+Math.sin(t*1.4+i)*8,t,.9);
+  [[180,"#7f2f28"],[400,"#1a4738"],[620,"#2b3a67"],[840,"#b8912b"]].forEach(([x,c])=>{rr(x-70,300,140,150,4,shade(c,-35),c,2);for(let i=0;i<5;i++){rr(x-62,310+i*28,124,7,2,"rgba(255,255,255,.10)");rr(x-58,340+i*28,10,16,2,"#c9b894");rr(x+48,340+i*28,10,16,2,"#c9b894")}candle(x-90,340,t);candle(x+90,340,t);
+  for(let j=0;j<4;j++)drawChar(x-48+j*32,278+(j%2)*6,shade(c,14),t,false,"",false,{hair:["#3a2a1c","#6b4a2a","#24201c","#7a5230"][j],hairStyle:j%2?"curly":"short"})});
+  rr(380,140,200,60,4,"#4a3a24","#241a10",3);for(let i=0;i<5;i++)candle(400+i*40,152,t,.8);txt("教授席",480,182,14,"#e8d4a4");
+  drawChar(400,225,"#3a2a2a",t,false,"",false);
+  ctx.save();ctx.translate(480,172);ctx.fillStyle="#4a3524";ctx.beginPath();ctx.moveTo(-20,8);ctx.quadraticCurveTo(-26,-6,-12,-18);ctx.quadraticCurveTo(-4,-30,6,-22);ctx.quadraticCurveTo(18,-14,20,8);ctx.closePath();ctx.fill();ctx.fillStyle="#332418";ctx.beginPath();ctx.moveTo(-20,8);ctx.quadraticCurveTo(-10,2,0,8);ctx.quadraticCurveTo(10,2,20,8);ctx.quadraticCurveTo(0,16,-20,8);ctx.fill();ctx.fillStyle="rgba(255,255,255,.10)";ctx.beginPath();ctx.ellipse(-4,-12,5,8,-.4,0,7);ctx.fill();ctx.restore();
+  if(S.chapter===3){const hc=(HOUSES[S.house]||{}).color||"#7f2f28";drawChar(700,455,hc,t,false,"级长",false,{hair:"#4a2c1a",hairStyle:"short",scarf:hc})}
+  ctx.fillStyle="rgba(255,220,150,.05)";ctx.fillRect(0,80,W,472);
+ },
+ spots:[
+  {x:480,y:490,r:38,label:"吃点东西 · 恢复体力",icon:"☕",show:()=>S.chapter>=2,fn:()=>{const fresh=dailyOnce("hallMeal");if(fresh)mod("energy",26);showModal("大礼堂的晚餐",`<p class="lead">${fresh?"银盘里凭空出现了烤牛肉、约克郡布丁和南瓜汁。你和同桌的同学边吃边聊，体力慢慢恢复了。":"你已经吃得够饱了，只是坐在长桌边听别人聊天。"}</p>`+(fresh?fxHtml([["体力","+26"]]):"<p class='small center' style='margin-top:10px;opacity:.7'>（今天这一餐已经吃过了）</p>"));if(fresh)addJournal("大礼堂","在大礼堂好好吃了一顿。");saveGame()}},
+  {x:300,y:250,r:32,label:"城堡闲逛",icon:"➤",show:()=>S.chapter>=5,fn:exploreHall},
+  {x:480,y:180,r:36,label:"分院帽 · 开学宴",icon:"✦",show:()=>S.chapter===2,fn:startSorting},
+  {x:700,y:455,r:42,label:()=>"跟随级长前往"+HOUSES[S.house].name+"塔楼",icon:"➤",show:()=>S.chapter===3,fn:()=>playCut("tour",()=>{
+    S.chapter=4;addJournal("回到塔楼","级长带我穿过画像走廊与旋转楼梯，说出口令后钻进了"+HOUSES[S.house].name+"公共休息室。壁炉里的火烧得很旺。");
+    changeScene("common");renderHUD();
+    setTimeout(()=>showModal("你的学院",`<p class="lead">火光在长袍上跳动。有人把一把扶手椅让给你，说：「新来的？坐吧。」<br><br><b>接下来，去宿舍放下行李，认识你的室友。</b></p>`),500);
+  })}
+ ],
+ exits:[
+  {x:40,y:300,w:56,h:80,label:"门厅 · 大理石厅",to:"entrance",require:afterFeastGate}
+ ]
+};
+function afterFeastGate(){
+ if(S.chapter<5){
+  if(S.chapter===3)showModal("先跟上级长",`<p class="lead">开学宴刚散场，${HOUSES[S.house].name}的级长正在等你。<br>先跟随级长回学院塔楼安顿下来吧。</p>`);
+  else if(S.chapter===4)showModal("先安顿下来",`<p class="lead">你还没去宿舍放下行李。先回宿舍看看你的床和室友吧。</p>`);
+  else showModal("开学宴还没结束",`<p class="lead">教授席上的分院帽还在等你。先去接受分院吧。</p>`);
+  return false}
+ return true
+}
+
+SCENES.common={name:"公共休息室",spawn:{x:480,y:480},hint:"在壁炉边休息 · 走到门边按 E 去宿舍或大礼堂",
+ text:"壁炉里的火噼啪作响，扶手椅陷进去就不想起来。墙上挂着你学院的旗帜——这里像家。",
+ bounds:{x0:50,y0:100,x1:910,y1:540},walls:[],lights:[{x:480,y:240,r:210}],
+ draw(ctx,t){
+  ctx.fillStyle="#2a221c";ctx.fillRect(0,0,W,H);wood(0,100,W,440,"#5a3d28","#4a3120");
+  rr(0,100,W,22,0,"#3a2c22");rr(0,518,W,22,0,"#3a2c22");
+  const hc=(HOUSES[S.house]||{}).color||"#6b5a3a";
+  rr(120,130,720,40,4,shade(hc,-40),hc,2);for(let i=0;i<9;i++){ctx.fillStyle=i%2?hc:shade(hc,40);ctx.fillRect(150+i*72,136,46,28)}
+  fireplace(480,260,t);
+  [[300,360],[660,360],[300,470],[660,470]].forEach(([x,y])=>{rr(x-42,y-24,84,48,10,shade(hc,-25),hc,2);rr(x-42,y-30,84,12,6,shade(hc,-10));rr(x-36,y+18,10,14,3,"#3a2a1a");rr(x+26,y+18,10,14,3,"#3a2a1a")});
+  rr(400,420,160,70,4,"#3d2f22");txt("“"+((HOUSES[S.house]||{}).name||"学院")+"”",480,455,16,"#e8d4a4");
+  ctx.fillStyle="rgba(255,170,80,.05)";ctx.fillRect(0,100,W,440);
+ },
+ spots:[
+  {x:480,y:330,r:40,label:"在壁炉边休息",icon:"✦",fn:()=>{mod("energy",16);mod("mana",12);showModal("壁炉边",`<p class="lead">你陷进扶手椅里，火光在长袍上跳动。没有人说话，只有木柴的噼啪声。</p>${fxHtml([["体力","+16"],["魔力","+12"]])}`);saveGame()}}
+ ],
+ exits:[{x:432,y:100,w:96,h:26,label:"画像洞口 · 去画像走廊",to:"corridor"},{x:406,y:514,w:148,h:26,label:"宿舍 · 睡觉",to:"dorm"}]
+};
+
+SCENES.dorm={name:"男生宿舍",spawn:{x:480,y:500},hint:"走到床边按 E 睡觉，直接进入下一天",
+ text:"四柱床的帷幔垂下来，把外面的世界隔开。箱子上贴着你的名字，窗外是城堡的尖顶和夜空。",
+ bounds:{x0:70,y0:120,x1:890,y1:540},walls:[],lights:[{x:250,y:260,r:150},{x:720,y:260,r:150}],
+ draw(ctx,t){
+  ctx.fillStyle="#241c18";ctx.fillRect(0,0,W,H);wood(0,120,W,420,"#4a3326","#3d2a1f");
+  [[200,280],[760,280]].forEach(([x,y])=>{rr(x-70,y-60,140,120,4,"#3a2a3a","#241a24",3);rr(x-62,y-52,124,104,3,"#6b5a72");rr(x-58,y-48,116,40,3,"#d8cbb0");rr(x-58,y+6,116,10,2,"#8a7a92");candle(x-86,y,t,.8)});
+  rr(440,180,80,50,3,"#6b4a2a");txt("行李箱",480,205,12,"#e8d4a4");
+  ctx.fillStyle="#101828";ctx.fillRect(380,120,200,80);for(let i=0;i<16;i++){ctx.fillStyle="rgba(255,255,255,.6)";ctx.beginPath();ctx.arc(390+hash(i,9)*180,130+hash(i,8)*58,1,0,7);ctx.fill()}
+  ctx.fillStyle="rgba(255,200,120,.04)";ctx.fillRect(0,120,W,420);
+ },
+ spots:[{x:200,y:320,r:38,label:"床 · 睡觉",icon:"☾",fn:sleep},{x:760,y:320,r:38,label:"床 · 睡觉",icon:"☾",fn:sleep}],
+ exits:[{x:406,y:514,w:148,h:26,label:"回公共休息室",to:"common"}]
+};
+
+SCENES.library={name:"图书馆",spawn:{x:480,y:520},hint:"找到书架按 E 自习 · 有些旧书里藏着秘密",
+ text:"书架一排排高到天花板，空气中是旧纸和蜡烛的味道。这里是城堡最安静的地方——连皮皮鬼都不敢在这里大声喧哗。",
+ bounds:{x0:60,y0:110,x1:900,y1:540},walls:[],lights:[{x:250,y:250,r:150},{x:720,y:250,r:150},{x:480,y:450,r:140}],
+ draw(ctx,t){
+  ctx.fillStyle="#2a2018";ctx.fillRect(0,0,W,H);wood(0,110,W,430,"#503826","#402c1e");
+  for(let i=0;i<4;i++)bookshelf(90+i*200,150,120,150);
+  for(let i=0;i<3;i++)bookshelf(190+i*240,390,120,90);
+  [[480,340],[480,470]].forEach(([x,y])=>{rr(x-90,y-30,180,60,3,"#6b4a2c","#382518",2);candle(x,y-42,t,.8);rr(x-70,y-24,60,40,2,"rgba(240,230,200,.5)")});
+  rr(60,110,120,60,3,"#4a3524");txt("平斯夫人",120,140,12,"#e8d4a4");
+  ctx.fillStyle="rgba(255,200,120,.04)";ctx.fillRect(0,110,W,430);
+ },
+ spots:[
+  {x:300,y:260,r:32,label:"自习 · 提升学识",icon:"◈",fn:study},
+  {x:680,y:260,r:32,label:"翻阅旧书",icon:"✧",fn:study}
+ ],
+ exits:[{x:406,y:514,w:148,h:26,label:"主楼梯",to:"staircase"}]
+};
+
+SCENES.classroom={name:"教室",spawn:{x:480,y:520},hint:"走到讲台前按 E 选择今天要上的课",
+ text:"黑板上写满了还没擦掉的公式。课桌排成整齐的几列，前排摆着坩埚和羽毛笔——上课铃随时会响。",
+ bounds:{x0:60,y0:110,x1:900,y1:540},walls:[],lights:[{x:480,y:180,r:160}],
+ draw(ctx,t){
+  ctx.fillStyle="#2b2620";ctx.fillRect(0,0,W,H);stone(0,110,W,430);
+  rr(300,120,360,70,3,"#26352c","#121a15",3);txt("✦ 咒语与魔药 ✦",480,150,20,"#d8e8c8");txt("认真听讲，属性会悄悄增长",480,174,12,"#9fbf9a");
+  for(let r=0;r<3;r++)for(let c=0;c<5;c++){const x=170+c*155,y=260+r*90;rr(x-50,y-24,100,48,3,"#6b4a2c","#382518",2);rr(x-44,y-20,34,10,1,"rgba(240,230,200,.35)");rr(x-42,y-4,84,3,1,"rgba(0,0,0,.2)")}
+  candle(330,196,t,.8);candle(630,196,t,.8);
+  ctx.fillStyle="rgba(255,210,140,.05)";ctx.fillRect(0,110,W,430);
+ },
+ spots:[{x:480,y:230,r:40,label:"今日课程",icon:"✦",fn:attendClass}],
+ exits:[{x:406,y:514,w:148,h:26,label:"主楼梯",to:"staircase"}]
+};
+
+SCENES.courtyard={name:"庭院",spawn:{x:480,y:500},hint:"庭院连着球场与禁林 · 喷泉边适合和朋友聊天",
+ text:"阳光从拱廊间洒下来，喷泉的水声盖过了远处的课堂。学生们三三两两坐在草坪上。",
+ bounds:{x0:40,y0:110,x1:920,y1:545},walls:[],lights:[],
+ draw(ctx,t){
+  ctx.fillStyle="#2d3a26";ctx.fillRect(0,0,W,H);grass(0,110,W,435);
+  stone(370,110,220,435);
+  for(let i=0;i<6;i++){ctx.fillStyle="rgba(255,255,255,.07)";ctx.fillRect(70+i*165,110,12,435)}
+  rr(400,290,160,160,80,"#5a5a52","#3a3a34",4);rr(412,302,136,136,68,"#3c6a8a");ctx.fillStyle="rgba(255,255,255,.25)";for(let i=0;i<5;i++)ctx.fillRect(430+i*22,320+Math.sin(t*2+i)*8,10,50);
+  ctx.fillStyle="#7fc4e0";ctx.beginPath();ctx.arc(480,260,16,0,7);ctx.fill();
+  [[160,200],[800,200],[140,440],[840,440]].forEach(([x,y])=>tree(x,y,46));
+  rr(300,400,80,20,3,"#6b4a2c");
+  ctx.fillStyle="rgba(255,240,200,.06)";ctx.fillRect(370,110,220,435);
+ },
+ spots:[
+  {x:480,y:240,r:34,label:"在喷泉边坐坐",icon:"✦",fn:()=>{mod("charm",2);showModal("庭院的午后",`<p class="lead">阳光暖洋洋地落在肩上。水珠溅在手背上，凉丝丝的。</p>${fxHtml([["魅力","+2"]])}`);saveGame()}}
+ ],
+ exits:[
+  {x:40,y:280,w:56,h:80,label:"门厅 · 大理石厅",to:"entrance"},
+  {x:864,y:200,w:56,h:80,label:"魁地奇球场",to:"quidditch"},
+  {x:864,y:400,w:56,h:80,label:"禁林",to:"forest"},
+  {x:406,y:514,w:148,h:26,label:"霍格莫德（周末）",to:"hogsmeade",require:()=>{
+    if(!isWeekend()){showModal("周末才开放",`<p class="lead">通往霍格莫德的小路今天关着。<br>霍格莫德村只在<b>星期六、星期日</b>对三四年级以上的学生开放——看看右侧行程表，等到周末再来吧。</p>`);return false}return true}}
+ ]
+};
+
+SCENES.quidditch={name:"魁地奇球场",spawn:{x:480,y:520},hint:"走到球场中央按 E 训练 · 勇气会增长，但会很累",
+ text:"看台上空无一人，风把旗帜吹得猎猎作响。三根高高的球门环立在场边，扫帚就靠在墙角。",
+ bounds:{x0:40,y0:110,x1:920,y1:545},walls:[],lights:[],
+ draw(ctx,t){
+  ctx.fillStyle="#2b4028";ctx.fillRect(0,0,W,H);grass(0,110,W,435);
+  ctx.strokeStyle="rgba(255,255,255,.25)";ctx.lineWidth=2;ctx.setLineDash([12,10]);
+  ctx.beginPath();ctx.ellipse(480,330,360,170,0,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(480,170);ctx.lineTo(480,490);ctx.stroke();ctx.setLineDash([]);
+  [[180,220],[180,330],[180,440]].forEach(([x,y])=>{ctx.strokeStyle="#e8dcc0";ctx.lineWidth=6;ctx.beginPath();ctx.arc(x,y,32,-Math.PI/2,Math.PI/2);ctx.stroke();ctx.fillStyle="#8a7a5a";ctx.fillRect(x-4,y,8,110)});
+  rr(700,180,220,40,3,"#4a3a2a");for(let i=0;i<7;i++)rr(710+i*30,150,20,30,2,i%2?"#7f2f28":"#1a4738");
+  for(let i=0;i<4;i++){ctx.strokeStyle="#6b4a2c";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(820+i*22,480);ctx.lineTo(830+i*22,540);ctx.stroke()}
+ },
+ spots:[{x:480,y:330,r:44,label:"开始训练",icon:"⚡",fn:train}],
+ exits:[{x:406,y:514,w:148,h:26,label:"回庭院",to:"courtyard"}]
+};
+
+SCENES.forest={name:"禁林边缘",spawn:{x:480,y:485},hint:"这里的树后藏着秘密 · 按 E 探索，但当心黑暗里的东西",
+ text:"树木密得几乎遮住了天空。地上铺着湿漉漉的落叶，每走一步都会发出轻响。教授说过，不要走进太深的地方。",
+ bounds:{x0:44,y0:110,x1:916,y1:545},walls:[],lights:[{x:480,y:340,r:120}],
+ draw(ctx,t){
+  ctx.fillStyle="#161d16";ctx.fillRect(0,0,W,H);ctx.fillStyle="#22301f";ctx.fillRect(0,110,W,435);
+  for(let i=0;i<200;i++){const x=hash(i,11)*W/5,y=110+hash(i,12)*435/5;ctx.fillStyle=i%2?"rgba(120,90,50,.3)":"rgba(60,90,40,.4)";ctx.fillRect(x,y,10,4)}
+  stone(430,110,100,435);
+  for(let i=0;i<16;i++){const tx=60+i*58+hash(i,3)*20,ty=150+hash(i,7)*380;if(Math.abs(tx-480)<130&&ty>410)continue;tree(tx,ty,42+hash(i,2)*14)}
+  for(let i=0;i<8;i++){const x=100+hash(i,13)*760,y=180+hash(i,14)*320;ctx.fillStyle="rgba(200,255,140,"+(.25+Math.sin(t*2+i)*.15)+")";ctx.beginPath();ctx.arc(x,y,2,0,7);ctx.fill()}
+  ctx.fillStyle="rgba(8,12,20,.35)";ctx.fillRect(0,110,W,435);
+ },
+ spots:[{x:480,y:330,r:40,label:"深入探索",icon:"☾",fn:forest}],
+ exits:[{x:406,y:514,w:148,h:26,label:"回庭院",to:"courtyard"}]
+};
+
+/* ===== 枢纽场景：把房间按真实城堡结构连起来 ===== */
+function stairsArt(x,y,t,dir){ctx.save();ctx.translate(x,y);for(let i=0;i<6;i++){const yy=i*16,xx=(i%2?80:-80)+(dir||1)*Math.sin(t+i)*4;rr(-95,yy,190,14,3,"#4a3a2a","#2e2418",1);for(let j=0;j<9;j++)rr(-88+j*20,yy+2,14,10,1,"#6b5240")}ctx.restore()}
+SCENES.entrance={name:"大理石门厅",spawn:{x:480,y:500},
+ hint:"城堡的交通枢纽 · 从这里可去大礼堂、主楼梯与庭院",
+ text:"高大的大理石厅，头顶是缓缓旋转的楼梯。左侧通往大礼堂，中央的楼梯通向各层教室与画像走廊，正门通向庭院。",
+ bounds:{x0:40,y0:100,x1:920,y1:548},walls:[],lights:[{x:480,y:300,r:200}],
+ draw(ctx,t){
+  ctx.fillStyle="#241f1a";ctx.fillRect(0,0,W,H);stone(0,100,W,448);
+  wall(0,100,W,22,"#3b352c");wall(0,526,W,22,"#3b352c");
+  [110,215,745,850].forEach(x=>{rr(x-22,130,44,300,4,"#4a4238","#2e2a24",2);ctx.fillStyle="rgba(255,235,190,.07)";ctx.fillRect(x-16,136,32,288)});
+  ctx.save();ctx.translate(480,300);ctx.rotate(Math.sin(t*.35)*.04);ctx.fillStyle="#3a4a58";ctx.beginPath();ctx.ellipse(0,20,150,60,0,0,7);ctx.fill();ctx.fillStyle="#4a5d6e";ctx.beginPath();ctx.ellipse(0,10,150,60,0,0,7);ctx.fill();ctx.strokeStyle="rgba(220,235,255,.25)";ctx.lineWidth=2;for(let i=0;i<12;i++){const a=i*Math.PI/6;ctx.beginPath();ctx.moveTo(0,10);ctx.lineTo(Math.cos(a)*140,10+Math.sin(a)*54);ctx.stroke()}ctx.restore();
+  for(const x of [300,660])candle(x,180,t,1);
+  drawChar(250,470,"#5a4a32",t,false,"",true);drawChar(720,450,"#3f5a48",t,false,"",true);
+  txt("大 理 石 门 厅",480,136,15,"rgba(240,225,190,.55)");
+ },
+ spots:[],
+ exits:[
+  {x:40,y:250,w:56,h:80,label:"大礼堂",to:"hall"},
+  {x:432,y:118,w:96,h:26,label:"主楼梯 · 上楼",to:"staircase"},
+  {x:864,y:300,w:56,h:80,label:"庭院",to:"courtyard"},
+  {x:406,y:514,w:148,h:26,label:"霍格沃茨特快（返程）",to:"train"}
+ ]
+};
+SCENES.staircase={name:"主楼梯",spawn:{x:480,y:490},
+ hint:"会自己换方向的楼梯 · 通往图书馆、教室与画像走廊",
+ text:"巨大的楼梯缓缓转动，偶尔换个方向就把你送到另一层。画像们在墙间互相串门，抱怨着被挪动的位置。",
+ bounds:{x0:40,y0:100,x1:920,y1:548},walls:[],lights:[{x:480,y:280,r:190}],
+ draw(ctx,t){
+  ctx.fillStyle="#2a2520";ctx.fillRect(0,0,W,H);stone(0,100,W,448);
+  wall(0,100,W,20,"#3b352c");wall(0,528,W,20,"#3b352c");
+  stairsArt(250,190,t,1);stairsArt(710,190,t,-1);
+  for(let i=0;i<5;i++){const x=110+i*180;rr(x,120,120,90,3,shade(["#6b4a3a","#4a5a6b","#5a4a6b"][i%3],-20),"#2e2a24",2);rr(x+14,132,92,66,2,"rgba(20,20,28,.6)");ctx.fillStyle=["#c9a227","#8a6a4a","#7a9a8a"][i%3];ctx.beginPath();ctx.ellipse(x+60,160,20,24,0,0,7);ctx.fill()}
+  for(const x of [180,780])candle(x,470,t,.9);
+  txt("✦ 楼梯正在缓缓转向 ✦",480,155,12,"rgba(235,220,190,.6)");
+ },
+ spots:[],
+ exits:[
+  {x:406,y:114,w:148,h:26,label:"门厅 · 下楼",to:"entrance"},
+  {x:40,y:250,w:56,h:80,label:"图书馆",to:"library"},
+  {x:864,y:250,w:56,h:80,label:"教室",to:"classroom"},
+  {x:40,y:400,w:56,h:80,label:"决斗俱乐部",to:"duelroom"},
+  {x:406,y:514,w:148,h:26,label:"画像走廊",to:"corridor"}
+ ]
+};
+SCENES.corridor={name:"画像走廊",spawn:{x:480,y:490},
+ hint:"通往学院塔楼的走廊 · 胖夫人画像守着入口",
+ text:"长长的走廊两侧挂满画像。走到尽头，那位穿粉裙的胖夫人抱着双臂，等着你说出口令。",
+ bounds:{x0:40,y0:100,x1:920,y1:548},walls:[],lights:[{x:480,y:260,r:190}],
+ draw(ctx,t){
+  ctx.fillStyle="#2b2420";ctx.fillRect(0,0,W,H);stone(0,100,W,448);
+  wall(0,100,W,20,"#3b352c");wall(0,528,W,20,"#3b352c");
+  for(let i=0;i<6;i++){const x=90+i*140;rr(x-52,140,104,130,3,"#5a4432","#2e2418",3);rr(x-44,148,88,114,2,"rgba(30,26,22,.75)");ctx.fillStyle=["#7a5a4a","#4a5a7a","#5a6a4a","#6a4a6a"][i%4];ctx.beginPath();ctx.ellipse(x,182,20,22,0,0,7);ctx.fill();ctx.fillRect(x-16,200,32,44)}
+  for(const x of [200,760])candle(x,400,t,.9);
+  const hc=(HOUSES[S.house]||{}).color||"#7f2f28";
+  rr(380,360,200,64,4,shade(hc,-30),hc,2);
+  ctx.fillStyle="#d8b890";ctx.beginPath();ctx.ellipse(480,384,22,26,0,0,7);ctx.fill();
+  txt(((HOUSES[S.house]||{}).name||"学院")+"塔楼",480,446,13,"#e8d4a4");
+ },
+ spots:[{x:480,y:390,r:38,label:()=>"胖夫人画像 · 说口令",icon:"✦",fn:()=>{
+   if(!S.house){showModal("胖夫人","<p class='lead'>「口令？」她问。可你还没被分院，不知道自己属于哪座塔楼。</p>");return}
+   const pw=PASSWORDS[S.house]||"龙焰";
+   showModal("胖夫人画像",`<p class='lead'>胖夫人抱着双臂：「口令？」<br><br>你深吸一口气：「<b style='color:var(--house2)'>${pw}</b>」。<br><br>她满意地点点头，画像向前旋开，露出一个圆形的洞口。</p>`,()=>changeScene("common"));
+ }}],
+ exits:[
+  {x:406,y:114,w:148,h:26,label:"主楼梯",to:"staircase"},
+  {x:406,y:514,w:148,h:26,label:"钻过画像洞口 · 公共休息室",to:"common",require:()=>{if(!S.house){showModal("还不知道口令","<p class='lead'>你还没分院，不知道学院塔楼的口令。先完成分院仪式吧。</p>");return false}return true}}
+ ]
+};
+
+/* ===== 周末场景：霍格莫德村 ===== */
+SCENES.hogsmeade={name:"霍格莫德村",spawn:{x:480,y:500},hint:"周末才开放的巫师村庄 · 走进店铺按 E · 从下方门返回城堡",
+ text:"村子只有一条主街，屋顶积着薄雪，烟囱里飘出黄油啤酒的甜味。蜂蜜公爵、三把扫帚、佐科玩笑店的招牌在风里轻轻晃。周末才有学生三三两两走过。",
+ bounds:{x0:36,y0:100,x1:924,y1:548},walls:[],lights:[{x:250,y:280,r:150},{x:700,y:280,r:150}],
+ draw(ctx,t){
+  ctx.fillStyle="#1c2430";ctx.fillRect(0,0,W,H);
+  for(let i=0;i<46;i++){const x=hash(i,31)*W/6,y=100+hash(i,32)*440/6;ctx.fillStyle="rgba(255,255,255,.55)";ctx.beginPath();ctx.arc(x+(t*6%12),y,1.3,0,7);ctx.fill()}
+  cobble(0,300,W,248,"#3a3d42");
+  const shops=[{x:60,y:120,w:230,h:175,name:"蜂蜜公爵",c:"#8a5a2a",ico:"✦"},{x:365,y:96,w:230,h:199,name:"三把扫帚",c:"#5a3a2a",ico:"☕"},{x:670,y:120,w:230,h:175,name:"佐科玩笑店",c:"#5a3a6a",ico:"✧"}];
+  shops.forEach((s,i)=>{
+   rr(s.x,s.y,s.w,s.h,4,shade(s.c,-20),s.c,3);
+   ctx.fillStyle="#e8eef5";ctx.beginPath();ctx.moveTo(s.x-14,s.y+2);ctx.lineTo(s.x+s.w/2,s.y-56);ctx.lineTo(s.x+s.w+14,s.y+2);ctx.closePath();ctx.fill();
+   rr(s.x+22,s.y+50,52,52,3,"rgba(255,225,160,.55)","#3a2a1a",2);rr(s.x+s.w-74,s.y+50,52,52,3,"rgba(255,225,160,.55)","#3a2a1a",2);
+   rr(s.x+30,s.y+s.h-64,s.w-60,44,3,"#2a1e16","#c9a227",2);txt(s.ico+" "+s.name,s.x+s.w/2,s.y+s.h-42,15,"#f2dfae");
+   ctx.fillStyle="#8a7c66";ctx.fillRect(s.x+s.w-70,s.y-52,22,54);
+   for(let k=0;k<3;k++){const px=s.x+s.w-60+Math.sin(t+i+k)*4,py=s.y-62-k*16;ctx.fillStyle="rgba(230,230,235,.20)";ctx.beginPath();ctx.arc(px,py,7+k*3,0,7);ctx.fill()}
+  });
+  for(const x of [300,660]){ctx.fillStyle="#3a3328";ctx.fillRect(x-3,330,6,170);ctx.fillStyle="#ffd489";ctx.beginPath();ctx.arc(x,330,9,0,7);ctx.fill();ctx.fillStyle="rgba(255,190,90,.10)";ctx.beginPath();ctx.arc(x,330,66,0,7);ctx.fill()}
+  drawChar(240,480,"#5a4a32",t,false,"",true);drawChar(740,470,"#3f5a48",t,false,"",true);
+  ctx.fillStyle="rgba(200,220,255,.06)";ctx.fillRect(0,100,W,448);
+ },
+ spots:[
+  {x:175,y:250,r:36,label:"蜂蜜公爵糖果店",icon:"✦",fn:()=>{const fresh=dailyOnce("shop-honey");if(fresh){S.gold=Math.max(0,S.gold-2);S.items.push("比比多味豆");mod("charm",3)}showModal("蜂蜜公爵",`<p class="lead">${fresh?"货架从地板一直堆到天花板。你买了一包比比多味豆——听说有鼻涕味，但你愿意赌一把。":"店里还是那股甜得发腻的味道。今天已经逛过了。"}</p>`+(fresh?fxHtml([["魅力","+3"],["加隆","-2"]]):""));saveGame()}},
+  {x:480,y:240,r:36,label:"三把扫帚",icon:"☕",fn:()=>{const fresh=dailyOnce("shop-broom");if(fresh){mod("energy",10);S.gold=Math.max(0,S.gold-2);if(chance(.4))addClue("butterbeer")}showModal("三把扫帚",`<p class="lead">${fresh?"老板娘端来一杯冒着泡沫的黄油啤酒。邻桌几个高年级正压低声音聊「城堡里一间会消失的教室」——你竖起了耳朵。":"你又坐到老位置。老板娘朝你抬了抬下巴，今天没再聊什么新鲜事。"}</p>`+(fresh?fxHtml([["体力","+10"],["加隆","-2"]]):""));saveGame()}},
+  {x:785,y:250,r:36,label:"佐科玩笑店",icon:"✧",fn:()=>{const fresh=dailyOnce("shop-zonko");if(fresh){mod("courage",3);mod("charm",2)}showModal("佐科玩笑店",`<p class="lead">${fresh?"一个会咬人的茶杯差点夹住你的手指。你笑着把它放回去，顺手买了两枚臭气弹。":"店员认出了你：「今天不整点新花样？」你摇摇头。"}</p>`+(fresh?fxHtml([["勇气","+3"],["魅力","+2"]]):""));saveGame()}}
+ ],
+ exits:[{x:406,y:514,w:148,h:26,label:"沿路回城堡",to:"courtyard"}]
+};
+
+/* ===== 决斗俱乐部：战斗入口 ===== */
+SCENES.duelroom={name:"决斗俱乐部",spawn:{x:480,y:500},hint:"走到决斗台按 E 发起一场咒语对决 · 平时也能来练习",
+ text:"长条形的礼堂被清出一块空地，两座石台相对而立。墙上挂着历代决斗冠军的画像，几个高年级正围在边上看热闹。",
+ bounds:{x0:40,y0:100,x1:920,y1:548},walls:[],lights:[{x:480,y:270,r:220}],
+ draw(ctx,t){
+  ctx.fillStyle="#221d28";ctx.fillRect(0,0,W,H);stone(0,100,W,448);
+  wall(0,100,W,22,"#3a3038");wall(0,526,W,22,"#3a3038");
+  ctx.fillStyle="#3c3040";ctx.beginPath();ctx.ellipse(480,330,340,150,0,0,7);ctx.fill();
+  ctx.strokeStyle="rgba(201,162,39,.55)";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(480,330,340,150,0,0,7);ctx.stroke();
+  ctx.strokeStyle="rgba(201,162,39,.22)";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(480,330,210,92,0,0,7);ctx.stroke();
+  for(let i=0;i<6;i++){const a=i*Math.PI/3;ctx.fillStyle="rgba(255,215,130,"+(.35+Math.sin(t*3+i)*.2)+")";ctx.beginPath();ctx.arc(480+Math.cos(a)*330,330+Math.sin(a)*140,4,0,7);ctx.fill()}
+  [300,660].forEach(x=>{rr(x-34,270,68,60,4,"#5a4a3a","#2e2418",3);candle(x,255,t,1)});
+  for(let i=0;i<5;i++)drawChar(120+i*180,170,shade(["#7f2f28","#1a4738","#2b3a67","#b8912b"][i%4],10),t,false,"",false,{hair:"#3a2a1c",hairStyle:"short"});
+  txt("✦ 决 斗 台 ✦",480,140,15,"rgba(240,225,190,.55)");
+  ctx.fillStyle="rgba(255,200,140,.05)";ctx.fillRect(0,100,W,448);
+ },
+ spots:[{x:480,y:330,r:48,label:"发起一场咒语对决",icon:"⚔",fn:()=>startBattle("club")}],
+ exits:[{x:406,y:514,w:148,h:26,label:"主楼梯",to:"staircase"}]
+};
+
+/* ===================== 输入与循环 ===================== */
+function canvasPos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*(W/r.width),y:(e.clientY-r.top)*(H/r.height)}}
+function blocked(x,y){const sc=SCENES[S.scene],r=12,b=sc.bounds;if(x<b.x0+r||x>b.x1-r||y<b.y0+r||y>b.y1-r)return true;for(const w of sc.walls||[]){if(x+r>w.x&&x-r<w.x+w.w&&y+r>w.y&&y-r<w.y+w.h)return true}return false}
+function spotCenter(s){return s.w!==undefined?{x:s.x+s.w/2,y:s.y+s.h/2}:{x:s.x,y:s.y}}
+function activeSpots(sc){return(sc.spots||[]).filter(s=>!s.show||s.show())}
+function spotLabel(s){return typeof s.label==="function"?s.label():(s.label||"前往 "+s.name)}
+function npcSpots(){return NPCS.filter(n=>n.scene===S.scene).map(n=>({x:n.x,y:n.y,r:30,label:"和"+n.name+"说话",icon:"❀",npc:n.id,fn:()=>npcTalk(n.id)}))}
+function findSpot(x,y){const sc=SCENES[S.scene];const near=activeSpots(sc).concat(npcSpots()).map(s=>({s,d:Math.hypot(s.x-x,s.y-y)})).filter(o=>o.d<(o.s.r||30)+12).sort((a,b)=>a.d-b.d);if(near.length)return near[0].s;for(const e of sc.exits||[]){if(x>=e.x-10&&x<=e.x+e.w+10&&y>=e.y-10&&y<=e.y+e.h+10)return e}return null}
+function interact(s){if(!s||interactCd>0)return;interactCd=.4;if(s.fn){s.fn();renderHUD()}else if(s.to){if(s.require&&!s.require())return;changeScene(s.to)}}
+function update(dt){
+  interactCd=Math.max(0,interactCd-dt);
+  if(modalOpen||cut||potion||battle)return;
+  let dx=0,dy=0;
+  if(keys.w||keys.arrowup)dy-=1;if(keys.s||keys.arrowdown)dy+=1;if(keys.a||keys.arrowleft)dx-=1;if(keys.d||keys.arrowright)dx+=1;
+  if(dx||dy){target=null;pending=null}
+  else if(target){const ddx=target.x-S.px,ddy=target.y-S.py,d=Math.hypot(ddx,ddy);if(d<7){target=null;if(pending){const p=pending;pending=null;interact(p)}}else{dx=ddx/d;dy=ddy/d}}
+  if(dx||dy){const len=Math.hypot(dx,dy)||1,sp=205*dt,nx=S.px+dx/len*sp,ny=S.py+dy/len*sp;
+    if(!blocked(nx,S.py))S.px=nx;if(!blocked(S.px,ny))S.py=ny;S.moving=true}else S.moving=false;
+}
+function render(t){
+  if(!$("s-game").classList.contains("on"))return;
+  const sc=SCENES[S.scene];if(!sc)return;
+  ctx.clearRect(0,0,W,H);sc.draw(ctx,t);
+  (sc.exits||[]).forEach(doorMark);
+  activeSpots(sc).forEach(s=>spotMark(s,t,Math.hypot(s.x-S.px,s.y-S.py)<(s.r||30)+14));
+  NPCS.filter(n=>n.scene===S.scene).forEach(n=>{
+    const near=Math.hypot(n.x-S.px,n.y-S.py)<44;
+    ctx.save();ctx.strokeStyle=near?"rgba(255,225,140,.95)":"rgba(235,200,120,.32)";ctx.lineWidth=near?2:1;ctx.setLineDash([3,4]);
+    ctx.beginPath();ctx.ellipse(n.x,n.y+9,near?23:19,near?8:7,0,0,7);ctx.stroke();ctx.restore();
+    drawChar(n.x,n.y,n.color,t,false,n.name,false,{hair:n.hair,hairStyle:n.hairStyle,scarf:(HOUSES[S.house]||{}).color});
+  });
+  drawChar(S.px,S.py,(HOUSES[S.house]||{color:"#6b5a3a"}).color,t,!!S.moving,S.name,true,{hair:"#3a2a1c",hairStyle:"short",scarf:(HOUSES[S.house]||{}).color});
+  const p=S.period;
+  if(p===0){ctx.fillStyle="rgba(255,205,140,.08)";ctx.fillRect(0,0,W,H)}
+  else if(p===3){ctx.fillStyle="rgba(8,12,34,.46)";ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation="lighter";(sc.lights||[]).forEach(l=>{const g=ctx.createRadialGradient(l.x,l.y,0,l.x,l.y,l.r);g.addColorStop(0,"rgba(255,180,90,.30)");g.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=g;ctx.fillRect(l.x-l.r,l.y-l.r,l.r*2,l.r*2)});const g=ctx.createRadialGradient(S.px,S.py,0,S.px,S.py,90);g.addColorStop(0,"rgba(255,210,140,.20)");g.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=g;ctx.fillRect(S.px-90,S.py-90,180,180);ctx.globalCompositeOperation="source-over"}
+  else if(p===2){ctx.fillStyle="rgba(255,160,90,.06)";ctx.fillRect(0,0,W,H)}
+  const near=findSpot(S.px,S.py);if(near&&!modalOpen){const label=spotLabel(near);ctx.font="13px Georgia,serif";const w=ctx.measureText("E · "+label).width+24;rr(W/2-w/2,H-64,w,28,14,"rgba(10,12,20,.85)","rgba(235,200,120,.8)",1);txt("E · "+label,W/2,H-50,13,"#ffe9b8")}
+}
+let last=0;function frame(ts){const dt=Math.min((ts-last)/1000,.05);last=ts;if(S)update(dt);render(ts/1000);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();
+ if(potion){
+  if(["1","2","3","4"].includes(k)&&potion.phase==="ing"){e.preventDefault();potionPick(parseInt(k)-1)}
+  else if([" ","enter"].includes(k)){e.preventDefault();if(potion.phase==="result")potionFinish();else if(potion.phase==="timing")potionHit()}
+  return;
+ }
+ if(battle){if([" ","enter"].includes(k)){e.preventDefault();if(battle.over)battleFinish();else battleEndTurn()}return}
+ if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();
+ if(cut){if(["e"," ","enter"].includes(k)){e.preventDefault();nextCut()}return}
+ if(!S||modalOpen)return;if(k==="e")interact(findSpot(S.px,S.py));else keys[k]=true});
+window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false});
+cv.addEventListener("click",e=>{if(!S||modalOpen||potion||battle)return;const p=canvasPos(e),s=findSpot(p.x,p.y);if(s){const c=spotCenter(s),d=Math.hypot(c.x-S.px,c.y-S.py);if(d<70){interact(s);return}target=c;pending=s;return}if(!blocked(p.x,p.y)){target=p;pending=null}});
+window.addEventListener("DOMContentLoaded",()=>{if(hasSave())$("continueBtn").style.display="inline-block"});
+</script>
+</body>
+</html>

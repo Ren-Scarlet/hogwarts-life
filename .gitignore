@@ -1,0 +1,21 @@
+# 本地编辑器 / 系统文件
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# WorkBuddy 内部数据（不要提交）
+.workbuddy/
+*.genie
+
+# 截图与临时验证文件
+shot-*.png
+cut-*.png
+__test*.html
+__flow*.html
+__shot*.html
+
+# 依赖与构建产物（本项目用不到，留作兜底）
+node_modules/
+dist/
+build/
