@@ -456,7 +456,23 @@ const ROUTES={
 };
 function route(from,to){if(from===to)return[from];const q=[[from]],seen={};seen[from]=1;while(q.length){const p=q.shift(),last=p[p.length-1];for(const nx of(ROUTES[last]||[])){if(seen[nx])continue;const np=p.concat(nx);if(nx===to)return np;seen[nx]=1;q.push(np)}}return null}
 const WEEK=["星期一","星期二","星期三","星期四","星期五","星期六","星期日"];
-const WANDS=[{id:"holly",name:"冬青木 · 凤凰尾羽",desc:"适合勇于自我牺牲的人",fx:{courage:6}},{id:"hawthorn",name:"山楂木 · 龙心弦",desc:"适合内心矛盾却追求卓越的人",fx:{charm:6}},{id:"hazel",name:"榛木 · 独角兽毛",desc:"忠诚可靠，不易动摇",fx:{energy:10}}];
+const WANDS=[
+ {id:"holly",name:"冬青木 · 凤凰尾羽",desc:"适合勇于自我牺牲、在危险面前仍选择保护他人的巫师",fx:{courage:6},affinity:"courage"},
+ {id:"hawthorn",name:"山楂木 · 龙心弦",desc:"适合内心复杂、善于交际并追求卓越的人",fx:{charm:6},affinity:"charm"},
+ {id:"hazel",name:"榛木 · 独角兽毛",desc:"忠诚可靠，能让魔力保持稳定",fx:{mana:8},affinity:"creature"},
+ {id:"rowan",name:"花楸木 · 凤凰尾羽",desc:"对咒语变化反应敏锐，适合魔咒直觉出众的人",fx:{magic:6},affinity:"magic"},
+ {id:"cypress",name:"柏木 · 龙心弦",desc:"沉着而求知欲强，擅长理解复杂理论",fx:{knowledge:6},affinity:"knowledge"},
+ {id:"vine",name:"葡萄藤木 · 独角兽毛",desc:"能感知细微变化，适合洞察敏锐的人",fx:{insight:6},affinity:"insight"},
+ {id:"alder",name:"桤木 · 凤凰尾羽",desc:"与古代魔法共鸣，适合拥有罕见魔力感应的人",fx:{magic:3,insight:3},affinity:"ancient"},
+ {id:"yew",name:"紫杉木 · 龙心弦",desc:"意志坚定，面对恐惧时反而更专注",fx:{courage:3,magic:3},affinity:"will"}
+];
+function matchedWand(){
+ const affinity=S&&S.origin?S.origin.wandAffinity:"";
+ const direct=WANDS.find(w=>w.affinity===affinity);
+ if(direct)return direct;
+ const stats=["magic","knowledge","insight","charm","courage"].sort((a,b)=>(S.stats[b]||0)-(S.stats[a]||0));
+ return WANDS.find(w=>w.affinity===stats[0])||WANDS[0];
+}
 const PETS=[{id:"owl",name:"雪枭",price:12,desc:"会在黄昏为你送信"},{id:"cat",name:"姜黄猫",price:10,desc:"喜欢蜷在窗台晒太阳"},{id:"toad",name:"蟾蜍",price:6,desc:"安静，但偶尔会逃走"}];
 
 let S=null,quizStep=0,quizScore={},modalCb=null,keys={},target=null,pending=null,modalOpen=false,modalLocked=false,toastTimer=0,interactCd=0,journeyStep=0,journeyTyping=null,cut=null,cutTimer=null,cutTyping=false;
