@@ -1208,8 +1208,8 @@ function takeClass(k){if(!spendOrBlock())return;const s=SUBJECTS[k],fx=[];for(co
   S.subjects[k]=(S.subjects[k]||0)+1;const t=pick(["教授在黑板上写下一长串公式，你跟着念了三遍才勉强记住。","你举手回答了一个问题，教授点了点头——那感觉还不赖。","同桌的坩埚差点炸了，教授叹了口气，把你的笔记当成了范例。"]);
   addJournal("课堂",t);showModal(s.name+"课",`<p class="lead">${t}</p>${fxHtml(fx)}`);spendTime()}
 function chat(fid){const f=FRIENDS.find(x=>x.id===fid);
-  const fresh=dailyOnce("chat-"+fid)&&socialGain();
-  if(fresh){const inc=chance(.4)?3:2;S.relations[fid]=clamp(S.relations[fid]+inc,0,100);mod("charm",2);
+  const fresh=dailyOnce("chat-"+fid);
+  if(fresh){const inc=1;S.relations[fid]=clamp(S.relations[fid]+inc,0,100);
     const t=pick([`你和${f.name}坐在窗台上聊了很久，话题从作业一路扯到各自的梦想。`,`${f.name}讲了个笑话，你笑得差点从长凳上掉下去。`,`你们在庭院散步。${f.name}说起刚入学时也和你一样紧张，你忽然觉得没那么孤单了。`]);
     addJournal("朋友",t);showModal(f.name,`<p class="lead">${t}</p>${fxHtml([["魅力","+2"],[f.name,"+"+inc]])}`)}
   else showModal(f.name,`<p class="lead">${f.name}朝你点点头。今天已经聊得够久了——有些话，留到明天说也不迟。</p><p class='small center' style='margin-top:10px;opacity:.7'>（今天的交谈已经记进日记，明天再来会有新的话题）</p>`);
