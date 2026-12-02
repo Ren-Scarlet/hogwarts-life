@@ -328,12 +328,79 @@ const EVENTS=[
 {label:"去找今年帮助过你的朋友",stat:null,dc:0,ok:"你在人群中找到了熟悉的面孔。这个学年发生的事忽然都涌上心头。",fx:{relation:{id:"eli_winter",delta:2},relation2:{id:"maeve_clarke",delta:2}}}
 ]}
 
+
+{ id:"year_halloween_pumpkin",place:"hall",title:"南瓜灯里的回声",when:{yearMax:1,dayMin:20},text:"万圣节晚宴前，礼堂里的南瓜灯一盏接一盏亮起。你经过一盏裂开的南瓜时，听见里面传来很轻的敲击声，像有人从另一侧敲门。",opts:[
+{label:"凑近观察南瓜内部",stat:"intellect",dc:12,ok:"你发现里面藏着一只会模仿声音的小精灵玩偶。它发出一声怪笑后滚到桌下。",bad:"南瓜突然喷出一团彩纸，周围学生笑成一片。",fx:{knowledge:1,item:"南瓜灯彩纸"}},
+{label:"用魔杖轻敲南瓜外壳",stat:"magic",dc:13,ok:"南瓜灯亮起一圈蓝色火焰，随后恢复正常。",bad:"火焰闪了一下，差点把你的袖口烤焦。",fx:{magic:1},fail:{energy:-1}},
+{label:"叫附近的同学一起来看",stat:"charm",dc:10,ok:"几个人围过来，大家猜测里面是不是藏着皮皮鬼的把戏。",bad:"大家以为你在开玩笑，很快散开。",fx:{charm:1}}
+]},
+{ id:"year_halloween_costume",place:"common",title:"谁的幽灵床单",when:{yearMax:1,dayMin:20},text:"公共休息室里，一个临时做成幽灵的床单在走廊里飘来飘去。里面的人似乎看不见路，撞得盔甲叮当作响。",opts:[
+{label:"拉住床单边缘帮他脱困",stat:"courage",dc:10,ok:"床单被掀开，里面是一个笑得直不起腰的同学院学生。",bad:"你也被床单缠住，两个人一起撞上软椅。",fx:{relation:{id:"violet_green",delta:3}},fail:{energy:-2}},
+{label:"用荧光闪烁照亮前方",stat:"magic",dc:11,ok:"床单下的人终于看清方向，顺利停了下来。",bad:"光芒照得他眼前一花，场面更乱了。",fx:{magic:1},fail:{mana:-1}},
+{label:"提醒他别撞到画像和盔甲",stat:"charm",dc:9,ok:"他停下来道歉，还邀请你参加晚上的小型庆祝。",bad:"他没听见，继续在走廊里打转。",fx:{charm:1}}
+]},
+{ id:"year_first_snow",place:"courtyard",title:"今年的第一场雪",when:{yearMax:1,dayMin:55},text:"清晨，庭院石阶上落了一层薄雪。贾斯珀正用树枝在雪地里画星图，旁边已经有人开始滚雪球。",opts:[
+{label:"帮贾斯珀把星图画完整",when:{flag:"met_jasper_finch"},stat:"intellect",dc:12,ok:"你们把几颗冬季星的位置标了出来。贾斯珀答应晚上带你去看真正的星空。",bad:"雪很快被脚印踩乱，星图只剩下一半。",fx:{relation:{id:"jasper_finch",delta:7}}},
+{label:"加入雪球大战",stat:"physique",dc:11,ok:"你躲过几枚雪球，还成功命中对方的围巾。",bad:"雪球正中肩膀，你的长袍湿了一大片。",fx:{courage:1},fail:{energy:-2}},
+{label:"替大家堆一只雪猫头鹰",stat:"charm",dc:10,ok:"雪猫头鹰很快成了庭院里的焦点，连路过的教授都停下来多看了一眼。",bad:"雪团散了架，但大家还是笑得很开心。",fx:{charm:1}}
+]},
+{ id:"year_christmas_parcel",place:"dorm",title:"圣诞节前的包裹",when:{yearMax:1,dayMin:80},text:"宿舍床脚多了一个包裹，麻绳上系着一张家里的便条。包裹不大，却传来轻轻的咔哒声，像有什么东西在里面碰撞。",opts:[
+{label:"先读完便条，再拆开包裹",stat:null,dc:0,ok:"家人寄来一件实用的小物件，还叮嘱你别把自己累坏。你把便条收进日记。",fx:{item:"家书",charm:1}},
+{label:"检查包裹是否有魔法封印",stat:"intellect",dc:12,ok:"你发现封口用了防潮咒。拆开后是一副温暖的羊毛手套。",bad:"封印只是普通的防拆结，你花了些时间才解开。",fx:{item:"羊毛手套",knowledge:1}},
+{label:"邀请室友一起拆包裹",stat:"charm",dc:10,ok:"你们分享了包裹里的糖果，宿舍里难得热闹起来。",bad:"室友正忙着写信，只向你道了声圣诞快乐。",fx:{item:"家乡糖果"}}
+]},
+{ id:"year_christmas_carol",place:"common",title:"壁炉边的圣诞歌",when:{yearMax:1,dayMin:85},text:"壁炉边有人轻声唱起一首古老的圣诞歌。唱到副歌时，几名学生不约而同地加入，连平日最安静的人也跟着打拍子。",opts:[
+{label:"跟着旋律一起唱",stat:"charm",dc:10,ok:"歌声渐渐合在一起。你发现自己已经记住了最后一段旋律。",bad:"你唱错了几个音，旁边的人笑着帮你接上。",fx:{relation:{id:"violet_green",delta:5}}},
+{label:"用魔法让壁炉火星随着节拍跳动",stat:"magic",dc:13,ok:"火星变成一串金色光点，在壁炉上方轻轻旋转。",bad:"火星只跳了两下便散开，管理员提醒你注意安全。",fx:{magic:1},fail:{mana:-2}},
+{label:"坐在一旁，听大家唱完",stat:null,dc:0,ok:"你把这段旋律记在心里。这个夜晚比平时安静得多。",fx:{charm:1}}
+]},
+{ id:"year_greenhouse_seedling",place:"classroom",title:"温室借来的幼苗",when:{yearMax:1,dayMin:45},text:"草药学课后，一株幼苗被遗忘在教室门边。叶片边缘泛着银色，标签上只写着「不要让它听见钟声」。",opts:[
+{label:"把幼苗带去找斯普劳特教授",stat:"charm",dc:10,ok:"教授认出它是对声波敏感的夜间植物，感谢你没有擅自处理。",bad:"教授已经离开温室，你把幼苗放进安全的阴凉处。",fx:{points:2,item:"植物观察记录"}},
+{label:"观察叶片在走廊钟声中的变化",stat:"intellect",dc:14,ok:"钟声响起时，叶片立刻合拢。你记下了它的反应。",bad:"你没等到钟声，幼苗仍旧安静地垂着叶子。",fx:{knowledge:2}},
+{label:"用柔和魔力保护幼苗",stat:"magic",dc:13,ok:"一层薄薄的光膜罩住花盆，叶片重新舒展。",bad:"光膜不够稳定，你及时收回魔力。",fx:{magic:1},fail:{mana:-2}}
+]},
+{ id:"year_astronomy_rooftop",place:"staircase",title:"天文塔的迟到者",when:{yearMax:1,dayMin:65},text:"夜间天文观测快开始了，一个抱着星盘的一年级学生在楼梯平台急得团团转。他把观测时间记错了，眼看就要迟到。",opts:[
+{label:"带他走最近的楼梯路线",stat:"courage",dc:11,ok:"你们赶在点名之前抵达天文塔。学生喘着气向你道谢。",bad:"楼梯改变方向，你们还是迟到了几分钟。",fx:{relation:{id:"jasper_finch",delta:6}},fail:{energy:-2}},
+{label:"检查星盘，帮他确认观测时间",stat:"intellect",dc:12,ok:"你发现他看错了月相表，其实还有充足时间。",bad:"星盘刻度太复杂，你们只好加快脚步。",fx:{knowledge:1}},
+{label:"陪他一起向教授解释",stat:"charm",dc:10,ok:"教授允许你们补上记录，还提醒你们下次提前准备。",bad:"教授要求你们课后补交观测报告。",fx:{points:1}}
+]},
+{ id:"year_flying_lesson",place:"quidditch",title:"第一次飞行课",when:{yearMax:1,dayMin:35},text:"草地上整齐摆着一排练习扫帚。霍琦夫人让所有新生站到扫帚旁，声音清脆地喊道：「伸出右手，说起来！」",opts:[
+{label:"集中精神，清楚地下达指令",stat:"courage",dc:11,ok:"扫帚稳稳跳进你的掌心。你听见旁边有人小声说了句不错。",bad:"扫帚只滚了半圈，你需要再试一次。",fx:{courage:1}},
+{label:"观察其他学生的手势和节奏",stat:"intellect",dc:12,ok:"你发现关键不在喊得多大声，而在动作是否坚定。",bad:"你看得太久，霍琦夫人提醒你专心自己的扫帚。",fx:{knowledge:1}},
+{label:"先安抚旁边明显害怕的同学",stat:"charm",dc:10,ok:"你们互相鼓励，最后都成功让扫帚飞到手里。",bad:"你们聊得太投入，差点错过练习开始。",fx:{relation:{id:"theo_bennett",delta:4}}}
+]},
+{ id:"year_broom_fall",place:"quidditch",title:"失控的练习扫帚",when:{yearMax:1,dayMin:35},text:"飞行练习中，一把扫帚突然向上窜去，骑在上面的学生抓不稳把手，整个人歪向一侧。",opts:[
+{label:"骑上自己的扫帚追过去",stat:"courage",dc:14,ok:"你赶在他坠落前抓住了他的手臂。霍琦夫人立刻接住你们。",bad:"你没能追上，霍琦夫人及时施咒让他缓缓落地。",fx:{courage:2},fail:{energy:-3}},
+{label:"大声提醒他抓紧扫帚",stat:"charm",dc:11,ok:"他听见你的声音，重新抓稳把手。",bad:"风声盖过了你的喊声。",fx:{charm:1}},
+{label:"观察扫帚尾部是否有故障",stat:"intellect",dc:13,ok:"你发现扫帚尾枝松脱，及时提醒教授收走它。",bad:"你没看出故障原因，教授检查后才发现问题。",fx:{knowledge:1}}
+]},
+{ id:"year_spring_revision",place:"library",title:"春季复习小组",when:{yearMax:1,dayMin:150},text:"春天的阳光落在图书馆长桌上。几名一年级学生围着一份复习计划争论不休：有人想先背咒语，有人坚持从魔法史开始。",opts:[
+{label:"帮大家排出合理的复习顺序",stat:"intellect",dc:13,ok:"你们按课程难度和考试日期排好了计划，艾薇把它抄进自己的笔记。",bad:"每个人的进度不同，计划很快又被改了几次。",fx:{knowledge:2,relation:{id:"ivia",delta:5}}},
+{label:"负责整理每个人的笔记",stat:"charm",dc:11,ok:"你把零散笔记整理成清晰的目录，大家答应共享资料。",bad:"资料太多，你只整理完一部分。",fx:{item:"复习资料夹"}},
+{label:"建议大家轮流讲解最难的知识点",stat:"courage",dc:10,ok:"你们轮流站起来讲解，原本最沉默的同学也参与进来。",bad:"一开始没人愿意发言，最后还是各自复习。",fx:{courage:1}}
+]},
+{ id:"year_exam_practical",place:"classroom",title:"实践考试前的最后练习",when:{yearMax:1,dayMin:180},text:"实践考试前，教室里只剩下几名学生。你反复练习一个基础咒语，忽然发现魔杖尖端的光比平时更稳定。",opts:[
+{label:"继续练习，直到动作完全连贯",stat:"magic",dc:14,ok:"咒语一次比一次稳定。你对考试多了几分把握。",bad:"练习太久让你有些疲惫，教授提醒你休息。",fx:{magic:2},fail:{energy:-2}},
+{label:"请同学观察自己的动作",stat:"charm",dc:10,ok:"对方指出你总在最后一刻改变手腕角度。",bad:"同学也不确定问题在哪里。",fx:{knowledge:1}},
+{label:"收起魔杖，保持状态",stat:null,dc:0,ok:"你决定相信平时的练习，不再临时给自己增加压力。",fx:{courage:1}}
+]},
+{ id:"year_end_house_points",place:"hall",title:"学院杯揭晓前",when:{yearMax:1,dayMin:200},text:"学年末宴会即将开始，沙漏里的宝石正在缓缓落下。四张长桌上的学生都在猜测学院杯最终会属于谁。",opts:[
+{label:"回想这一年自己做过的事",stat:"intellect",dc:10,ok:"你意识到最值得记住的并不是分数，而是一路上帮助过你的人。",bad:"你想起几次不太愉快的失误，决定明年做得更好。",fx:{knowledge:1}},
+{label:"和朋友一起等待结果",stat:"charm",dc:10,ok:"你们互相打趣，紧张的气氛轻松了不少。",bad:"大家都太紧张，谁也没说几句话。",fx:{charm:1}},
+{label:"为其他学院的努力鼓掌",stat:"courage",dc:9,ok:"你真诚地为获胜者鼓掌，身边的人也跟着站了起来。",bad:"掌声很快被欢呼声淹没，但你仍觉得这是应该做的。",fx:{courage:1}}
+]},
+{ id:"year_end_departure",place:"platform",title:"回家前的最后一眼",when:{yearMax:1,dayMin:210},text:"返程列车即将出发。站台上，猫头鹰笼和行李箱堆成一排。你回头望向城堡的方向，忽然意识到自己已经不再是那个刚穿过砖墙的新生。",opts:[
+{label:"和一路同行的朋友约定暑假通信",stat:"charm",dc:10,ok:"你们交换了地址，约定假期也要保持联系。",bad:"大家被家长和行李分散，只来得及匆匆挥手。",fx:{relation:{id:"eli_winter",delta:3}}},
+{label:"把这一年的经历写进日记",stat:"intellect",dc:11,ok:"你写下第一学年最难忘的三件事，把日记仔细收好。",bad:"你写了很久，最后只留下几行简短的文字。",fx:{item:"第一学年回忆页"}},
+{label:"最后看一眼霍格沃茨特快",stat:null,dc:0,ok:"汽笛声响起。你知道自己还会回到这里。",fx:{courage:1}}
+]}
+
 ];
 function rand(n){return Math.floor(Math.random()*n)}
 function state(){return S||null}
 function ensure(){const s=state();if(!s)return null;s.storylets=s.storylets||{seen:{},cooldowns:{},flags:{}};s.storylets.seen=s.storylets.seen||{};s.storylets.flags=s.storylets.flags||{};return s.storylets}
 function hasItem(s,name){return Array.isArray(s.items)&&s.items.includes(name)}
-function eligible(e,s){if(s.storylets.seen[e.id])return false;if(e.when){if(e.when.origin&&e.when.origin.indexOf(s.origin)<0)return false;if(e.when.gold!==undefined&&(s.gold||0)<e.when.gold)return false;if(e.when.item&&!hasItem(s,e.when.item))return false;if(e.when.flag&&!s.flags[e.when.flag])return false;if(e.when.yearMax&&(s.year||1)>e.when.yearMax)return false;if(e.when.chapterMin!==undefined&&(s.chapter||0)<e.when.chapterMin)return false;if(e.when.relation&&((s.relations||{})[e.when.relation.id]||0)<e.when.relation.min)return false}return true}
+function eligible(e,s){if(s.storylets.seen[e.id])return false;if(e.when){if(e.when.origin&&e.when.origin.indexOf(s.origin)<0)return false;if(e.when.gold!==undefined&&(s.gold||0)<e.when.gold)return false;if(e.when.item&&!hasItem(s,e.when.item))return false;if(e.when.flag&&!s.flags[e.when.flag])return false;if(e.when.yearMax&&(s.year||1)>e.when.yearMax)return false;if(e.when.dayMin!==undefined&&(s.day||1)<e.when.dayMin)return false;if(e.when.chapterMin!==undefined&&(s.chapter||0)<e.when.chapterMin)return false;if(e.when.relation&&((s.relations||{})[e.when.relation.id]||0)<e.when.relation.min)return false}return true}
 function candidates(place){const s=state();if(!s)return[];ensure();return EVENTS.filter(e=>e.place===place&&eligible(e,s))}
 function modifier(s,stat){if(!stat)return 0;const v=(s.traits&&s.traits[stat])||10;return Math.floor((v-10)/2)}
 function roll(stat,dc){const s=state(),d=rand(20)+1,m=modifier(s,stat),total=d+m;return{d,m,total,dc,ok:!stat||d===20||(d!==1&&total>=dc),crit:d===20||d===1}}
