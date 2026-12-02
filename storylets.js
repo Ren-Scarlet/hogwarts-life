@@ -76,7 +76,7 @@ const EVENTS=[
 {label:"询问那位老匠人的名字",stat:"charm",dc:12,ok:"他给了你一个名字和一段旧地址。",bad:"他沉默片刻，说这件事以后再谈。",fx:{clue:"wandmaker_name"}},
 {label:"认真听完，不打断他",stat:null,dc:0,ok:"故事讲完时，店里安静了下来。奥利凡德先生似乎很满意你的耐心。",fx:{charm:1}}
 ]},
-{ id:"diagon_wand_wrong_fit",core:true,place:"wand",when:{yearMax:1,after:"core_03_gringotts_queue"},title:"不合手的试用魔杖",text:"一根试用魔杖在你手里发出刺耳的爆响，几只空盒子从架上掉了下来。奥利凡德先生没有责怪你，只是默默记下了反应。",opts:[
+{ id:"diagon_wand_wrong_fit",core:true,place:"wand",when:{yearMax:1,after:"core_03_gringotts_queue"},title:"奥利凡德魔杖店的意外试手",text:"一根试用魔杖在你手里发出刺耳的爆响，几只空盒子从架上掉了下来。奥利凡德先生没有责怪你，只是默默记下了反应。",opts:[
 {label:"道歉并帮忙整理盒子",stat:"charm",dc:10,ok:"你把盒子逐一放回原位，他说这也是认识魔杖的一部分。",bad:"你越整理越乱，只好让店主来处理。",fx:{charm:1}},
 {label:"分析刚才魔力失控的原因",stat:"intellect",dc:13,ok:"你意识到自己握杖太紧，调整后下一次反应平稳了许多。",bad:"你没能找出原因，奥利凡德让你先休息。",fx:{knowledge:1}},
 {label:"请求换一根不同材质的魔杖",stat:"magic",dc:12,ok:"另一根魔杖发出柔和的暖光，店主将它放到一旁待选。",bad:"新魔杖也没有回应。",fx:{magic:1}}
@@ -404,7 +404,7 @@ const EVENTS=[
 {label:"帮忙清理壁炉周围的灰",stat:"physique",dc:10,ok:"老板送你一杯热饮，并告诉你一段关于酒吧老客人的传闻。",bad:"灰尘呛得你连打几个喷嚏。",fx:{energy:2}},
 {label:"询问老板是否有人刚刚匆忙离开",stat:"charm",dc:11,ok:"老板提到一位披斗篷的陌生人，曾在离开前朝翻倒巷方向看了一眼。",bad:"老板不愿谈论客人的行踪。",fx:{clue:"leaky_stranger"}}
 ]},
-{id:"core_03_gringotts_queue",core:true,place:"bank",title:"古灵阁的排队插曲",when:{yearMax:1,chapterMin:1,after:"core_02_fireplace_ash"},text:"古灵阁大厅里排着长队。一位年长女巫的号码牌被风吹到了柜台底下，后面的人开始抱怨队伍停住了。妖精柜员冷冷地敲了敲桌面，要求所有人按顺序等待。",opts:[
+{id:"core_03_gringotts_queue",core:true,place:"bank",title:"古灵阁的“排队插曲”",when:{yearMax:1,chapterMin:1,after:"core_02_fireplace_ash"},text:"古灵阁大厅里排着长队。一位年长女巫的号码牌被风吹到了柜台底下，后面的人开始抱怨队伍停住了。妖精柜员冷冷地敲了敲桌面，要求所有人按顺序等待。",opts:[
 {label:"帮女巫捡回号码牌，并请大家稍等",stat:"charm",dc:12,ok:"队伍恢复秩序，女巫向你道谢，还告诉你金库矿车的安全规矩。",bad:"有人误以为你插队，队伍里响起几句抱怨。",fx:{charm:1,clue:"gringotts_queue"}},
 {label:"观察柜台编号，提醒柜员漏叫了一个号码",stat:"insight",dc:13,ok:"你发现叫号牌被夹在账簿里。柜员虽然不情愿，还是承认了疏漏。",bad:"你看错了号码，反而耽误了几分钟。",fx:{knowledge:1}},
 {label:"安静排队，不参与争执",stat:null,dc:0,ok:"你耐心等到自己的号码，手续顺利完成。",fx:{courage:1}}
@@ -533,7 +533,7 @@ const EVENTS=[
 {id:"core_30_gwen_patrol",core:true,place:"corridor",title:"撞上巡夜的高冷学姐",when:{yearMax:1,chapterMin:5,period:4,after:"core_29_red_lantern"},text:"四楼走廊尽头，格温·马科托举着巡夜灯拦住你。她注意到你鞋边沾着一点银色墨迹，语气严厉地问你为什么违反宵禁。",opts:[
 {label:"用银墨脚印解释自己正在调查异常",stat:"charm",dc:10,ok:"格温相信你不是在恶作剧，愿意听你说明情况。好感+10，不扣学院分。",bad:"她认为你在编故事，扣学院分5，并要求你回寝室。",fx:{relation:{id:"gwen",delta:10},flag:"gwen_knows_silver_ink"},fail:{points:-5,flag:"night_patrol_caught",scene:"dorm"}},
 {label:"趁她转身时快速躲开",stat:"courage",dc:9,ok:"你成功脱身，但格温对你的印象变差。",bad:"你被当场拦住，只能回寝室。",fx:{relation:{id:"gwen",delta:-2},clue:"gwen_patrol_route"},fail:{points:-5,scene:"dorm"}},
-{label:"坦白夜游并请求她给一次机会",stat:"charm",dc:11,ok:"她警告你下不为例，允许你把线索记下来。",bad:"她坚持按校规处理，你被送回休息室。",fx:{relation:{id:"gwen",delta:4}},fail:{points:-5}}
+{label:"坦白夜游并请求她给一次机会",stat:"charm",dc:11,ok:"她警告你下不为例，允许你把线索记下来。",bad:"她坚持按校规处理，你被送回休息室。",fx:{relation:{id:"gwen",delta:4}},fail:{points:-5,scene:"dorm"}}
 ]},
 {id:"core_31_silver_footprints",core:true,place:"corridor",title:"墙角渗出的银墨脚印",when:{yearMax:1,chapterMin:5,period:4,after:"core_30_gwen_patrol"},text:"东翼废弃教室外，墙角渗出一串冰冷的银色脚印。它们不是留在地板上，而是沿着墙面向上延伸，像有人从画里走了出来。",opts:[
 {label:"施展荧光咒照出银墨画中灵",stat:"magic",dc:8,ok:"银墨轮廓显形，你驱散了画中灵，得到半截染墨画笔。学识+2。",bad:"光芒惊动了画中灵，它退回墙内，只留下冷意。",fx:{item:"半截染墨画笔",knowledge:2,clue:"silver_ink_spirit"},fail:{energy:-3}},
@@ -684,5 +684,5 @@ function addShopPrompt(kind){const el=document.getElementById("modalContent");if
 const originalShopAction=window.HWWorld&&window.HWWorld.shopAction;
 if(typeof originalShopAction==="function"&&window.HWWorld){window.HWWorld.shopAction=function(kind,action){originalShopAction(kind,action);if(action==="talk"){setTimeout(()=>addShopPrompt(kind==="gringotts"?"bank":kind==="ollivanders"?"wand":kind==="malkin"?"robe":kind==="flourish"?"book":kind==="pet"?"pet":"pub"),0)}}}
 addYearOneNpcs();addStreetSpot();addYearOneSpots();
-window.HWStorylets={open,choose,events(){return EVENTS.length},npcs(){return YEAR_ONE_NPCS.length},remaining(){const s=state();ensure();return EVENTS.filter(e=>!s.storylets.seen[e.id]).length},matrixStats(){const pairs=MATRIX_ROLES.reduce((n,r)=>n+r.places.length,0);return{places:Object.keys(MATRIX_PLACES).length,incidents:MATRIX_INCIDENTS.length,roles:MATRIX_ROLES.length,validRolePlacePairs:pairs,validCombinations:pairs*MATRIX_INCIDENTS.length,rawCombinations:Object.keys(MATRIX_PLACES).length*MATRIX_INCIDENTS.length*MATRIX_ROLES.length}},test(){return EVENTS.every(e=>e.id&&e.opts&&e.opts.length>=2)&&MATRIX_INCIDENTS.length>=20}};
+window.HWStorylets={open,choose,events(){return EVENTS.length},npcs(){return YEAR_ONE_NPCS.length},coreEvents(){return EVENTS.filter(e=>e.core).length},remaining(){const s=state();ensure();return EVENTS.filter(e=>!s.storylets.seen[e.id]).length},matrixStats(){const pairs=MATRIX_ROLES.reduce((n,r)=>n+r.places.length,0);return{places:Object.keys(MATRIX_PLACES).length,incidents:MATRIX_INCIDENTS.length,roles:MATRIX_ROLES.length,validRolePlacePairs:pairs,validCombinations:pairs*MATRIX_INCIDENTS.length,rawCombinations:Object.keys(MATRIX_PLACES).length*MATRIX_INCIDENTS.length*MATRIX_ROLES.length}},test(){return EVENTS.every(e=>e.id&&e.opts&&e.opts.length>=2)&&MATRIX_INCIDENTS.length>=20}};
 })();
