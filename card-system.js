@@ -144,6 +144,23 @@ function openSpellbook(){
  showModal("咒语书 · 卡牌图鉴",html);
 }
 window.openSpellbook=openSpellbook;
+const oldBattleRewards=window.battleRewards;
+if(typeof oldBattleRewards==="function"){
+ window.battleRewards=function(){
+   const reward=oldBattleRewards();
+   if(typeof battle!=="undefined"&&battle&&battle.win&&(S.duels||0)>0&&(S.duels%2===0)){
+     const pool=["weather","watercage","incendio","thunderstorm","apparition","depulso","fireworks"];
+     const available=pool.filter(id=>!S.cards.includes(id));
+     if(available.length){
+       const id=available[Math.floor(Math.random()*available.length)];
+       collectCard(id,"决斗俱乐部双胜挑战");
+       const card=CARDS[id];
+       reward.text+="<br><br><b>挑战奖励：</b>你在连续两场决斗中获胜，解锁咒语卡「"+card.n+"」。";
+     }
+   }
+   return reward;
+ };
+}
 const style=document.createElement("style");
 style.textContent=".bt-hand .card{overflow:hidden;padding-top:104px;min-height:205px}.bt-hand .card .art{position:absolute;left:0;right:0;top:0;height:96px;object-fit:contain;background:#151a27;border-bottom:1px solid rgba(184,137,43,.35)}.bt-hand .card .cn{font-weight:bold}.bt-hand .card .cd{font-size:10px;line-height:1.4}";
 document.head.appendChild(style);
