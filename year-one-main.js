@@ -43,9 +43,9 @@ function reward(){
  s.flags.year1SilverInkDone=true;
  s.flags.year1ClocktowerFixed=true;
  s.flags.lionheartCopperKey=true;
- s.flags.sagaStages=s.flags.sagaStages||{};s.flags.sagaStages.y1a=true;s.flags.sagaStages.y1b=true;
- s.flags.relics=s.flags.relics||[];if(!s.flags.relics.includes("狮心铜钥"))s.flags.relics.push("狮心铜钥");
- s.clues=s.clues||[];if(!s.clues.includes("lion_key"))s.clues.push("lion_key");
+ s.flags.sagaStages=(!s.flags.sagaStages||Array.isArray(s.flags.sagaStages))?{}:s.flags.sagaStages;s.flags.sagaStages.y1a=true;s.flags.sagaStages.y1b=true;
+ s.flags.relics=Array.isArray(s.flags.relics)?s.flags.relics:[];if(!s.flags.relics.includes("狮心铜钥"))s.flags.relics.push("狮心铜钥");
+ s.clues=Array.isArray(s.clues)?s.clues:[];if(!s.clues.includes("lion_key"))s.clues.push("lion_key");
  s.items=s.items||[];
  if(!s.items.includes("狮心铜钥"))s.items.push("狮心铜钥");
  s.stats=s.stats||{};
