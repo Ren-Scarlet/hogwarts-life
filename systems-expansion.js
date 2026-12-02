@@ -25,7 +25,33 @@ window.freshState=function(name){
   const s=oldFreshState(name);
   s.day=1;s.year=1;s.period=0;
   s.stats.magic=8;s.stats.insight=8;s.stats.fame=0;
+  const bloodlines=["纯血巫师","混血巫师","麻瓜出身"];
+  const bloodline=bloodlines[Math.floor(Math.random()*bloodlines.length)];
+  const families=[
+    {name:"古老巫师家庭",gold:150,fx:{charm:2,knowledge:1}},
+    {name:"稳定工薪巫师家庭",gold:115,fx:{courage:2,insight:1}},
+    {name:"麻瓜中产家庭",gold:100,fx:{knowledge:2,charm:1}},
+    {name:"拮据的混血家庭",gold:75,fx:{insight:2,courage:1}}
+  ];
+  const family=families[Math.floor(Math.random()*families.length)];
+  const talents=[
+    {name:"魔咒直觉",fx:{magic:3},wand:"magic"},
+    {name:"魔药亲和",fx:{knowledge:3},wand:"knowledge"},
+    {name:"敏锐洞察",fx:{insight:3},wand:"insight"},
+    {name:"交际天赋",fx:{charm:3},wand:"charm"},
+    {name:"无畏胆识",fx:{courage:3},wand:"courage"},
+    {name:"古代魔法感应",fx:{magic:2,insight:2},wand:"ancient"},
+    {name:"神奇生物亲和",fx:{knowledge:1,charm:2},wand:"creature"}
+  ];
+  const talent=talents[Math.floor(Math.random()*talents.length)];
+  const bloodFx=bloodline==="纯血巫师"?{knowledge:2,charm:1}:bloodline==="混血巫师"?{magic:1,insight:1}:{insight:2,courage:1};
+  Object.entries(family.fx).forEach(([k,v])=>s.stats[k]=(s.stats[k]||0)+v);
+  Object.entries(talent.fx).forEach(([k,v])=>s.stats[k]=(s.stats[k]||0)+v);
+  Object.entries(bloodFx).forEach(([k,v])=>s.stats[k]=(s.stats[k]||0)+v);
+  s.origin={bloodline:bloodline,family:family.name,bankBalance:family.gold,talent:talent.name,wandAffinity:talent.wand};
+  s.journal.push({tag:"出身档案",text:"血统："+bloodline+"；家境："+family.name+"；天赋："+talent.name+"。家庭金库登记存款 "+family.gold+" 加隆。五项核心能力已根据出身与天赋生成。",date:"入学前",year:1,day:0});
   s.flags=s.flags||{};
+  s.flags.originAssigned=true;
   s.flags.mailRead=false;
   s.flags.roomOfRequirement=false;
   s.flags.roomOfRequirementUnlocked=false;
@@ -44,6 +70,7 @@ window.loadGame=function(){
   if(s.stats.magic===undefined)s.stats.magic=8;
   if(s.stats.insight===undefined)s.stats.insight=8;
   if(s.stats.fame===undefined)s.stats.fame=0;
+  if(!s.origin)s.origin={bloodline:"旧存档",family:"未记录",bankBalance:150,talent:"未记录",wandAffinity:"unknown"};
   s.flags=s.flags||{};
   if(s.flags.mailRead===undefined)s.flags.mailRead=false;
   if(s.flags.roomOfRequirement===undefined)s.flags.roomOfRequirement=false;
