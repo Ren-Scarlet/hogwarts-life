@@ -261,7 +261,7 @@
     <div class="row1">
       <div class="brand"><span class="badge"></span><span id="hudName"></span> · <b id="hudHouse"></b><span style="color:#8f876e;margin-left:12px;font-size:11px" id="hudDate"></span></div>
       <div class="timebar" id="timeBar"></div>
-      <div><button class="btn ghost sm" onclick="openTimetable()">课表</button> <button class="btn ghost sm" onclick="openStoryBook()">主线</button> <button class="btn ghost sm" onclick="openSpellbook()">咒语书</button> <button class="btn ghost sm" onclick="openDiary()">日记</button> <button class="btn ghost sm" onclick="openProfile()">档案</button> <button class="btn sm" onclick="saveGame(true)">存档</button></div>
+      <div><button class="btn ghost sm" onclick="openTimetable()">课表</button> <button class="btn ghost sm" onclick="openStoryBook()">主线</button> <button class="btn ghost sm" id="bondNavButton" onclick="openBondBook()">羁绊</button> <button class="btn ghost sm" id="sagaNavButton" onclick="openSagaBook()">星穹主线</button> <button class="btn ghost sm" id="integrationTestButton" style="display:none" onclick="runHogwartsIntegrationTests()">系统自检</button> <button class="btn ghost sm" onclick="openSpellbook()">咒语书</button> <button class="btn ghost sm" onclick="openDiary()">日记</button> <button class="btn ghost sm" onclick="openProfile()">档案</button> <button class="btn sm" onclick="saveGame(true)">存档</button></div>
     </div>
     <div class="guide" id="guideBox"></div>
   </div>
@@ -1878,8 +1878,8 @@ window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false});
 cv.addEventListener("click",e=>{if(!S||modalOpen||potion||battle)return;const p=canvasPos(e),s=findSpot(p.x,p.y);if(s){const c=spotCenter(s),d=Math.hypot(c.x-S.px,c.y-S.py);if(d<70){interact(s);return}target=c;pending=s;return}if(!blocked(p.x,p.y)){target=p;pending=null}});
 window.addEventListener("DOMContentLoaded",()=>{if(hasSave())$("continueBtn").style.display="inline-block"});
 </script>
-<script src="./systems-expansion.js"></script>
-<script src="./social-story.js"></script>
-<script src="./integration-tests.js"></script>
+<script src="./systems-expansion.js?v=20261202-2"></script>
+<script src="./social-story.js?v=20261202-2"></script>
+<script src="./integration-tests.js?v=20261202-2"></script>
 </body>
 </html>
