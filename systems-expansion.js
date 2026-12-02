@@ -51,23 +51,23 @@ window.loadGame=function(){
 };
 
 window.yearNumber=function(){
-  if(!window.S)return 1;
+  if(!S)return 1;
   return Math.max(1,Math.min(7,Math.floor(((S.day||1)-1)/YEAR_DAYS)+1));
 };
 window.yearDay=function(){
-  if(!window.S)return 1;
+  if(!S)return 1;
   return ((S.day-1)%YEAR_DAYS)+1;
 };
 
 const oldDateText=window.dateText;
 window.dateText=function(){
-  if(!window.S)return oldDateText();
+  if(!S)return oldDateText();
   return YEAR_NAMES[yearNumber()-1]+" · 第"+yearDay()+"/16天 · "+oldDateText();
 };
 
 const oldStatsHtml=window.statsHtml;
 window.statsHtml=function(){
-  if(!window.S)return oldStatsHtml();
+  if(!S)return oldStatsHtml();
   const defs=[
     ["magic","魔咒","✦"],["knowledge","学识","◈"],["courage","胆识","⚔"],
     ["insight","洞察","☷"],["charm","交际","❀"],
@@ -99,14 +99,14 @@ function makeExtraActions(period){
     if(y>=2)out.push({id:"exp_room",n:"有求必应屋",i:"⌂",place:"corridor",d:"整理秘密基地、练习高阶咒语或复盘线索 · 占用2个时段",fx:[["洞察","+5"],["魔咒","+2"],["魔力","-8"]],duration:2,expansion:true,kind:"room"});
     if(y>=3)out.push({id:"exp_hogsmeade_job",n:"霍格莫德兼职",i:"☕",place:"hogsmeade",d:"在三把扫帚、蜂蜜公爵或佐科店轮班 · 占用2个时段",fx:[["交际","+2"],["体力","-10"],["加隆","+15"]],duration:2,expansion:true,kind:"hogsmeade_job"});
   }
+  if(period===3&&yearDay()===16&&y<7){
+    out.push({id:"exp_exam",n:"学年综合考核",i:"✧",place:"classroom",d:"本学年最后一天的正式考核 · 占用2个时段，成绩取决于你的能力",fx:[],duration:2,expansion:true,kind:"exam"});
+  }
   if(period===4){
     out.push({id:"exp_night",n:"夜游与秘密调查",i:"☾",place:"corridor",d:"避开管理员、洛丽丝夫人和巡逻幽灵 · 占用1个时段，有风险",fx:[["胆识","+2"],["洞察","+3"],["体力","-8"]],duration:1,expansion:true,kind:"night"});
     if(y>=5&&(S.stats.points||0)>=70&&(S.stats.knowledge||0)>=35){
       S.flags.prefect=true;
       out.push({id:"exp_prefect",n:"级长夜间巡查",i:"♜",place:"staircase",d:"检查走廊、处理违纪并维护学院秩序 · 占用1个时段",fx:[["洞察","+3"],["学院分","+5"]],duration:1,expansion:true,kind:"prefect"});
-    }
-    if(yearDay()===16&&y<7){
-      out.push({id:"exp_exam",n:"学年综合考核",i:"✧",place:"classroom",d:"本学年最后一天的正式考核 · 占用2个时段，成绩取决于你的能力",fx:[],duration:2,expansion:true,kind:"exam"});
     }
   }
   return out;
@@ -119,14 +119,14 @@ window.todaySchedule=function(){
 };
 
 function goToPlace(place){
-  if(!place||!window.S||!window.SCENES||!SCENES[place])return;
+  if(!place||!S||!SCENES||!SCENES[place])return;
   const rp=window.route?route(S.scene,place):null;
   if(rp&&rp.length>1)rp.slice(1).forEach(function(id){changeScene(id,true);});
   else if(S.scene!==place)changeScene(place,true);
 }
 
 function relationTarget(){
-  const friends=window.FRIENDS||[];
+  const friends=(typeof FRIENDS!=='undefined'?FRIENDS:[]);
   if(!friends.length)return null;
   return friends.find(function(f){return S.relations&&S.relations[f.id]!==undefined;})||friends[0];
 }
@@ -190,7 +190,7 @@ function expansionEffect(a){
 }
 
 function doExpansionAction(a){
-  if(!window.S||modalOpen||cut)return;
+  if(!S||modalOpen||cut)return;
   if(a.free){
     if(a.kind==="owl"){openMailbox();return;}
     return;
@@ -230,9 +230,21 @@ function doExpansionAction(a){
   saveGame();
 }
 
+const oldApplyFx=window.applyFx;
+window.applyFx=function(fx){
+  oldApplyFx(fx);
+  (fx||[]).forEach(function(f){
+    const v=parseInt(String(f[1]).replace(/[^-\\d]/g,""),10);
+    if(!Number.isFinite(v))return;
+    if(f[0]==="魔咒")mod("magic",v);
+    else if(f[0]==="洞察")mod("insight",v);
+    else if(f[0]==="交际")mod("charm",v);
+  });
+};
+
 const oldDoAction=window.doAction;
 window.doAction=function(i){
-  if(!window.S)return oldDoAction(i);
+  if(!S)return oldDoAction(i);
   const acts=todaySchedule()[S.period]||[];
   const a=acts[i];
   if(a&&a.expansion){doExpansionAction(a);return;}
@@ -359,7 +371,7 @@ window.renderActions=function(){
 };
 
 document.addEventListener("DOMContentLoaded",function(){
-  if(window.S){
+  if(S){
     S.year=yearNumber();
     renderHUD();
   }
