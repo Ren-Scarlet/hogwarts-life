@@ -171,6 +171,6 @@ function install(){
  if(typeof oldRender==="function")window.renderBulletin=function(){oldRender.apply(this,arguments);const s=state(),q=ensure(),el=document.getElementById("bulletinTip");if(!s||!el||s.chapter<5)return;el.innerHTML+="<br><b>年度主线：</b>"+stageText()+" · <a href='#' onclick='HWYearOne.open();return false' style='color:#c9a227'>查看</a>"};
  window.openStoryBook=openBook;
 }
-window.HWYearOne={open:openBook,go,action,resolve,sideStory,progress:()=>{const q=ensure();return q?{stage:q.stage,done:q.done}:null},test:()=>!!(typeof SCENES!=="undefined"&&SCENES.clocktower&&SCENES.corridor&&SCENES.staircase)};
+window.HWYearOne={open:openBook,go,action,resolve,sideStory,ensureRoommate,progress:()=>{const q=ensure();return q?{stage:q.stage,done:q.done}:null},test:()=>!!(typeof SCENES!=="undefined"&&SCENES.clocktower&&SCENES.corridor&&SCENES.staircase)};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install);else install();
 })();
