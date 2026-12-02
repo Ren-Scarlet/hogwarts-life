@@ -493,7 +493,7 @@ window.renderHUD=function(){
     "<div class='hw-exp-row'><span>学年进度</span><b>"+yearDay()+" / 16 天</b></div>"+
     "<div class='hw-exp-track'><i style='width:"+(yearDay()/16*100)+"%'></i></div>"+
     "<div class='hw-exp-buttons'><button onclick='openMailbox()'>✉ 猫头鹰信箱</button><button onclick='openMirror()'>◇ 双向魔镜</button></div>"+
-    "<div class='hw-exp-small'>"+(S.flags.prefect?"♜ 级长身份已解锁":(y>=5?"成绩达标后可申请级长":"五年级起可竞争级长"))+" · "+(S.flags.roomOfRequirement?"有求必应屋已探索":(y>=1?"八楼挂毯处寻找秘密门":"尚未开放秘密基地"))+"</div>";
+    "<div class='hw-exp-small'>"+(S.flags.prefect?"♜ 级长身份已解锁":(y>=5?"成绩达标后可申请级长":"五年级起可竞争级长"))+" · "+(S.flags.roomOfRequirement?"有求必应屋已探索":(y>=1?"八楼挂毯处寻找秘密门":"尚未开放秘密基地"))+"</div>"+(S.origin?"<div class='hw-exp-small'>血统："+S.origin.bloodline+" · 家境："+S.origin.family+" · 天赋："+S.origin.talent+"</div>":"");
   $("sideBox").appendChild(box);
 };
 
