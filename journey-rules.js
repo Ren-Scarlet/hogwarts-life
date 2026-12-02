@@ -117,6 +117,7 @@ if(typeof oldChange==="function"){
   const entry=reciprocalSpawn(from,id);
   const result=oldChange.apply(this,arguments);
   if(result===false)return result;
+  if(id==="train")setArrivalDoorVisible(trainReady());
   if(entry){s.px=entry.x;s.py=entry.y;if(typeof window.renderHUD==="function")window.renderHUD();if(typeof window.saveGame==="function")window.saveGame()}
   if(from==="train"&&id==="entrance"&&s.journeyTrain){
    s.journeyTrain.active=false;s.journeyTrain.allowArrival=false;s.journeyTrain.arrived=true;
