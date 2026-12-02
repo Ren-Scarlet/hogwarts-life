@@ -162,6 +162,7 @@ function makeExtraActions(period){
     if(y>=1)out.push({id:"exp_greenhouse",n:"温室助理工作",i:"❀",place:"greenhouse",d:"整理温室材料、照料神奇植物 · 占用2个时段，赚取加隆",fx:[["学识","+2"],["体力","-9"],["加隆","+9"]],duration:2,expansion:true,kind:"greenhouse"});
   }
   if(period===3){
+    if(y>=1)out.push({id:"exp_greenhouse_evening",n:"温室助理晚班",i:"❀",place:"greenhouse",d:"整理温室材料、照料神奇植物 · 占用2个时段，赚取加隆",fx:[["学识","+2"],["体力","-9"],["加隆","+9"]],duration:2,expansion:true,kind:"greenhouse"});
     out.push({id:"exp_social",n:"约朋友见面",i:"♡",place:"common",d:"认真经营一段关系 · 占用1个时段",fx:[["交际","+3"]],duration:1,expansion:true,kind:"social"});
     out.push({id:"exp_potions_job",n:"魔药办公室勤工",i:"⚗",place:"potions_office",d:"清理器材、分类药材并协助准备课程 · 占用2个时段",fx:[["学识","+2"],["魔咒","+1"],["体力","-8"],["加隆","+11"]],duration:2,expansion:true,kind:"potions_job"});
     if(y>=2)out.push({id:"exp_room",n:"有求必应屋",i:"⌂",place:"requirement",d:"整理秘密基地、练习高阶咒语或复盘线索 · 占用2个时段",fx:[["洞察","+5"],["魔咒","+2"],["魔力","-8"]],duration:2,expansion:true,kind:"room"});
@@ -255,6 +256,16 @@ function expansionEffect(a){
   return {fx:fx,text:texts[a.kind]||a.d};
 }
 
+const oldMarkAttendance=window.markAttendance;
+window.markAttendance=function(subject,status,period){
+  if(period===undefined)return oldMarkAttendance(subject,status);
+  const saved=S.period;
+  S.period=period;
+  const result=oldMarkAttendance(subject,status);
+  S.period=saved;
+  return result;
+};
+
 function doExpansionAction(a){
   if(!S||modalOpen||cut)return;
   if(a.free){
@@ -282,12 +293,18 @@ function doExpansionAction(a){
     showModal("魔力不足","<p class='lead'>你的魔力已经不足以支撑练习。先休息恢复一些魔力吧。</p>");
     return;
   }
+  let attendanceExtra="";
+  for(let k=0;k<cost;k++){
+    const slot=S.period+k;
+    const cls=slot<5?todayClass(slot):null;
+    if(cls)attendanceExtra+=markAttendance(cls,"skip",slot);
+  }
   goToPlace(a.place);
   const result=expansionEffect(a);
   applyFx(result.fx);
   addJournal(periodName(),a.n+"："+result.text);
   if(!S.done)S.done=[];
-  showModal(a.n,"<p class='lead'>"+result.text+"</p>"+fxHtml(result.fx),function(){
+  showModal(a.n,"<p class='lead'>"+result.text+"</p>"+attendanceExtra+fxHtml(result.fx),function(){
     spendTime(cost);
     renderHUD();
     saveGame();
