@@ -284,6 +284,8 @@ if(typeof oldCheckEnding==='function')window.checkEnding=function(next){
  }
  return oldCheckEnding.apply(this,arguments);
 };
+const oldStoryletChoose=window.HWStorylets&&window.HWStorylets.choose;
+if(typeof oldStoryletChoose==="function")window.HWStorylets.choose=function(id,choice){const result=oldStoryletChoose.apply(this,arguments);if(id==="core_34_clock_bird"){const s=state();if(s){s.flags.year1CopperBirdVisited=true;save();}}return result;};
 const oldBattleFinish=window.battleFinish;
 if(typeof oldBattleFinish==="function")window.battleFinish=function(){
  const kind=typeof battle!=="undefined"&&battle?battle.kind:"";
@@ -342,7 +344,7 @@ window.newDay=function(){
  }
  if(d===16&&!s.flags.year1ReturnSummaryReady){
   s.flags.year1ReturnSummaryReady=true;
-  journal("学年总结","期末考试结束，学院杯已经揭晓。你开始整理成绩、学院分与伙伴羁绊，准备乘坐列车返回家中。");
+  journal("学年总结","期末考试已经结束，学院杯即将揭晓。你开始整理成绩、学院分与伙伴羁绊，准备乘坐列车返回家中。");
  }
  save();
  return result;
