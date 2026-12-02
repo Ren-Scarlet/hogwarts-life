@@ -20,6 +20,8 @@ function journal(tag,text){if(window.addJournal)window.addJournal(tag,text)}
 function notify(text){if(window.toast)window.toast(text)}
 function modal(title,html){if(window.showModal)window.showModal(title,html)}
 function firstYear(){const s=state();return !!s&&(typeof yearNumber==="function"?yearNumber()===1:Number(s.year||1)===1)}
+function firstYearDay(){const s=state();return typeof yearDay==="function"?yearDay():(s?((Number(s.day||1)-1)%16)+1:1)}
+const STAGE_EARLIEST=[3,5,6,7,13,13];
 function nightOnly(){const s=state();return !!s&&Number(s.period)===4}
 function requireScene(id){
  const s=state();if(!s)return false;
@@ -97,6 +99,8 @@ function action(){
  if(!firstYear()&&!q.done){modal("第一学年年度事件","<p class='lead'>这段调查属于第一学年。你可以在日记中回顾已发生的事件，但不能在后续学年重新开启。</p>");return}
  if(s.chapter<5){modal("还不是时候","<p class='lead'>先完成入学流程：分院、跟随级长回到公共休息室，并在宿舍度过第一晚。之后年度主线才会展开。</p>");return}
  if(q.done){openBook();return}
+ const earliest=STAGE_EARLIEST[q.stage]||1;
+ if(firstYearDay()<earliest){modal("线索尚未出现","<p class='lead'>这条线索还没有进入调查窗口。最早在第一学年第 "+earliest+" 天后出现。你可以先自由上课、打工、探索城堡或经营关系，不需要每天追着主线跑。</p>");return;}
  if(q.stage===0){
   if(!requireScene("corridor"))return;
   if(!nightOnly()){modal("画像暂时沉默","<p class='lead'>白天的画像看起来与平常无异。等到夜晚宵禁后，再带着伙伴来调查。</p>");return}
@@ -283,7 +287,7 @@ function openBook(){
  let html="<p class='lead'><b>第一学年年度事件：哭泣的银墨画像 & 钟楼异变</b></p><p>东翼古画渗出冰冷银墨，深夜石像与盔甲无意识列队巡逻，钟楼齿轮甚至开始倒转。你和新生伙伴需要在宵禁后调查这一切。</p><div class='rule'></div><p><b>当前进度：</b>"+(q.done?"已完成":stageText())+"</p>";
  html+="<p class='small'>完成后获得 30 学院分与第一枚信物【狮心铜钥】。这枚钥匙会保留在重要物品栏，作为六枚信物长线的第一环。</p>";
  if(q.done)html+="<p style='color:#39734a'><b>✓ 已完成 · 狮心铜钥已获得</b></p>";
- else html+="<p class='small'>调查必须在对应场景进行；画像与盔甲的夜间异象只能在夜晚时段（宵禁后）调查。</p><button class='btn sm' onclick='HWYearOne.go()'>查看当前调查地点 →</button>";
+ else html+="<p class='small'>调查按学年阶段逐步开放，不会占满每天的行动。画像与盔甲的夜间异象只能在夜晚时段（宵禁后）调查；未到线索窗口时，你可以自由安排课程、兼职、社交与探索。</p><p class='small'>当前阶段最早开放：第 "+(STAGE_EARLIEST[q.stage]||1)+" 天</p><button class='btn sm' onclick='HWYearOne.go()'>查看当前调查地点 →</button>";
  html+="<div class='rule'></div><button class='btn ghost sm' onclick='HWYearOne.sideStory()'>查看支线：《没有署名的日记》</button>";
  modal("第一学年主线",html);
 }
