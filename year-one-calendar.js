@@ -332,7 +332,7 @@ window.newDay=function(){
   s.flags.year1CopperBirdNotice=true;
   journal("钟楼线索","你想起图书馆档案里提到过一只发条铜鸟。它的零件可能藏在钟楼塔梯间。");
  }
- if(d===12&&!s.flags.year1ChristmasDay){
+ if(d===11&&!s.flags.year1ChristmasDay){
   s.flags.year1ChristmasDay=true;
   journal("圣诞节","圣诞假期的雪落在城堡尖顶。你收到家人与亲近伙伴的礼物，今晚可以和朋友一起度过。");
  }
