@@ -127,7 +127,7 @@ function makeLifeProfile(s){
 const oldFresh=window.freshState;
 if(typeof oldFresh==="function")window.freshState=function(name){return makeLifeProfile(oldFresh(name))};
 const oldLoad=window.loadGame;
-if(typeof oldLoad==="function")window.loadGame=function(){const s=oldLoad();if(!s)return s;if(!s.lifeEvents)s.lifeEvents={};if(!s.origin){makeLifeProfile(s);s.lifeEvents.profileRolled=true}return s};
+if(typeof oldLoad==="function")window.loadGame=function(){const s=oldLoad();if(!s)return s;if(!s.lifeEvents)s.lifeEvents={};if(!s.origin){const o=ORIGINS[rnd(ORIGINS.length)];s.origin=o.id;s.originName=o.name;s.originDesc=o.desc;s.background={origin:o.id,originName:o.name,desc:o.desc};s.lifeEvents.profileRolled=true}return s};
 const oldBuy=window.buyShop;
 if(typeof oldBuy==="function")window.buyShop=function(shop){
  if(shop!=="ollivander")return oldBuy.apply(this,arguments);
