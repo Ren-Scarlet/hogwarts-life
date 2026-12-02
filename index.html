@@ -847,7 +847,7 @@ function buyShop(shop){
 function buyRobe(){if(S.gold<15){toast("加隆不够");return}S.gold-=15;S.robe=true;S.items.push("礼服长袍");addJournal("对角巷","在摩金夫人那里定做了一套长袍。");closeModal();toast("长袍已备好")}
 function buyBooks(){if(S.gold<20){toast("加隆不够");return}S.gold-=20;S.books=true;S.items.push("一年级课本套装");addJournal("对角巷","在丽痕书店买齐了课本。");closeModal();toast("课本已备好")}
 function chooseWand(id){if(S.gold<10){toast("加隆不够");return}S.gold-=10;S.wand=id;const w=WANDS.find(x=>x.id===id);for(const k in w.fx)mod(k,w.fx[k]);S.items.push(w.name);
-  showModal("魔杖选择了你",`<p class="lead">你握住${w.name}的一瞬，指尖涌起一阵温暖的刺痛。奥利凡德先生笑了：“果然如此。这根魔杖会跟着你很久，${S.name}。”</p>${fxHtml(Object.keys(w.fx).map(k=>[({energy:"体力",charm:"魅力",courage:"勇气"})[k],"+"+w.fx[k]]))}`);
+  showModal("魔杖选择了你",`<p class="lead">你握住${w.name}的一瞬，指尖涌起一阵温暖的刺痛。奥利凡德先生笑了：“果然如此。这根魔杖会跟着你很久，${S.name}。”</p>${fxHtml(Object.keys(w.fx).map(k=>[({energy:"体力",mana:"魔力",magic:"魔咒",knowledge:"学识",insight:"洞察",charm:"魅力",courage:"勇气"})[k],"+"+w.fx[k]]))}`);
   addJournal("对角巷","奥利凡德的魔杖选择了我："+w.name+"。");renderHUD();saveGame()}
 function choosePet(id){const p=PETS.find(x=>x.id===id);if(S.gold<p.price){toast("加隆不够");return}S.gold-=p.price;S.pet=id;S.items.push(p.name);
   showModal("新的伙伴",`<p class="lead">你把它抱在怀里。从现在起，它就是你入学行装的一部分了——也会是你在城堡里第一个真正意义上的朋友。</p>`);
