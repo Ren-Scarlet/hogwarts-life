@@ -166,7 +166,7 @@ function makeExtraActions(period){
     out.push({id:"exp_social",n:"约朋友见面",i:"♡",place:"common",d:"认真经营一段关系 · 占用1个时段",fx:[["交际","+3"]],duration:1,expansion:true,kind:"social"});
     out.push({id:"exp_potions_job",n:"魔药办公室勤工",i:"⚗",place:"potions_office",d:"清理器材、分类药材并协助准备课程 · 占用2个时段",fx:[["学识","+2"],["魔咒","+1"],["体力","-8"],["加隆","+11"]],duration:2,expansion:true,kind:"potions_job"});
     if(y>=2)out.push({id:"exp_room",n:"有求必应屋",i:"⌂",place:"requirement",d:"整理秘密基地、练习高阶咒语或复盘线索 · 占用2个时段",fx:[["洞察","+5"],["魔咒","+2"],["魔力","-8"]],duration:2,expansion:true,kind:"room"});
-    if(y>=3)out.push({id:"exp_hogsmeade_job",n:"霍格莫德兼职",i:"☕",place:"hogsmeade",d:"在三把扫帚、蜂蜜公爵或佐科店轮班 · 占用2个时段",fx:[["交际","+2"],["体力","-10"],["加隆","+15"]],duration:2,expansion:true,kind:"hogsmeade_job"});
+    if(y>=3&&isWeekend())out.push({id:"exp_hogsmeade_job",n:"霍格莫德兼职",i:"☕",place:"hogsmeade",d:"在三把扫帚、蜂蜜公爵或佐科店轮班 · 占用2个时段",fx:[["交际","+2"],["体力","-10"],["加隆","+15"]],duration:2,expansion:true,kind:"hogsmeade_job"});
   }
   if(period===3&&yearDay()===16&&y<7){
     out.push({id:"exp_exam",n:"学年综合考核",i:"✧",place:"classroom",d:"本学年最后一天的正式考核 · 占用2个时段，成绩取决于你的能力",fx:[],duration:2,expansion:true,kind:"exam"});
@@ -200,8 +200,26 @@ function relationTarget(){
   return friends.find(function(f){return S.relations&&S.relations[f.id]!==undefined;})||friends[0];
 }
 
+const oldSubjectFx=window.subjectFx;
+window.subjectFx=function(k){
+  const fx=oldSubjectFx(k);
+  const bonus={
+    charms:[["魔咒","+3"]],
+    defense:[["魔咒","+2"]],
+    transfiguration:[["魔咒","+2"],["洞察","+1"]],
+    potions:[["洞察","+2"]],
+    herbology:[["洞察","+1"]],
+    history:[["洞察","+2"]]
+  };
+  return fx.concat(bonus[k]||[]);
+};
+
 function expansionEffect(a){
-  const fx=(a.fx||[]).slice();
+  const fx=(a.fx||[]).map(function(x){return x.slice();});
+  const gold=fx.find(function(x){return x[0]==="加隆";});
+  if(gold&&a.kind==="greenhouse")gold[1]="+"+(9+Math.floor((S.stats.knowledge||0)/25));
+  if(gold&&a.kind==="potions_job")gold[1]="+"+(11+Math.floor(((S.stats.magic||0)+(S.stats.knowledge||0))/35));
+  if(gold&&a.kind==="hogsmeade_job")gold[1]="+"+(15+Math.floor((S.stats.charm||0)/20));
   if(a.kind==="night"){
     const score=(S.stats.courage||0)+(S.stats.insight||0);
     const chance=Math.max(.25,Math.min(.9,.35+score/250));
