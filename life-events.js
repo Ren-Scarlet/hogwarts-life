@@ -164,7 +164,8 @@ function resolve(source,id,index){
  const details="<p class='lead'>"+msg+"</p><div class='rule'></div><p><b>"+statName(o.stat)+"检定：</b> D20 "+r.d+" "+(r.mod>=0?"+ ":"- ")+Math.abs(r.mod)+" = <b>"+r.total+"</b> / DC "+r.dc+"</p><p style='color:"+(r.success?"#367447":"#9b3a30")+";font-weight:bold'>"+(r.success?(r.critical?"大成功！":"检定成功"):(r.critical?"大失败！":"检定失败"))+"</p>";
  if(rew&&rew.gold)details+="<p>加隆 "+(rew.gold>0?"+":"")+rew.gold+"</p>";
  if(rew&&rew.item)details+="<p>获得物品："+rew.item+"</p>";
- if(rew&&rew.clue)details+="<p>记录了一条新的线索。</p>";\n if(rew&&rew.relation)details+="<p>新朋友 · "+rew.relation.name+" 好感 +"+rew.relation.delta+"</p>";
+ if(rew&&rew.clue)details+="<p>记录了一条新的线索。</p>";
+ if(rew&&rew.relation)details+="<p>新朋友 · "+rew.relation.name+" 好感 +"+rew.relation.delta+"</p>";
  if(!S.lifeEvents)S.lifeEvents={};
  S.lifeEvents[id]=true;
  if(source==="station")S.lifeEvents.stationDone=true;
@@ -243,9 +244,20 @@ if(typeof oldChange==="function")window.changeScene=function(id){
 const oldSpend=window.spendTime;
 if(typeof oldSpend==="function")window.spendTime=function(){
  const r=oldSpend.apply(this,arguments);
- if(!S||!S.lifeEvents||!S.chapter||S.chapter<2||Math.random()>.16)return r;
+ if(!S||!S.lifeEvents||!S.chapter||S.chapter<2)return r;
+ const today=S.day||1;
+ if(S.lifeEvents.dailyEncounterDay!==today){
+  S.lifeEvents.dailyEncounterDay=today;
+  S.lifeEvents.dailyEncounterCount=0;
+ }
+ if((S.lifeEvents.dailyEncounterCount||0)>=1||Math.random()>.16)return r;
  const ev=randomEvent(DAILY_EVENTS,e=>e.scene===S.scene);
- if(ev)setTimeout(()=>{if(S&&!modalOpen)renderEvent(ev,"daily")},350);
+ if(ev){
+  S.lifeEvents.dailyEncounterCount=1;
+  S.lifeEvents.dailyEncounterId=ev.id;
+  if(window.saveGame)window.saveGame();
+  setTimeout(()=>{if(S&&!modalOpen)renderEvent(ev,"daily")},350);
+ }
  return r;
 };
 const oldStatsHtml=window.statsHtml;
