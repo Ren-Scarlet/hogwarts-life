@@ -382,10 +382,10 @@ window.newDay=function(){
   const result=oldNewDay();
   if(S&&yearNumber()===1){
     const d=yearDay();
-    if(d>=10&&!S.flags.roomOfRequirementUnlocked){
-      S.flags.roomOfRequirementUnlocked=true;
-      addJournal("有求必应屋","圣诞前夕，你在八楼挂毯对面来回走了三次。一扇此前从未出现的门悄然显现。门后是一间会回应需求的秘密房间：工具台、魔药架与决斗人偶都在等待你布置。");
-      toast("✦ 有求必应屋已发现 · 可从八楼走廊进入");
+    if(d>=10&&!S.flags.roomOfRequirementAvailable){
+      S.flags.roomOfRequirementAvailable=true;
+      addJournal("有求必应屋","你开始留意八楼挂毯对面的空墙。传闻说，只有真正需要它的人，才能让那扇门出现。");
+      toast("✦ 八楼挂毯附近出现新的传闻");
       saveGame();
     }
     if(d>=11&&!S.flags.year1ChristmasGiftDone){
@@ -442,7 +442,7 @@ window.renderHUD=function(){
     "<div class='hw-exp-row'><span>学年进度</span><b>"+yearDay()+" / 16 天</b></div>"+
     "<div class='hw-exp-track'><i style='width:"+(yearDay()/16*100)+"%'></i></div>"+
     "<div class='hw-exp-buttons'><button onclick='openMailbox()'>✉ 猫头鹰信箱</button><button onclick='openMirror()'>◇ 双向魔镜</button></div>"+
-    "<div class='hw-exp-small'>"+(S.flags.prefect?"♜ 级长身份已解锁":(y>=5?"成绩达标后可申请级长":"五年级起可竞争级长"))+" · "+(S.flags.roomOfRequirement?"有求必应屋已探索":(y>=2?"可寻找有求必应屋":"二年级起开放秘密基地"))+"</div>";
+    "<div class='hw-exp-small'>"+(S.flags.prefect?"♜ 级长身份已解锁":(y>=5?"成绩达标后可申请级长":"五年级起可竞争级长"))+" · "+(S.flags.roomOfRequirement?"有求必应屋已探索":(y>=1?"八楼挂毯处寻找秘密门":"尚未开放秘密基地"))+"</div>";
   $("sideBox").appendChild(box);
 };
 
