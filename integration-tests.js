@@ -49,6 +49,14 @@ function runTests(){
     S.day=9;S.flags.roomOfRequirementUnlocked=false;const requirementLocked=!todaySchedule()[3].some(a=>a.id==="exp_room");
     S.day=10;S.flags.roomOfRequirementUnlocked=true;const requirementOpen=todaySchedule()[3].some(a=>a.id==="exp_room");
     check("有求必应屋第十天解锁",requirementLocked&&requirementOpen,"第一学年此前不可进入；第十天发现后加入傍晚行动，保留玩家自由安排");
+        check("第一学年完整日程模块",!!window.HWYearOneCalendar&&window.HWYearOneCalendar.test(),"日程、事件选择、考试与学院杯模块均已加载");
+        S.day=1;let y1d1=todaySchedule();check("第一天变形术与魔咒理论",y1d1[1].some(a=>a.subject==="transfiguration")&&y1d1[2].some(a=>a.subject==="charms"),"变形术小游戏与魔咒理论/咒语卡解锁");
+        S.day=2;let y1d2=todaySchedule();check("第二天魔药课与飞行课",y1d2[1].some(a=>a.subject==="potions")&&y1d2[2].some(a=>a.id==="train"),"魔药小游戏与魁地奇三位置训练");
+        S.day=3;let y1d3=todaySchedule();check("第三天防御课与紫尾虫实战",y1d3[1].some(a=>a.subject==="defense")&&y1d3[2].some(a=>a.enemyKind==="purple_worm"),"黑魔法防御术与紫尾虫PvE");
+        S.day=8;check("万圣节晚宴事件",todaySchedule()[3].some(a=>a.yearOneEvent==="halloween"),"万圣节晚宴与皮皮鬼臭墨水弹");
+        S.day=10;check("有求必应屋真实发现事件",todaySchedule()[3].some(a=>a.yearOneEvent==="room_discovery"),"三次往返后才解锁房间，不再自动赠送");
+        S.day=15;check("期末考试入口",todaySchedule()[3].some(a=>a.yearOneEvent==="exams")&&!todaySchedule()[3].some(a=>a.id==="exp_exam"),"魔咒、变形、魔药、魔法史四科O/E/A成绩");
+        S.day=16;check("学院杯与学年告别入口",todaySchedule()[3].some(a=>a.yearOneEvent==="house_cup"),"揭晓学院杯、冠军徽章与二年级名气继承");
     S.flags.relics="旧格式";S.flags.sagaStages=[];S.relations.evelyn=150;S.clues={};
     api.stateReady();
     check("旧存档字段修复",Array.isArray(S.flags.relics)&&Array.isArray(S.clues)&&!Array.isArray(S.flags.sagaStages)&&S.relations.evelyn===100,"异常字段自动归一，关系值限制在0–100");
