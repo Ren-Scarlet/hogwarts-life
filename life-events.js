@@ -143,6 +143,16 @@ function applyReward(rew){
  if(rew.item){S.items=S.items||[];if(!S.items.includes(rew.item))S.items.push(rew.item)}
  if(rew.clue&&typeof window.addClue==="function")window.addClue(rew.clue,true);
 }
+function rewardSummary(rew){
+ if(!rew||!Object.keys(rew).length)return "<p class='small'>本次没有额外数值奖励；这段经历已写入日记。</p>";
+ const labels={energy:"体力",mana:"魔力",knowledge:"学识",charm:"魅力",courage:"勇气",gold:"加隆"};
+ const rows=[];
+ Object.keys(labels).forEach(k=>{if(typeof rew[k]==="number"&&rew[k]!==0)rows.push(labels[k]+" "+(rew[k]>0?"+":"")+rew[k])});
+ if(rew.item)rows.push("获得物品："+rew.item);
+ if(rew.clue)rows.push("记录线索："+rew.clue);
+ if(rew.relation)rows.push("人物关系："+(rew.relation.name||rew.relation.id)+" 好感 "+(rew.relation.delta>0?"+":"")+rew.relation.delta);
+ return rows.length?"<div class='rule'></div><p><b>本次实际变化</b></p>"+rows.map(x=>"<p>· "+x+"</p>").join(""):"<p class='small'>本次没有额外数值奖励；这段经历已写入日记。</p>";
+}
 function rollCheck(stat,dc){
  const trait=STAT_TRAIT[stat]||stat;
  const val=(S.traits&&S.traits[trait])||10;
@@ -161,11 +171,7 @@ function resolve(source,id,index){
  applyReward(rew);
  if(r.critical&&r.success){const key=o.stat==="insight"?"knowledge":o.stat;if(ATTRS.includes(key))S.stats[key]=clamp((S.stats[key]||0)+1)}
  const msg=r.success?o.ok:o.bad;
- const details="<p class='lead'>"+msg+"</p><div class='rule'></div><p><b>"+statName(o.stat)+"检定：</b> D20 "+r.d+" "+(r.mod>=0?"+ ":"- ")+Math.abs(r.mod)+" = <b>"+r.total+"</b> / DC "+r.dc+"</p><p style='color:"+(r.success?"#367447":"#9b3a30")+";font-weight:bold'>"+(r.success?(r.critical?"大成功！":"检定成功"):(r.critical?"大失败！":"检定失败"))+"</p>";
- if(rew&&rew.gold)details+="<p>加隆 "+(rew.gold>0?"+":"")+rew.gold+"</p>";
- if(rew&&rew.item)details+="<p>获得物品："+rew.item+"</p>";
- if(rew&&rew.clue)details+="<p>记录了一条新的线索。</p>";
- if(rew&&rew.relation)details+="<p>新朋友 · "+rew.relation.name+" 好感 +"+rew.relation.delta+"</p>";
+ const details="<p class='lead'>"+msg+"</p><div class='rule'></div><p><b>"+statName(o.stat)+"检定：</b> D20 "+r.d+" "+(r.mod>=0?"+ ":"- ")+Math.abs(r.mod)+" = <b>"+r.total+"</b> / DC "+r.dc+"</p><p style='color:"+(r.success?"#367447":"#9b3a30")+";font-weight:bold'>"+(r.success?(r.critical?"大成功！":"检定成功"):(r.critical?"大失败！":"检定失败"))+"</p>"+rewardSummary(rew);
  if(!S.lifeEvents)S.lifeEvents={};
  S.lifeEvents[id]=true;
  if(source==="station")S.lifeEvents.stationDone=true;
