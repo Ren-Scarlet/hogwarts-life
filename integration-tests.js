@@ -757,6 +757,47 @@ function runTests(){
     })();
     check("校园内容触发挂接",hookOk,
       "课堂小抄、魔药炸锅、夜游被抓、决斗落败、早餐流言与新一天家书均已挂到既有流程");
+
+    /* ===== 角色魅力：选择回响 / 修罗场 / 生日节日 ===== */
+    const depthCoreOk=(function(){
+      const keep=S,keepSave=window.saveGame,keepModal=window.showModal,keepToast=window.toast,keepRender=window.renderHUD;
+      let ok1=false,ok2=false,ok3=false,ok4=false;
+      try{
+        window.saveGame=function(){};window.showModal=function(){};window.toast=function(){};window.renderHUD=function(){};
+        S=freshState("回响自检");S.house="gryffindor";S.chapter=5;S.year=1;S.day=3;
+        const hl=window.HWCharacterLore;
+        if(hl&&hl.chooseHighlight&&window.HWEcho){
+          hl.chooseHighlight("violet",1);
+          const pick=window.HWEcho.choiceOf("violet");
+          ok1=!!pick&&pick.secret===true&&String(window.HWEcho.echoFor("violet")).length>10&&window.HWEcho.secretCount()>=1;
+        }
+        if(window.HWDrama){
+          S.relations.evelyn=45;S.relations.violet=44;
+          const dl=window.HWDrama.dramaLines();
+          ok2=dl.length>0&&dl.some(d=>d.kind==="stand")&&typeof window.HWDrama.badge("evelyn").bond==="string";
+        }
+        if(window.HWPlan){
+          S.duels=0;S.once={};S.potionBook={};S.day=3;S.flags.hwPlan={baselines:{},rewarded:{}};
+          window.HWPlan.progress();
+          S.once["3-quidditch-reward"]=1;
+          ok3=window.HWPlan.thisWeek().key==="quidditch"&&window.HWPlan.progress()>=1&&window.HWPlan.done()===true;
+        }
+        if(window.HWAchievements){
+          S.flags.hwAchievements={};S.stats.points=30;
+          window.HWAchievements.scan();
+          ok4=window.HWAchievements.unlocked("first_day")&&window.HWAchievements.collectionStats().total>0;
+        }
+      }catch(e){}finally{
+        S=keep;window.saveGame=keepSave;window.showModal=keepModal;window.toast=keepToast;window.renderHUD=keepRender;
+      }
+      return ok1&&ok2&&ok3&&ok4;
+    })();
+    check("回响·修罗场·周挑战·成就判定",depthCoreOk,
+      "高光选择（含守密）写入回响并在闲谈引用；好感差/共同好感/守密触发吃醋·帮忙·站队；周挑战按本周真实活动计数；成就按真实存档判定");
+    const depthInstallOk=!!(window.HWEcho&&window.HWEcho.test()&&window.HWDrama&&window.HWDrama.test()&&
+      window.HWPlan&&window.HWPlan.test()&&window.HWAchievements&&window.HWAchievements.test());
+    check("角色魅力与可玩性增量模块",depthInstallOk,
+      "节庆/关系网/日历/成就四个入口与钩子均已安装，共 22 项成就、8 组角色互动、3 项每周轮换挑战");
   }catch(e){
     check("自检执行异常",false,String(e&&e.stack||e));
   }finally{
