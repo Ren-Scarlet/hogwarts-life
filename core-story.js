@@ -154,7 +154,7 @@ function confirmCharacterCreator(){
  if(window.HWCostume){HWCostume.ensure();S.costume.active=look}
  $("modalBg").classList.remove("on");modalOpen=false;modalLocked=false;modalCb=null;applyTheme();journeyStep=0;show("s-journey");renderJourney();saveGame()
 }
-function writeName(){const n=$("nameInput").value.trim();if(!n){$("nameInput").focus();return}S=freshState(n);openCharacterCreator()}
+function writeName(){const n=$("nameInput").value.trim();if(!n){$("nameInput").focus();return}forceCloseModal();S=freshState(n);openCharacterCreator()}
 function renderJourney(){
   const j=JOURNEY[journeyStep],full=j.text(S.name);
   $("journeyArt").innerHTML=j.art;$("journeyStep").textContent=j.step;
@@ -175,11 +175,11 @@ function nextJourney(){
   renderJourney();
 }
 function openSeal(){$("seal").classList.add("open");setTimeout(()=>$("letterBody").classList.add("on"),320)}
-function beginShopping(){const n=$("nameInput").value.trim();if(!n){$("nameInput").focus();return}S=freshState(n);applyTheme();enterGame();toast("先去古灵阁取出存款吧")}
+function beginShopping(){const n=$("nameInput").value.trim();if(!n){$("nameInput").focus();return}forceCloseModal();S=freshState(n);applyTheme();enterGame();toast("先去古灵阁取出存款吧")}
 function continueGame(){const d=loadGame();if(!d)return;S=d;applyTheme();enterGame()}
-function restartGame(){if(!confirm("重新入学将清除当前进度，并重新随机血统、家境与天赋。确定吗？"))return;try{localStorage.removeItem("hw_save")}catch(e){}S=null;const c=$("continueBtn");if(c)c.style.display="none";startLetter();toast("旧存档已清除，输入新名字即可重抽出身")}
+function restartGame(){if(!confirm("重新入学将清除当前进度，并重新随机血统、家境与天赋。确定吗？"))return;forceCloseModal();try{localStorage.removeItem("hw_save")}catch(e){}S=null;const c=$("continueBtn");if(c)c.style.display="none";startLetter();toast("旧存档已清除，输入新名字即可重抽出身")}
 function applyTheme(){const h=HOUSES[S.house]||{color:"#6b5a3a",gold:"#b8892b"};document.documentElement.style.setProperty("--house",h.color);document.documentElement.style.setProperty("--house2",h.gold)}
-function enterGame(){show("s-game");target=null;pending=null;applyTheme();changeScene(S.scene||"diagon",true);renderHUD();
+function enterGame(){forceCloseModal();show("s-game");target=null;pending=null;applyTheme();changeScene(S.scene||"diagon",true);renderHUD();
   if(!S.flags.welcomed){S.flags.welcomed=true;setTimeout(()=>showModal("你到了，对角巷",`<p class="lead">${S.name}，你终于站在了这里。<br><br>这里是魔法世界离你最近的地方。用 <b>WASD / 方向键</b> 或<b>点击地面</b>在场景中走动，靠近发光的标记按 <b>E</b> 互动。<br><br>先去古灵阁取出存款，再置办行装——<b>魔杖、长袍、课本</b>三样缺一不可。<br><br><b>你的出身档案：</b>${S.origin?S.origin.bloodline+" · "+S.origin.family+" · "+S.origin.talent:"待补录"}。家庭存款会影响你在对角巷的预算。</p>`),600)}}
 
 function syncDormGender(){const sc=SCENES.dorm;if(!sc)return;sc.name=S.gender==="女"?"女生宿舍":S.gender==="男"?"男生宿舍":"新生宿舍";sc.text=S.gender==="女"?"四柱床的帷幔垂下来，把女生宿舍的夜色隔成安静的小格子。你的行李放在床脚，窗外是城堡的尖顶和夜空。":S.gender==="男"?"四柱床的帷幔垂下来，把男生宿舍的夜色隔成安静的小格子。你的行李放在床脚，窗外是城堡的尖顶和夜空。":"四柱床的帷幔垂下来，把宿舍的夜色隔成安静的小格子。你的行李放在床脚，窗外是城堡的尖顶和夜空。"}
