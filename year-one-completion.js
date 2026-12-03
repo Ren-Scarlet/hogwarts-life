@@ -127,6 +127,40 @@ if(typeof oldFinish==="function")window.battleFinish=function(){
  return res;
 };
 
+
+function copperBirdStart(a){
+ const s=st();if(!s)return;currentAction=a;
+ if(s.scene!=="clocktower"){const p=typeof route==="function"?route(s.scene,"clocktower"):["clocktower"];modal("寻找发条铜鸟","<p class='lead'>铜鸟零件藏在钟楼塔梯间。请先步行进入钟楼内部，再开始搜索。</p><p class='small'>路线："+p.map(id=>(SCENES[id]&&SCENES[id].name)||id).join(" → ")+"</p>");return}
+ if(s.flags.clock_bird_repaired){modal("发条铜鸟","<p class='lead'>铜鸟已经修复。它停在钟楼表盘边缘，翅片指向主齿轮的定位槽。</p>");return}
+ s.flags.year1CopperParts=s.flags.year1CopperParts||[];
+ const parts=[{id:"wing",name:"铜羽翼片",desc:"表盘边缘卡着一片刻有狮子纹章的铜羽。",opts:[["观察银墨刮痕","insight",13],["徒手取出卡住的铜片","courage",15],["对照工匠图纸","knowledge",14]]},{id:"spring",name:"发条弹簧",desc:"齿轮箱深处传来微弱的弹跳声，弹簧可能卡在夹层。",opts:[["拆开齿轮箱外壳","knowledge",15],["用荧光闪烁定位弹簧","magic",14],["听声音判断弹跳位置","insight",14]]},{id:"pin",name:"定位销",desc:"一枚细小定位销被逆转的齿轮挤进了石缝。",opts:[["用魔杖稳定石缝","magic",14],["按图纸推算齿位","knowledge",13],["快速伸手取出定位销","courage",15]]}];
+ const next=parts.find(p=>!s.flags.year1CopperParts.includes(p.id));
+ if(!next){modal("发条铜鸟 · 修复","<p class='lead'>三件零件已经集齐。铜鸟的发条、定位销与铜羽都能重新安装。</p><button class='choice' onclick='HWYearOneCompletion.repairCopperBird(0)'>先安装发条，再固定定位销，最后装上铜羽</button><button class='choice' onclick='HWYearOneCompletion.repairCopperBird(1)'>先装铜羽，再强行压入发条</button><button class='choice' onclick='HWYearOneCompletion.repairCopperBird(2)'>先固定定位销，再倒转发条</button>");return}
+ modal("寻找发条铜鸟 · "+(s.flags.year1CopperParts.length+1)+"/3","<p class='lead'>"+next.desc+"</p>"+next.opts.map((o,i)=>"<button class='choice' onclick='HWYearOneCompletion.searchCopperBird("+i+")'>"+o[0]+"<span class='small'>"+names[o[1]]+"检定 · DC "+o[2]+"</span></button>").join(""));
+}
+function searchCopperBird(i){
+ const s=st();if(!s)return;const parts=[{id:"wing",name:"铜羽翼片",desc:"表盘边缘卡着一片刻有狮子纹章的铜羽。",opts:[["观察银墨刮痕","insight",13],["徒手取出卡住的铜片","courage",15],["对照工匠图纸","knowledge",14]]},{id:"spring",name:"发条弹簧",desc:"齿轮箱深处传来微弱的弹跳声，弹簧可能卡在夹层。",opts:[["拆开齿轮箱外壳","knowledge",15],["用荧光闪烁定位弹簧","magic",14],["听声音判断弹跳位置","insight",14]]},{id:"pin",name:"定位销",desc:"一枚细小定位销被逆转的齿轮挤进了石缝。",opts:[["用魔杖稳定石缝","magic",14],["按图纸推算齿位","knowledge",13],["快速伸手取出定位销","courage",15]]}];
+ const next=parts.find(p=>!s.flags.year1CopperParts.includes(p.id));if(!next||!next.opts[i])return;
+ const o=next.opts[i],r=roll(o[1],o[2]);r.key=o[1];
+ if(!r.ok){s.stats.energy=clamp(Number(s.stats.energy||0)-4,0,100);save();modal("零件暂时取不出来",checkHtml(r)+"<p class='lead'>齿轮突然逆转，你被迫松手，体力 -4。零件还在原处，可以重新尝试。</p><button class='choice' onclick='HWYearOneCompletion.searchAgainCopperBird()'>重新检查零件</button>");return}
+ s.flags.year1CopperParts.push(next.id);s.items=s.items||[];if(!s.items.includes(next.name))s.items.push(next.name);
+ journal("发条铜鸟", "找到零件："+next.name+"。");save();
+ if(s.flags.year1CopperParts.length===3){modal("三件零件集齐",checkHtml(r)+"<p class='lead'>铜羽、发条弹簧与定位销都已找到。现在可以修复铜鸟。</p><button class='choice' onclick='HWYearOneCompletion.repairCopperBird(0)'>开始修复</button>");return}
+ modal("找到零件："+next.name,checkHtml(r)+"<p class='lead'>还需要找到另外两件零件。</p><button class='choice' onclick='HWYearOneCompletion.searchAgainCopperBird()'>继续搜索</button>");
+}
+function searchAgainCopperBird(){copperBirdStart(currentAction)}
+function repairCopperBird(choice){
+ const s=st();if(!s||!Array.isArray(s.flags.year1CopperParts)||s.flags.year1CopperParts.length<3)return;
+ if(choice!==0){s.stats.energy=clamp(Number(s.stats.energy||0)-3,0,100);save();modal("齿轮卡住了","<p class='lead'>安装顺序不正确，铜鸟的齿轮卡死。你损失了 3 点体力，但零件没有损坏，可以重新调整。</p><button class='choice' onclick='HWYearOneCompletion.repairCopperBird(0)'>按正确顺序重新安装</button>");return}
+ s.flags.clock_bird_repaired=true;s.flags.year1CopperBirdVisited=true;s.flags.year1CopperBirdRepaired=true;
+ s.items=s.items||[];if(!s.items.includes("修复的发条铜鸟"))s.items.push("修复的发条铜鸟");
+ s.clues=Array.isArray(s.clues)?s.clues:[];if(!s.clues.includes("clock_bird"))s.clues.push("clock_bird");
+ s.stats.knowledge=clamp(Number(s.stats.knowledge||0)+4,0,100);s.stats.points=Number(s.stats.points||0)+5;
+ journal("发条铜鸟","你先安装发条，再固定定位销，最后装上铜羽。铜鸟重新振翅，飞向钟楼表盘并指出主齿轮的正确定位槽。");
+ complete(currentAction,"修复发条铜鸟：集齐铜羽、发条弹簧与定位销，解锁钟楼校准提示。学识 +4，学院分 +5。",[]);
+ currentAction=null;modal("发条铜鸟修复完成","<div style='text-align:center;font-size:42px'>🕊 ⚙</div><p class='lead'>铜鸟振翅飞上表盘。它的喙轻轻啄向主齿轮旁的定位槽——你终于知道钟楼为何会逆转。</p>");
+}
+
 function examStart(a){
  const s=st();if(!s)return;currentAction=a;exam={step:0,scores:{},total:0};
  const subjects=[
@@ -169,10 +203,10 @@ const oldDo=window.doAction;
 window.doAction=function(index){
  const s=st();if(s&&Number(s.year||1)===1){
   const a=(window.todaySchedule()[s.period]||[])[index];
-  if(a&&(a.yearOneExtra||a.yearOneEvent==="exams")){runExtra(a);return}
+  if(a&&(a.yearOneExtra||a.yearOneEvent==="exams"||a.yearOneEvent==="copper_bird")){runExtra(a);return}
  }
  return oldDo.apply(this,arguments);
 };
 function retryDungeon(){const s=st();if(!s)return;const a=action("final_dungeon","继续钟楼终局行动","继续当前副本阶段");currentAction=a;combat={type:"dungeon",stage:Number(s.flags.year1DungeonStage)||1};if(combat.stage===1)beginBattle("year1_cornish_pixies");else if(combat.stage===2)beginBattle("year1_clock_guard");else beginBattle("year1_final_automaton")}
-window.HWYearOneCompletion={startStudioBattle:studioBattle,stealthChoice,startNextDungeonBattle,retryDungeon,answerExam,nextExam,progress:()=>{const s=st();return s?{studioDone:!!s.flags.year1StudioDone,dungeonDone:!!s.flags.year1FinalDungeonDone,dungeonStage:Number(s.flags.year1DungeonStage)||0,examDone:!!s.flags.year1ExamDone,grades:s.flags.year1ExamGrades||{}}:null},test:()=>!!(typeof ENEMIES!=="undefined"&&ENEMIES.year1_patrol_knight_1&&ENEMIES.year1_patrol_knight_2&&ENEMIES.year1_patrol_knight_3&&ENEMIES.year1_patrol_knight_4&&ENEMIES.year1_ink_aberration&&ENEMIES.year1_silver_sentinel&&ENEMIES.year1_cornish_pixies&&ENEMIES.year1_clock_guard&&ENEMIES.year1_final_automaton&&typeof window.todaySchedule==="function"&&typeof window.doAction==="function"&&typeof startBattle==="function"&&SCENES.portrait_studio&&SCENES.clocktower)};
+window.HWYearOneCompletion={startStudioBattle:studioBattle,stealthChoice,startNextDungeonBattle,retryDungeon,answerExam,nextExam,searchCopperBird,searchAgainCopperBird,repairCopperBird,progress:()=>{const s=st();return s?{studioDone:!!s.flags.year1StudioDone,dungeonDone:!!s.flags.year1FinalDungeonDone,dungeonStage:Number(s.flags.year1DungeonStage)||0,examDone:!!s.flags.year1ExamDone,grades:s.flags.year1ExamGrades||{}}:null},test:()=>!!(typeof ENEMIES!=="undefined"&&ENEMIES.year1_patrol_knight_1&&ENEMIES.year1_patrol_knight_2&&ENEMIES.year1_patrol_knight_3&&ENEMIES.year1_patrol_knight_4&&ENEMIES.year1_ink_aberration&&ENEMIES.year1_silver_sentinel&&ENEMIES.year1_cornish_pixies&&ENEMIES.year1_clock_guard&&ENEMIES.year1_final_automaton&&typeof window.todaySchedule==="function"&&typeof window.doAction==="function"&&typeof startBattle==="function"&&SCENES.portrait_studio&&SCENES.clocktower)};
 })();
