@@ -87,7 +87,7 @@ function inkSpiritBattleResult(won){
 function startArmorBattle(){
  const s=state(),q=ensure();if(!s||!q||q.armorPatrolDefeated)return;
  if(typeof startBattle!=='function'){modal('活化白银盔甲',"<p class='lead'>战斗系统暂时没有响应。请稍后重新调查巡逻队。</p>");return;}
- s.flags.year1ArmorBattle=true;startBattle('armor_patrol');
+ s.flags.year1ArmorBattle=true;q.armorWave=0;startBattle('year1_patrol_knight_1');
 }
 function armorBattleResult(won){
  const s=state(),q=ensure();if(!s||!q||!s.flags.year1ArmorBattle)return false;
