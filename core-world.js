@@ -237,7 +237,7 @@ function doorMark(e){
  rr(x,y,w,h,4,"rgba(20,16,10,.72)","rgba(226,187,92,.9)",1.6);
  if(img&&img.complete&&img.naturalWidth>0){
   ctx.save();ctx.beginPath();ctx.moveTo(x+4,y);ctx.arcTo(x+w,y,x+w,y+h,4);ctx.arcTo(x+w,y+h,x,y+h,4);ctx.arcTo(x,y+h,x,y,4);ctx.arcTo(x,y,x+w,y,4);ctx.closePath();ctx.clip();
-  ctx.globalAlpha=.52;ctx.drawImage(img,x,y,w,h,0,0);ctx.restore();
+  ctx.globalAlpha=.52;ctx.drawImage(img,x,y,w,h);ctx.restore();
  }
  const g=ctx.createLinearGradient(x,y,x,y+h);g.addColorStop(0,"rgba(16,12,8,.42)");g.addColorStop(1,"rgba(16,12,8,.66)");ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
  rr(x+2,y+2,w-4,h-4,3,null,"rgba(226,187,92,.45)",.8);
@@ -656,7 +656,17 @@ function render(t){
   /* 视觉氛围层：天气、光照、微尘、暗角（在所有场景元素之后叠加，不影响互动） */
   try{if(window.HWAtmosphere&&typeof window.HWAtmosphere.compose==="function")window.HWAtmosphere.compose(ctx,t)}catch(e){}
 }
-let last=0;function frame(ts){const dt=Math.min((ts-last)/1000,.05);last=ts;if(S)update(dt);render(ts/1000);requestAnimationFrame(frame)}
+let last=0;function frame(ts){
+ try{
+  const dt=Math.min((ts-last)/1000,.05);last=ts;
+  if(S)update(dt);
+  render(ts/1000);
+ }catch(e){
+  // 单个绘制异常不应冻结整个游戏循环：记录一次并继续下一帧。
+  if(!frame.__warned){frame.__warned=true;try{console.warn("render frame error",e)}catch(_){}}
+ }
+ requestAnimationFrame(frame);
+}
 requestAnimationFrame(frame);
 
 window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();

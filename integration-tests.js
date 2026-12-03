@@ -478,6 +478,15 @@ function runTests(){
     })();
     check("场景门入口招牌美术",doorOk,
       "场景里前往其他地点的灰色方块门改成场景截图做底+烫金英文小标+中文招牌字");
+    /* 渲染循环防冻结：drawImage 不得用非法重载；frame 必须能吞掉单帧异常继续续帧 */
+    const renderGuardOk=(function(){
+      const dm=String(typeof doorMark==="function"?doorMark:"");
+      const fr=String(typeof frame==="function"?frame:"");
+      const illegalDraw=/drawImage\([^;]*,[^;]*,[^;]*,[^;]*,0\s*,\s*0\s*\)/.test(dm);
+      return !illegalDraw&&fr.indexOf("try{")>=0&&fr.indexOf("requestAnimationFrame(frame)")>=0;
+    })();
+    check("渲染循环防冻结",renderGuardOk,
+      "门招牌 drawImage 用合法重载，渲染循环捕获单帧异常并继续下一帧，任何绘制错误都不会让画面卡死、角色消失或互动点失效");
     /* 魔杖外观收藏 */
     const wd=window.HWWands;
     const wdShaped=!!wd&&wd.test&&wd.test()&&wd.wands.length===11;
