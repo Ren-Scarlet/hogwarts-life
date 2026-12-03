@@ -39,7 +39,7 @@ function PF_ensure(){
 
 function PF_bar(label,icon,val,max){
   const pct=Math.max(0,Math.min(100,Math.round(PF_num(val)/(max||100)*100)));
-  return "<div style='margin:7px 0'><div style='display:flex;justify-content:space-between;font-size:12px;color:#e0d3b0'><span>"+icon+" "+label+"</span><span>"+PF_num(val)+"</span></div><div style='height:6px;border-radius:3px;background:rgba(0,0,0,.35);overflow:hidden;margin-top:3px'><i style='display:block;height:100%;width:"+pct+"%;background:linear-gradient(90deg,#7f2f28,#c9a227)'></i></div></div>";
+  return "<div style='margin:7px 0'><div style='display:flex;justify-content:space-between;font-size:12px;color:#3b2b1d'><span>"+icon+" "+label+"</span><span style='color:#6b3f16;font-weight:bold'>"+PF_num(val)+"</span></div><div style='height:6px;border-radius:3px;background:rgba(59,43,29,.18);overflow:hidden;margin-top:3px'><i style='display:block;height:100%;width:"+pct+"%;background:linear-gradient(90deg,#7f2f28,#c9a227)'></i></div></div>";
 }
 
 function PF_identity(){
@@ -79,7 +79,7 @@ function PF_traits(){
   h+="<div class='pf-th'><span>检定里的名字</span><span>对应核心五维</span><span>当前值</span><span>用在哪</span></div>";
   PF_TRAIT_MAP.forEach(m=>{
     h+="<div class='pf-tr'><span><b>"+m.name+"</b><br><span class='small opacity'>"+m.trait+"</span></span>"+
-       "<span>"+m.from+"</span><span style='color:#c9a227;font-weight:bold'>"+PF_num(S.traits[m.trait])+"</span><span class='small'>"+m.note+"</span></div>";
+       "<span>"+m.from+"</span><span style='color:#7a4a12;font-weight:bold'>"+PF_num(S.traits[m.trait])+"</span><span class='small'>"+m.note+"</span></div>";
   });
   h+="</div>";
   h+="<p class='small' style='margin-top:10px;opacity:.75'>举例：某个选项写着「<b>魅力</b>检定 DC 12」，用的就是这里的<b>魅力值</b>，它来自你的核心五维「<b>交际</b>」。检定采用 D20 + 属性调整值；面板不再把这两套名字混着显示。</p>";
@@ -89,10 +89,10 @@ function PF_traits(){
 function PF_gear(){
   const ck=[["魔杖",!!S.wand],["长袍",S.robe],["课本",S.books],["宠物（可选）",!!S.pet]];
   let h="<p class='small' style='opacity:.75'>随身装备：</p><div class='pf-grid'>";
-  ck.forEach(c=>{h+="<div><span class='pf-k'>"+c[0]+"</span><span class='pf-v' style='color:"+(c[1]?"#8fc08a":"#c07a6a")+"'>"+(c[1]?"✓ 已备好":"未购买")+"</span></div>"});
+  ck.forEach(c=>{h+="<div><span class='pf-k'>"+c[0]+"</span><span class='pf-v' style='color:"+(c[1]?"#3a7a4a":"#a03b2f")+"'>"+(c[1]?"✓ 已备好":"未购买")+"</span></div>"});
   h+="</div>";
   const items=(Array.isArray(S.items)?S.items:[]).reduce((m,x)=>{m[x]=(m[x]||0)+1;return m},{});
-  h+="<p class='small' style='margin-top:10px;color:var(--gold)'>随身物品（"+Object.keys(items).length+" 种）</p>";
+  h+="<p class='small' style='margin-top:10px;color:#7a4a12;font-weight:bold'>随身物品（"+Object.keys(items).length+" 种）</p>";
   h+="<div class='pf-tags'>"+(Object.keys(items).length?Object.keys(items).map(n=>"<span class='pf-tag'>"+n+(items[n]>1?" ×"+items[n]:"")+"</span>").join(""):"<span class='small'>空空如也</span>")+"</div>";
   return h;
 }
@@ -145,11 +145,11 @@ function PF_open(){
 /* 侧栏属性：显示完整核心五维，并加一句对照提示 */
 function PF_statsHtml(){
   PF_ensure();
-  let h="<div style='font-size:11px;color:#bda97f;margin-bottom:5px'>核心五维 · <span style='opacity:.55'>括号为检定名</span></div>";
+  let h="<div style='font-size:11px;color:#6b5740;margin-bottom:5px'>核心五维 · <span style='opacity:.7'>括号为检定名</span></div>";
   PF_STATS.forEach(d=>{
     h+="<div class='mag-stat'><div class='lbl'><span>"+d[2]+" "+d[1]+" <span style='opacity:.5;font-size:10px'>("+d[3]+")</span></span><span>"+PF_num(S.stats[d[0]])+"</span></div><div class='mag-bar'><i style='width:"+Math.min(100,PF_num(S.stats[d[0]])*10)+"%'></i></div></div>";
   });
-  h+="<div style='font-size:11px;color:#bda97f;margin:8px 0 5px'>状态</div>";
+  h+="<div style='font-size:11px;color:#6b5740;margin:8px 0 5px'>状态</div>";
   [["energy","体力","⚡"],["mana","魔力","✧"]].forEach(d=>{
     h+="<div class='mag-stat'><div class='lbl'><span>"+d[2]+" "+d[1]+"</span><span>"+PF_num(S.stats[d[0]])+"</span></div><div class='mag-bar'><i style='width:"+Math.min(100,PF_num(S.stats[d[0]]))+"%'></i></div></div>";
   });
@@ -162,21 +162,21 @@ function PF_style(){
   const s=document.createElement("style");s.id="pfStyle";
   s.textContent=
    ".pf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 14px}"+
-   ".pf-k{display:inline-block;min-width:64px;color:#9c9277;font-size:11px}"+
-   ".pf-v{color:#e0d3b0;font-size:12px}"+
-   ".pf-sec{border:1px solid var(--line);border-radius:4px;margin:7px 0;background:rgba(255,255,255,.18);overflow:hidden}"+
-   ".pf-sec>summary{cursor:pointer;padding:8px 11px;font-size:13px;font-weight:bold;color:var(--gold);list-style:none;user-select:none}"+
+   ".pf-k{display:inline-block;min-width:64px;color:#6b5740;font-size:11px}"+
+   ".pf-v{color:#3b2b1d;font-size:12px;font-weight:bold}"+
+   ".pf-sec{border:1px solid var(--line);border-radius:4px;margin:7px 0;background:rgba(255,255,255,.3);overflow:hidden}"+
+   ".pf-sec>summary{cursor:pointer;padding:8px 11px;font-size:13px;font-weight:bold;color:#6b3f16;list-style:none;user-select:none}"+
    ".pf-sec>summary::-webkit-details-marker{display:none}"+
    ".pf-sec>summary:before{content:'▸ ';opacity:.7}"+
    ".pf-sec[open]>summary:before{content:'▾ '}"+
-   ".pf-sec>summary:hover{background:rgba(184,137,43,.12)}"+
-   ".pf-body{padding:2px 12px 12px;font-size:12px;line-height:1.7}"+
+   ".pf-sec>summary:hover{background:rgba(184,137,43,.14)}"+
+   ".pf-body{padding:2px 12px 12px;font-size:12px;line-height:1.7;color:#3b2b1d}"+
    ".pf-th,.pf-tr{display:grid;grid-template-columns:1.1fr 1fr .5fr 1.5fr;gap:6px;padding:6px 8px;font-size:11.5px}"+
-   ".pf-th{background:rgba(184,137,43,.18);color:#c9a227;font-weight:bold}"+
-   ".pf-tr{border-top:1px dashed var(--line);color:#d8c9a6}"+
+   ".pf-th{background:rgba(184,137,43,.22);color:#5a3a12;font-weight:bold}"+
+   ".pf-tr{border-top:1px dashed var(--line);color:#3b2b1d}"+
    ".pf-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}"+
-   ".pf-tag{display:inline-block;padding:3px 8px;border:1px solid var(--line);border-radius:3px;background:rgba(255,255,255,.3);font-size:11.5px;color:#5b4326}"+
-   ".opacity{opacity:.65}"+
+   ".pf-tag{display:inline-block;padding:3px 8px;border:1px solid var(--line);border-radius:3px;background:rgba(255,255,255,.5);font-size:11.5px;color:#3b2b1d}"+
+   ".opacity{opacity:.72}"+
    "@media(max-width:560px){.pf-th,.pf-tr{grid-template-columns:1fr 1fr .5fr}.pf-th span:last-child,.pf-tr span:last-child{display:none}}";
   (document.head||document.body).appendChild(s);
 }

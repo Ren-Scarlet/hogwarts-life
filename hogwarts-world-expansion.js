@@ -241,11 +241,29 @@ function EXP_pickGoal(i){
 }
 
 /* ================= 地图 ================= */
+/* 地图地点入口：优先使用 assets/ui 里自带的地点按钮素材 */
+const EXP_MAP_ART={
+  hall:"地图中大礼堂.png",
+  common:"",
+  classroom:"地图中魔药课教师.png",
+  potions:"地图中魔药课教师.png",
+  divination:"地图中占卜课教室按钮.png",
+  headmaster:"地图中校长办公室.png"
+};
+function EXP_art(id){
+  if(id==="common"){
+    const m={gryffindor:"格兰芬多休息室入口.png",ravenclaw:"拉文克劳休息室入口.png",slytherin:"斯莱特林休息室入口.png",hufflepuff:"赫奇帕奇休息室入口.png"};
+    return m[(S&&S.house)||"gryffindor"]||m.gryffindor;
+  }
+  return EXP_MAP_ART[id]||"";
+}
+function EXP_artUrl(id){const f=EXP_art(id);return f?"assets/ui/"+encodeURIComponent(f):""}
 function EXP_mapSvg(){
   const e=EXP_state();
   /* 小径：连接各地点 */
   let links="";
-  const lines=[[238,150,352,96],[352,96,452,178],[352,96,288,238],[352,196,238,150],[352,196,410,256],[352,196,520,142],[288,238,238,282],[410,256,462,322],[520,142,520,300],[520,300,600,356],[462,322,352,338],[120,300,150,214],[150,214,238,150],[600,356,520,300]];
+  const lines=[[238,150,352,96],[352,96,452,178],[352,96,288,238],[352,196,238,150],[352,196,410,256],[352,196,520,142],[288,238,238,282],[410,256,462,322],[520,142,520,300],[520,300,600,356],[462,322,352,338],[120,300,150,214],[150,214,238,150],[600,356,520,300],
+    [410,256,430,122],[352,96,300,52],[410,256,620,186]];
   lines.forEach(l=>{links+="<line x1='"+l[0]+"' y1='"+l[1]+"' x2='"+l[2]+"' y2='"+l[3]+"' stroke='#8a7447' stroke-width='2.5' stroke-dasharray='1 6' stroke-linecap='round' opacity='.75'/>"});
   /* 夜空星点 */
   let stars="";
@@ -272,9 +290,19 @@ function EXP_mapSvg(){
     const known=!!e.visited[p.id],here=S&&S.scene===p.id,rumor=r&&r.place===p.id;
     const fill=here?"#c9a227":(rumor?"#a0523c":known?"#7f2f28":"#4b4a46");
     const label=known?p.name:"？";
+    const art=EXP_artUrl(p.id);
+    const rings=(here?"<circle cx='"+p.x+"' cy='"+p.y+"' r='22' fill='none' stroke='#c9a227' stroke-width='1.5' opacity='.85'/>":"")+
+      (rumor?"<circle cx='"+p.x+"' cy='"+p.y+"' r='21' fill='none' stroke='#a0523c' stroke-width='1.5'/>":"");
+    if(art){
+      const w=p.id==="common"?66:72,h=p.id==="common"?42:50;
+      return "<g data-p='"+p.id+"' onclick='HWWorldExpansion.travel(this.getAttribute(\"data-p\"))' style='cursor:pointer'>"+
+        "<title>"+p.name+"</title>"+rings+
+        "<image href='"+art+"' x='"+(p.x-w/2)+"' y='"+(p.y-h/2)+"' width='"+w+"' height='"+h+"' preserveAspectRatio='xMidYMid meet' "+
+        "opacity='"+(known||here?1:.55)+"' style='filter:drop-shadow(0 2px 4px rgba(0,0,0,.55))"+(known||here?"":";filter:grayscale(.8) drop-shadow(0 2px 4px rgba(0,0,0,.5))")+"'/>"+
+        (known||here?"":"<text x='"+p.x+"' y='"+(p.y+34)+"' text-anchor='middle' font-size='10' fill='#f0dfb8'>？</text>")+"</g>";
+    }
     return "<g data-p='"+p.id+"' onclick='HWWorldExpansion.travel(this.getAttribute(\"data-p\"))' style='cursor:pointer'>"+
-      (here?"<circle cx='"+p.x+"' cy='"+p.y+"' r='22' fill='none' stroke='#c9a227' stroke-width='1.5' opacity='.85'/>":"")+
-      (rumor?"<circle cx='"+p.x+"' cy='"+p.y+"' r='21' fill='none' stroke='#a0523c' stroke-width='1.5'/>":"")+
+      rings+
       "<circle cx='"+p.x+"' cy='"+p.y+"' r='"+(here?16:12)+"' fill='"+fill+"' stroke='#e8d9b1' stroke-width='1.5'/>"+
       "<text x='"+p.x+"' y='"+(p.y+4)+"' text-anchor='middle' font-size='12' fill='#fff4d8'>"+(known||here?p.icon:"?")+"</text>"+
       "<text x='"+p.x+"' y='"+(p.y+30)+"' text-anchor='middle' font-size='11' fill='#f0dfb8'>"+label+"</text></g>";
@@ -287,11 +315,24 @@ function EXP_mapSvg(){
 function EXP_openMap(){
   if(!S){showModal("城堡地图","<p>先开始学年，地图才会点亮。</p>");return}
   const e=EXP_state();
-  let h="<p class='small'>点击圆点或下方按钮前往相邻地点；路远的要先走到下一站。没去过的地方是「？」，去过才会显出名字。移动会花掉一个时段。</p>";
+  let h="<div class='map-banner'><img src='assets/ui/"+encodeURIComponent("map_title_08ec46e.png")+"' alt='城堡地图'><img src='assets/ui/"+encodeURIComponent("map_tips_28b0f59.png")+"' alt='点击探索魔法世界'></div>";
+  h+="<p class='small'>点击地点入口或下方按钮前往相邻地点；路远的要先走到下一站。灰掉的入口表示还没去过，走近后会点亮。移动会花掉一个时段。</p>";
   h+=EXP_mapSvg();
-  h+="<div style='display:flex;gap:6px;flex-wrap:wrap;margin-top:10px'>";
-  EXP_PLACES.forEach(p=>{const known=!!e.visited[p.id];h+="<button class='choice' style='flex:1;min-width:112px' onclick='HWWorldExpansion.travel(\""+p.id+"\")'>"+(known?"": "？ ")+p.icon+" "+p.name+"</button>"});
-  h+="</div><div style='margin-top:10px'><button class='choice' onclick='HWWorldExpansion.openNpcBook()'>♡ 找人 · 看谁现在在哪儿</button><button class='choice' onclick='HWWorldExpansion.openRumorBook()'>◈ 传闻与调查手记</button></div>";
+  h+="<div class='map-entries'>";
+  EXP_PLACES.forEach(p=>{
+    const known=!!e.visited[p.id],art=EXP_artUrl(p.id);
+    if(art){
+      h+="<button class='map-entry"+(known?"":" unknown")+"' style=\"background-image:url('"+art+"')\" onclick='HWWorldExpansion.travel(\""+p.id+"\")' title='"+p.name+"'>"+(known?"":"<span>？</span>")+"</button>";
+    }else{
+      h+="<button class='map-entry plain' onclick='HWWorldExpansion.travel(\""+p.id+"\")'><span>"+(known?"":"？ ")+p.icon+" "+p.name+"</span></button>";
+    }
+  });
+  h+="</div>";
+  const rooms=[["格兰芬多","map_room1_d47caa0.png"],["拉文克劳","map_room2_2f8afdf.png"],["赫奇帕奇","map_room3_6b9b5e3.png"],["斯莱特林","map_room4_b4fc393.png"]];
+  h+="<div class='common-rooms'><div class='common-title'>四大学院休息室 · 点击进入公共休息室</div><div class='common-grid'>"+
+    rooms.map(r=>"<button onclick='HWWorldExpansion.travel(\"common\")' title='前往"+r[0]+"公共休息室'><img src='assets/ui/"+encodeURIComponent(r[1])+"' alt='"+r[0]+"'></button>").join("")+
+    "</div></div>";
+  h+="<div style='margin-top:10px'><button class='choice' onclick='HWWorldExpansion.openNpcBook()'>♡ 找人 · 看谁现在在哪儿</button><button class='choice' onclick='HWWorldExpansion.openRumorBook()'>◈ 传闻与调查手记</button></div>";
   showModal("霍格沃茨 · 探索地图",h);
 }
 function EXP_travel(id){

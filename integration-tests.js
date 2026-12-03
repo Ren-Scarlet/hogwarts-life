@@ -309,6 +309,11 @@ function runTests(){
     try{window.showModal=function(t,h){mapBody=h||""};window.HWWorldExpansion.openMap()}catch(e){}
     window.showModal=mapSavedModal;
     check("城堡平面地图",/exArt/.test(mapBody)&&/assets\/ui\//.test(mapBody)&&/data-p=/.test(mapBody),"地图以城堡插画为底图，节点浮于其上且保留可点击地点");
+    check("地图地点入口素材",/map_title_08ec46e/.test(mapBody)&&/map-entry/.test(mapBody)&&/地图中大礼堂|%E5%A4%A7%E7%A4%BC%E5%A0%82/.test(mapBody),"地图标题飘带与地点入口按钮取自 assets/ui");
+    const skinOk=!!window.HWUiAssetSkin&&typeof window.HWUiAssetSkin.test==="function"&&window.HWUiAssetSkin.test();
+    check("按钮与关闭素材接入",skinOk,"按钮皮肤、关闭 X、返回箭头与占卜/校长/魔药教室入口均已实装");
+    const pfCss=(document.getElementById("pfStyle")||{}).textContent||"";
+    check("角色档案文字对比度",/#3b2b1d/.test(pfCss)&&pfCss.indexOf("#e0d3b0")<0,"档案文字改为深墨色，不再用浅色配羊皮纸背景");
   }catch(e){
     check("自检执行异常",false,String(e&&e.stack||e));
   }finally{
