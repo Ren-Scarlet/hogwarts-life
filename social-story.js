@@ -224,12 +224,6 @@ window.openBondBook=openBondBook;
 window.openBondCharacter=openBondCharacter;
 window.travelToCharacter=travelToCharacter;
 window.finishBond=finishBond;
-window.__hwSocialSagaTestAPI={
-  characters:CHARACTERS,saga:SAGA,stateReady:stateReady,
-  characterRank:characterRank,sagaCanStart:sagaCanStart,sagaStatCheck:sagaStatCheck,
-  canFinishBond:canFinishBond,canFinishSagaEnding:canFinishSagaEnding,
-  addCharacterNpcs:addCharacterNpcs
-};
 const oldNpcTalk=window.npcTalk;
 window.npcTalk=function(id){
   if(id&&id.indexOf("bond_")===0){talkToCharacter(id.slice(5));return;}
@@ -418,4 +412,11 @@ if(storyButton&&!document.getElementById("bondNavButton")){
   storyButton.insertAdjacentElement("afterend",wrap);
 }
 if(S){stateReady();addCharacterNpcs();}
+// 移到这里，确保 SAGA / canFinishSagaEnding 等常量和函数都已初始化。
+window.__hwSocialSagaTestAPI={
+  characters:CHARACTERS,saga:SAGA,stateReady:stateReady,
+  characterRank:characterRank,sagaCanStart:sagaCanStart,sagaStatCheck:sagaStatCheck,
+  canFinishBond:canFinishBond,canFinishSagaEnding:canFinishSagaEnding,
+  addCharacterNpcs:addCharacterNpcs
+};
 })();
