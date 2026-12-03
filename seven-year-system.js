@@ -34,6 +34,7 @@ window.yearDay=function(){
 const oldDateText=window.dateText;
 window.dateText=function(){
   if(!S)return oldDateText();
+  if(S.flags&&S.flags.holiday)return "暑假 · 第"+(Number(S.flags.holidayDays)||0)+"天 · "+oldDateText();
   return YEAR_NAMES[yearNumber()-1]+" · 第"+yearDay()+"/16天 · "+oldDateText();
 };
 
@@ -419,7 +420,9 @@ window.changeScene=function(id){
 const oldRenderTimeBar=window.renderTimeBar;
 window.renderTimeBar=function(){
   oldRenderTimeBar();
-  if(S&&$("dayTag"))$("dayTag").textContent=YEAR_NAMES[yearNumber()-1]+" · "+(isWeekend()?"周末自由日":WEEK[weekIndex()])+" · 第"+yearDay()+"/16天";
+  if(!S||!$("dayTag"))return;
+  if(S.flags&&S.flags.holiday){$("dayTag").textContent="暑假 · 第"+(Number(S.flags.holidayDays)||0)+"天 · 自由活动";return}
+  $("dayTag").textContent=YEAR_NAMES[yearNumber()-1]+" · "+(isWeekend()?"周末自由日":WEEK[weekIndex()])+" · 第"+yearDay()+"/16天";
 };
 
 const oldRenderHUD=window.renderHUD;
@@ -427,13 +430,14 @@ window.renderHUD=function(){
   oldRenderHUD();
   if(!S||!$("sideBox"))return;
   const y=yearNumber();
+  const holiday=!!(S.flags&&S.flags.holiday);
   const box=document.createElement("div");
   box.className="hw-expansion-panel";
   box.innerHTML=
-    "<div class='hw-exp-title'>✦ "+YEAR_NAMES[y-1]+" · 校园生活</div>"+
-    "<div class='hw-exp-theme'>"+YEAR_THEMES[y-1]+"</div>"+
-    "<div class='hw-exp-row'><span>学年进度</span><b>"+yearDay()+" / 16 天</b></div>"+
-    "<div class='hw-exp-track'><i style='width:"+(yearDay()/16*100)+"%'></i></div>"+
+    "<div class='hw-exp-title'>✦ "+(holiday?"暑假 · 自由假期":YEAR_NAMES[y-1]+" · 校园生活")+"</div>"+
+    "<div class='hw-exp-theme'>"+(holiday?"第二学年的主线剧情尚未更新 · 核心能力暂停成长":YEAR_THEMES[y-1])+"</div>"+
+    "<div class='hw-exp-row'><span>"+(holiday?"假期天数":"学年进度")+"</span><b>"+(holiday?((Number(S.flags.holidayDays)||0)+" 天"):(yearDay()+" / 16 天"))+"</b></div>"+
+    "<div class='hw-exp-track'><i style='width:"+(holiday?100:(yearDay()/16*100))+"%'></i></div>"+
     "<div class='hw-exp-buttons'><button onclick='openMailbox()'>✉ 猫头鹰信箱</button><button onclick='openMirror()'>◇ 双向魔镜</button></div>"+
     "<div class='hw-exp-small'>"+(S.flags.prefect?"♜ 级长身份已解锁":(y>=5?"成绩达标后可申请级长":"五年级起可竞争级长"))+" · "+(S.flags.roomOfRequirement?"有求必应屋已探索":(y>=1?"八楼挂毯处寻找秘密门":"尚未开放秘密基地"))+"</div>"+(S.origin?"<div class='hw-exp-small'>血统："+S.origin.bloodline+" · 家境："+S.origin.family+" · 天赋："+S.origin.talent+"</div>":"");
   $("sideBox").appendChild(box);
@@ -461,9 +465,34 @@ window.openMirror=function(){
   saveGame();
 };
 
+const CORE_STAT_KEYS=["magic","knowledge","insight","charm","courage","fame"];
+/* 进入暑假：年份停在二年级之前的假期，冻结五维成长上限，避免剧情未实装时刷满属性 */
+function enterHoliday(){
+  if(!S||S.flags.holiday)return;
+  S.flags.holiday=true;
+  S.flags.holidayStatCaps={};
+  CORE_STAT_KEYS.forEach(function(k){S.flags.holidayStatCaps[k]=Number(S.stats[k])||0});
+  S.flags.holidayDays=0;
+  addJournal("暑假","第一学年已经结束。第二学年的主线剧情尚未更新，你进入了一段自由而漫长的暑假。可以自由走动、探访小镇、翻阅日记与图鉴，但核心能力暂不再成长。");
+  saveGame();
+}
+window.enterHoliday=enterHoliday;
+/* 暑假的一天：只推进假期天数，不推进学年。由最外层 checkEnding 优先调用，绕开所有学年 gate。 */
+function holidaySleep(){
+  if(!S||!S.flags||!S.flags.holiday)return;
+  const dayN=(Number(S.flags.holidayDays)||0)+1;
+  S.flags.holidayDays=dayN;
+  S.period=0;mod("energy",55);mod("mana",35);saveGame();
+  showModal("暑假 · 第"+dayN+"天","<p class='lead'>喧闹的第一学年已经远去。你在霍格沃茨与霍格莫德之间度过一个自由而漫长的夏天。</p>"+
+    "<p class='small'><b>第二学年的主线剧情尚未更新</b>。目前可以在城堡各处走动、逛店铺、整理日记与卡牌图鉴、和伙伴闲聊；核心能力在假期中暂停成长，等新剧情开放后会继续。</p>"+
+    "<p class='small' style='margin-top:8px'>想继续休息就按「继续」，迎接暑假的下一天。</p>",function(){renderHUD();saveGame()});
+}
+window.holidaySleep=holidaySleep;
 const oldCheckEnding=window.checkEnding;
 window.checkEnding=function(next){
   checkStory();
+  // 暑假循环：不再推进学年，也不触发毕业，只允许自由活动并持续提醒主线未更新。
+  if(S.flags&&S.flags.holiday){holidaySleep();return}
   // 已完成毕业结局后不再推进到第八学年或重复触发毕业流程。
   if(S.flags&&S.flags.graduated){
     showModal("毕业后的日记","<p class='lead'>七年的校园生活已经画上句点。你可以继续翻阅日记、人物羁绊与星穹调查记录，回味一路走来的选择。</p>");
@@ -493,16 +522,19 @@ window.checkEnding=function(next){
     const houseNames={gryffindor:"格兰芬多",slytherin:"斯莱特林",ravenclaw:"拉文克劳",hufflepuff:"赫奇帕奇"};
     const hasLionKey=(S.flags.relics||[]).includes("狮心铜钥");
     const relicJourney=hasLionKey?"与第一枚信物【狮心铜钥】一同踏上归途。":"星穹主线B线尚未取得狮心铜钥，未完成的调查会保留到后续继续。";
+    const holidayNotice="<p class='lead'><b>第二学年的主线剧情尚未更新。</b>完成结算后你将进入一段自由的暑假：可以走动、逛店、翻看日记与图鉴，但核心能力会暂时停止成长，等新剧情开放后再继续。</p>";
     const firstYearSummary=completed===1?
-      "<div class='rule'></div><p class='lead'><b>期末成绩：</b>"+gradeText+"</p><p class='lead'><b>学院杯：</b>"+(houseNames[houseWinner]||"本届获胜学院")+"</p><p class='small'><b>本学年最亲近的伙伴：</b>"+bondText+"</p><p class='lead'>返程列车已经停在站台。你与伙伴们交换最后的约定，带着成绩、羁绊、物品"+relicJourney+"</p><p class='small'>存档会完整继承到二年级；"+(rec.fameBonus?"学院杯冠军名气加成 +"+rec.fameBonus+" 已记录。":"本学年的选择与人际关系已记录。")+"</p>":"";
+      "<div class='rule'></div><p class='lead'><b>期末成绩：</b>"+gradeText+"</p><p class='lead'><b>学院杯：</b>"+(houseNames[houseWinner]||"本届获胜学院")+"</p><p class='small'><b>本学年最亲近的伙伴：</b>"+bondText+"</p><p class='lead'>返程列车已经停在站台。你与伙伴们交换最后的约定，带着成绩、羁绊、物品"+relicJourney+"</p><p class='small'>存档会完整继承；"+(rec.fameBonus?"学院杯冠军名气加成 +"+rec.fameBonus+" 已记录。":"本学年的选择与人际关系已记录。")+"</p>"+holidayNotice:"";
     const body="<p class='lead'>你完成了这一学年的课程与考核。"+YEAR_THEMES[completed-1]+"。</p>"+
       "<p class='lead'>学识 "+rec.knowledge+" · 魔咒 "+rec.magic+" · 洞察 "+rec.insight+" · 学院分 "+rec.points+"</p>"+
-      firstYearSummary+"<p class='small'>下学年将开放新的课程、地点与校园活动。继续前进，迎接新的学年吧。</p>";
+      firstYearSummary+(completed===1?"":"<p class='small'>下学年将开放新的课程、地点与校园活动。继续前进，迎接新的学年吧。</p>");
     showModal(title,body,function(){
       if(S&&completed===1){
         S.flags.year1Completed=true;S.flags.year1ReturnTrainSeen=true;
-        addJournal("返程列车","第一学年结束。期末成绩、学院杯结果、伙伴羁绊、物品与狮心铜钥均已写入存档。列车驶离站台，下一站是二年级。");
-        saveGame();
+        addJournal("返程列车","第一学年结束。期末成绩、学院杯结果、伙伴羁绊、物品与狮心铜钥均已写入存档。列车驶离站台。");
+        enterHoliday();
+        renderHUD();
+        return;
       }
       next();
       if(S){S.year=yearNumber();addJournal("学年记录","完成"+title+"，开始"+YEAR_NAMES[yearNumber()-1]+"。");saveGame();}

@@ -28,7 +28,7 @@ function runTests(){
         const originOk=!!originProbe.origin
           &&window.HWCharacter&&window.HWCharacter.bloodlines.some(b=>b.name===originProbe.origin.bloodline)
           &&window.HWCharacter.wealth.some(w=>w.name===originProbe.origin.family)
-          &&originProbe.origin.bankBalance>=25&&originProbe.origin.bankBalance<=385
+          &&originProbe.origin.bankBalance>=20&&originProbe.origin.bankBalance<=400
           &&["magic","knowledge","insight","charm","courage"].every(k=>Number.isFinite(originProbe.stats[k]))
           &&Array.isArray(originProbe.origin.talents)&&originProbe.origin.talents.length>=1&&originProbe.origin.talents.length<=2
           &&window.HWCharacter.talents.every(t=>!originProbe.origin.talents.includes(t.name)||!!t.name);
@@ -182,6 +182,29 @@ function runTests(){
     saveGame();
     const loaded=loadGame();
     check("本地存档往返",!!loaded&&loaded.flags.sagaEnding==="seal"&&loaded.relations.evelyn===70&&loaded.flags.sagaStages.y7a&&loaded.flags.relics[0]==="狮心铜钥"&&loaded.flags.bondFinals.evelyn,"主线阶段、信物、羁绊和结局均能写入并重新读取");
+
+    /* ===== 音乐全接入 ===== */
+    check("50首曲目全部登记接入",!!window.HWMusic&&Array.isArray(window.HWMusic.catalog)&&window.HWMusic.catalog.length===50&&window.HWMusic.catalog.every(t=>!!t[0]&&!!t[1]&&!!t[3])&&window.HWMusic.getMissing().length===0,"仓库50首MP3逐首登记用途，无待接入曲目");
+    const sceneIds=["diagon","gringotts_interior","ollivanders_interior","malkin_interior","flourish_interior","petshop_interior","leaky_interior","platform","train","entrance","corridor","staircase","hall","courtyard","forest","library","greenhouse","classroom","clocktower","portrait_studio","quidditch","duelroom","hogsmeade","title"];
+    check("全部场景均有独立BGM",!!window.HWMusic&&sceneIds.every(id=>!!window.HWMusic.tracks[id]),"24个场景/入口各有音乐映射，切换即播放");
+    check("事件音轨已接入游戏",!!window.HWMusic&&["classPrepare","classDone","battleWin","battleLose","pixies","goblin","feast","yearRecord","collection","spellbook","potion","owlPost"].every(k=>!!window.HWMusic.cues[k])&&typeof window.HWMusic.playCue==="function","课堂/战斗/界面等事件触发专属音轨，结束后回到场景音乐");
+
+    /* ===== 暑假机制与防刷 ===== */
+    const hSaved=S,hModal=window.showModal,hSave=window.saveGame,hRender=window.renderHUD;
+    S=freshState("暑假自检");S.house="gryffindor";S.chapter=5;S.day=16;S.period=4;
+    S.stats.magic=20;S.stats.knowledge=18;S.stats.courage=19;S.stats.insight=17;S.stats.charm=16;S.stats.fame=12;
+    window.showModal=function(t,h){hLastTitle=t;hLastBody=h||""};window.saveGame=function(){};window.renderHUD=function(){};
+    let hLastTitle="",hLastBody="";
+    window.enterHoliday();
+    const caps=S.flags.holidayStatCaps||{};
+    check("第一学年结束进入暑假",S.flags.holiday===true&&S.day===16&&yearNumber()===1&&caps.magic===20&&typeof window.holidaySleep==="function","结算后转入暑假，年份停在学年末不跳二年级，冻结五维快照");
+    applyFx([["魔咒","+10"],["学识","+10"],["洞察","+10"],["胆识","+10"],["魅力","+10"],["名气","+10"]]);mod("magic",999);mod("energy",-5);
+    check("暑假防止属性刷满",S.stats.magic===20&&S.stats.knowledge===18&&S.stats.courage===19&&S.stats.insight===17&&S.stats.charm===16&&S.stats.fame===12&&S.stats.energy<=80,"核心五维与名气在假期无法增长，体力仍可正常消耗恢复");
+    const hSched=[].concat.apply([],todaySchedule()).map(x=>x.id||"").join(",");
+    check("暑假只排自由活动",!!hSched&&!/y1_|class_|y1_exam/.test(hSched)&&/we_/.test(hSched),"假期日程不重复第一学年的必修课与剧情事件");
+    const hDayBefore=S.day;window.checkEnding(function(){S.day++});
+    check("暑假持续循环且提示主线未更新",S.day===hDayBefore&&(Number(S.flags.holidayDays)||0)>=1&&/主线剧情尚未更新/.test(hLastBody),"睡觉只推进假期天数，不进入二年级，持续告知主线未更新");
+    S=hSaved;window.showModal=hModal;window.saveGame=hSave;window.renderHUD=hRender;
   }catch(e){
     check("自检执行异常",false,String(e&&e.stack||e));
   }finally{

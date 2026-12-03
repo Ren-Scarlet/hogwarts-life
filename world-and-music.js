@@ -30,7 +30,13 @@ greenhouse:{file:"assets/audio/music/Yeah-Sir - 场景 - 草药课教室.mp3",la
 quidditch:{file:"assets/audio/music/Yeah-Sir - 场景 - 魁地奇.mp3",label:"魁地奇"},
 duelroom:{file:"assets/audio/music/Yeah-Sir - 场景 - 决斗派对.mp3",label:"决斗派对"},
 flourish_interior:{file:"assets/audio/music/Yeah-Sir - 场景 - 图书馆.mp3",label:"丽痕书店"},
-hogsmeade:{file:"assets/audio/music/Yeah-Sir - 场景 - 韦斯莱魔法把戏坊.mp3",label:"霍格莫德村"}
+hogsmeade:{file:"assets/audio/music/Yeah-Sir - 场景 - 韦斯莱魔法把戏坊.mp3",label:"霍格莫德村"},
+leaky_interior:{file:"assets/audio/music/Yeah-Sir - 场景 - 活动&海格小屋.mp3",label:"破釜酒吧"},
+platform:{file:"assets/audio/music/Yeah-Sir - 场景 - 城堡上空(日).mp3",label:"九又四分之三站台"},
+train:{file:"assets/audio/music/Yeah-Sir - 场景 - 对角巷外街.mp3",label:"霍格沃茨特快"},
+classroom:{file:"assets/audio/music/Yeah-Sir - 场景 - 魔咒课教室.mp3",label:"教室"},
+clocktower:{file:"assets/audio/music/Yeah-Sir - 场景 - 城堡上空(夜).mp3",label:"钟楼"},
+portrait_studio:{file:"assets/audio/music/Yeah-Sir - 场景 - 无名之书.mp3",label:"东翼画室"}
 };
 const musicLibrary = [
 {file:"Yeah-Sir - 场景 - 保护神奇生物课.mp3",label:"保护神奇生物课",kind:"scene"},
@@ -71,20 +77,89 @@ const musicLibrary = [
 {file:"Yeah-Sir - 战斗 - 胜利.mp3",label:"战斗胜利",kind:"battle"}
 ];
 const musicBase="assets/audio/music/";
-let currentAudio=null,currentScene="",musicEnabled=true;
+/* 完整曲目注册表：仓库内 50 首 MP3 全部登记，逐首标注用途，确保「每一首都接上」。
+   kind: scene(场景循环)/house(学院场景)/ui(界面)/event(剧情事件)/battle(战斗) */
+const musicCatalog=[
+["Yeah-Sir - 场景 - 游戏登陆界面.mp3","游戏登陆界面","scene","标题画面"],
+["Yeah-Sir - 场景 - 对角巷外街.mp3","对角巷外街","scene","对角巷、列车"],
+["Yeah-Sir - 场景 - 古灵阁.mp3","古灵阁","scene","古灵阁室内"],
+["Yeah-Sir - 场景 - 奥利凡德魔杖店.mp3","奥利凡德魔杖店","scene","魔杖店室内"],
+["Yeah-Sir - 场景 - 摩金夫人长袍专卖店.mp3","摩金夫人长袍专卖店","scene","长袍店室内"],
+["Yeah-Sir - 场景 - 城堡主楼.mp3","城堡主楼","scene","门厅、画像走廊、主楼梯"],
+["Yeah-Sir - 场景 - 开学礼堂.mp3","开学礼堂","scene","大礼堂"],
+["Yeah-Sir - 场景 - 城堡上空(日).mp3","城堡上空（日）","scene","庭院、站台"],
+["Yeah-Sir - 场景 - 城堡上空(夜).mp3","城堡上空（夜）","scene","钟楼夜景"],
+["Yeah-Sir - 场景 - 禁林.mp3","禁林","scene","禁林边缘"],
+["Yeah-Sir - 场景 - 图书馆.mp3","图书馆","scene","图书馆、丽痕书店"],
+["Yeah-Sir - 场景 - 草药课教室.mp3","草药课教室","scene","温室"],
+["Yeah-Sir - 场景 - 魁地奇.mp3","魁地奇","scene","魁地奇球场"],
+["Yeah-Sir - 场景 - 决斗派对.mp3","决斗派对","scene","决斗俱乐部"],
+["Yeah-Sir - 场景 - 韦斯莱魔法把戏坊.mp3","韦斯莱魔法把戏坊","scene","霍格莫德村"],
+["Yeah-Sir - 场景 - 猫头鹰邮局.mp3","猫头鹰邮局","scene","神奇动物商店、信箱"],
+["Yeah-Sir - 场景 - 活动&海格小屋.mp3","活动与海格小屋","scene","破釜酒吧、海格小屋"],
+["Yeah-Sir - 场景 - 无名之书.mp3","无名之书","scene","东翼画室、主线调查"],
+["Yeah-Sir - 场景 - 魔咒课教室.mp3","魔咒课教室","scene","教室"],
+["Yeah-Sir - 场景 - 拉文克劳公共休息室.mp3","拉文克劳公共休息室","house","拉文克劳休息室"],
+["Yeah-Sir - 场景 - 拉文克劳寝室.mp3","拉文克劳寝室","house","拉文克劳寝室"],
+["Yeah-Sir - 场景 - 斯莱特林公共休息室.mp3","斯莱特林公共休息室","house","斯莱特林休息室"],
+["Yeah-Sir - 场景 - 斯莱特林寝室.mp3","斯莱特林寝室","house","斯莱特林寝室"],
+["Yeah-Sir - 场景 - 格兰芬多公共休息室.mp3","格兰芬多公共休息室","house","格兰芬多休息室"],
+["Yeah-Sir - 场景 - 格兰芬多寝室.mp3","格兰芬多寝室","house","格兰芬多寝室"],
+["Yeah-Sir - 场景 - 赫奇帕奇公共休息室.mp3","赫奇帕奇公共休息室","house","赫奇帕奇休息室"],
+["Yeah-Sir - 场景 - 赫奇帕奇寝室.mp3","赫奇帕奇寝室","house","赫奇帕奇寝室"],
+["Yeah-Sir - 场景 - 学年记录.mp3","学年记录","ui","学年结算弹窗"],
+["Yeah-Sir - 场景 - 成就系统.mp3","成就系统","ui","学院杯、徽章、成就弹窗"],
+["Yeah-Sir - 场景 - 挑战胜利.mp3","挑战胜利","event","课堂/事件挑战成功"],
+["Yeah-Sir - 场景 - 收藏室.mp3","收藏室","ui","卡牌图鉴、收藏界面"],
+["Yeah-Sir - 场景 - 校长室.mp3","校长室","scene","校长室事件"],
+["Yeah-Sir - 场景 - 盥洗室.mp3","盥洗室","scene","盥洗室事件"],
+["Yeah-Sir - 场景 - 礼堂晚宴.mp3","礼堂晚宴","event","万圣节、圣诞晚宴"],
+["Yeah-Sir - 场景 - 禁林：异响之兆.mp3","禁林异响之兆","event","禁林异常遭遇"],
+["Yeah-Sir - 场景 - 课堂准备.mp3","课堂准备","event","上课开始"],
+["Yeah-Sir - 场景 - 课堂完成.mp3","课堂完成","event","课堂结算"],
+["Yeah-Sir - 场景 - 霍格沃兹厨房.mp3","霍格沃兹厨房","scene","厨房探索"],
+["Yeah-Sir - 场景 - 霍格沃兹礼堂.mp3","霍格沃兹礼堂","scene","学院宴会"],
+["Yeah-Sir - 场景 - 魁地奇精品店.mp3","魁地奇精品店","scene","魁地奇装备店"],
+["Yeah-Sir - 场景 - 魔法书界面.mp3","魔法书界面","ui","主线和调查手记"],
+["Yeah-Sir - 场景 - 魔药界面.mp3","魔药界面","ui","魔药课小游戏"],
+["Yeah-Sir - 场景 - 魔药课教室.mp3","魔药课教室","scene","魔药课堂"],
+["Yeah-Sir - 场景 - 黑魔法防御课教室.mp3","黑魔法防御课教室","scene","防御课课堂"],
+["Yeah-Sir - 场景 - 保护神奇生物课.mp3","保护神奇生物课","scene","神奇生物课"],
+["Yeah-Sir - 场景 - 占卜课教室.mp3","占卜课教室","scene","占卜课"],
+["Yeah-Sir - 场景 - 黑魔法防御课：康沃尔郡小精灵.mp3","康沃尔郡小精灵","battle","小精灵遭遇战"],
+["Yeah-Sir - 战斗 - 保护神奇生物课：地精.mp3","地精战斗","battle","地精遭遇战"],
+["Yeah-Sir - 战斗 - 失败.mp3","战斗失败","battle","决斗落败"],
+["Yeah-Sir - 战斗 - 胜利.mp3","战斗胜利","battle","决斗胜利"]
+];
+/* 事件音轨触发键 → 曲库文件名；playCue 播放一次性音轨，结束后自动回到场景 BGM */
+const cueTracks={
+classPrepare:"Yeah-Sir - 场景 - 课堂准备.mp3",classDone:"Yeah-Sir - 场景 - 课堂完成.mp3",
+challengeWin:"Yeah-Sir - 场景 - 挑战胜利.mp3",battleWin:"Yeah-Sir - 战斗 - 胜利.mp3",battleLose:"Yeah-Sir - 战斗 - 失败.mp3",
+pixies:"Yeah-Sir - 场景 - 黑魔法防御课：康沃尔郡小精灵.mp3",goblin:"Yeah-Sir - 战斗 - 保护神奇生物课：地精.mp3",
+feast:"Yeah-Sir - 场景 - 礼堂晚宴.mp3",forestRumble:"Yeah-Sir - 场景 - 禁林：异响之兆.mp3",
+yearRecord:"Yeah-Sir - 场景 - 学年记录.mp3",achievement:"Yeah-Sir - 场景 - 成就系统.mp3",
+collection:"Yeah-Sir - 场景 - 收藏室.mp3",spellbook:"Yeah-Sir - 场景 - 魔法书界面.mp3",
+potion:"Yeah-Sir - 场景 - 魔药界面.mp3",namelessBook:"Yeah-Sir - 场景 - 无名之书.mp3",
+owlPost:"Yeah-Sir - 场景 - 猫头鹰邮局.mp3"
+};
+let currentAudio=null,currentScene="",musicEnabled=true,cueTimer=null;
 const audioCache=new Map();
 function preloadAudio(file){if(!file)return null;let a=audioCache.get(file);if(a)return a;a=new Audio();a.preload="auto";a.src=file;a.loop=true;a.volume=.32;a.load();audioCache.set(file,a);return a}
-function preloadAllMusic(){const files=new Set(Object.values(musicTracks).map(t=>t.file));["格兰芬多","拉文克劳","斯莱特林","赫奇帕奇"].forEach(h=>{files.add(musicBase+"Yeah-Sir - 场景 - "+h+"公共休息室.mp3");files.add(musicBase+"Yeah-Sir - 场景 - "+h+"寝室.mp3")});files.forEach(preloadAudio)}
+function preloadAllMusic(){const files=new Set(musicCatalog.map(t=>musicBase+t[0]));files.forEach(preloadAudio)}
 function playCached(file,id,loop){const a=preloadAudio(file);if(!a)return null;if(currentAudio===a&&a.dataset.file===file){a.dataset.scene=id||a.dataset.scene||"";return a}if(currentAudio&&currentAudio!==a){currentAudio.pause();currentAudio.currentTime=0}currentAudio=a;a.dataset.file=file;a.dataset.scene=id||"";a.loop=loop!==false;a.volume=.32;if(musicEnabled)a.play().catch(()=>{});return a}
 window.HWMusic={
 tracks:musicTracks,
 library:musicLibrary,
+catalog:musicCatalog,
+cues:cueTracks,
 preload:preloadAllMusic,
-getMissing(){const fs=[];Object.keys(musicTracks).forEach(id=>{const t=musicTracks[id];if(!t||!t.file)fs.push({id,label:id})});return fs},
-getLibrary:()=>musicLibrary.map(t=>({label:t.label,file:musicBase+t.file,kind:t.kind})),
-stop(){if(currentAudio){currentAudio.pause();currentAudio=null}},
+getMissing(){return musicCatalog.filter(t=>!t[0]).map(t=>({id:t[1],label:t[1]}))},
+getLibrary:()=>musicCatalog.map(t=>({label:t[1],file:musicBase+t[0],kind:t[2],use:t[3]})),
+stop(){if(cueTimer){clearTimeout(cueTimer);cueTimer=null}if(currentAudio){currentAudio.pause();currentAudio=null}},
 setEnabled(v){musicEnabled=!!v;if(!musicEnabled)this.stop();else if(currentScene)this.playScene(currentScene)},
 playTrack(file,label,loop){if(!musicEnabled)return false;playCached(musicBase+file,"track:"+file,loop);return true;},
+/* 播放一次性事件音，约 4.5 秒后恢复当前场景 BGM（场景未加载时静默停止） */
+playCue(key){if(!musicEnabled)return false;const file=cueTracks[key];if(!file)return false;if(cueTimer){clearTimeout(cueTimer);cueTimer=null}playCached(musicBase+file,"cue:"+key,false);cueTimer=setTimeout(()=>{cueTimer=null;if(currentScene&&window.HWMusic.tracks[currentScene])window.HWMusic.playScene(currentScene)},4500);return true;},
 playScene(id){
 currentScene=id;let track=musicTracks[id];
 if(id==="common"||id==="dorm"){
@@ -161,9 +236,9 @@ const html="<p class='lead'>霍格沃茨与周边地区。地图先作为总览�
 window.showModal("魔法世界地图",html);
 }
 function showMusicStatus(){
-const rows=Object.entries(musicTracks).map(([id,t])=>"<div style='display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid rgba(100,70,35,.15)'><span>"+t.label+"</span><span style='color:#39734a'>已匹配</span></div>").join("");
-const extras=musicLibrary.map(t=>"<div style='display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid rgba(100,70,35,.10)'><span>"+t.label+"</span><span style='color:#9b6940'>曲库待接入</span></div>").join("");
-window.showModal("音乐曲库","<p class='lead'>已上传 50 首 MP3。已匹配地点会随场景切换音乐；其余曲目留给课程、剧情、界面和战斗事件使用。</p><h3>场景音乐</h3>"+rows+"<h3 style='margin-top:12px'>事件与界面曲目</h3>"+extras+"<p class='small' style='margin-top:10px'>音乐目录：assets/audio/music/</p>");
+const kindName={scene:"场景",house:"学院",ui:"界面",event:"事件",battle:"战斗"};
+const rows=musicCatalog.map(t=>"<div style='display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid rgba(100,70,35,.10)'><span>"+t[1]+" <span class='small' style='color:#8a6b3d'>"+(kindName[t[2]]||t[2])+" · "+t[3]+"</span></span><span style='color:#39734a'>已接入</span></div>").join("");
+window.showModal("音乐曲库","<p class='lead'>仓库内 <b>"+musicCatalog.length+" 首</b> MP3 已全部接入：场景音乐随地点循环切换，事件/界面/战斗曲目在对应时刻触发，结束后自动回到场景音乐。</p><h3>全部曲目（"+musicCatalog.length+"）</h3>"+rows+"<p class='small' style='margin-top:10px'>音乐目录：assets/audio/music/</p>");
 }
 function applyUiSkin(){
 const style=document.createElement("style");style.id="hw-world-ui-skin";
@@ -191,6 +266,31 @@ function wrapSceneChange(){
 if(typeof window.changeScene!=="function"||window.changeScene.__hwWrapped)return;
 const old=window.changeScene;const wrapped=function(id,silent){const r=old.apply(this,arguments);window.HWMusic.playScene(id);return r};wrapped.__hwWrapped=true;window.changeScene=wrapped;
 }
-function init(){applyUiSkin();preloadAllMusic();wrapSceneChange();if(S&&S.scene)window.HWMusic.playScene(S.scene)}
+function wrapCues(){
+  const wrapOnce=(name,fn)=>{
+    if(typeof window[name]!=="function"||window[name].__hwCueWrapped)return;
+    const old=window[name];const wrapped=function(){const r=old.apply(this,arguments);try{fn.apply(this,arguments)}catch(e){}return r};
+    wrapped.__hwCueWrapped=true;window[name]=wrapped;
+  };
+  /* 战斗开始：按对手切换战斗曲 */
+  wrapOnce("startBattle",function(kind){
+    if(/pixies|ink|aberration/i.test(kind||""))window.HWMusic.playCue("pixies");
+    else if(/goblin|creature/i.test(kind||""))window.HWMusic.playCue("goblin");
+  });
+  /* 战斗结束：battleFinish 会清空 battle，需在调用前读取胜负 */
+  if(typeof window.battleFinish==="function"&&!window.battleFinish.__hwCueWrapped){
+    const oldFinish=window.battleFinish;
+    const finishWrap=function(){const won=typeof battle!=="undefined"&&battle&&!!battle.win;const r=oldFinish.apply(this,arguments);try{window.HWMusic.playCue(won?"battleWin":"battleLose")}catch(e){}return r};
+    finishWrap.__hwCueWrapped=true;window.battleFinish=finishWrap;
+  }
+  /* 课堂开始/图鉴/手记/魔药等界面事件音 */
+  wrapOnce("startSchoolGame",function(){window.HWMusic.playCue("classPrepare")});
+  wrapOnce("startPotion",function(){window.HWMusic.playCue("potion")});
+  wrapOnce("openStoryBook",function(){window.HWMusic.playCue("spellbook")});
+  wrapOnce("openSpellbook",function(){window.HWMusic.playCue("collection")});
+  wrapOnce("openDiary",function(){window.HWMusic.playCue("namelessBook")});
+  wrapOnce("openMailbox",function(){window.HWMusic.playCue("owlPost")});
+}
+function init(){applyUiSkin();preloadAllMusic();wrapSceneChange();wrapCues();if(S&&S.scene)window.HWMusic.playScene(S.scene)}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();

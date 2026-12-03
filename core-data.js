@@ -181,7 +181,16 @@ function isWeekend(){return weekIndex()>=5}
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("on"),2200)}
 function dateText(){const m=9+Math.floor((S.day-1)/30),d=((S.day-1)%30)+1;return m+"月"+d+"日 · "+WEEK[(S.day-1)%7]}
 function addJournal(tag,text){if(!Array.isArray(S.journal))S.journal=[];S.journal.push({tag:tag,text:text,date:dateText(),year:S.year||1,day:S.day||1});if(S.todayLog.length<6)S.todayLog.push(text)}
-function mod(k,v){const lo=k==="points"?-30:0,hi=k==="points"?999:100;S.stats[k]=clamp(S.stats[k]+v,lo,hi);return v}
+function mod(k,v){
+  const lo=k==="points"?-30:0,hi=k==="points"?999:100;
+  /* 暑假防刷：第二学年剧情尚未实装，假期期间冻结五维/名气的正向成长，
+     只保留体力与魔力恢复。上限取进入假期时的快照，绝无可能刷满。 */
+  if(S&&S.flags&&S.flags.holiday&&v>0&&["magic","knowledge","insight","charm","courage","fame"].indexOf(k)>=0){
+    const caps=(S.flags.holidayStatCaps||{});
+    if(typeof caps[k]==="number"){S.stats[k]=Math.min(S.stats[k],caps[k]);return 0}
+  }
+  S.stats[k]=clamp(S.stats[k]+v,lo,hi);return v
+}
 function fxHtml(fx){return fx&&fx.length?"<div style='margin-top:12px'>"+fx.map(f=>"<span class='fx "+(String(f[1]).startsWith("-")?"neg":"")+"'>"+f[0]+" "+f[1]+"</span>").join("")+"</div>":""}
 
 function startLetter(){if(window.HWMusic)window.HWMusic.playScene("title");show("s-letter");if(S&&S.name)$("whoName").textContent=S.name}
