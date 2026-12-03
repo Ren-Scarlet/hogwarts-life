@@ -37,6 +37,20 @@ function runTests(){
     check("随机事件矩阵超过千种组合",!!matrix&&matrix.validCombinations>=1000&&matrix.places===13&&matrix.incidents===32&&matrix.roles===6,matrix?matrix.validCombinations+"种有效地点×情境×角色组合":"矩阵模块未加载");
     S.house="gryffindor";window.HWYearOne.ensureRoommate();
     check("分院后生成学院寝室伙伴",NPCS.some(n=>n.id==="roommate_gryffindor"&&n.scene==="dorm"),"寝室伙伴与当前学院对应");
+    check("第一学年补完模块加载",!!window.HWYearOneCompletion&&window.HWYearOneCompletion.test(),"四副独立盔甲、画室联合战、铜鸟修复、飞行课与钟楼终局模块均已注册");
+    const schedSnap={day:S.day,period:S.period,year:S.year,flags:JSON.parse(JSON.stringify(S.flags||{}))},schedSave=window.saveGame,schedRender=window.renderHUD;
+    window.saveGame=function(){};window.renderHUD=function(){};
+    S.year=1;S.flags.year1BrushAnalyzed=true;S.flags.year1StudioDone=false;S.flags.year1CopperBirdVisited=false;S.flags.year1FinalDungeonDone=false;S.flags.year1BasicSpellsUnlocked=true;S.flags.year1FlightLessonDone=true;
+    S.day=7;const studioSchedule=window.todaySchedule();
+    S.day=9;const birdSchedule=window.todaySchedule();
+    S.day=13;const dungeonSchedule=window.todaySchedule();
+    check("第七天画室联合遭遇排程",studioSchedule[4].some(a=>a.yearOneExtra==="studio"),"夜间可进入东翼废弃画室，连续挑战暴走画灵与银甲守卫");
+    check("第九天铜鸟三件零件排程",birdSchedule[3].some(a=>a.yearOneEvent==="copper_bird"),"铜羽、发条弹簧与定位销可逐件搜索并修复");
+    check("第十三天钟楼终局副本排程",dungeonSchedule[4].some(a=>a.yearOneExtra==="final_dungeon"),"夜间潜入、康沃尔郡小精灵、银甲守卫与机械齿轮偶连续战斗");
+    S.day=3;S.flags.year1BasicSpellsUnlocked=false;S.flags.year1FlightLessonDone=false;const makeUpSchedule=window.todaySchedule();
+    check("基础魔咒与飞行课补训入口",makeUpSchedule[3].some(a=>a.yearOneExtra==="spell_retake")&&makeUpSchedule[3].some(a=>a.yearOneExtra==="flight_retake"),"缺课或未通过时可在后续自由时段补训，不会永久丢失关键咒语");
+    S.day=schedSnap.day;S.period=schedSnap.period;S.year=schedSnap.year;S.flags=schedSnap.flags;window.saveGame=schedSave;window.renderHUD=schedRender;
+
     const savedState=S,oldModal=window.showModal,oldChange=window.changeScene,oldSaveFn=window.saveGame,oldRenderFn=window.renderHUD,oldToast=window.toast,oldStartBattle=window.startBattle;
     try{
       S=freshState("钟楼主线自检");S.house="gryffindor";S.chapter=5;S.day=3;S.period=4;S.scene="corridor";S.stats.points=0;
