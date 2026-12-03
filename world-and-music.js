@@ -213,7 +213,9 @@ if(action==="rumor"){
 const rumors={gringotts:"「最近有几个金库的门锁自己响了起来。妖精们不喜欢谈这件事。」",ollivanders:"「有位客人说，某根旧魔杖在夜里发出过星光。也许只是月光。」",malkin:"「最近不少学生订做了旅行斗篷。听说学校周边的天气不太安稳。」",flourish:"「一本旧校史被人借走后再也没还。借阅记录上没有名字。」",pet:"「猫头鹰最近总绕着禁林飞，像是在躲避什么。」",leaky:"「有人在谈论一间会移动的房间，还有夜里从城堡地下传来的敲击声。」"};
 window.showModal(cfg.name+" · 传闻","<p class='lead'>"+rumors[kind]+"</p><button class='choice' onclick='window.HWWorld.shopAction(\""+kind+"\",\"talk\")'>回到柜台</button>");return;
 }
-window.showModal(cfg.name+" · 闲谈","<p class='lead'>"+lore[kind]+"</p><button class='choice' onclick='window.HWWorld.shopAction(\""+kind+"\",\"buy\")'>继续办理 / 选购</button><button class='choice' onclick='window.HWWorld.shopAction(\""+kind+"\",\"rumor\")'>打听最近的传闻</button>");
+const storyPlace=({gringotts:"bank",ollivanders:"wand",malkin:"robe",flourish:"book",pet:"pet",leaky:"pub"})[kind];
+const noticeBtn=storyPlace&&window.HWStorylets?"<button class='choice' onclick='window.HWStorylets.open(\""+storyPlace+"\")'>留意店内的动静</button>":"";
+window.showModal(cfg.name+" · 闲谈","<p class='lead'>"+lore[kind]+"</p><button class='choice' onclick='window.HWWorld.shopAction(\""+kind+"\",\"buy\")'>继续办理 / 选购</button><button class='choice' onclick='window.HWWorld.shopAction(\""+kind+"\",\"rumor\")'>打听最近的传闻</button>"+noticeBtn);
 }
 let shopReturnPoint=null;
 function enterShop(kind){const cfg=shops[kind];if(!cfg||!window.changeScene)return;if(S)shopReturnPoint={x:S.px,y:S.py};window.changeScene(cfg.scene)}

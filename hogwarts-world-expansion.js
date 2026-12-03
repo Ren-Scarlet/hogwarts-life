@@ -221,6 +221,8 @@ function EXP_renderStatus(){
   h+="<span class='exp-chip'>白天行动点 "+(S.period<=3?(4-S.period)+"/4":"已用完")+"</span>";
   if(t==="暑假"){
     h+="<div class='exp-goal'>暑假 · 第二学年主线尚未更新，核心能力暂停成长；可以自由走动、找人和翻看传闻。</div>";
+  }else if(Number(S.chapter||0)<5){
+    h+="<div class='exp-goal'>入学准备中 · 先置办魔杖、长袍与课本，再前往九又四分之三站台。</div>";
   }else{
     const g=e.goal.choices[e.goal.picked];
     if(!g){
@@ -229,7 +231,7 @@ function EXP_renderStatus(){
       h+="<div class='exp-goal'>"+(e.goal.done?"✓ 今日目标已完成":"▸ 今日目标 · "+g.text)+"</div>";
     }
   }
-  const r=EXP_activeRumor();
+  const r=Number(S.chapter||0)<5?null:EXP_activeRumor();
   if(r)h+="<div class='exp-rumor'>传闻 · "+r.name+"（在"+(SCENES[r.place]?SCENES[r.place].name:r.place)+"调查）</div>";
   h+="</div>";
   try{if(window.HWQuests&&typeof window.HWQuests.statusChips==="function")h+=window.HWQuests.statusChips()}catch(e){}

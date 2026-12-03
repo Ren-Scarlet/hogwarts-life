@@ -730,8 +730,9 @@ function open(place){
  const s=state();if(!s)return;const st=ensure(),day=s.day||1,gate=st.encounters;
  if(gate.day!==day){gate.day=day;gate.places={};gate.count=0;}
  const pool=candidates(place),corePool=pool.filter(e=>e.core);
- if(gate.places[place]&&!corePool.length){window.showModal('今天已经留意过这里了','<p class="lead">你今天已经在这里处理过一件插曲。周围暂时恢复了平静，明天再来看看吧。</p>');return;}
- if(gate.count>=3&&!corePool.length){window.showModal('今天的插曲已经够多了','<p class="lead">今天你已经处理了三件校园随机插曲。重要的年度事件不会被这个次数限制挡住。</p>');return;}
+ const campusPlace=["train","hall","library","classroom","courtyard","common","staircase","dorm","forest","hogsmeade","quidditch","corridor","greenhouse"].indexOf(place)>=0;
+ if(gate.places[place]&&!corePool.length){window.showModal(campusPlace?'今天已经留意过这里了':'这里暂时没有新动静','<p class="lead">'+(campusPlace?'你今天已经在这里处理过一件插曲。':'你又仔细看了一圈，暂时没有发现新的线索。')+'周围恢复了平静，明天可以再来看看。</p>');return;}
+ if(campusPlace&&gate.count>=3&&!corePool.length){window.showModal('今天的插曲已经够多了','<p class="lead">今天你已经处理了三件校园随机插曲。重要的年度事件不会被这个次数限制挡住。</p>');return;}
  let e=null;
  if(corePool.length)e=corePool[rand(corePool.length)];
  else if(pool.length&&Math.random()<.78)e=pool[rand(pool.length)];
@@ -751,9 +752,6 @@ const oldLoad=window.loadGame;if(typeof oldLoad==="function")window.loadGame=fun
 const oldNpcTalk=window.npcTalk;if(typeof oldNpcTalk==="function")window.npcTalk=function(id){const out=oldNpcTalk.apply(this,arguments);const s=state();if(s){s.flags=s.flags||{};s.flags["met_"+id]=true;if(window.saveGame)window.saveGame()}return out};
 function addYearOneSpots(){if(!SCENES)return;const map={train:"train",hall:"hall",library:"library",classroom:"classroom",courtyard:"courtyard",common:"common",staircase:"staircase",dorm:"dorm",forest:"forest",hogsmeade:"hogsmeade",quidditch:"quidditch",corridor:"corridor",greenhouse:"greenhouse"};Object.keys(map).forEach(place=>{const sc=SCENES[map[place]];if(!sc||!Array.isArray(sc.spots)||sc.spots.some(x=>x.label==="留意校园里的插曲"))return;const coords={train:[840,470],hall:[470,500],library:[820,500],classroom:[820,490],courtyard:[510,500],common:[820,470],staircase:[850,480],dorm:[800,470],forest:[820,480],hogsmeade:[830,470],quidditch:[850,480],corridor:[820,470],greenhouse:[820,470]}[place];sc.spots.push({x:coords[0],y:coords[1],r:34,label:"留意校园里的插曲",icon:"✦",show:()=>{const z=state();if(!z||z.year!==1||(z.chapter<2&&place!=="train"))return false;const st=ensure(),g=st.encounters;const core=candidates(place).some(e=>e.core);if(g.day===(z.day||1)&&!core&&(g.places[place]||g.count>=3))return false;return candidates(place).length>0||!!MATRIX_PLACES[place]},fn:()=>open(place)})})}
 function addStreetSpot(){const sc=SCENES&&SCENES.diagon;if(!sc||!Array.isArray(sc.spots)||sc.spots.some(x=>x.label==="留意街上的动静"))return;sc.spots.push({x:430,y:365,r:32,label:"留意街上的动静",icon:"✦",fn:()=>open("street")})}
-function addShopPrompt(kind){const el=document.getElementById("modalContent");if(!el||el.querySelector("#hwStoryletPrompt"))return;const b=document.createElement("button");b.id="hwStoryletPrompt";b.className="choice";b.textContent="留意店内的动静";b.onclick=()=>open(kind);el.appendChild(b)}
-const originalShopAction=window.HWWorld&&window.HWWorld.shopAction;
-if(typeof originalShopAction==="function"&&window.HWWorld){window.HWWorld.shopAction=function(kind,action){originalShopAction(kind,action);if(action==="talk"){setTimeout(()=>addShopPrompt(kind==="gringotts"?"bank":kind==="ollivanders"?"wand":kind==="malkin"?"robe":kind==="flourish"?"book":kind==="pet"?"pet":"pub"),0)}}}
 addYearOneNpcs();addStreetSpot();addYearOneSpots();
 window.HWStorylets={open,choose,reopen,effectSummary,events(){return EVENTS.length},npcs(){return YEAR_ONE_NPCS.length},coreEvents(){return EVENTS.filter(e=>e.core).length},remaining(){const s=state();ensure();return EVENTS.filter(e=>!s.storylets.seen[e.id]).length},matrixStats(){const pairs=MATRIX_ROLES.reduce((n,r)=>n+r.places.length,0);return{places:Object.keys(MATRIX_PLACES).length,incidents:MATRIX_INCIDENTS.length,roles:MATRIX_ROLES.length,validRolePlacePairs:pairs,validCombinations:pairs*MATRIX_INCIDENTS.length,rawCombinations:Object.keys(MATRIX_PLACES).length*MATRIX_INCIDENTS.length*MATRIX_ROLES.length}},test(){return EVENTS.every(e=>e.id&&e.opts&&e.opts.length>=2)&&MATRIX_INCIDENTS.length>=20}};
 })();

@@ -50,7 +50,6 @@ function profileHtml(id){
  }
  const lines=(n.lines||[]).slice(0,2);
  if(lines.length){h+="<div class='nci-quote'>"+lines.map(function(x){return "<p>"+esc(x.replace(/[“”]/g,""))+"</p>"}).join("")+"</div>"}
- h+="<p class='small'>立绘接口已经留好：把图片放进 assets/ui，再调用 HWNPCIdentity.setPortrait('"+esc(id)+"', 文件名) 即可在这里显示。</p>";
  h+="</div>";
  return h;
 }
