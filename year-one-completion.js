@@ -121,7 +121,7 @@ const oldFinish=window.battleFinish;
 if(typeof oldFinish==="function")window.battleFinish=function(){
  const kind=typeof battle!=="undefined"&&battle?battle.kind:"";
  const won=!!(typeof battle!=="undefined"&&battle&&battle.win);
- const ours=["year1_ink_aberration","year1_silver_sentinel","year1_cornish_pixies","year1_clock_guard","year1_final_automaton"].includes(kind);
+ const ours=["year1_patrol_knight_1","year1_patrol_knight_2","year1_patrol_knight_3","year1_patrol_knight_4","year1_ink_aberration","year1_silver_sentinel","year1_cornish_pixies","year1_clock_guard","year1_final_automaton"].includes(kind);
  const res=oldFinish.apply(this,arguments);
  if(ours)onBattleFinished(kind,won);
  return res;
