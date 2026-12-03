@@ -550,7 +550,7 @@ const EVENTS=[
 {label:"对镜子做个鬼脸，然后离开",stat:null,dc:0,ok:"镜中倒影迟了三秒才做出鬼脸。你忍不住笑了，体力+5。",fx:{energy:5}},
 {label:"用魔咒检查镜框是否有时间咒痕",stat:"magic",dc:14,ok:"你发现一处微弱的时间咒痕，抄下了符号。",bad:"咒光被镜面反射，你只好停手。",fx:{clue:"delayed_mirror_rune"},fail:{mana:-2}}
 ]},
-{id:"core_34_clock_bird",core:true,place:"clocktower",title:"钟楼塔梯间的铜鸟零件",when:{yearMax:1,chapterMin:5,dayMin:9,after:"core_33_delayed_mirror"},text:"钟楼塔梯间的石缝里卡着一只古老铜鸟的翅膀零件。它的齿轮与钟楼主轴同样刻着狮子纹章，羽片上还有未干的银色痕迹。",opts:[
+{id:"core_34_clock_bird",core:true,place:"clocktower",title:"钟楼塔梯间的铜鸟零件",when:{yearMax:1,chapterMin:5,dayMin:9},text:"钟楼塔梯间的石缝里卡着一只古老铜鸟的翅膀零件。它的齿轮与钟楼主轴同样刻着狮子纹章，羽片上还有未干的银色痕迹。",opts:[
 {label:"尝试修复铜鸟，让它飞向表盘",stat:"magic",dc:9,ok:"铜鸟重新振翅，飞向表盘暗格。魔咒+1，钟楼机关的后续校准更容易。",bad:"铜鸟只抖动了一下，齿轮仍然卡住。",fx:{magic:1,flag:"clock_bird_repaired",clue:"clock_bird_to_dial"},fail:{mana:-2}},
 {label:"拆下零件，收好完整的铜鸟",stat:"insight",dc:11,ok:"你取下古代钟表铜鸟，决定以后送给懂机械的人研究。",bad:"你只取下了一枚铜羽，主体仍卡在石缝里。",fx:{item:"古代钟表铜鸟",clue:"clock_bird"},fail:{item:"铜鸟羽片"}},
 {label:"记下图案，去找赛琳娜或菲比讨论",stat:"charm",dc:10,ok:"赛琳娜认出齿轮结构，菲比也提出改良方案。你获得钟楼机械弱点情报。",bad:"她们暂时没看出全部含义，但愿意继续研究。",fx:{relation2:[{id:"selena",delta:5},{id:"phoebe",delta:5}],clue:"clockwork_weakness"}}
