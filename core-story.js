@@ -101,11 +101,21 @@ function nextCut(){
 $("cutWrap").addEventListener("click",e=>{if(e.target.tagName!=="BUTTON")nextCut()});
 
 function openCharacterCreator(){
-const html='<div class="creator-layout"><div class="creator-preview"><canvas id="creatorPreview" width="128" height="156"></canvas><div class="preview-caption">入学前 · 日常便服</div></div><div class="creator-controls"><p class="lead">先设计你自己的样子。这里展示的是尚未入学时的便服造型。</p><div class="creator-grid"><label>性别表达<select id="creatorGender"><option value="女">女性</option><option value="男">男性</option><option value="其他/不透露">中性 / 不透露</option></select></label><label>发型<select id="creatorHair"><option value="bob">齐肩短发</option><option value="long">长直发</option><option value="ponytail">马尾</option><option value="braid">侧辫</option><option value="short">利落短发</option><option value="curly">蓬松卷发</option></select></label><label>发色<select id="creatorHairColor"><option value="#3a2a1c">深棕色</option><option value="#171717">黑色</option><option value="#8a623c">浅棕色</option><option value="#b08a45">金棕色</option><option value="#9a493d">红棕色</option><option value="#c7b18a">亚麻色</option></select></label><label>肤色<select id="creatorSkin"><option value="#f0d2b2">象牙白</option><option value="#d9aa83">暖米色</option><option value="#b98260">小麦色</option><option value="#875b45">深棕色</option></select></label></div><p class="small">改变选项即可查看预览；入学后可在个人档案中重新调整。</p></div></div>';
+const HAIRS=[["formal_youth","青春气息","pose_formal_youth.jpg"],["formal_stars","群星絮语","pose_formal_stars.jpg"],["formal_sunshine","洒落阳光","pose_formal_sunshine.jpg"],["formal_breeze","随性如风","pose_formal_breeze.jpg"]];
+const picks=HAIRS.map((h,i)=>"<button type='button' class='cc-look"+(i===0?" on":"")+"' data-id='"+h[0]+"' data-src='"+h[2]+"' data-name='"+h[1]+"' onclick='pickCreatorHair(this)'><img src='assets/ui/"+h[2]+"' alt='"+h[1]+"'><span>"+h[1]+"</span></button>").join("");
+const html='<div class="creator-layout"><div class="creator-preview"><img id="creatorPortraitBig" src="assets/ui/pose_formal_youth.jpg" alt="盛装 · 青春气息"><canvas id="creatorPreview" width="128" height="70" style="display:none"></canvas><div class="preview-caption" id="creatorLookCaption">盛装 · 青春气息</div></div><div class="creator-controls"><p class="lead">先挑一个发型，默认动作是「盛装」。立绘会贴进你的个人档案，更多动作以后可以通过宝石、委托和成就解锁。</p><p class="small" style="margin:6px 0 2px">发型（当前可捏脸选择）</p><div class="cc-looks">'+picks+'</div><input type="hidden" id="creatorHair" value="formal_youth"><div class="creator-grid"><label>性别表达<select id="creatorGender"><option value="女">女性</option><option value="其他/不透露">中性 / 不透露</option></select></label><label>发色（场景小人）<select id="creatorHairColor"><option value="#3a2a1c">深棕色</option><option value="#171717">黑色</option><option value="#8a623c">浅棕色</option><option value="#b08a45">金棕色</option><option value="#9a493d">红棕色</option><option value="#c7b18a">亚麻色</option></select></label><label>肤色（场景小人）<select id="creatorSkin"><option value="#f0d2b2">象牙白</option><option value="#d9aa83">暖米色</option><option value="#b98260">小麦色</option><option value="#875b45">深棕色</option></select></label></div><p class="small">目前只提供女性立绘，男性选项暂未开放；发色与肤色用于场景里的小人。</p></div></div>';
 showModal("新生档案",html,null,true);$("modalFoot").style.display="block";$("modalFoot").innerHTML='<button class="btn" onclick="confirmCharacterCreator()">确认外观，继续</button>';
-["creatorGender","creatorHair","creatorHairColor","creatorSkin"].forEach(id=>$(id).addEventListener("change",drawCreatorPreview));drawCreatorPreview();
+["creatorGender","creatorHairColor","creatorSkin"].forEach(id=>$(id).addEventListener("change",drawCreatorPreview));drawCreatorPreview();
+}
+function pickCreatorHair(btn){
+ const box=btn.parentNode;Array.prototype.slice.call(box.children).forEach(b=>b.classList.remove("on"));btn.classList.add("on");
+ $("creatorHair").value=btn.getAttribute("data-id");
+ const img=$("creatorPortraitBig");if(img){img.src="assets/ui/"+btn.getAttribute("data-src");img.alt="盛装 · "+btn.getAttribute("data-name")}
+ const cap=$("creatorLookCaption");if(cap)cap.textContent="盛装 · "+btn.getAttribute("data-name");
+ drawCreatorPreview();
 }
 function drawCreatorPreview(){
+ const big=$("creatorPortraitBig");if(big&&!big.src){big.src="assets/ui/pose_formal_youth.jpg"}
  const c=$("creatorPreview");if(!c)return;const g=c.getContext("2d");g.clearRect(0,0,128,156);g.imageSmoothingEnabled=false;
  const gender=$("creatorGender").value,hair=$("creatorHair").value,hc=$("creatorHairColor").value,skin=$("creatorSkin").value;
  const px=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
@@ -136,7 +146,14 @@ function drawCreatorPreview(){
  px(49,53,5,3,"#d98e86");px(72,53,5,3,"#d98e86");px(54,73,20,5,"#f0e7d7");
  px(43,79,7,38,"rgba(255,255,255,.12)");px(78,79,5,35,"rgba(20,20,20,.12)");
 }
-function confirmCharacterCreator(){S.gender=$("creatorGender").value;S.appearance={hair:$("creatorHair").value,hairColor:$("creatorHairColor").value,skin:$("creatorSkin").value};$("modalBg").classList.remove("on");modalOpen=false;modalLocked=false;modalCb=null;applyTheme();journeyStep=0;show("s-journey");renderJourney();saveGame()}
+function confirmCharacterCreator(){
+ S.gender=$("creatorGender").value;
+ const look=$("creatorHair").value;
+ const hairMap={formal_youth:"curly",formal_stars:"long",formal_sunshine:"braid",formal_breeze:"ponytail"};
+ S.appearance={hair:hairMap[look]||"curly",hairColor:$("creatorHairColor").value,skin:$("creatorSkin").value};
+ if(window.HWCostume){HWCostume.ensure();S.costume.active=look}
+ $("modalBg").classList.remove("on");modalOpen=false;modalLocked=false;modalCb=null;applyTheme();journeyStep=0;show("s-journey");renderJourney();saveGame()
+}
 function writeName(){const n=$("nameInput").value.trim();if(!n){$("nameInput").focus();return}S=freshState(n);openCharacterCreator()}
 function renderJourney(){
   const j=JOURNEY[journeyStep],full=j.text(S.name);

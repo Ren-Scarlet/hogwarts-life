@@ -53,6 +53,8 @@ function PF_setAvatar(k){
   if(typeof modalOpen!=="undefined"&&modalOpen&&typeof showModal==="function")PF_open();
 }
 function PF_portraitHtml(){
+  /* 时装系统接入：有立绘时优先用玩家选中的造型图 */
+  if(window.HWCostume&&typeof window.HWCostume.portraitHtml==="function")return window.HWCostume.portraitHtml();
   const k=PF_avatarChoice();
   let h="<div class='pf-portrait'>";
   h+="<img src='assets/ui/avatar_"+k+".png' alt='玩家半身立绘 "+k+"'>";
@@ -154,7 +156,7 @@ function PF_open(){
   const secs=[
     ["身份",PF_identity],["五维与资源",PF_stats],["检定对照",PF_traits],["装备与物品",PF_gear],["学会的咒语",PF_spells],["好友",PF_relations],["线索",PF_clues]
   ];
-  let h="<div class='pf-top'>"+PF_portraitHtml()+"<div class='pf-top-info'><p class='lead'>"+S.name+" · "+(S.house?HOUSES[S.house].name+"学院":"尚未分院")+" · 入学第 "+S.day+" 天</p><p class='small' style='opacity:.7'>点立绘下方的 A / B / C 可随时切换形象，选择会自动保存。</p></div></div>";
+  let h="<div class='pf-top'>"+PF_portraitHtml()+"<div class='pf-top-info'><p class='lead'>"+S.name+" · "+(S.house?HOUSES[S.house].name+"学院":"尚未分院")+" · 入学第 "+S.day+" 天</p><p class='small' style='opacity:.7'>"+(window.HWCostume?"点立绘下方的「换装」挑选造型，解锁与选择会自动保存。":"点立绘下方的 A / B / C 可随时切换形象，选择会自动保存。")+"</p></div></div>";
   secs.forEach((s,i)=>{
     h+="<details class='pf-sec'"+(i<2?" open":"")+"><summary>"+s[0]+"</summary><div class='pf-body'>"+s[1]()+"</div></details>";
   });

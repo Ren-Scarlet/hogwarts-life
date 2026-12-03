@@ -332,9 +332,41 @@ function runTests(){
     const lore=window.HWLore;
     check("原作地点清单",!!lore&&lore.test&&lore.test(),"城堡补齐8处教室与厨房，对角巷7家、霍格莫德13处店铺街全部可进");
     const prof=window.HWCharacterProfile;
-    const avatarsOk=!!prof&&typeof prof.setAvatar==="function"&&typeof prof.portraitHtml==="function"&&prof.portraitHtml().indexOf("avatar_")>=0;
+    const avatarsOk=!!prof&&typeof prof.setAvatar==="function"&&typeof prof.portraitHtml==="function"&&
+      /(avatar_|pose_)/.test(prof.portraitHtml());
     check("玩家半身立绘",avatarsOk,
-      "玩家形象ABC裁出居中半身图，档案页作为立绘，可点A/B/C切换并存档");
+      "档案页展示玩家立绘（新时装立绘优先，旧ABC半身图作兜底），选择自动存档");
+    /* 时装 / 玩家立绘：动作+发型组合，捏脸4发型、宝石/委托/成就解锁 */
+    const cs=window.HWCostume;
+    const csOk=!!cs&&cs.test&&cs.test()&&cs.looks.length===8&&cs.defaults().length===4&&
+      cs.defaults().every(l=>l.pose==="盛装");
+    const csFlow=(function(){const keep=S;let ok=false;try{
+      S=freshState("时装自检");cs.ensure();
+      const ownedAtStart=cs.owned("formal_youth")&&!cs.owned("dust_rose");
+      const grantOk=cs.grant("dust_rose","自检")&&cs.owned("dust_rose");
+      const setOk=cs.set("dust_rose")&&cs.current().id==="dust_rose";
+      const html=cs.portraitHtml();
+      const imgOk=html.indexOf("pose_dust_rose.jpg")>=0;
+      S.gems=20;const buyOk=cs.buy("astral_ink")&&cs.owned("astral_ink")&&S.gems===8;
+      ok=ownedAtStart&&grantOk&&setOk&&imgOk&&buyOk;
+    }catch(e){ok=false}finally{S=keep}return ok})();
+    check("时装立绘系统",csOk&&csFlow,
+      "8套动作+发型立绘，捏脸4发型默认盛装；档案贴当前造型，宝石/委托/成就解锁并换装");
+    const creatorOk=(function(){const keep=S;let ok=false;try{
+      S=freshState("捏脸自检");openCharacterCreator();
+      const body=document.getElementById("modalContent").innerHTML;
+      const maleGone=body.indexOf('value="男"')<0&&body.indexOf(">男性<")<0;
+      const looks=document.querySelectorAll("#modalContent .cc-look").length===4;
+      const bigImg=body.indexOf("creatorPortraitBig")>=0;
+      const btn=document.querySelector("#modalContent .cc-look[data-id='formal_stars']");
+      if(btn)btn.click();
+      const chosen=document.getElementById("creatorHair").value==="formal_stars";
+      confirmCharacterCreator();
+      const saved=S.costume&&S.costume.active==="formal_stars";
+      ok=maleGone&&looks&&bigImg&&chosen&&saved;
+    }catch(e){ok=false}finally{S=keep;forceCloseModal()}return ok})();
+    check("捏脸发型与时装联动",creatorOk,
+      "捏脸不再出现男性选项，4个发型配立绘预览；确认后选中造型写入档案并存档");
     const book=window.HWBook;
     const bookOk=(function(){if(!book||!book.test||!book.test())return false;const keep=S;S=freshState("无名之书自检");S.year=1;let ok=false;try{book.chapter("stone");book.choose("stone",0,0);S.nb.scene={};book.finish("stone");ok=!!S.nb.done.stone}catch(e){ok=false}S=keep;return ok})();
     check("无名之书互动剧情",bookOk,"双页书本目录按学年解锁，6章互动故事含属性检定/分支/结算，完成后发放加隆与宝石");
