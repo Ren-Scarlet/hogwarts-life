@@ -41,6 +41,8 @@ const baseSchedule=window.todaySchedule;
 window.todaySchedule=function(){
  const out=baseSchedule.apply(this,arguments),s=st();if(!s||!out||!Array.isArray(out)||Number(s.year||1)!==1)return out;
  const d=day();out[4]=out[4]||[];out[3]=out[3]||[];
+ if(d>=9&&!s.flags.clock_bird_repaired&&!s.flags.year1CopperBirdRepaired&&!out[3].some(x=>x.yearOneEvent==="copper_bird"))out[3].push({id:"y1_copper_bird_repair",n:"发条铜鸟 · 零件搜集与修复",i:"⚙",place:"clocktower",d:"搜集铜羽、发条弹簧与定位销，修复铜鸟",fx:[],yearOneEvent:"copper_bird"});
+ if(d>=15&&!s.flags.year1ExamInteractiveDone&&!out[3].some(x=>x.yearOneEvent==="exams"))out[3].push({id:"y1_exam_interactive",n:"第一学年期末考试",i:"✎",place:"classroom",d:"完成魔咒、变形、魔药与魔法史四科考试",fx:[],yearOneEvent:"exams"});
  if(d>=2&&!s.flags.year1BasicSpellsUnlocked&&!out[3].some(x=>x.yearOneExtra==="spell_retake"))out[3].push({id:"y1_spell_retake",n:"魔咒基础理论补习",i:"✦",place:"classroom",d:"重新练习羽毛咒，掌握昏昏倒地与荧光闪烁",fx:[],subject:"charms",yearOneExtra:"spell_retake"});
  if(d>=3&&!s.flags.year1FlightLessonDone&&!out[3].some(x=>x.yearOneExtra==="flight_retake"))out[3].push({id:"y1_flight_retake",n:"飞行课补训",i:"⚡",place:"quidditch",d:"重新练习起飞、绕桩与降落",fx:[],yearOneExtra:"flight_retake"});
  if(d>=7&&s.flags.year1BrushAnalyzed&&!s.flags.year1StudioDone&&!out[4].some(x=>x.yearOneExtra==="studio"))
@@ -240,7 +242,7 @@ function answerExam(i){
  e.step++;
  if(e.step<4){modal("考试反馈",html+"<button class='choice' onclick='HWYearOneCompletion.nextExam()'>下一科 →</button>");return}
  const grades=e.scores,points=Object.values(grades).reduce((n,v)=>n+(v>=82?8:v>=65?5:3),0);
- s.flags.year1ExamDone=true;s.flags.year1ExamGrades=Object.fromEntries(Object.entries(grades).map(([k,v])=>[k,v>=82?"O":v>=65?"E":"A"]));s.flags.year1ExamScores=grades;s.flags.year1ExamPoints=points;
+ s.flags.year1ExamDone=true;s.flags.year1ExamInteractiveDone=true;s.flags.year1ExamGrades=Object.fromEntries(Object.entries(grades).map(([k,v])=>[k,v>=82?"O":v>=65?"E":"A"]));s.flags.year1ExamScores=grades;s.flags.year1ExamPoints=points;
  s.stats.points=Number(s.stats.points||0)+points;s.stats.knowledge=clamp(Number(s.stats.knowledge||0)+3,0,100);
  const report=Object.entries(s.flags.year1ExamGrades).map(([k,v])=>k+"："+v).join(" · ");
  journal("第一学年期末考试","四科独立考试完成。"+report+"。学院分 +"+points+"。");
