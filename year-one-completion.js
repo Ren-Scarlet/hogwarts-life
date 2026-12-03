@@ -40,7 +40,8 @@ if(typeof ENEMIES!=="undefined"){
 const baseSchedule=window.todaySchedule;
 window.todaySchedule=function(){
  const out=baseSchedule.apply(this,arguments),s=st();if(!s||!out||!Array.isArray(out)||Number(s.year||1)!==1)return out;
- const d=day();out[4]=out[4]||[];
+ const d=day();out[4]=out[4]||[];out[3]=out[3]||[];
+ if(d>=2&&!s.flags.year1BasicSpellsUnlocked&&!out[3].some(x=>x.yearOneExtra==="spell_retake"))out[3].push({id:"y1_spell_retake",n:"魔咒基础理论补习",i:"✦",place:"classroom",d:"重新练习羽毛咒，掌握昏昏倒地与荧光闪烁",fx:[],subject:"charms",yearOneExtra:"spell_retake"});
  if(d>=7&&s.flags.year1BrushAnalyzed&&!s.flags.year1StudioDone&&!out[4].some(x=>x.yearOneExtra==="studio"))
   out[4].push(action("studio","东翼画室 · 暴走画灵与银甲守卫","追查银墨画笔的来源，面对画灵与守卫的联合袭击"));
  if(d>=13&&!s.flags.year1FinalDungeonDone&&!out[4].some(x=>x.yearOneExtra==="final_dungeon"))
@@ -203,6 +204,7 @@ function answerExam(i){
 function nextExam(){if(!exam)return;showExamQuestion()}
 function runExtra(a){
  if(!a)return;
+ if(a.yearOneExtra==="spell_retake"){if(typeof startSchoolGame==="function")startSchoolGame(a);else modal("魔咒补习","<p class=lead>课堂小游戏尚未加载。</p>");return}
  if(a.yearOneExtra==="studio"){studioStart(a);return}
  if(a.yearOneExtra==="final_dungeon"){dungeonStart(a);return}
  if(a.yearOneEvent==="copper_bird"){copperBirdStart(a);return}
