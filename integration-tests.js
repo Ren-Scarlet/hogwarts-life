@@ -464,6 +464,50 @@ function runTests(){
     check("游戏内地点入场画面",seOk,"进入场景时在画面上呈现门框标题与中英文地名，不弹窗不拦路");
     const ui=window.HWUIRefresh;
     check("整体界面氛围重制",!!ui&&ui.test&&ui.test(),"顶部导航、行动卡、侧栏与弹窗改为夜色城堡+烫金羊皮纸风格");
+
+    /* ===== 弹窗净化：不再残留三大区域按钮 / 深色 class ===== */
+    const modalClean=(function(){const keep=S;let ok=false;try{
+      S=freshState("弹窗净化自检");
+      showModal("旧弹窗","");var box=document.querySelector("#modalBg .modal");
+      box.classList.add("nb-modal","rm-modal");
+      box.insertAdjacentHTML("afterbegin","<div><button>← 三大区域</button></div><div><button>← 三大区域</button></div>");
+      forceCloseModal();
+      showModal("胖夫人画像","<p class='lead'>口令？</p>");
+      var cs=getComputedStyle(box);
+      var txt=box.textContent||"";
+      ok=box.className.indexOf("nb-modal")<0&&box.className.indexOf("rm-modal")<0&&
+        txt.indexOf("三大区域")<0&&cs.backgroundImage.indexOf("gradient")>=0;
+      forceCloseModal();S=keep}catch(e){S=keep}return ok})();
+    check("弹窗净化无残留",modalClean,"任何弹窗打开时都清掉上一个弹窗的三大区域按钮与深色底，档案/对话恢复羊皮信纸深字");
+
+    /* ===== NPC 差异化外观 / 豆豆眼 / 档案 / 立绘接口 ===== */
+    const nci=window.HWNPCIdentity;
+    const nciOk=!!nci&&nci.test&&nci.test();
+    const eyeOk=(function(){
+      const fn=String(typeof drawChar==="function"?drawChar:"");
+      return fn.indexOf("ellipse(-2.6,-23.2,0.95,1.7")>=0&&fn.indexOf("竖向豆豆眼")>=0&&
+        typeof NPC_look==="function";
+    })();
+    const nciProfile=(function(){const keep=S;let ok=false;try{
+      S=freshState("NPC档案自检");
+      nci.setPortrait("finn","avatar_A.png");
+      const html=nci.portraitHtml("finn");
+      ok=html.indexOf("avatar_A.png")>=0&&html.indexOf("nci-card")>=0&&
+        html.indexOf("奥利弗")>=0&&!!document.getElementById("nciStyle");
+      S=keep}catch(e){S=keep}return ok})();
+    check("NPC档案与立绘接口",nciOk&&eyeOk&&nciProfile,
+      "角色只留竖向两豆豆眼；NPC按身份差异化外观与名字颜色，对话可查看档案，预留立绘接口");
+
+    /* ===== 地图前往按钮直达传送 ===== */
+    const tpOk=(function(){const keep=S;let ok=false;try{
+      S=freshState("前往自检");S.scene="hall";S.day=3;S.period=1;
+      HWMaps.go("diagon");
+      ok=S.scene==="diagon"&&S.period===2;
+      S.scene="hall";S.period=1;
+      HWHogwartsMap.travel("library");
+      ok=ok&&S.scene==="library";
+      S=keep}catch(e){S=keep}return ok})();
+    check("地图前往直达传送",tpOk,"点地图的「前往对角巷/某地」会真正切换场景并花一个时段，不再只弹说明不移动");
   }catch(e){
     check("自检执行异常",false,String(e&&e.stack||e));
   }finally{

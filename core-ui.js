@@ -1,7 +1,21 @@
 /* Hogwarts Life · core-ui.js */
 "use strict";
 function changeScene(id,silent){const sc=SCENES[id];if(!sc)return;syncDormGender();S.scene=id;const sp=sc.spawn||{x:480,y:300};S.px=sp.x;S.py=sp.y;target=null;pending=null;renderHUD();if(!silent)toast("到达 · "+sc.name);saveGame()}
+/* 弹窗净化：清除上一个弹窗留在 .modal 容器上的专用 class 与注入节点。
+ * 之前地图/无名之书/地点卡会给 .modal 加 rm-modal/nb-modal/pcard-full-modal 并
+ * insertAdjacentHTML 塞"三大区域"按钮；showModal 只清 #modalContent，导致这些
+ * class 和按钮永久残留，让档案/对话弹窗变成深底深字还顶着两个返回按钮。 */
+function resetModalShell(){
+  const box=document.querySelector("#modalBg .modal");if(!box)return;
+  ["rm-modal","nb-modal","pcard-modal","pcard-full-modal","sq-modal","wd-modal","nci-modal","quest-paper"].forEach(function(c){box.classList.remove(c)});
+  // 移除直接挂在 .modal 上、位于 #modalContent/#modalFoot 之外的注入节点（返回按钮等）
+  Array.prototype.slice.call(box.children).forEach(function(el){
+    if(el.id!=="modalContent"&&el.id!=="modalFoot"&&el.id!=="uiAssetClose")el.parentNode.removeChild(el);
+  });
+  box.style.maxWidth="";box.style.maxHeight="";box.style.width="";box.style.background="";
+}
 function showModal(title,html,cb,locked){
+  resetModalShell();
   $("modalContent").innerHTML="<div class='speaker'>"+title+"</div><div style='font-size:14px;line-height:1.85'>"+html+"</div>";
   // 每次打开普通弹窗都重置底部按钮，避免捏人等专用界面的按钮残留到剧情/对话弹窗。
   $("modalFoot").innerHTML='<button class="btn sm" onclick="closeModal()">继续 →</button><div class="small" style="margin-top:6px;opacity:.6">按 Esc 也可关闭</div>';

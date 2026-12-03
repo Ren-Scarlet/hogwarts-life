@@ -110,13 +110,23 @@ function RM_info(key,sid,name){
    "<button class='btn sm' onclick='HWMaps.go(\""+key+"\")'>前往"+region+" →</button>");
  const box=document.querySelector("#modalBg .modal");if(box){box.classList.add("rm-modal")}
 }
+/* 地图上的「前往XX」是快速直达：直接把玩家送到当地并花掉一个时段。
+ * 不再走 HWWorldExpansion.travel 的逐站 route（对角巷不在校园路线里会弹"走不过去"，
+ * 霍格莫德要 4 站只会弹说明），那样点按钮看起来像没反应。
+ * 直达会真正设置 S.scene，因此店铺的"必须亲自到场"门禁依旧成立。 */
 function RM_goRegion(id){
- const name=id==="diagon"?"对角巷":"霍格莫德村";
+ const name=id==="diagon"?"对角巷":(id==="hogsmeade"?"霍格莫德村":"这里");
  if(!S){if(typeof showModal==="function")showModal(name,"先开始学年，才能前往那里。");return}
  if(S.scene===id){if(typeof toast==="function")toast("你已经在"+name+"了");return}
- if(window.HWWorldExpansion&&typeof window.HWWorldExpansion.travel==="function"){
-   window.HWWorldExpansion.travel(id);
- }else if(typeof changeScene==="function"){changeScene(id)}
+ if(typeof forceCloseModal==="function")forceCloseModal();
+ else if(typeof closeModal==="function")closeModal();
+ if(typeof changeScene==="function")changeScene(id,true);
+ if(typeof spendTime==="function")spendTime();
+ if(window.HWWorldExpansion&&typeof HWWorldExpansion.markVisited==="function"){
+   try{HWWorldExpansion.markVisited(id)}catch(e){}
+ }
+ if(typeof toast==="function")toast("到达 · "+name);
+ if(typeof saveGame==="function")saveGame();
 }
 function RM_region(id){
  RM_style();

@@ -137,10 +137,10 @@ function drawChar(x,y,color,t,moving,label,hat,opts){
   ctx.beginPath();ctx.moveTo(-6,-27);ctx.lineTo(2,-24);ctx.lineTo(4,-26);ctx.lineTo(4,-23);ctx.quadraticCurveTo(-1,-25,-6,-23);ctx.closePath();ctx.fill();
  }
 
- /* 五官：只留两颗豆豆眼，不加眉毛、鼻子、嘴巴和腮红 */
+ /* 五官：只留两颗竖向豆豆眼，不加眉毛、鼻子、嘴巴和腮红 */
  ctx.fillStyle="#241a14";
- ctx.beginPath();ctx.arc(-2.6,-23.2,1.05,0,7);ctx.fill();
- ctx.beginPath();ctx.arc(2.6,-23.2,1.05,0,7);ctx.fill();
+ ctx.beginPath();ctx.ellipse(-2.6,-23.2,0.95,1.7,0,0,7);ctx.fill();
+ ctx.beginPath();ctx.ellipse(2.6,-23.2,0.95,1.7,0,0,7);ctx.fill();
 
  /* 尖顶巫师帽（可选）：帽檐阴影 + 帽身渐变 + 折痕 */
  if(hat!==false){
@@ -156,9 +156,58 @@ function drawChar(x,y,color,t,moving,label,hat,opts){
  if(label){
   const top=hat===false?-44:-55;ctx.font="12px Georgia,serif";
   const w=ctx.measureText(label).width;
-  rr(-w/2-6,top,w+12,16,8,"rgba(10,10,16,.78)");
-  txt(label,0,top+8,12,"#f2e4c4");
+  rr(-w/2-6,top,w+12,16,8,opts.labelBg||"rgba(10,10,16,.78)");
+  txt(label,0,top+8,12,opts.labelColor||"#f2e4c4");
  }
+ ctx.restore();
+}
+
+/* ===== NPC 差异化外观 + 剧情人物辨识 =====
+ * 让每个 NPC 按 id 稳定派生发色/肤色/袍色/发型/配饰，重要剧情人物用专属配色，
+ * 名字标牌按身份着色（主线人物金、好友青、一般灰白），不再是清一色黑发灰袍。 */
+var NPC_PERSONA={
+ portrait:{role:"画像骑士",tone:"#e6c46a",robe:"#6b5a3a",hair:"#2a2420",hairStyle:"long"},
+ pipsqueak:{role:"捣蛋精灵",tone:"#c9a3e0",robe:"#7a5a8a",hair:"#3a2a3a",hairStyle:"curly"},
+ trolley:{role:"女巫商贩",tone:"#e0a9c8",robe:"#5d4056",hair:"#8a8a8a",hairStyle:"curly"},
+ finn:{role:"魁地奇队友",tone:"#e8c07a",robe:"#7f2f28",hair:"#4a2c1a",hairStyle:"short"},
+ ivia:{role:"图书馆好友",tone:"#8fb6e8",robe:"#2b3a67",hair:"#2a1e16",hairStyle:"long"},
+ luca:{role:"神秘同学",tone:"#8ad0b4",robe:"#1a4738",hair:"#1a1410",hairStyle:"short"},
+ nina:{role:"草药同好",tone:"#c8d98a",robe:"#6a7a3a",hair:"#6b3f22",hairStyle:"curly"},
+ eli_winter:{role:"星图爱好者",tone:"#9fc6e8",robe:"#52627a",hair:"#33261e",hairStyle:"short"},
+ maeve_clarke:{role:"麻瓜出身同学",tone:"#e8a98f",robe:"#8b654d",hair:"#6b3927",hairStyle:"long"},
+ rowan_pike:{role:"喜爱动物",tone:"#8ad0b4",robe:"#526b61",hair:"#554638",hairStyle:"curly"},
+ violet_green:{role:"安静的同学",tone:"#c4a8e0",robe:"#6d7190",hair:"#a17b52",hairStyle:"long"},
+ theo_bennett:{role:"刻苦的练习生",tone:"#e0a98f",robe:"#7b5948",hair:"#3c3028",hairStyle:"short"},
+ mara_quill:{role:"爱书人",tone:"#9fc6e8",robe:"#4d6078",hair:"#302b38",hairStyle:"curly"},
+ jasper_finch:{role:"天文爱好者",tone:"#e8c07a",robe:"#8b6a3b",hair:"#5a3b25",hairStyle:"short"},
+ celia_moss:{role:"草药学徒",tone:"#a8d08a",robe:"#55765c",hair:"#8b694b",hairStyle:"long"},
+ hannah_abbott:{role:"赫奇帕奇同学",tone:"#d8c05a",robe:"#8aaf65",hair:"#d6b77d",hairStyle:"long"}
+};
+function hashStr(s){let h=0;for(let i=0;i<(s||"").length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h}
+function NPC_look(n){
+ const p=NPC_PERSONA[n.id];
+ const h=hashStr(n.id||n.name);
+ const hairPalette=["#33251c","#4a2c1a","#6b3927","#2a1e16","#a17b52","#8a8a8a","#3c3028","#6b3f22"];
+ const skinPalette=["#e9c8a0","#d9b48c","#f0d6b8","#c99b74"];
+ const robePalette=["#4a5a6b","#6b5a3a","#7a5a8a","#2b3a67","#1a4738","#8b654d","#5d4056","#55765c"];
+ const tonePalette=["#f2e4c4","#9fc6e8","#8ad0b4","#e8c07a","#c4a8e0","#e0a98f"];
+ return {
+  hairColor:p?p.hair:hairPalette[h%hairPalette.length],
+  hairStyle:p?p.hairStyle:(n.hairStyle||["short","long","bob","curly","ponytail","braid"][h%6]),
+  skin:skinPalette[(h>>3)%skinPalette.length],
+  robe:p?p.robe:robePalette[(h>>5)%robePalette.length],
+  tone:p?p.tone:(n.friend?tonePalette[2]:tonePalette[(h>>7)%tonePalette.length]),
+  role:p?p.role:(n.friend?"同学":"城堡里的人"),
+  hat:(h%9===0)
+ };
+}
+var _npcBubbleImg=null;
+function npcBubble(x,y,t){
+ if(!_npcBubbleImg){_npcBubbleImg=new Image();_npcBubbleImg.src="assets/ui/npc_bubble.png"}
+ const im=_npcBubbleImg;
+ ctx.save();
+ if(im.complete&&im.naturalWidth){const w=26+Math.sin(t*3)*1.5;ctx.drawImage(im,x-w/2,y-52-w/2,w,w)}
+ else{ctx.fillStyle="rgba(255,238,190,.92)";ctx.beginPath();ctx.ellipse(x,y-58,9,6,0,0,7);ctx.fill()}
  ctx.restore();
 }
 function spotMark(s,t,active){const pulse=1+Math.sin(t*3+s.x)*.07,label=spotLabel(s);ctx.save();ctx.beginPath();ctx.arc(s.x,s.y,(s.r||30)*pulse,0,7);ctx.fillStyle="rgba(220,180,90,.10)";ctx.fill();ctx.setLineDash([5,5]);ctx.lineWidth=1.6;ctx.strokeStyle=active?"rgba(255,225,140,.95)":"rgba(220,180,90,.5)";ctx.stroke();ctx.setLineDash([]);
@@ -588,9 +637,15 @@ function render(t){
   activeSpots(sc).forEach(s=>spotMark(s,t,Math.hypot(s.x-S.px,s.y-S.py)<(s.r||30)+14));
   NPCS.filter(n=>n.scene===S.scene).forEach(n=>{
     const near=Math.hypot(n.x-S.px,n.y-S.py)<44;
+    const look=NPC_look(n);
     ctx.save();ctx.strokeStyle=near?"rgba(255,225,140,.95)":"rgba(235,200,120,.32)";ctx.lineWidth=near?2:1;ctx.setLineDash([3,4]);
     ctx.beginPath();ctx.ellipse(n.x,n.y+9,near?23:19,near?8:7,0,0,7);ctx.stroke();ctx.restore();
-    drawChar(n.x,n.y,n.color,t,false,n.name,false,{hair:n.hair,hairStyle:n.hairStyle,scarf:(HOUSES[S.house]||{}).color});
+    drawChar(n.x,n.y,look.robe,t,false,n.name,look.hat,{
+      hairColor:look.hairColor,hairStyle:look.hairStyle,skin:look.skin,gender:n.gender||"其他/不透露",
+      uniform:!!n.friend,tie:(HOUSES[S.house]||{}).color,
+      labelColor:look.tone,labelBg:"rgba(10,10,16,.82)"
+    });
+    if(near)npcBubble(n.x,n.y,t);
   });
   drawChar(S.px,S.py,"#101319",t,!!S.moving,S.name,false,{hair:(S.appearance||{}).hair||"short",hairColor:(S.appearance||{}).hairColor||"#3a2a1c",skin:(S.appearance||{}).skin||"#e9c8a0",gender:S.gender||"其他/不透露",uniform:!!(S.robe&&(S.chapter||0)>=2),tie:(HOUSES[S.house]||{color:"#6b5a3a"}).color});
   const p=S.period;

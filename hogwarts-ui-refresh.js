@@ -68,13 +68,24 @@ function H_style(){
   ".bulletin .bl span{border-color:rgba(201,162,39,.2);background:rgba(201,162,39,.06)}",
   ".bulletin .bl span b{color:#f0dfb8}",
 
-  /* 弹窗：有阴影的羊皮纸文件 */
-  ".modal-bg{background:rgba(5,7,14,.58);backdrop-filter:blur(2px)}",
-  ".modal{background:linear-gradient(180deg,#fcf4e0,#e9d7b0)!important;border:1px solid #b8892b!important;",
-  "  outline:1px solid rgba(184,137,43,.4);outline-offset:3px;box-shadow:0 26px 70px rgba(0,0,0,.75)!important}",
-  ".choice{border:1px solid rgba(184,137,43,.4)!important;border-left:2px solid rgba(184,137,43,.7)!important;",
-  "  border-image:none!important;border-radius:3px;background:rgba(255,250,236,.55)!important}",
-  ".choice:hover{border-left-color:#7d332d;background:rgba(184,137,43,.15)}"
+  /* 弹窗：羊皮信纸质感（米黄纸面 + 淡纹理 + 深墨字 + 蜡封角），参照用户参考图 */
+  ".modal-bg{background:rgba(6,8,16,.62);backdrop-filter:blur(2px)}",
+  ".modal{position:relative;color:#3b2b1d!important;",
+  "  background:linear-gradient(135deg,rgba(255,250,232,.985),rgba(236,220,182,.99)),",
+  "    repeating-linear-gradient(0deg,rgba(150,110,55,.035) 0 2px,transparent 2px 5px)!important;",
+  "  border:1px solid #b8892b!important;outline:1px solid rgba(120,80,30,.45);outline-offset:3px;",
+  "  border-radius:3px;box-shadow:0 26px 70px rgba(0,0,0,.75),inset 0 0 44px rgba(150,110,55,.18)!important}",
+  ".modal:before{content:'✦';position:absolute;top:-15px;left:50%;transform:translateX(-50%);width:30px;height:30px;",
+  "  line-height:30px;text-align:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a13a2e,#5c1a14);",
+  "  color:#f3d9a8;font-size:15px;box-shadow:0 3px 8px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,220,160,.25);pointer-events:none;z-index:2}",
+  ".modal .speaker{color:#6d4a25!important;letter-spacing:2px}",
+  ".modal h2,.modal h3,.modal b{color:#5a3a1c}",
+  ".modal .lead{color:#4a2f16!important}",
+  ".modal .small{color:#6b5334!important;opacity:1!important}",
+  ".modal p,.modal div{color:#3b2b1d}",
+  ".choice{border:1px solid rgba(120,80,30,.45)!important;border-left:3px solid #8a5f22!important;",
+  "  border-image:none!important;border-radius:3px;background:rgba(255,250,236,.62)!important;color:#3b2b1d!important}",
+  ".choice:hover{border-left-color:#7d332d;background:rgba(184,137,43,.18)!important}"
  ].join("\n");
  document.head.appendChild(s);
 }

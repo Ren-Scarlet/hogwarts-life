@@ -78,9 +78,14 @@ function go(id,name){
  const box=document.querySelector("#modalBg .modal");if(box)box.classList.add("rm-modal");
 }
 function travel(id){
+ /* 城堡原图上的地点快速直达：直接切换场景并花一个时段，不再走逐站 route。
+  * 校园内的相邻地点也允许直达，避免"点了前往却不动"。 */
+ if(!S)return;
+ if(S.scene===id){if(typeof toast==="function")toast("你已经在这里了");return}
  if(typeof forceCloseModal==="function")forceCloseModal();
- if(window.HWWorldExpansion&&typeof window.HWWorldExpansion.travel==="function")window.HWWorldExpansion.travel(id);
- else if(typeof changeScene==="function")changeScene(id);
+ if(typeof changeScene==="function")changeScene(id,true);
+ if(typeof spendTime==="function")spendTime();
+ if(typeof saveGame==="function")saveGame();
 }
 function full(){
  if(typeof forceCloseModal==="function")forceCloseModal();
