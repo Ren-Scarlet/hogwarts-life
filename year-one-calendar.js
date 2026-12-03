@@ -208,7 +208,10 @@ function choose(choice){
   const result=won?"恭喜！你的学院赢得学院杯。冠军徽章已加入物品栏，二年级名气加成 +5。":"今年的学院杯由"+names[winner]+"获得。你们没有捧杯，但这一年的经历已经改变了你。";
   journal("学院杯",result);
   finish(a,result,won?[["学院分","+5"]]:[]);
-  modal("第一学年 · 学院杯",table+"<p class='lead'>"+result+"</p>");
+  const crest={gryffindor:"🦁",slytherin:"🐍",ravenclaw:"🦅",hufflepuff:"🦡"};
+  const color={gryffindor:"#8b2e24",slytherin:"#24513e",ravenclaw:"#274b78",hufflepuff:"#b18a2d"};
+  const ceremony=won?"<div style='text-align:center;padding:22px 12px;margin-bottom:14px;border:2px solid #b8892b;background:radial-gradient(circle at 50% 0%,#fff4cf,#dfc58d);color:#4b321b'><div style='font-size:54px'>🏆</div><div style='font-size:12px;letter-spacing:4px'>HOUSE CUP CHAMPIONS</div><div style='font-size:28px;margin:8px 0;color:"+color[house]+"'>"+crest[house]+" "+names[house]+"</div><div style='font-size:13px'>一年级 · 学院杯冠军</div><div style='display:inline-block;margin-top:12px;padding:6px 14px;border:1px solid #9b7428;background:#f8edcf'>✦ 冠军徽章已收入物品栏 ✦</div></div>":"<div style='text-align:center;padding:18px 12px;margin-bottom:14px;border:1px solid #b8892b;background:linear-gradient(135deg,#eee2c5,#d6c39b);color:#4b321b'><div style='font-size:42px'>✨</div><div style='font-size:22px'>属于你们的第一个学年</div><p>无论奖杯属于哪一学院，这一年结识的人与经历都将留在你的故事里。</p></div>";
+  modal("第一学年 · 学院杯",ceremony+table+"<p class='lead'>"+result+"</p>");
   return;
  }
 }
