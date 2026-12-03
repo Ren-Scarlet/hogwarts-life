@@ -524,7 +524,7 @@ function npcTalk(id){
   }else{
     line=fresh?pick(n.lines):"你又见到了"+n.name+"。对方朝你点了点头，没有多说什么。";
     if(id==="trolley"&&fresh&&!S.flags.chocFrog){
-      if(S.gold>=2){S.gold-=2;S.flags.chocFrog=true;S.items.push("巧克力蛙");line+="<br><br>你花 2 加隆买了一只。卡面上的人冲你眨了眨眼。";addJournal("列车上","买了一只巧克力蛙。")}
+      if(S.gold>=2){S.gold-=2;S.flags.chocFrog=true;S.items.push("巧克力蛙");line+=`<br><br>「承惠两枚加隆，拿稳啦！」女巫利索地把青蛙盒塞进你掌心。你刚抠开蓝金盒盖，一只黑亮亮的巧克力青蛙差点“噌”地弹进你衣领里！你手忙脚乱按住它啃掉半截腿，低头翻开底下那张金边画片——卡片上的老女巫正端着茶杯，歪过头极俏皮地朝你眨了眨眼，随即提着裙摆笑嘻嘻地溜出了画框边角。`;addJournal("列车上","买了一只巧克力蛙。")}
       else line+="<br><br>你摸了摸口袋，加隆不够。女巫把车推走了。";
     }
     if(id==="portrait"&&fresh)addClue("portrait");
@@ -535,7 +535,7 @@ function npcTalk(id){
 }
 function trainWindow(){
   const fresh=dailyOnce("trainWindow");
-  const t=pick(["田野向后退去。一群白色的羊在夕阳下像散落的珍珠。","远处有一座城堡的尖顶，在暮色里一闪而过。你会不会就在那里生活？","一个男孩把脸贴在玻璃上，对着掠过的湖面做鬼脸。","天色慢慢暗下来，车窗变成了镜子。你看见自己的眼睛里有灯火。"]);
+  const t=pick([`列车早就甩开了伦敦灰扑扑的烟囱和电线杆。窗外成片的绿野与矮石墙不断向后倒退，一群浑身沾着泥点的白绵羊被蒸汽火车鸣笛惊得散开，在斜阳的紫红色余晖里滚成几团模糊的小白点。`,`没过多久，草场变成了荒凉连绵的苏格兰石楠高地。一个不知谁家的小男孩不知何时贴在走廊另一头的车窗上，哈出一团白雾，正用手指在玻璃上歪歪扭扭地画着扫帚和丑陋的鬼脸。`,`天色彻底沉了下来，车厢顶上老旧的油灯“啪”地依次亮起暖黄的光。深蓝色的玻璃瞬间化作一面黑漆漆的镜子——你凑近一点，在玻璃映出的自己那双发亮的眼底，清晰看见远处漆黑的山脊线上，正一点点浮起城堡塔尖连成一片的万家灯火。`]);
   if(fresh)mod("charm",1);
   addJournal("列车上",t);showModal("车窗外","<p class='lead'>"+t+"</p>"+(fresh?fxHtml([["魅力","+1"]]):"<p class='small center' style='margin-top:10px;opacity:.7'>（景色还是那片景色，今天已经看过了）</p>"));saveGame();
 }

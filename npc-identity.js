@@ -98,7 +98,7 @@ function wrapNpcTalk(){
    const b=document.createElement("button");
    b.id="nciTalkBtn";b.className="btn ghost sm nci-btn";
    b.textContent="查看人物档案 →";
-   b.onclick=function(){openProfile(id)};
+   b.onclick=function(){const n=(typeof NPCS!=="undefined"?NPCS:[]).find(function(x){return x.id===id});openProfile((n&&n.profileId)||id)};
    mc.appendChild(b);
   },0);
   return r;

@@ -616,7 +616,7 @@ function blocked(x,y){const sc=SCENES[S.scene],r=12,b=sc.bounds;if(x<b.x0+r||x>b
 function spotCenter(s){return s.w!==undefined?{x:s.x+s.w/2,y:s.y+s.h/2}:{x:s.x,y:s.y}}
 function activeSpots(sc){return(sc.spots||[]).filter(s=>!s.show||s.show())}
 function spotLabel(s){return typeof s.label==="function"?s.label():(s.label||"前往 "+s.name)}
-function npcSpots(){return NPCS.filter(n=>n.scene===S.scene).map(n=>({x:n.x,y:n.y,r:30,label:"和"+n.name+"说话",icon:"❀",npc:n.id,fn:()=>npcTalk(n.id)}))}
+function npcSpots(){return NPCS.filter(n=>n.scene===S.scene&&(!n.show||n.show())).map(n=>({x:n.x,y:n.y,r:30,label:"和"+n.name+"说话",icon:"❀",npc:n.id,fn:()=>npcTalk(n.id)}))}
 function findSpot(x,y){const sc=SCENES[S.scene];const near=activeSpots(sc).concat(npcSpots()).map(s=>({s,d:Math.hypot(s.x-x,s.y-y)})).filter(o=>o.d<(o.s.r||30)+12).sort((a,b)=>a.d-b.d);if(near.length)return near[0].s;for(const e of sc.exits||[]){if(x>=e.x-10&&x<=e.x+e.w+10&&y>=e.y-10&&y<=e.y+e.h+10)return e}return null}
 function interact(s){if(!s||interactCd>0)return;interactCd=.4;if(s.fn){s.fn();renderHUD()}else if(s.to){if(s.require&&!s.require())return;changeScene(s.to)}}
 function update(dt){
@@ -635,7 +635,7 @@ function render(t){
   ctx.clearRect(0,0,W,H);sc.draw(ctx,t);
   (sc.exits||[]).forEach(doorMark);
   activeSpots(sc).forEach(s=>spotMark(s,t,Math.hypot(s.x-S.px,s.y-S.py)<(s.r||30)+14));
-  NPCS.filter(n=>n.scene===S.scene).forEach(n=>{
+  NPCS.filter(n=>n.scene===S.scene&&(!n.show||n.show())).forEach(n=>{
     const near=Math.hypot(n.x-S.px,n.y-S.py)<44;
     const look=NPC_look(n);
     ctx.save();ctx.strokeStyle=near?"rgba(255,225,140,.95)":"rgba(235,200,120,.32)";ctx.lineWidth=near?2:1;ctx.setLineDash([3,4]);

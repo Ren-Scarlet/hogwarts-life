@@ -309,64 +309,80 @@ window.doAction=function(index){
 };
 
 const TRAIN_ENCOUNTERS=[
- {id:"selena",name:"赛琳娜·弗利",text:"你发现一位拉文克劳女生正用羽毛笔描画星图。她抬头纠正了你对星座的判断，随后把星图推到中间，邀请你一起推演。",stat:"洞察"},
- {id:"hannah",name:"汉娜·米勒",text:"一个赫奇帕奇女孩抱着一盒颜色古怪的糖果。她紧张地问你要不要尝一颗，随后坦白这是她第一次独自坐长途列车。",stat:"交际"},
- {id:"erin",name:"艾琳·韦斯特",text:"一位格兰芬多女生注意到你握杖姿势不稳，直接示范了更可靠的手势。她说，真正的自信来自练习。",stat:"胆识"},
- {id:"nora",name:"诺拉·芬奇",text:"你看见一个赫奇帕奇女生正在帮同车学生安抚受惊的猫头鹰。她温柔地提醒你，先让动物安静下来，再检查脚环。",stat:"学识"},
- {id:"gwen",name:"格温学姐",text:"一位三年级学姐从车厢连接处走来，提醒新生把行李固定好。她告诉你，抵达后要乘船穿过黑湖，并叮嘱你不要在夜里独自乱跑。",stat:"胆识"}
+ {id:"selena",name:"赛琳娜·弗利",x:160,y:250,color:"#5b627d",hair:"#c7c7d2",hairStyle:"long",stat:"洞察",text:`车厢门刚拉开半条缝，一只抓着羽毛笔的苍白手指就顺着晃动的车厢停在了半空——墨水差点滴在膝盖摊开的一张羊皮纸星图上。银灰长发的女生推了推滑到鼻尖的细框眼镜，抬头时眼神里还带着没被打断完的焦躁。<br><br>「能不能顺手把门带上？外面的风把星图角全吹卷起来了。」<br><br>她的目光落在你无意间停在纸面东北角的手指上，嘴角极其轻微地撇了一下：「……那是天鹅座的尾巴，不是仙后座。连冬季和秋季的赤纬线都没分清，就别盯着看了，容易把我也带偏。」<br><br>你刚想退后，她却盯着手边歪歪扭扭被列车颠出一道划痕的草图沉默了两秒，自己用羽毛笔尾端在桌面轻轻敲了敲，然后极其别扭地把羊皮纸往小桌正中央推过去半寸。<br><br>「行了，进来坐吧，站着挡光。刚好前面这一段英国铁路晃得厉害，你帮我按住羊皮纸左下角——既然眼神看着还算集中，那我也顺便告诉你，真正的天狼星轨迹该从哪颗星往下引。我是赛琳娜·弗利，别拿沾了零食碎屑的手碰墨水瓶。」`},
+ {id:"hannah",name:"汉娜·米勒",x:410,y:455,color:"#8aaf65",hair:"#c89b62",hairStyle:"curly",stat:"交际",text:`隔间的绿色绒布座椅上散落着十几个彩色小纸包，一个褐发小卷的女孩正手忙脚乱地往一只铁皮盒子里塞东西，偏偏盒子盖怎么都扣不上。听见动静，她吓得一抖，两颗紫不拉几、长得像干瘪葡萄干的软糖顺着椅垫滚到了你的鞋尖边。<br><br>「啊——！对不起对不起！差点滚到你鞋底下了！」<br><br>她涨红着脸赶紧把软糖捡起来包进手帕，抱紧怀里那只还会发出轻微“咔哒”声的铁盒子，眼神小心翼翼地抬起来看你，嘴角扯出一个有点发紧的笑：<br><br>「那个……这绝对不是什么坏掉的东西，只是我照着厨房食谱试着做的薄荷夹心糖……就是好像多放了半勺跳跳糖粉，颜色变得怪怪的。你要不要……尝一颗？不吃也没关系的！真的，我自己刚才吃了一颗，舌头也只麻了两分钟而已……」<br><br>说完她自己都噗嗤笑了一下，随即悄悄往车窗外疾驰而过的陌生田野瞥了一眼，声音忽然低下去大半截，手指无意识地抠着铁盒边缘：<br><br>「……其实是我妈怕我路上闷，非让我多带点零食分给同学的。我叫汉娜·米勒。我家那几个哥哥姐姐早就去过学校了，都不肯跟我坐一节车厢……这是我长这么大第一次自己一个人坐这么久的火车，总觉得心跳得跟车轮子一样快。」`},
+ {id:"erin",name:"艾琳·韦斯特",x:620,y:455,color:"#7f2f28",hair:"#2c211b",hairStyle:"short",stat:"胆识",text:`这节车厢里安静得有点过分，只有窗框被风吹得轻轻作响。靠窗的黑发女孩正盯着自己手里一根磨得微亮的老魔杖发呆，注意到你走过来时下意识攥紧手里那根新魔杖的指节，她的视线在你右手手腕上停了两秒，直接开口。<br><br>「你这么捏着魔杖，不出十分钟小指就要开始发酸了。」<br><br>见你低头看自己的手，她往旁边挪了半个座位，干脆利落地抬起自己的右手示范了一下——大拇指虚贴在杖身一侧，食指微微弯曲搭在重心靠前的位置，手腕松弛得像随时能抽动。<br><br>「别拿它当菜刀或者烧火棍死攥着。在家里没人教过我这些，去年我拿根木棍在屋后练了一个月才摸出点门道——魔杖得顺着腕骨走，太僵的话念咒肯定慢半拍。我叫艾琳，艾琳·韦斯特。」<br><br>她收起魔杖，从牛仔外套（或是洗得发白的旧外袍）口袋里摸出一块干净擦布擦了擦指节，语气平静得近乎冷硬，却毫无炫耀的意思：<br><br>「刚才听隔壁几个穿得像孔雀似的少爷吹牛，说他们三岁就会骑飞天扫帚了。别听他们唬人，真到了决斗场上，谁平时练得多、手腕稳，谁就占便宜——有空的话，去学校找间空教室多甩几遍比什么都强。」`},
+ {id:"nora",name:"诺拉·芬奇",x:170,y:420,color:"#6f8a6a",hair:"#e3d3a4",hairStyle:"long",stat:"学识",text:`隔间门外围着两个手足无措的一年级男生，一只雪白的仓鸮正因为火车颠簸受了惊，在窄小的铜笼里疯狂扑棱翅膀，羽毛顺着门缝雪片似的往外飘。一个梳着淡金色长辫的女孩半跪在行李箱上，手里正稳稳抓着一条厚羊毛围巾，动作轻柔得不可思议。<br><br>「嘘——别伸手进去抓它的爪子，越抓它啄得越狠……」<br><br>她极其有耐心地先把围巾慢慢盖住笼子朝亮光的那一侧。果然不到十秒钟，笼子里的扑腾声渐渐停了下来，只剩几声委屈的“咕咕”低鸣。旁边的男生如释重负地长出一口气，她却回过头，顺手把粘在你肩头的一根白羽毛轻轻拈下来，声音又轻又稳：<br><br>「小动物和人一样，突然换了吵闹的地方都会吓着。记住啦，以后要检查猫头鹰腿上的邮递脚环或者喂水，一定要先拿布把笼子遮暗半边，等它喘匀气了再慢慢打开闩子——不然指不定谁的手指要先遭殃。」<br><br>她冲那两个男生温和地笑了笑，顺便向你偏了偏头：<br><br>「我叫诺拉·芬奇。要是下车后你的宠物也晕车或者闹脾气，随时来找我，我书包里带了点晒干的安神草屑。」`},
+ {id:"gwen",name:"格温学姐",x:840,y:250,color:"#9c3030",hair:"#1f1b1a",hairStyle:"short",stat:"胆识",text:`连接两节车厢的铁门“哐当”一响被推开，一个把黑发一丝不苟别在耳后、胸口别着醒目红金学院徽章的三年级女生抱着厚厚的夹板走了进来。她走过每一扇包厢门都要顺手敲两下门框，目光扫过晃动的高架行李时，眉头立刻拧了起来。<br><br>「里面那只铁皮箱，谁的？用皮带扣紧一点！再往上堆两个猫头鹰笼，待会儿火车进山洞一拐弯，砸下来可不是擦破点皮的事。」<br><br>等看着里面几个吓得缩脖子的新生手忙脚乱把箱子拖下来放稳，她才转身看向站在走廊里的你，语气稍微缓和了一点，却依然带着高年级级长特有的利落劲儿：<br><br>「你是今年的新生吧？我是格兰芬多的格温·马科托。再过一个多小时就要到站了，别光顾着吃糖果，赶紧趁现在把校服长袍换上。下车后大个子看守会带你们乘船穿过黑湖——水面上晚上风大，自己把围巾系紧。」<br><br>她合上夹板准备去下一节车厢，刚迈出一步又停下来回过头，极其认真地盯了你两秒：<br><br>「还有一句提前记死在脑子里：霍格沃茨不是普通的寄宿学校，到了城堡以后，熄灯时间之后绝对别一个人往走廊外头乱跑。去年第一周就有两个迷路的新生被锁在四楼旋转楼梯外头哭到天亮——我可不想第一晚值班就抓到你的名字。」`}
 ];
+const TRAIN_CONTINUE_TEXT=`车轮“咯噔、咯噔”地碾过铁轨接缝，外头的风声渐渐带上了苏格兰高地的湿意。你合拢手里被风吹乱的袍角，顺着摇晃的走廊继续往车尾摸过去——前面几扇磨砂玻璃门里正透出隐约的笑闹声和烤南瓜派的甜香，天还没黑透，这段漫长的铁轨上说不定还有谁在等你推开门。`;
+const TRAIN_ARRIVAL_TEXT=`最后一节车厢的玻璃门外，铅灰色的云层低低地压了下来，铁轨发出一阵绵长的金属刹车嘶鸣。原本吵闹的走廊一下子安静了大半，到处都是匆忙往头上套黑袍子的窸窣声。你扒开窗帘往外看去——深黑如墨的湖水另一头，几座尖耸的石砌高塔正亮着星点温暖的橘色灯火，稳稳伫立在暮色群山之间。要到了。`;
+const SHOP_ENCOUNTERS={
+ enc_evelyn:{flag:"metEvelynAtGringotts",name:"伊芙琳·雷德",tag:"古灵阁",relation:"evelyn",delta:4,title:"古灵阁 · 伊芙琳·雷德",journal:"你在古灵阁柜台旁遇见伊芙琳·雷德。她正追着一枚乱跳的加隆，随后笑着约你开学后去魁地奇球场。",text:`一枚金加隆叮叮当当地贴着大理石地板一路滚过来，在你的行李箱轮子边转了半圈，“啪”地倒了下来。紧接着一阵风似的脚步声差点撞进你怀里，一个红棕色短发的女孩急刹车扶住箱子把手，差点把头顶歪了的尖顶帽甩飞。<br><br>「哇啊小心——！对不住对不住，这破金币涂了油似的滑手！」<br><br>她弯腰一把按住那枚加隆，抬起头时鼻尖还冒着细汗，顺眼扫过你手边刚领完钱的帆布袋，咧嘴笑得露出一排白牙：<br><br>「刚才前面那个妖精一直拿算盘敲桌子催我，吓得我手一抖……哎，你也是今年去霍格沃茨吧？看你挑的这箱子，扣子比我哥那只旧铁皮箱结实多了！我叫伊芙琳，伊芙琳·雷德。」<br><br>柜台后面传来妖精一声重重的清嗓子声，她吐了吐舌头往后退了两步，边倒退着走边大声冲你挥手：<br><br>「哎呀我妈在门外瞪我了！记住啊，等九月开学安顿好了，下午下课去魁地奇球场找我——一年级不让进校队又怎样，老扫帚我闭着眼睛都能骑，到时候教你两招急停！」`},
+ enc_violet:{flag:"metVioletAtMalkin",name:"维奥莱特·卡文迪许",tag:"摩金夫人长袍店",relation:"violet",delta:4,title:"摩金夫人长袍店 · 维奥莱特·卡文迪许",journal:"你在摩金夫人长袍店遇见维奥莱特·卡文迪许。她对店员十分挑剔，却悄悄把一本麻瓜漫画藏进了衣袖。",text:`暖气太足的长袍店里飘着一股烫羊毛的干热气味。你踩在矮脚凳上等摩金夫人用魔杖别住裙摆，旁边凳子上那个黑发女生正微微仰着下巴，极其挑剔地用两根手指捏了捏自己袖口的黑色镶边。<br><br>「这料子未免太硬了些，夫人。领口再收窄半指，不然穿起来松松垮垮的，像套着麻袋一样。」<br><br>她不耐烦地抬起胳膊想让卷尺退开，结果宽大的袖口往下一滑——一角印着鲜艳红蓝配色、连魔法世界都不会有的麻瓜科幻漫画封面，就这么半露不露地从她抱着的书袋夹层里滑出来半寸。<br><br>空气突然安静了两秒。她低头顺着你的视线看去，绿眼睛微微睁大，紧接着整张脸冷得像刚从地下室捞出来的冰块，手腕一抖把书袋严严实实按回肋下。<br><br>「……看够了么？」她的声音压得极低，带着老派纯血家族特有的慢条斯理，却又隐约绷紧了一根弦，「你什么也没看见。只是几张用来垫墨水瓶的废纸，听懂了吗？」<br><br>摩金夫人走去拿别针的功夫，她跳下木凳整理好丝绒领口，临推开店门铃铛前还是停了半步，连头都没回，只丢下一句极轻的试探：<br><br>「我叫维奥莱特·卡文迪许。……我最讨厌嘴巴不严实的人。在学校里最好管住你的舌头，不然斯莱特林可有一百种办法让你忘记这事。」`}
+};
+const encounterNpcs=[
+ {id:"enc_evelyn",name:"伊芙琳·雷德",scene:"gringotts_interior",x:700,y:330,color:"#9a493c",hair:"#7b4b2d",hairStyle:"long",profileId:"evelyn",show:()=>isFirst(),lines:["「球场见！别忘了你说过会来。」"]},
+ {id:"enc_violet",name:"维奥莱特·卡文迪许",scene:"malkin_interior",x:250,y:330,color:"#315c4b",hair:"#6b4c35",hairStyle:"long",profileId:"violet",show:()=>isFirst(),lines:["「你什么也没看见。……记得管住舌头。」"]},
+ ...TRAIN_ENCOUNTERS.map(c=>({id:"enc_"+c.id,name:c.name,scene:"train",x:c.x,y:c.y,color:c.color,hair:c.hair,hairStyle:c.hairStyle,profileId:c.id,show:()=>trainNpcVisible(c.id),lines:["……"]}))
+];
+if(typeof NPCS!=="undefined")encounterNpcs.forEach(n=>{if(!NPCS.some(x=>x.id===n.id))NPCS.push(n)});
+function trainNpcVisible(id){const s=state();return !!(s&&isFirst()&&Array.isArray(s.flags.trainActiveIds)&&s.flags.trainActiveIds.indexOf(id)>=0)}
+function ensureTrainEncounterOrder(){
+ const s=state();if(!s||!isFirst())return null;
+ s.flags=s.flags||{};
+ if(!Array.isArray(s.flags.trainEncounterOrder)||s.flags.trainEncounterOrder.length!==5||!Array.isArray(s.flags.trainActiveIds)||s.flags.trainActiveIds.length!==3){
+  const order=TRAIN_ENCOUNTERS.map(x=>x.id);
+  for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+  s.flags.trainEncounterOrder=order;s.flags.trainActiveIds=order.slice(0,3);s.flags.trainEncounterIndex=0;save();
+ }
+ return s;
+}
 let pendingTrainEncounter=null;
-function finishTrainEncounter(){
- const s=state(),c=pendingTrainEncounter;if(!s||!c)return;
+function finishTrainEncounter(id){
+ const s=state(),c=TRAIN_ENCOUNTERS.find(x=>x.id===(id||(pendingTrainEncounter&&pendingTrainEncounter.id)));if(!s||!c||s.flags["trainMet_"+c.id])return;
+ s.flags["trainMet_"+c.id]=true;s.flags["met_"+c.id]=true;
  s.flags.trainEncounterIndex=(Number(s.flags.trainEncounterIndex)||0)+1;
  if(c.id!=="gwen"){s.relations=s.relations||{};s.relations[c.id]=Math.min(100,(Number(s.relations[c.id])||0)+3);}
  else s.flags.gwenTrust=(Number(s.flags.gwenTrust)||0)+2;
  const statMap={"洞察":"洞察","交际":"魅力","胆识":"胆识","学识":"学识"};
- if(window.applyFx)window.applyFx([[statMap[c.stat]||"学识","+2"]]);
- journal("霍格沃茨特快",c.name+"："+c.text);
- pendingTrainEncounter=null;
- const spot=SCENES.train&&SCENES.train.spots&&SCENES.train.spots.find(x=>x.label==="前往下一节车厢"||x.label==="已认识三位乘客");
- if(spot)spot.label=s.flags.trainEncounterIndex>=3?"已认识三位乘客":"前往下一节车厢";
- save();
- if(s.flags.trainEncounterIndex>=3)modal("列车上的三段相遇","<p class='lead'>三段车厢旅程结束。你已经认识了几位未来可能再次相遇的同学。火车开始减速，远处的黑湖与城堡逐渐出现。</p>");
- else modal("下一节车厢","<p class='lead'>你收好刚才的谈话，准备继续往车尾走。列车还没到站，也许下一节车厢里还有新的相遇。</p>");
+ if(c.stat&&window.applyFx)window.applyFx([[statMap[c.stat]||"学识","+2"]]);
+ const brief=String(c.text).replace(/<br\s*\/?>/g,"").replace(/[「」“”]/g,"");
+ journal("霍格沃茨特快",c.name+"："+brief);
+ pendingTrainEncounter=null;save();
+ if(s.flags.trainEncounterIndex>=3)modal("列车上的三段相遇",`<p class='lead'>${TRAIN_ARRIVAL_TEXT}</p>`);
+ else modal("下一节车厢",`<p class='lead'>${TRAIN_CONTINUE_TEXT}</p>`);
+}
+function openTrainEncounter(id){
+ const s=ensureTrainEncounterOrder();if(!s||s.flags["trainMet_"+id]||!trainNpcVisible(id))return false;
+ const c=TRAIN_ENCOUNTERS.find(x=>x.id===id);if(!c)return false;
+ pendingTrainEncounter=c;
+ modal("列车偶遇 · "+c.name,`<p class='lead'>${c.text}</p><button class='choice' onclick='HWYearOneCalendar.finishTrainEncounter("${id}")'>继续交谈</button>`);
+ return true;
 }
 function trainEncounter(){
- const s=state();if(!s)return;
- s.flags=s.flags||{};
- if(!Array.isArray(s.flags.trainEncounterOrder)||s.flags.trainEncounterOrder.length!==5){
-  const order=TRAIN_ENCOUNTERS.map(x=>x.id);
-  for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
-  s.flags.trainEncounterOrder=order;
-  s.flags.trainEncounterIndex=0;
+ const s=ensureTrainEncounterOrder();if(!s)return;
+ const next=(s.flags.trainActiveIds||[]).find(id=>!s.flags["trainMet_"+id]);
+ if(next){openTrainEncounter(next);return;}
+ modal("霍格沃茨特快",`<p class='lead'>你已经完成了三段车厢相遇。可以继续看窗外风景，或到车尾等待抵达。${TRAIN_ARRIVAL_TEXT}</p>`);
+}
+const oldEncounterTalk=window.npcTalk;
+window.npcTalk=function(id){
+ const s=state(),shop=SHOP_ENCOUNTERS[id];
+ if(shop&&s&&isFirst()&&!s.flags[shop.flag]){
+  s.flags[shop.flag]=true;s.flags["met_"+id]=true;
+  s.relations=s.relations||{};s.relations[shop.relation]=Math.min(100,(Number(s.relations[shop.relation])||0)+shop.delta);
+  journal(shop.tag,shop.journal);modal(shop.title,`<p class='lead'>${shop.text}</p>`);save();return;
  }
- const idx=Number(s.flags.trainEncounterIndex)||0;
- const trainSpot=SCENES.train&&SCENES.train.spots&&SCENES.train.spots.find(x=>x.label==="前往下一节车厢"||x.label==="已认识三位乘客");if(trainSpot)trainSpot.label=idx>=3?"已认识三位乘客":"前往下一节车厢";
- if(idx>=3){modal("霍格沃茨特快","<p class='lead'>你已经完成了三段车厢相遇。可以继续看窗外风景，或到车尾等待抵达。</p>");return;}
- const c=TRAIN_ENCOUNTERS.find(x=>x.id===s.flags.trainEncounterOrder[idx]);
- pendingTrainEncounter=c;
- modal("列车偶遇 · "+c.name,"<p class='lead'>"+c.text+"</p><button class='choice' onclick='HWYearOneCalendar.finishTrainEncounter()'>继续交谈</button>");
-}
-if(typeof SCENES!=="undefined"&&SCENES.train&&!SCENES.train.spots.some(x=>x.label==="前往下一节车厢"||x.label==="已认识三位乘客")){
- SCENES.train.spots.push({x:480,y:420,r:38,label:"前往下一节车厢",icon:"➤",fn:trainEncounter});
-}
+ const train=TRAIN_ENCOUNTERS.find(c=>"enc_"+c.id===id);
+ if(train&&s&&isFirst()&&ensureTrainEncounterOrder()&&trainNpcVisible(train.id)&&!s.flags["trainMet_"+train.id])return openTrainEncounter(train.id);
+ return oldEncounterTalk.apply(this,arguments);
+};
 const oldChangeScene=window.changeScene;
 if(typeof oldChangeScene==="function")window.changeScene=function(id){
  const result=oldChangeScene.apply(this,arguments);
  const s=state();
- if(s&&id==="train"&&SCENES.train){const spot=SCENES.train.spots.find(x=>x.label==="前往下一节车厢"||x.label==="已认识三位乘客");if(spot)spot.label=Number(s.flags.trainEncounterIndex||0)>=3?"已认识三位乘客":"前往下一节车厢";}
- if(s&&isFirst()&&id==="gringotts_interior"&&!s.flags.metEvelynAtGringotts){
-  s.flags.metEvelynAtGringotts=true;s.relations=s.relations||{};s.relations.evelyn=Math.min(100,(Number(s.relations.evelyn)||0)+4);
-  journal("古灵阁","你在金库柜台旁遇见伊芙琳·雷德。她正为一枚会乱跳的加隆发愁，随后笑着邀请你以后去魁地奇球场找她。");
-  modal("古灵阁 · 伊芙琳·雷德","<p class='lead'>红发女孩追着一枚滚动的加隆跑了两步，差点撞上你的行李箱。她自我介绍叫伊芙琳·雷德，语速很快，笑起来也很响亮。</p><p>“等你买完东西，记得来球场找我！我可以教你飞行。”</p>");
-  save();
- }
- if(s&&isFirst()&&id==="malkin_interior"&&!s.flags.metVioletAtMalkin){
-  s.flags.metVioletAtMalkin=true;s.relations=s.relations||{};s.relations.violet=Math.min(100,(Number(s.relations.violet)||0)+4);
-  journal("摩金夫人长袍店","你在长袍店遇见维奥莱特·卡文迪许。她对店员态度挑剔，却悄悄把一本麻瓜漫画藏进了衣袖。");
-  modal("摩金夫人长袍店 · 维奥莱特","<p class='lead'>一个衣着考究的斯莱特林女孩正在试穿长袍。她注意到你看见了她袖口露出的漫画，立刻抬起下巴：“你什么也没看见。”</p><p>她叫维奥莱特·卡文迪许。离开前，她压低声音问你会不会把这件事告诉别人。</p>");
-  save();
- }
+ if(s&&id==="train")ensureTrainEncounterOrder();
  return result;
 };
 function forceExam(){
@@ -457,7 +473,7 @@ window.newDay=function(){
 };
 
 window.HWYearOneCalendar={
- run,choose,roomStep,forceExam,forceHouseCup,finishTrainEncounter,trainEncounter,
+ run,choose,roomStep,forceExam,forceHouseCup,finishTrainEncounter,trainEncounter,openTrainEncounter,
  progress:()=>{const s=state();return s?{day:day(),purpleWormDefeated:!!s.flags.year1PurpleWormDefeated,halloweenDone:!!s.flags.year1HalloweenDone,roomUnlocked:!!s.flags.roomOfRequirementUnlocked,examDone:!!s.flags.year1ExamDone,houseCupDone:!!s.flags.year1HouseCupCeremonyDone}:null;},
  test:()=>!!(window.todaySchedule&&window.todayClass&&window.doAction&&window.HWYearOne&&window.HWYearOne.progress&&typeof forceExam==="function"&&typeof forceHouseCup==="function")
 };
