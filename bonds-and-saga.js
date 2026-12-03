@@ -122,9 +122,17 @@ function characterRank(c){
 }
 function addCharacterNpcs(){
   if(!S||!S.house)return;
+  const ID=(typeof window.HWIdentity!=="undefined")?window.HWIdentity:null;
   CHARACTERS.forEach(c=>{
     if(yearNumber()<c.unlock||NPCS.some(n=>n.id==="bond_"+c.id))return;
-    NPCS.push({id:"bond_"+c.id,name:c.name,scene:c.scene,x:c.x,y:c.y,color:c.color,hair:c.hair,hairStyle:c.hairStyle,friend:false});
+    /* 地点与档案共用统一身份表：公共休息室只给同院角色，异院角色落到庭院 */
+    let scene=c.scene,x=c.x,y=c.y;
+    if(ID&&typeof ID.homeOf==="function"){
+      scene=ID.homeOf(c.id)||c.scene;
+      const pos=ID.homePos&&ID.homePos(c.id);
+      if(pos){x=pos.x;y=pos.y}
+    }
+    NPCS.push({id:"bond_"+c.id,name:c.name,scene:scene,x:x,y:y,color:c.color,hair:c.hair,hairStyle:c.hairStyle,friend:false});
   });
 }
 function characterEventText(c,rank){

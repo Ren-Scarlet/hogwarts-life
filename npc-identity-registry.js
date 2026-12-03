@@ -60,6 +60,33 @@ const HOME_SCENE={
  vera:"library",hannah:"common",nora:"greenhouse",violet:"common",
  serina:"courtyard",chloe:"hogsmeade",gwen:"staircase",ophelia:"corridor"
 };
+/* 角色学院：公共休息室(common)是按玩家学院渲染的「我的塔楼」，异院学生不该出现在这里 */
+const HOUSE_OF={
+ evelyn:"格兰芬多",erin:"格兰芬多",gwen:"格兰芬多",
+ selena:"拉文克劳",phoebe:"拉文克劳",vera:"拉文克劳",ophelia:"拉文克劳",
+ hannah:"赫奇帕奇",nora:"赫奇帕奇",
+ violet:"斯莱特林",serina:"斯莱特林",
+ chloe:"布斯巴顿"
+};
+/* 被移出学院休息室的异院角色，在庭院里的固定站位（避开庭院原有 NPC） */
+const RELOCATED_POS={hannah:{x:170,y:360},violet:{x:360,y:400}};
+/* 唯一的「角色当前常驻地点」规则：地图刷新与档案寻访都调用它，永不分叉。
+   common 只给同院角色；异院角色改到全院都会经过的庭院 courtyard。 */
+function homeOf(id){
+ const bare=canon(id);
+ const base=HOME_SCENE[bare];
+ if(base==="common"){
+   const h=HOUSE_OF[bare];
+   const s=(typeof state==="function")?state():((typeof S!=="undefined")?S:null);
+   const mine=(s&&s.house&&typeof HOUSES!=="undefined"&&HOUSES[s.house])?HOUSES[s.house].name:"";
+   if(h&&mine&&h!==mine)return "courtyard";
+ }
+ return base;
+}
+function homePos(id){
+ const bare=canon(id);
+ return homeOf(bare)==="courtyard"&&RELOCATED_POS[bare]?RELOCATED_POS[bare]:null;
+}
 /* 游戏里还没真正建好 / 剧情未开放的场景，不作为可前往目标 */
 function sceneOpen(sc){
  if(!sc)return false;
@@ -92,7 +119,7 @@ function currentPlace(id){
    sc=meet&&sceneOpen(meet)?meet:null;
    phase="初遇";
  }else{
-   const home=HOME_SCENE[bare];
+   const home=homeOf(bare);
    sc=home&&sceneOpen(home)?home:null;
    phase="在校";
  }
@@ -122,6 +149,7 @@ window.HWIdentity={
  canon:canon,isMain:isMain,data:data,name:name,shortName:shortName,
  portrait:portrait,isPixel:isPixel,ids:ids,openProfile:openProfile,chars:CHARS,
  currentPlace:currentPlace,beforeSorting:beforeSorting,MEET_SCENE:MEET_SCENE,HOME_SCENE:HOME_SCENE,
+ homeOf:homeOf,homePos:homePos,houseOf:function(id){return HOUSE_OF[canon(id)]||""},
  test:function(){
   if(!window.HWIdentity)return false;
   const okAll=ids().length===12&&ids().every(function(k){

@@ -177,7 +177,9 @@ const WX_oldFind=WX?WX.findPerson:null;
 function WX_findPerson(id){
   const r=WX_oldFind?WX_oldFind.apply(this,arguments):undefined;
   const w=WX_weather(),line=WX_NPC[w]&&WX_NPC[w][id];
-  if(line&&typeof dailyOnce==="function"&&dailyOnce("wx-npc-"+w+"-"+id)){
+  /* 代入感修复：找人只是导航，绝不在「点找人」时自动闲谈加属性。
+     天气闲谈若保留，也只能在真正走近按 E 交谈时发生；这里不再代玩家决定。 */
+  if(false&&line&&typeof dailyOnce==="function"&&dailyOnce("wx-npc-"+w+"-"+id)){
     const name=(WX&&WX.places)?null:null;/* 名称从 NPC 表读取 */
     const label=(typeof NPCS!=="undefined"&&Array.isArray(NPCS))?(NPCS.find(n=>n.id===id)||{}).name:"熟人";
     if(typeof addJournal==="function")addJournal("天气 · 闲谈",(label||id)+"："+line.replace(/[“”]/g,""));

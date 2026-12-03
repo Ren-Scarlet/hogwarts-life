@@ -475,19 +475,22 @@ function EXP_openNpcBook(){
   showModal("城堡里的人",h);
 }
 function EXP_findPerson(id){
+  /* 代入感修复：找人只提供「导航」，绝不一键瞬移、不自动对话、不自动加属性。
+     玩家必须沿着路线一站一站走到对方所在地点，再走近按 E 亲自交谈。 */
   const place=EXP_whereIs(id);if(!place){showModal("找人","<p>现在找不到这个人。</p>");return}
-  if(S.scene!==place){
-    const rp=(typeof route==="function")?route(S.scene||"hall",place):[place];
-    if(rp&&rp.length>3){
-      const next=rp[1],name=SCENES[next]?SCENES[next].name:next;
-      showModal("去找"+EXP_NPC_NAME[id],"<p class='lead'>路线："+rp.slice(1).map(x=>SCENES[x]?SCENES[x].name:x).join(" → ")+"</p><button class='choice' onclick='HWWorldExpansion.travel(\""+next+"\")'>先去「"+name+"」</button>");return;
-    }
-    closeModal();changeScene(place,true);
-    if(typeof spendTime==="function")spendTime();
-    EXP_markVisited(place);
-  }else closeModal();
-  if(typeof npcTalk==="function")npcTalk(id);
-  EXP_goalCheck({type:"talk",who:id});
+  const pn=SCENES[place]?SCENES[place].name:place;
+  if(S.scene===place){
+    /* 人就在眼前：只提示走近交谈，不自动触发对话与收益 */
+    showModal("去找"+EXP_NPC_NAME[id],"<p class='lead'>"+EXP_NPC_NAME[id]+"此刻就在「"+pn+"」。<br>走到 TA 身边、靠近标记按 <b>E</b> 就能交谈。</p><p class='small' style='margin-top:8px;opacity:.7'>找人不会自动替你说话，也不会凭空增加属性。</p>");return;
+  }
+  const rp=(typeof route==="function")?route(S.scene||"hall",place):[place];
+  if(!rp||rp.length<2){showModal("找人","<p class='lead'>暂时找不到通往「"+pn+"」的路。换个时间或从地图慢慢走过去吧。</p>");return}
+  const next=rp[1],nname=SCENES[next]?SCENES[next].name:next;
+  const last=rp.length-1;
+  showModal("去找"+EXP_NPC_NAME[id],
+    "<p class='lead'>"+EXP_NPC_NAME[id]+"此刻在「"+pn+"」。<br>你要亲自走过去：路线 "+rp.map(x=>SCENES[x]?SCENES[x].name:x).join(" → ")+"。</p>"+
+    "<p class='small'>一次只走一站、每走一站花一个时段。到了之后走近按 E 交谈，委托与对话收益都由你亲手完成。</p>"+
+    "<button class='choice' onclick='HWWorldExpansion.travel(\""+next+"\")'>先去「"+nname+"」（还需走 "+last+" 站）</button>");
 }
 
 /* ================= 接线：日程、行动、渲染、新的一天 ================= */

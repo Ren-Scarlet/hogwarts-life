@@ -113,12 +113,10 @@ function doAction(i){
     if(a.required&&a.subject&&a.subject!=="potions"){startSchoolGame(a,extra);return}
     if(a.battle){startBattle(a.enemyKind||(a.id==="we_duel2"?"club2":"club"),a);return}
     if(a.id==="sleep"){
-      const t=ACTION_TEXT.sleep;addJournal(periodName(),"睡觉："+t);
-      if(!S.done)S.done=[];S.done.push(S.day+"-"+S.period);S.nextGoal="";
-      showModal("晚安",`<p class="lead">${t}</p><p class='small center' style='margin-top:10px'>按继续，迎接新的一天。</p>`,()=>{
-        checkEnding(beginNewDay);
-      });
-      renderHUD();saveGame();return;
+      /* 统一走 sleep()：第一夜会正确把 chapter 4→5 并推进天数，
+         不再出现「睡了但章节没变、第二天又卡住」的循环。 */
+      addJournal(periodName(),"睡觉："+ACTION_TEXT.sleep);
+      sleep();renderHUD();saveGame();return;
     }
     completeAction(a,{extra:extra});
   };

@@ -28,6 +28,14 @@ function battleAction(id,name,place,enemy,desc){
 window.todaySchedule=function(){
  const base=originalToday.apply(this,arguments);
  const s=state();if(!s||!isFirst())return base;
+ /* 第一天/分院当夜：还没正式开学，此刻只该回宿舍安顿、睡下，不该出现上课选项。
+    章节 4 = 跟级长回到塔楼、尚未睡第一夜；课程从第二天（chapter>=5）才开始。 */
+ if((Number(s.chapter)||0)<=4){
+   const settle={id:"settle_in",n:"回宿舍安顿",i:"☾",place:"dorm",d:"把箱子搬进四柱床的房间，整理好魔杖与课本",fx:[]};
+   const sleepA={id:"sleep",n:"直接睡下",i:"☾",place:"dorm",d:"结束第一天，睡下后迎接真正的开学",fx:[]};
+   for(let p=0;p<5;p++)base[p]=[Object.assign({},settle),Object.assign({},sleepA)];
+   return base;
+ }
  const d=day();
  if(d===4&&typeof WEEKEND_SCHEDULE!=="undefined"){for(let p=0;p<5;p++)base[p]=(WEEKEND_SCHEDULE[p]||[]).slice();}
  const replaceClass=(period,a)=>{const old=base[period]||[];base[period]=[a].concat(skipOptions(old));};
