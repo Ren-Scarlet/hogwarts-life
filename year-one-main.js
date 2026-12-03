@@ -160,7 +160,7 @@ function action(){
    modal("被封进画中的学徒",`<p class='lead'>齿轮后方藏着一页建筑图纸。你们终于拼出真相：几百年前，一位年轻的建筑学徒在修建钟楼时遭遇魔法事故，残影被封进了东翼画像。他并非有意作祟，只是一直试图让钟楼回到事故发生前的那个时刻。</p><p>图纸边缘写着一句话：“请让钟声继续向前。”</p><button class='choice' onclick='HWYearOne.resolve(0,3)'>安慰学徒，告诉他城堡已经改变</button><button class='choice' onclick='HWYearOne.resolve(1,3)'>向他解释钟楼事故的真相</button>`);
   }else if(q.stage===4){
    if(!requireScene("clocktower"))return;
-   if(q.gearAligned&&!q.bossDefeated){modal("机械齿轮偶苏醒",`<p class='lead'>主齿轮刚刚对齐，沉睡数百年的机械齿轮偶却从平台下方升起。它用两只齿轮手臂护住核心，必须先打断它的动作，再攻击核心。</p><p>战斗提示：观察敌方意图，使用防御与控制咒争取机会。昏昏倒地可以打断它蓄力，连续攻击暴露的核心。</p><button class='choice' onclick='HWYearOne.bossBattle()'>挑战钟楼机械齿轮偶</button>`);return;}
+   if(q.gearAligned&&!q.bossDefeated){modal("机械齿轮偶苏醒",`<p class='lead'>主齿轮刚刚对齐，沉睡数百年的机械齿轮偶却从平台下方升起。它用两只齿轮手臂护住核心，必须先打断它的动作，再攻击核心。</p><p>战斗提示：观察敌方意图，使用防御与控制咒争取机会。昏昏倒地可以打断它蓄力，连续攻击暴露的核心。</p><button class='choice' onclick='HWYearOneCompletion.enterFinalDungeon()'>进入钟楼终局副本</button>`);return;}
    const birdHelp=s.flags.clock_bird_repaired?`<button class='choice' onclick='HWYearOne.resolve(3,4)'>借助铜鸟的定位齿轮，直接完成最后校准</button>`:"";
    modal("修复逆转的齿轮",`<p class='lead'>你们已经明白事故的起因。现在必须真正修复钟楼：主齿轮的三枚定位销错开了位置，摆锤也被逆向咒式牵引。伙伴们分头稳住传动轴，你负责完成最后校准。</p>${s.flags.clock_bird_repaired?"<p>你此前修复的铜鸟已经飞回表盘，替你标出了正确的齿位。</p>":""}<button class='choice' onclick='HWYearOne.resolve(0,4)'>按照建筑图纸重新对齐三枚定位销</button><button class='choice' onclick='HWYearOne.resolve(1,4)'>先稳定摆锤，再让主齿轮顺向转动</button><button class='choice' onclick='HWYearOne.resolve(2,4)'>与伙伴配合，按盔甲巡逻节拍同步复位</button>${birdHelp}`);
   }else{
@@ -189,10 +189,10 @@ function resolve(choice,expectedStage){
  else if(q.stage===3){q.stage=4;notify("真相已经查明：现在修复钟楼")}
  else if(q.stage===4){
   if(!s.flags.year1ClocktowerPenaltyApplied){s.flags.year1ClocktowerPenaltyApplied=true;s.stats.points=Math.max(0,Number(s.stats.points)||0)-5;}
-  q.gearAligned=true;journal("钟楼机关","你完成了齿轮定位，但主轴震动唤醒了守护机械。必须先击败钟楼机械齿轮偶，才能安全完成最后校准。");
-  save();startClockworkBattle();return;
+  q.gearAligned=true;journal("钟楼机关","你完成了齿轮定位，但主轴震动唤醒了守护机械。钟楼终局副本已经开放：必须先潜入内环、清除小精灵与银甲守卫，最后击败核心机械偶。");
+  save();modal("钟楼终局行动已开放","<p class='lead'>主齿轮已经定位，机械齿轮偶从平台下方苏醒。请在夜晚时段打开日程，选择「钟楼终局副本」，从外围潜入后再进入核心平台。</p>");return;
  }
- else if(q.stage===5){reward();modal("第一学年 · 年度事件完成","<p class='lead'>钟楼齿轮重新顺向转动。东翼走廊的银墨从画像边缘慢慢退去，石像与盔甲回到原位。被困在画中的建筑学徒终于解脱。</p><p><b>钟楼战斗与修复奖励：+20 学院分</b>（行动前因夜间违规扣除 5 分）</p><p><b>重要信物：狮心铜钥</b>——从钟楼表盘暗格中取出的第一枚创始人信物。</p>");return}
+ else if(q.stage===5){reward();modal("第一学年 · 年度事件完成","<p class='lead'>钟楼齿轮重新顺向转动。东翼走廊的银墨从画像边缘慢慢退去，石像与盔甲回到原位。被困在画中的建筑学徒终于解脱。</p><p><b>钟楼终局奖励：Boss +10、潜入副本 +20 学院分</b>（夜间行动先扣 5 分，完成后净增 25 分）</p><p><b>重要信物：狮心铜钥</b>——从钟楼表盘暗格中取出的第一枚创始人信物。</p>");return}
  save();action();
 }
 
