@@ -173,7 +173,9 @@ function runTests(){
     check("全部可用决斗卡都有卡面",Object.values(CARDS).every(c=>!!c.img),"没有空白卡面；缺少独立素材的旧卡使用专属符文卡面");
     const forbidden=window.HWCardLibrary?window.HWCardLibrary.all.filter(c=>["阿瓦达","摧心咒","默默然"].includes(c.name)):[];
     check("禁忌卡与可用技能隔离",forbidden.length===3&&forbidden.every(c=>c.kind==="restricted")&&!Object.values(CARDS).some(c=>["阿瓦达","摧心咒","默默然"].includes(c.n)),"不可饶恕咒与默默然只在收藏图鉴中出现，不进入战斗技能");
-    check("魁地奇三位置训练入口",typeof window.startQuidditch==="function"&&SCENES.quidditch.spots[0].label==="开始魁地奇训练","追球手、守门手、找球手训练均已接入球场");
+    check("魁地奇抓飞贼训练入口",typeof window.startQuidditch==="function"&&SCENES.quidditch.spots[0].label==="开始魁地奇训练","球场训练点保留原入口文案，玩法换成实时追逐金色飞贼");
+    check("金色飞贼追逐战",!!window.HWQuidditchChase&&window.HWQuidditchChase.test()&&
+      /金色飞贼/.test(SCENES.quidditch.hint||""),"连抓六次获胜、扫帚逐级加速、捕获放大；捕获阶段拦截方向键，学院杯仍走原结算链");
     NPCS.splice(0,NPCS.length,...originalNpcs.filter(n=>!n.id||n.id.indexOf("bond_")!==0));
     S.day=1;S.house="gryffindor";api.addCharacterNpcs();
     const firstYearNpcs=NPCS.filter(n=>n.id&&n.id.indexOf("bond_")===0);
@@ -340,11 +342,17 @@ function runTests(){
       const api=window.HWPlayerSprite;
       if(!api||typeof api.test!=="function"||!api.test())return false;
       const fn=String(typeof render==="function"?render:"");
-      return fn.indexOf("HWPlayerSprite.draw")>=0&&api.size()===66&&
+      const houses=["gryffindor","slytherin","ravenclaw","hufflepuff"];
+      const srcOk=houses.every((h,i)=>{
+        const src=api.houseSrc&&api.houseSrc(h);
+        return typeof src==="string"&&src.indexOf("player_")>=0&&
+          ((i===0&&/player_pixel\.png$/.test(src))||(i>0&&src.indexOf("player_"+h+".png")>=0));
+      });
+      return fn.indexOf("HWPlayerSprite.draw")>=0&&srcOk&&
         typeof api.setEnabled==="function"&&typeof api.toggle==="function";
     })();
     check("玩家像素小人",pixelSpriteOk,
-      "地图玩家改用原图整数倍最近邻绘制，不裁切不模糊；单张图做出朝向、踏步浮动、倾斜、残影与脚步尘点，可一键回退手绘小人");
+      "地图玩家按学院用四张透明底像素图整数倍最近邻绘制，不裁切不模糊；单张图做出朝向、踏步浮动、倾斜、残影与脚步尘点，可一键回退手绘小人");
     /* 时装 / 玩家立绘：动作+发型组合，捏脸4发型、宝石/委托/成就解锁 */
     const cs=window.HWCostume;
     const csOk=!!cs&&cs.test&&cs.test()&&cs.looks.length===8&&cs.defaults().length===4&&

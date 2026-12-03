@@ -1,20 +1,36 @@
 /* player-sprite.js —— 玩家像素小人地图演出
- * 原图以字节一致方式放在 assets/ui/player_pixel.png。
+ * 四个学院各一张透明 PNG（同角色、不同围巾配色），放在 assets/ui/。
  * 这里只替换玩家在地图上的绘制；NPC、碰撞、移动速度、存档、捏脸与时装系统都不动。
- * 整数倍最近邻缩放（1254/19=66），不模糊、不裁切，再用单张图做出走路/待机的动态感。
+ * 整数倍最近邻缩放，不模糊、不裁切，再用单张图做出走路/待机的动态感。
  */
 (function () {
   "use strict";
   if (window.HWPlayerSprite && window.HWPlayerSprite.__installed) return;
 
-  var SRC = "assets/ui/player_pixel.png";
+  /* divisor 都取整数：1254/19=66，1024/16=64，绘制尺寸接近而不模糊 */
+  var HOUSE_SRC = {
+    gryffindor: { src: "assets/ui/player_pixel.png", source: 1254, divisor: 19 },
+    slytherin:  { src: "assets/ui/player_slytherin.png", source: 1024, divisor: 16 },
+    ravenclaw:  { src: "assets/ui/player_ravenclaw.png", source: 1024, divisor: 16 },
+    hufflepuff: { src: "assets/ui/player_hufflepuff.png", source: 1024, divisor: 16 }
+  };
+  var SRC = HOUSE_SRC.gryffindor.src;
   var SOURCE = 1254;
   var DIVISOR = 19;
-  var img = null;
-  try { img = new Image(); img.src = SRC; } catch (e) { img = null; }
+  var cache = {};
+  function getImg(house) {
+    var cfg = HOUSE_SRC[house] || HOUSE_SRC.gryffindor;
+    if (!cache[cfg.src]) {
+      var im = null;
+      try { im = new Image(); im.src = cfg.src; } catch (e) { im = null; }
+      cache[cfg.src] = im;
+    }
+    return cache[cfg.src];
+  }
+  var img = getImg("gryffindor");
 
-  var st = { enabled: true, divisor: DIVISOR, facing: 1, lastX: null };
-  function spriteSize() { return SOURCE / st.divisor; }
+  var st = { enabled: true, divisor: DIVISOR, facing: 1, lastX: null, house: null, cfg: HOUSE_SRC.gryffindor };
+  function spriteSize() { return st.cfg.source / st.cfg.divisor; }
 
   function fallback(c, S, t) {
     if (typeof drawChar !== "function") return;
@@ -30,6 +46,16 @@
 
   function draw(c, S, t) {
     if (!c || !S) return;
+    /* 按当前学院选图；每帧读一次，分院后立刻切换，不影响 NPC 与存档 */
+    var house = S.house || "gryffindor";
+    if (!HOUSE_SRC[house]) house = "gryffindor";
+    if (st.house !== house) {
+      st.house = house;
+      st.cfg = HOUSE_SRC[house];
+      img = getImg(house);
+      SRC = st.cfg.src;
+      SOURCE = st.cfg.source;
+    }
     if (!st.enabled || !img || !img.complete || !img.naturalWidth) { fallback(c, S, t); return; }
 
     var x = S.px, y = S.py;
@@ -113,9 +139,14 @@
       if (n > 0 && SOURCE % n === 0 && SOURCE / n >= 32) st.divisor = n;
       return spriteSize();
     },
+    houseSrc: function (house) { return (HOUSE_SRC[house] || HOUSE_SRC.gryffindor).src; },
     test: function () {
-      return !!(SRC.indexOf("player_pixel.png") >= 0 && SOURCE / st.divisor === 66 &&
-        typeof draw === "function" && !!window.HWPlayerSprite);
+      var all = Object.keys(HOUSE_SRC);
+      var ok = all.every(function (h) {
+        var q = HOUSE_SRC[h];
+        return q.source % q.divisor === 0 && q.source / q.divisor >= 32;
+      });
+      return !!(ok && all.length === 4 && typeof draw === "function" && !!window.HWPlayerSprite);
     }
   };
 })();
