@@ -73,6 +73,13 @@ function RM_style(){
   ".rm-hot:hover:after,.rm-hot:focus-visible:after{opacity:1;transform:translateX(-50%)}",
   ".rm-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}",
   ".rm-bar .btn{font-size:12.5px}",
+  /* 地图导航：直接盖在原图自带的「← 地图」和右上圆形区域图标上，不改动原图 */
+  ".mn-back{position:absolute;left:.5%;top:.6%;width:9%;height:5%;border:0;border-radius:6px;background:transparent;padding:0;cursor:pointer;transition:.15s}",
+  ".mn-back:hover,.mn-back:focus-visible{background:rgba(255,232,170,.20);box-shadow:inset 0 0 0 1px rgba(201,162,39,.55);outline:none}",
+  ".mn-circle{position:absolute;transform:translate(-50%,-50%);width:3.4%;aspect-ratio:1;border:1px dashed transparent;border-radius:50%;background:transparent;padding:0;cursor:pointer;transition:.15s}",
+  ".mn-circle:hover,.mn-circle:focus-visible{border-color:rgba(255,226,150,.95);background:rgba(255,228,160,.18);box-shadow:0 0 16px rgba(255,210,110,.8);outline:none}",
+  ".mn-circle:after{content:attr(data-nm);position:absolute;left:50%;top:calc(100% + 5px);transform:translateX(-50%) translateY(3px);white-space:nowrap;font:11px Georgia,'Songti SC',serif;color:#fff0c8;background:rgba(34,24,14,.92);border:1px solid rgba(201,162,39,.7);border-radius:3px;padding:3px 7px;opacity:0;pointer-events:none;transition:.15s;box-shadow:0 3px 8px rgba(0,0,0,.35)}",
+  ".mn-circle:hover:after,.mn-circle:focus-visible:after{opacity:1;transform:translateX(-50%)}",
   "@media(max-width:620px){.rm-regions{grid-template-columns:1fr}.rm-region img{height:96px}}"
  ].join("\n");
  document.head.appendChild(s);
@@ -97,6 +104,27 @@ function RM_marksHtml(key){
  const marks=key==="diagon"?DIAGON_MARKS:HOGSMEADE_MARKS;
  return marks.map(m=>"<button class='rm-hot' style='left:"+m.x+"%;top:"+m.y+"%' data-nm='"+m.name+"' "+
   "title='"+m.name+" · 仅查看，不获得奖励' onclick='HWMaps.info(\""+key+"\",\""+m.id+"\",\""+m.name+"\")' aria-label='"+m.name+"'></button>").join("");
+}
+/* 原图左上角「← 地图」与右上角四个圆形区域图标的透明热区。
+ * 位置按 2560×1440 原图逐个标定：霍格莫德村 / 霍格沃茨 / 对角巷 / 黑湖。
+ * 只切换地图视图，不发任何属性、加隆或宝石，也不改变玩家所在场景。 */
+const RM_NAV_CIRCLES=[
+ {id:"hogsmeade",name:"霍格莫德村",x:88.1,y:7.6},
+ {id:"hogwarts",name:"霍格沃茨",x:88.7,y:15.0},
+ {id:"diagon",name:"对角巷",x:91.8,y:20.3},
+ {id:"blacklake",name:"黑湖",x:96.3,y:23.0}
+];
+function RM_navHtml(){
+ return "<button class='mn-back' title='返回魔法地图主界面（三大区域）' aria-label='返回三大区域' onclick='HWMaps.open()'></button>"+
+   RM_NAV_CIRCLES.map(c=>"<button class='mn-circle' style='left:"+c.x+"%;top:"+c.y+"%' data-nm='"+c.name+"' "+
+     "title='切换到"+c.name+"地图' aria-label='切换到"+c.name+"地图' onclick='HWMaps.switchRegion(\""+c.id+"\")'></button>").join("");
+}
+function RM_switchRegion(id){
+ if(id==="blacklake"){
+  if(typeof toast==="function")toast("黑湖在城堡庭院外 · 已切到霍格沃茨地图");
+  id="hogwarts";
+ }
+ if(window.HWMaps&&typeof window.HWMaps.region==="function")window.HWMaps.region(id);
 }
 function RM_info(key,sid,name){
  const d=window.HWLore&&window.HWLore.streets?window.HWLore.streets[key]:null;
@@ -142,13 +170,13 @@ function RM_region(id){
  const name=id==="diagon"?"对角巷":"霍格莫德村";
  const cnt=id==="diagon"?"7 家店铺":"13 处地点";
  if(typeof showModal!=="function")return;
- showModal(name+" · 大地图",
-   "<p class='lead'>"+r.desc+"</p>"+
-   "<div class='rm-canvas'><img src='"+r.bg+"' alt='"+name+"'><div style='position:absolute;inset:0'>"+RM_marksHtml(id)+"</div></div>"+
-   "<p class='rm-note'>圆形图标与名称均按你提供的原图对照标定；鼠标移到图标上只会显示名称。地图不会直接给任何收获；只有真正走到"+name+"，才能进店或触发事件。</p>"+
-   "<div class='rm-bar'><button class='btn ghost sm' onclick='HWMaps.open()'>← 三大区域</button>"+
-   "<button class='btn sm' onclick='HWMaps.go(\""+id+"\")'>前往"+name+" →</button>"+
-   "<button class='btn ghost sm' onclick='HWMaps.street(\""+id+"\")'>查看全部 "+cnt+"（只浏览）</button></div>");
+  showModal(name+" · 大地图",
+    "<p class='lead'>"+r.desc+"</p>"+
+    "<div class='rm-canvas'><img src='"+r.bg+"' alt='"+name+"'><div style='position:absolute;inset:0'>"+RM_marksHtml(id)+RM_navHtml()+"</div></div>"+
+    "<p class='rm-note'>左上角「← 地图」返回三大区域，右上角四个圆形图标可切换对应地图。圆形图标与名称均按你提供的原图对照标定；鼠标移到图标上只会显示名称。地图不会直接给任何收获；只有真正走到"+name+"，才能进店或触发事件。</p>"+
+    "<div class='rm-bar'>"+
+    "<button class='btn sm' onclick='HWMaps.go(\""+id+"\")'>前往"+name+" →</button>"+
+    "<button class='btn ghost sm' onclick='HWMaps.street(\""+id+"\")'>查看全部 "+cnt+"（只浏览）</button></div>");
  const box=document.querySelector("#modalBg .modal");if(box){box.classList.add("rm-modal");box.scrollTop=0}
 }
 function RM_shop(key,sid){
@@ -174,14 +202,18 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
 window.HWMaps={
  open:RM_open,region:RM_region,go:RM_goRegion,info:RM_info,shop:RM_shop,street:RM_street,regions:REGIONS,
+ nav:RM_navHtml,switchRegion:RM_switchRegion,navCircles:RM_NAV_CIRCLES,
  marks:function(key){return key==="diagon"?DIAGON_MARKS:(key==="hogsmeade"?HOGSMEADE_MARKS:[])},
  pins:function(){return []},
  test:function(){
   const imgsOk=REGIONS.every(r=>!!r.bg&&!!r.full);
   const marksOk=DIAGON_MARKS.length===8&&HOGSMEADE_MARKS.length===14;
   const btn=document.getElementById("worldMapNavButton");
-  return imgsOk&&marksOk&&!!btn&&btn.textContent.indexOf("魔法地图")>=0&&
-    typeof RM_goRegion==="function"&&typeof RM_info==="function"&&
+  const navOk=RM_NAV_CIRCLES.length===4&&RM_NAV_CIRCLES.map(c=>c.id).join(",")==="hogsmeade,hogwarts,diagon,blacklake"&&
+    typeof RM_navHtml==="function"&&RM_navHtml().indexOf("mn-back")>=0&&
+    (RM_navHtml().match(/mn-circle/g)||[]).length===4;
+  return imgsOk&&marksOk&&navOk&&!!btn&&btn.textContent.indexOf("魔法地图")>=0&&
+    typeof RM_goRegion==="function"&&typeof RM_info==="function"&&typeof RM_switchRegion==="function"&&
     typeof window.HWWorldExpansion.openMap==="function"&&!!(window.HWLore&&window.HWLore.street);
  }
 };

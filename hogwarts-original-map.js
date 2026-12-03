@@ -60,10 +60,11 @@ function show(){
  if(typeof showModal!=="function")return;
  const legend=MARKS.map(m=>"<button class='hwom-chip' onclick='HWHogwartsMap.go(\""+m.to+"\",\""+m.name+"\")'>"+m.name+"</button>").join("");
  showModal("霍格沃茨 · 城堡原图",
-  "<p class='lead'>最初那张城堡地图。图标是原图自带的，把鼠标移到图标上就能看到对应地点；点击先看说明，再决定是否前往。走一步会花掉一个时段。</p>"+
-  "<div class='hwom-canvas'><img src='"+A("map_hogwarts_full.png")+"' alt='霍格沃茨城堡原图'><div style='position:absolute;inset:0'>"+dotsHtml()+"</div></div>"+
+  "<p class='lead'>最初那张城堡地图。左上角「← 地图」返回三大区域，右上角四个圆形图标可切换对应地图；原图图标移到上面就能看到地点名，点击先看说明再决定是否前往。走一步会花掉一个时段。</p>"+
+  "<div class='hwom-canvas'><img src='"+A("map_hogwarts_full.png")+"' alt='霍格沃茨城堡原图'><div style='position:absolute;inset:0'>"+dotsHtml()+
+    (window.HWMaps&&typeof window.HWMaps.nav==="function"?window.HWMaps.nav():"")+"</div></div>"+
   "<div class='hwom-legend'>"+legend+"</div>"+
-  "<div class='rm-bar'><button class='btn ghost sm' onclick='HWMaps.open()'>← 三大区域</button>"+
+  "<div class='rm-bar'>"+
   "<button class='btn ghost sm' onclick='HWHogwartsMap.full()'>打开探索地图（路线 · 传闻 · 目标）</button></div>");
  const box=document.querySelector("#modalBg .modal");if(box){box.classList.add("rm-modal");box.scrollTop=0}
 }

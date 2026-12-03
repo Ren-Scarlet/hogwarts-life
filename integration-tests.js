@@ -414,6 +414,19 @@ function runTests(){
       regionBody.indexOf("地图不会直接给任何收获")>=0;
     check("区域地图按原图图标标定",mapClean,
       "地图只展示原图；按用户提供的图标对照放透明热区，不再叠加自造标记，点击仅看名称不发奖励");
+    const navHtmlOk=regionBody.indexOf("mn-back")>=0&&regionBody.indexOf("HWMaps.open()")>=0&&
+      (regionBody.match(/mn-circle/g)||[]).length===4&&
+      ["霍格莫德村","霍格沃茨","对角巷","黑湖"].every(n=>regionBody.indexOf(n)>=0&&regionBody.indexOf("switchRegion")>=0);
+    check("地图原图导航热区",navHtmlOk,
+      "左上角原图「← 地图」位置可返回三大区域，右上角四个圆形图标盖透明热区切换对应地图");
+    const switchOk=(function(){const keep=S,titles=[];try{
+      const sm=window.showModal;window.showModal=function(t){titles.push(t||"")};
+      maps.switchRegion("diagon");maps.switchRegion("hogsmeade");maps.switchRegion("hogwarts");maps.switchRegion("blacklake");
+      window.showModal=sm;
+      return titles.length===4&&/对角巷/.test(titles[0])&&/霍格莫德/.test(titles[1])&&
+        /霍格沃茨/.test(titles[2])&&/霍格沃茨/.test(titles[3]);
+    }catch(e){return false}finally{S=keep}})();
+    check("圆形区域图标可切换地图",switchOk,"点霍格沃茨/对角巷/霍格莫德/黑湖圆形图标会切换地图视图，不改变场景、不发奖励");
     /* 霍格沃茨最初原图地图 */
     const ogm=window.HWHogwartsMap;
     const ogmShaped=!!ogm&&ogm.test&&ogm.test()&&ogm.marks.length>=12;
@@ -421,6 +434,7 @@ function runTests(){
     try{const sm=window.showModal;window.showModal=function(t,h){ogmBody=h||""};ogm.show();window.showModal=sm}catch(e){}
     const ogmOk=ogmShaped&&/map_hogwarts_full/.test(ogmBody)&&/hwom-dot/.test(ogmBody)&&
       ogmBody.indexOf("大礼堂")>=0&&ogmBody.indexOf("图书馆")>=0&&ogmBody.indexOf("禁林边缘")>=0&&
+      ogmBody.indexOf("mn-back")>=0&&(ogmBody.match(/mn-circle/g)||[]).length===4&&
       /打开探索地图/.test(ogmBody);
     check("霍格沃茨最初原图地图",ogmOk,
       "霍格沃茨区域改用最初的城堡原图，游戏地点标按原图图标位置放置，点击先看说明再前往，仍可打开原探索地图");
