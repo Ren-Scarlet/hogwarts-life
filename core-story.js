@@ -6,7 +6,7 @@ const JOURNEY=[
   text:n=>`你在信封上一笔一画写下「${n}」。墨迹在烛光下慢慢洇开，羊皮纸微微发烫——像是有什么东西，终于确认了你。`},
  {step:"第一章 · 猫头鹰的回信",title:"三天后，清晨",btn:"收拾行李",
   art:`<svg width="112" height="92" viewBox="0 0 112 92" fill="none" stroke="#b8892b" stroke-width="1.6" stroke-linejoin="round"><path d="M43 18 L33 6 L36 24 Q26 34 28 50 Q30 70 56 74 Q82 70 84 50 Q86 34 76 24 L79 6 L69 18 Q56 10 43 18Z" fill="rgba(184,137,43,.10)"/><circle cx="47" cy="42" r="8"/><circle cx="65" cy="42" r="8"/><circle cx="47" cy="42" r="3" fill="#b8892b" stroke="none"/><circle cx="65" cy="42" r="3" fill="#b8892b" stroke="none"/><path d="M56 51 L51 58 L61 58 Z" fill="#b8892b" stroke="none"/><path d="M28 68 L20 80 M84 68 L92 80"/><rect x="44" y="70" width="24" height="14" rx="2" fill="rgba(255,255,255,.3)"/><path d="M44 74 L56 80 L68 74"/></svg>`,
-  text:n=>`窗玻璃被轻轻敲响。一只雪枭停在窗台上，脚环里卷着羊皮纸：名单上，「${n}」的名字已经用绿墨水写好。信纸背面，是一张通往对角巷的手绘图。`},
+  text:n=>`那天清晨的空气还带着夏末的微凉，直到一声清脆的"咚"敲在窗玻璃上。一只胸口带斑点的灰林鸮严肃地蹲在窗台外，左腿绑着一卷比普通信纸厚重得多的淡黄色羊皮纸。封口是一枚深红蜡印——盾牌纹章中央环绕着狮、鹰、獾、蛇，正中是小小的"H"。信封上用翡翠绿墨水精准写着「${n}」的名字，连你睡在卧室哪一侧都写得清清楚楚。当你颤抖着掰开火漆，一个隐秘而古老的魔法世界，正式向你推开了门。信纸背面，是一张通往对角巷的手绘图。`},
  {step:"第二章 · 砖墙之后",title:"破釜酒吧的门前",btn:"推开砖墙",
   art:`<svg width="112" height="92" viewBox="0 0 112 92" fill="none" stroke="#b8892b" stroke-width="1.5" stroke-linejoin="round"><path d="M6 86 V40 Q56 -2 106 40 V86" fill="rgba(184,137,43,.08)"/><path d="M20 86 V46 Q56 14 92 46 V86"/><path d="M6 56h100M6 70h100M30 40v16M56 32v24M82 40v16" opacity=".5"/><path d="M48 86V66h16v20" fill="rgba(255,255,255,.2)"/><circle cx="56" cy="52" r="3" fill="#b8892b" stroke="none"/></svg>`,
   text:()=>`你拎着箱子站在破釜酒吧门口。按信上说的数着砖块敲了三下——墙面像水面一样泛起涟漪，一条鹅卵石道路在眼前缓缓展开。`},

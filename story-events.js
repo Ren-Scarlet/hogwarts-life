@@ -327,7 +327,7 @@ const EVENTS=[
 {label:"把空位留给晚到的同学",stat:null,dc:0,ok:"你把书包挪开，确保没人会因为找不到位置而尴尬。",fx:{points:1}},
 {label:"去找今年帮助过你的朋友",stat:null,dc:0,ok:"你在人群中找到了熟悉的面孔。这个学年发生的事忽然都涌上心头。",fx:{relation:{id:"eli_winter",delta:2},relation2:{id:"maeve_clarke",delta:2}}}
 ]},
-{ id:"year_halloween_pumpkin",place:"hall",title:"南瓜灯里的回声",when:{yearMax:1,dayMin:8},text:"万圣节晚宴前，礼堂里的南瓜灯一盏接一盏亮起。你经过一盏裂开的南瓜时，听见里面传来很轻的敲击声，像有人从另一侧敲门。",opts:[
+{ id:"year_halloween_pumpkin",place:"hall",title:"南瓜灯里的回声",when:{yearMax:1,dayMin:8},text:"第8天夜幕降临时，大礼堂彻底变了模样。上千只黑蝙蝠在施了魔法的天花板下盘旋振翅，半空飘浮着几百只咧嘴大笑的发光南瓜灯。金盘里堆着烤得油亮的野鸡、脆皮土豆和洋葱汤，空气里飘着肉桂与焦糖的暖甜味。托比正往盘子里堆第四块南瓜馅饼，伊芙琳在跟人比谁能一口吞下掉下来的蝙蝠糖，就连平时端着架子的维奥莱特也偷偷多拿了一块烤蜜苹果。你经过一盏裂开的南瓜时，听见里面传来很轻的敲击声，像有人从另一侧敲门。",opts:[
 {label:"凑近观察南瓜内部",stat:"intellect",dc:12,ok:"你发现里面藏着一只会模仿声音的小精灵玩偶。它发出一声怪笑后滚到桌下。",bad:"南瓜突然喷出一团彩纸，周围学生笑成一片。",fx:{knowledge:1,item:"南瓜灯彩纸"}},
 {label:"用魔杖轻敲南瓜外壳",stat:"magic",dc:13,ok:"南瓜灯亮起一圈蓝色火焰，随后恢复正常。",bad:"火焰闪了一下，差点把你的袖口烤焦。",fx:{magic:1},fail:{energy:-1}},
 {label:"叫附近的同学一起来看",stat:"charm",dc:10,ok:"几个人围过来，大家猜测里面是不是藏着皮皮鬼的把戏。",bad:"大家以为你在开玩笑，很快散开。",fx:{charm:1}}
@@ -362,7 +362,7 @@ const EVENTS=[
 {label:"检查星盘，帮他确认观测时间",stat:"intellect",dc:12,ok:"你发现他看错了月相表，其实还有充足时间。",bad:"星盘刻度太复杂，你们只好加快脚步。",fx:{knowledge:1}},
 {label:"陪他一起向教授解释",stat:"charm",dc:10,ok:"教授允许你们补上记录，还提醒你们下次提前准备。",bad:"教授要求你们课后补交观测报告。",fx:{points:1}}
 ]},
-{ id:"year_flying_lesson",place:"quidditch",title:"第一次飞行课",when:{yearMax:1,dayMin:2},text:"草地上整齐摆着一排练习扫帚。霍琦夫人让所有新生站到扫帚旁，声音清脆地喊道：「伸出右手，说起来！」",opts:[
+{ id:"year_flying_lesson",place:"quidditch",title:"第一次飞行课",when:{yearMax:1,dayMin:2},text:"十月的风吹得草坪上的青草沙沙作响，二十把老旧的学校扫帚整齐地摆在草地上。鹰眼黄瞳的霍琦夫人叼着银哨，厉声喊出：「伸出右手，喊'起来'！」旁边的伊芙琳只喊了一声，扫帚啪地一下跃进了掌心，她得意地冲你挑了挑眉；而你手底下那把尾枝有点松散的老扫帚，却在草地上倔强地打了个滚，才慢吞吞跳进你手里。",opts:[
 {label:"集中精神，清楚地下达指令",stat:"courage",dc:11,ok:"扫帚稳稳跳进你的掌心。你听见旁边有人小声说了句不错。",bad:"扫帚只滚了半圈，你需要再试一次。",fx:{courage:1}},
 {label:"观察其他学生的手势和节奏",stat:"intellect",dc:12,ok:"你发现关键不在喊得多大声，而在动作是否坚定。",bad:"你看得太久，霍琦夫人提醒你专心自己的扫帚。",fx:{knowledge:1}},
 {label:"先安抚旁边明显害怕的同学",stat:"charm",dc:10,ok:"你们互相鼓励，最后都成功让扫帚飞到手里。",bad:"你们聊得太投入，差点错过练习开始。",fx:{relation:{id:"theo_bennett",delta:4}}}
@@ -582,7 +582,23 @@ const EVENTS=[
 {id:"requirement_bird_tune",core:false,place:"requirement",title:"有求必应屋 · 铜鸟的最后校准",when:{yearMax:1,dayMin:10,flag:"year1CopperBirdVisited",notFlag:"requirementBirdTuned"},text:"有求必应屋仿佛听懂了你们昨晚的心愿，在房间中央摆出一张宽大胡桃木工作台，上面放着黄铜小镊子、放大镜，还有一壶刚好够四个人分的热苹果汁。那只从钟楼带回的铜鸟安静躺在桌面上，翅膀的接缝还留着修复后的细痕。托比一头栽进天鹅绒扶手椅：「天啊，哪怕明天魔药课挂科，我也想一直待在这张沙发上。」维奥莱特端起热苹果汁，目光落在铜鸟上：「一个在所有公开地图上都不存在的房间……这里的事谁也不能漏给第五个人。」伊芙琳小心翼翼扶住铜鸟：「快做完最后检查吧，明天就不知道钟楼还会不会继续发疯。」",opts:[
 {label:"用修复如初给发条接缝做最后校准。",stat:"magic",dc:7,ok:"微弱的金光闪过，发条走动得比先前稳得多。铜鸟发出清脆的「叮铃」，振翅绕壁炉转了一圈，安静落在图纸旁。",bad:"接缝勉强稳住了，飞得还有些歪。维奥莱特接过细铜镊子，费了半晌工夫总算把发条调顺。",fx:{magic:2,relation:{id:"evelyn",delta:5},flag:"requirementBirdTuned",clue:"clock_bird_final_tune"},fail:{energy:-3,relation:{id:"violet",delta:5},flag:"requirementBirdTuned",clue:"clock_bird_final_tune"}},
 {label:"先对照钟楼图纸的齿轮尺寸，再动手校准。",stat:"intellect",dc:6,ok:"你发现铜鸟腹腔里还卡着一小撮四百年前的灰尘。清理干净后再上发条，它走得格外平稳。",bad:"灰尘迷了眼睛，你打了个大喷嚏，大家七手八脚摁住铜鸟才把接缝校准完。",fx:{knowledge:2,flag:"requirementBirdTuned",clue:"clock_bird_final_tune"},fail:{energy:-3,flag:"requirementBirdTuned",clue:"clock_bird_final_tune"}}
-]}
+]},
+{id:"dorm_talk_gryffindor",core:false,place:"dorm",title:"熄灯后的塔楼夜话",when:{yearMax:1,dayMin:2,dayMax:45,house:"gryffindor"},text:"熄灯后的塔楼寝室被晚风吹得窗框微微作响。壁炉里最后一点红炭还没冷透，莉亚穿着厚绒睡衣从四柱床帷幔里探出半颗脑袋，手里挥着一根借来的羽毛笔：「嘿，别睡那么快——魔法史那段'1612年妖精叛乱'我全记混了！还有，你今天上飞行课差点撞上旗杆的样子，差点把伊芙琳笑岔气……给，分你半块我偷藏的太妃糖。」",opts:[
+{label:"盘腿坐在地毯上，和她小声对半天要交的笔记。",stat:null,dc:0,ok:"两个人对着烛光把年份一条条核对清楚，心里踏实了不少。（学识 +1 · 体力 +5）",fx:{knowledge:1,energy:5}},
+{label:"接过太妃糖，把今天走廊里的趣事小声讲给她听。",stat:null,dc:0,ok:"莉亚笑得用被子捂住脸，生怕被隔壁听见。（交际 +1 · 体力 +10）",fx:{charm:1,energy:10}}
+]},
+{id:"dorm_talk_ravenclaw",core:false,place:"dorm",title:"鹰塔的午夜谜题",when:{yearMax:1,dayMin:2,dayMax:45,house:"ravenclaw"},text:"蓝铜色帷幔外，高耸的塔楼窗户正对着一片澄澈星夜。奥莉薇娅·奎因借着一点微弱的魔法烛光，苦恼地盯着桌上一道铜鹰环新出的怪谜题：「天啊……明早进门要是再被鹰环考住可太丢人了。'什么东西越分享反而变得越多？'你觉得答案是'秘密'还是'知识'？算了，先别管了——你的黑色发带能借我明天用一下吗？我那根昨天被猫头鹰叼去筑巢了。」",opts:[
+{label:"把备用发带递给她，自信地告诉她答案肯定是「知识」。",stat:null,dc:0,ok:"奥莉薇娅眼睛一亮，抓着发带比划了半天。（学识 +1 · 交际 +1）",fx:{knowledge:1,charm:1}},
+{label:"笑着用修复如初，试着帮她把撕坏一半的旧发带接起来。",stat:null,dc:0,ok:"断口严丝合缝地接上了，她惊喜地翻来覆去看了好几遍。（魔咒 +1）",fx:{magic:1}}
+]},
+{id:"dorm_talk_hufflepuff",core:false,place:"dorm",title:"地下室的热牛奶",when:{yearMax:1,dayMin:2,dayMax:45,house:"hufflepuff"},text:"圆形木窗外是泥土与夜草安静的剪影。地下一层温暖得像一只大烤炉，走廊对面隐约飘来厨房夜班小精灵烤最后一批燕麦饼干的黄油香。艾米抱着暖水袋趴在床边，小声说起今天照料草药的趣事：「刚才我溜去厨房门口挠了挠梨子画框，小精灵塞给我一小壶热牛奶！快趁热喝一口——汉娜今天烤糊了一整盘饼干差点急哭，明天上午咱们去温室多帮她搭把手好不好？」",opts:[
+{label:"端起温热的牛奶喝一口，心里暖烘烘地答应下来。",stat:null,dc:0,ok:"牛奶的暖意一直淌到心里。你记下了明天要帮汉娜的忙。（体力 +15 · 汉娜好感 +3）",fx:{energy:15,relation:{id:"hannah",delta:3}}},
+{label:"一边喝牛奶，一边跟她认真讨论明天温室课的草药辨识重点。",stat:null,dc:0,ok:"两个人就着烛光把草药图谱翻了半本。（学识 +1 · 体力 +10）",fx:{knowledge:1,energy:10}}
+]},
+{id:"dorm_talk_slytherin",core:false,place:"dorm",title:"黑湖窗外的暗影",when:{yearMax:1,dayMin:2,dayMax:45,house:"slytherin"},text:"黑湖水底幽绿的光线穿过高大的弧形石窗，把宿舍石壁照得如梦似幻。一条巨型乌贼的褐色触手慢吞吞贴着窗外游了过去。塞拉正优雅地用银梳子理顺长发，瞥见窗外后淡淡开口：「习惯就好，它们晚上偶尔会过来蹭窗户。对了——维奥莱特刚才在休息室冷着脸没说话，其实明天高年级要抽查魔药笔记，你今晚记得把材料比例再背一遍，别给咱们院丢分。」",opts:[
+{label:"谢过塞拉的提醒，借着幽绿水光把魔药比例多看两遍。",stat:null,dc:0,ok:"绿光下背配方别有一番安静的滋味，笔记记得格外牢。（学识 +1）",fx:{knowledge:1}},
+{label:"凑到玻璃窗边贴住冰冷的窗面，看着水波外的奇幻景象出神。",stat:null,dc:0,ok:"触手缓缓滑过，你在那片幽绿里站了很久。（胆识 +1 · 体力 +5）",fx:{courage:1,energy:5}}
+]},
 
 ];
 const CLUE_TITLE={};

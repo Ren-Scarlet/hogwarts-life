@@ -157,7 +157,8 @@ function choose(choice){
  }
  if(id==="archive"){
   s.flags.year1LeoRecordFound=true;
-  const text="图书馆的旧校史记载：四百年前，建筑学徒莱奥·阿什福德在钟楼事故后失踪。档案最后一页写着，他负责校准发条铜鸟与主齿轮。";
+  const text="图书馆的旧校史记载：四百年前，首席石匠重病，由其年仅十三岁的学徒莱奥·阿什福德代为收尾钟楼大修。完工前夜，学徒连同最后一份校准图纸一并失踪，东翼画室只留下一幅未署名的油画残稿。档案最后一页写着，他负责校准发条铜鸟与主齿轮。";
+  modal("图书馆 · 四百年前的失踪记录",`<p class='lead'>午休的图书馆静得能听见平斯夫人翻书页的沙沙声。你们挤在最角落的橡木桌旁，把那截刻着 L.A. 的画笔压在厚得像砖头的《霍格沃茨百年修缮志》上。</p><p>托比翻得满手是灰，打了个闷声喷嚏：「几百年来缩写叫 L.A. 的巫师，能装满半个礼堂！」维奥莱特的指尖忽然停在一行褪色的花体字上：「等等，别吵。看这一页——莱奥·阿什福德，四百年前的钟楼大修学徒。」</p><p>赛琳娜·弗利抱着几本星象书从书架走过，瞥见你们桌上的纸页，冷不丁停步：「如果你们在找钟楼修缮案，三排底下那本蓝皮《塔楼与齿轮备忘录》才画着真正的结构图。拿去看吧，别把书页折坏了。」</p><p class='small'>${text}（学识 +4 · 洞察 +3）</p><button class='choice' onclick='closeModal()'>抄下记录，合上档案</button>`);
   journal("图书馆档案",text);finish(a,text,[["学识","+4"],["洞察","+3"]]);return;
  }
  if(id==="revision"){
@@ -211,7 +212,8 @@ function choose(choice){
   const crest={gryffindor:"🦁",slytherin:"🐍",ravenclaw:"🦅",hufflepuff:"🦡"};
   const color={gryffindor:"#8b2e24",slytherin:"#24513e",ravenclaw:"#274b78",hufflepuff:"#b18a2d"};
   const ceremony=won?"<div style='text-align:center;padding:22px 12px;margin-bottom:14px;border:2px solid #b8892b;background:radial-gradient(circle at 50% 0%,#fff4cf,#dfc58d);color:#4b321b'><div style='font-size:54px'>🏆</div><div style='font-size:12px;letter-spacing:4px'>HOUSE CUP CHAMPIONS</div><div style='font-size:28px;margin:8px 0;color:"+color[house]+"'>"+crest[house]+" "+names[house]+"</div><div style='font-size:13px'>一年级 · 学院杯冠军</div><div style='display:inline-block;margin-top:12px;padding:6px 14px;border:1px solid #9b7428;background:#f8edcf'>✦ 冠军徽章已收入物品栏 ✦</div></div>":"<div style='text-align:center;padding:18px 12px;margin-bottom:14px;border:1px solid #b8892b;background:linear-gradient(135deg,#eee2c5,#d6c39b);color:#4b321b'><div style='font-size:42px'>✨</div><div style='font-size:22px'>属于你们的第一个学年</div><p>无论奖杯属于哪一学院，这一年结识的人与经历都将留在你的故事里。</p></div>";
-  modal("第一学年 · 学院杯",ceremony+table+"<p class='lead'>"+result+"</p>");
+  const farewell="<div class='rule'></div><p class='lead'>次日清晨，你们拖着行李箱登上深红色的霍格沃茨特快。奥利弗·瑞德夹着战术手册走过包厢外：「听说下学年你们就能报名校队选拔了？暑假别把扫帚扔在壁橱里生灰啊！」伊芙琳用力挥手，转头冲你挤眼：「开学第一周我们就去球场占位置！」维奥莱特抬起下巴，语气比开学第一天柔和了许多：「暑假别把魔咒全忘了。要是九月连漂浮咒都念不准，我可不承认跟你们一起钻过钟楼。」汉娜抱着点心篮子笑道：「别忘了写信呀，我的猫头鹰很认路的！」赛琳娜合上书签冲你点点头：「下学年的图书馆二楼见。」托比早把鼻子贴在了车窗上：「真不想回去啊……」</p><p class='small'>汽笛长鸣，深红色的列车驶出群山。第一年的门扉刚刚合上，属于你的魔法世界才真正拉开序幕。</p>";
+  modal("第一学年 · 学院杯",ceremony+table+"<p class='lead'>"+result+"</p>"+farewell);
   return;
  }
 }

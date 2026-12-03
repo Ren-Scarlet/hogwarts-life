@@ -151,7 +151,7 @@ function action(){
  if(q.stage===1){
   if(!requireScene("staircase"))return;
   if(!nightOnly()){modal("巡逻尚未开始","<p class='lead'>白天的石像静止不动。宵禁后再来，才能看清它们的行动规律。</p>");return}
-  modal("无声的列队",`<p class='lead'>石像与盔甲在深夜自行移动，沿着楼梯平台排成一列。它们没有攻击任何人，只是不断朝东翼行进，每经过一次钟声，队列就会重新排列。</p><p>你们发现它们的脚步节奏与某种钟表节拍完全一致。</p><button class='choice' onclick='HWYearOne.resolve(0,1)'>记录盔甲转向的时间</button><button class='choice' onclick='HWYearOne.resolve(1,1)'>观察石像底座上的旧刻痕</button><button class='choice' onclick='HWYearOne.resolve(2,1)'>跟随队列前往钟楼</button>`);
+  modal("无声的列队",`<p class='lead'>宵禁后的大理石楼梯安静得让人发慌。楼下转角传来一阵沉重而有节奏的"哐当、哐当"——不是脚步声，而是几十磅重的铁甲擦过石阶的金属摩擦声。火把昏黄的光影里，四副本该乖乖站在壁龛里的古代骑士盔甲正举着长剑，迈着僵硬整齐的步伐朝东翼行进。它们的关节缝隙里，隐约粘着一层发光的银色干粉。</p><p>托比贴着墙根死死屏住呼吸，差点被突然转动半寸的台阶绊倒：「见鬼……它们昨晚还老老实实站岗呢，今晚怎么连楼梯一起巡逻了？！」伊芙琳横着魔杖压低声音：「别看地面了！它们堵在通往钟楼的必经之路上！」维奥莱特眯眼扫过盔甲胸口的银色痕迹：「不是普通的防盗咒……它们像是顺着某种固定路线在'巡街'，脚步节奏跟钟表节拍完全一致。」</p><button class='choice' onclick='HWYearOne.resolve(0,1)'>记录盔甲转向的时间</button><button class='choice' onclick='HWYearOne.resolve(1,1)'>观察石像底座上的旧刻痕</button><button class='choice' onclick='HWYearOne.resolve(2,1)'>跟随队列前往钟楼</button>`);
   return;
  }
  if(q.stage===2||q.stage===3||q.stage===4||q.stage===5){
@@ -161,7 +161,7 @@ function action(){
    modal("倒转的钟楼",`<p class='lead'>钟楼内部的齿轮正在逆向转动。摆锤每经过一次最高点，墙上的影子就会短暂倒退。你在主齿轮边缘发现了与画像银墨相同的冷光。</p><button class='choice' onclick='HWYearOne.resolve(0,2)'>检查主齿轮与传动轴</button><button class='choice' onclick='HWYearOne.resolve(1,2)'>对照盔甲巡逻的节拍</button><button class='choice' onclick='HWYearOne.resolve(2,2)'>寻找钟楼里被藏起来的旧记录</button>`);
   }else if(q.stage===3){
    if(!requireScene("clocktower"))return;
-   modal("被封进画中的学徒",`<p class='lead'>齿轮后方藏着一页建筑图纸。你们终于拼出真相：几百年前，一位年轻的建筑学徒在修建钟楼时遭遇魔法事故，残影被封进了东翼画像。他并非有意作祟，只是一直试图让钟楼回到事故发生前的那个时刻。</p><p>图纸边缘写着一句话：“请让钟声继续向前。”</p><button class='choice' onclick='HWYearOne.resolve(0,3)'>安慰学徒，告诉他城堡已经改变</button><button class='choice' onclick='HWYearOne.resolve(1,3)'>向他解释钟楼事故的真相</button>`);
+   modal("被封进画中的学徒",`<p class='lead'>避开来往高年级学生的视线，你们在钟楼底层的石桌暗格里找到了那卷泛黄脆化的修缮总图。图纸展开时掉下几片细碎的干涸银墨，右下角盖着"L.A."的学徒印章。齿轮后方的那页建筑图纸，终于让真相拼完整了。</p><p>伊芙琳指着图上圈出的齿轮结构，声音低了下来：「所以他根本不是在搞恶作剧……他是在修钟楼时出了意外，执念顺着秘银墨水被封进了那幅没画完的画里。」托比难得收起嬉皮笑脸：「四百年来都在等着钟声继续往前走吗……听着怪让人难受的。」维奥莱特盯着图纸角落的画室标记：「既然东翼画室一直锁着，里面一定还有他留下的东西。」</p><p>图纸边缘写着一句话："请让钟声继续向前。"</p><button class='choice' onclick='HWYearOne.resolve(0,3)'>安慰学徒，告诉他城堡已经改变</button><button class='choice' onclick='HWYearOne.resolve(1,3)'>向他解释钟楼事故的真相</button>`);
   }else if(q.stage===4){
    if(!requireScene("clocktower"))return;
    if(q.gearAligned&&!q.bossDefeated){modal("机械齿轮偶苏醒",`<p class='lead'>主齿轮刚刚对齐，沉睡数百年的机械齿轮偶却从平台下方升起。它用两只齿轮手臂护住核心，必须先打断它的动作，再攻击核心。</p><p>战斗提示：观察敌方意图，使用防御与控制咒争取机会。昏昏倒地可以打断它蓄力，连续攻击暴露的核心。</p><button class='choice' onclick='HWYearOneCompletion.enterFinalDungeon()'>进入钟楼终局副本</button>`);return;}
