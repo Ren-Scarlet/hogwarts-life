@@ -534,6 +534,8 @@ function render(t){
   else if(p===3){ctx.fillStyle="rgba(8,12,34,.46)";ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation="lighter";(sc.lights||[]).forEach(l=>{const g=ctx.createRadialGradient(l.x,l.y,0,l.x,l.y,l.r);g.addColorStop(0,"rgba(255,180,90,.30)");g.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=g;ctx.fillRect(l.x-l.r,l.y-l.r,l.r*2,l.r*2)});const g=ctx.createRadialGradient(S.px,S.py,0,S.px,S.py,90);g.addColorStop(0,"rgba(255,210,140,.20)");g.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=g;ctx.fillRect(S.px-90,S.py-90,180,180);ctx.globalCompositeOperation="source-over"}
   else if(p===2){ctx.fillStyle="rgba(255,160,90,.06)";ctx.fillRect(0,0,W,H)}
   const near=findSpot(S.px,S.py);if(near&&!modalOpen){const label=spotLabel(near);ctx.font="13px Georgia,serif";const w=ctx.measureText("E · "+label).width+24;rr(W/2-w/2,H-64,w,28,14,"rgba(10,12,20,.85)","rgba(235,200,120,.8)",1);txt("E · "+label,W/2,H-50,13,"#ffe9b8")}
+  /* 视觉氛围层：天气、光照、微尘、暗角（在所有场景元素之后叠加，不影响互动） */
+  try{if(window.HWAtmosphere&&typeof window.HWAtmosphere.compose==="function")window.HWAtmosphere.compose(ctx,t)}catch(e){}
 }
 let last=0;function frame(ts){const dt=Math.min((ts-last)/1000,.05);last=ts;if(S)update(dt);render(ts/1000);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);

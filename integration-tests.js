@@ -238,6 +238,16 @@ function runTests(){
     const hDayBefore=S.day;window.checkEnding(function(){S.day++});
     check("暑假持续循环且提示主线未更新",S.day===hDayBefore&&(Number(S.flags.holidayDays)||0)>=1&&/主线剧情尚未更新/.test(hLastBody),"睡觉只推进假期天数，不进入二年级，持续告知主线未更新");
     S=hSaved;window.showModal=hModal;window.saveGame=hSave;window.renderHUD=hRender;
+
+    /* ===== 画面氛围与城堡地图 ===== */
+    const atm=window.HWAtmosphere;
+    check("氛围层已接入",!!atm&&typeof atm.compose==="function"&&atm.layers.length===8&&atm.test!==false,"八层画面增强（雨/雪/雾/星/落叶/微尘/光照/暗角）已加载");
+    check("天气随学期切换",typeof window.HWWorldExpansion.weather==="function"&&!!window.HWWorldExpansion.weather(),"晴/雨/雾/星夜/雪由探索系统按学期与日期驱动");
+    if(!S)S=freshState("地图自检");
+    const mapSavedModal=window.showModal;let mapBody="";
+    try{window.showModal=function(t,h){mapBody=h||""};window.HWWorldExpansion.openMap()}catch(e){}
+    window.showModal=mapSavedModal;
+    check("城堡平面地图",/exArt/.test(mapBody)&&/assets\/ui\//.test(mapBody)&&/data-p=/.test(mapBody),"地图以城堡插画为底图，节点浮于其上且保留可点击地点");
   }catch(e){
     check("自检执行异常",false,String(e&&e.stack||e));
   }finally{

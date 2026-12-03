@@ -243,25 +243,46 @@ function EXP_pickGoal(i){
 /* ================= 地图 ================= */
 function EXP_mapSvg(){
   const e=EXP_state();
+  /* 小径：连接各地点 */
   let links="";
   const lines=[[238,150,352,96],[352,96,452,178],[352,96,288,238],[352,196,238,150],[352,196,410,256],[352,196,520,142],[288,238,238,282],[410,256,462,322],[520,142,520,300],[520,300,600,356],[462,322,352,338],[120,300,150,214],[150,214,238,150],[600,356,520,300]];
-  lines.forEach(l=>{links+="<line x1='"+l[0]+"' y1='"+l[1]+"' x2='"+l[2]+"' y2='"+l[3]+"' stroke='#6b5a3a' stroke-width='2' opacity='.65'/>"});
+  lines.forEach(l=>{links+="<line x1='"+l[0]+"' y1='"+l[1]+"' x2='"+l[2]+"' y2='"+l[3]+"' stroke='#8a7447' stroke-width='2.5' stroke-dasharray='1 6' stroke-linecap='round' opacity='.75'/>"});
+  /* 夜空星点 */
+  let stars="";
+  for(let i=0;i<34;i++){
+    const sx=Math.abs(Math.sin(i*12.9898)*43758.5453)%1*720,sy=Math.abs(Math.sin(i*78.233)*12345.678)%1*225;
+    stars+="<circle cx='"+sx.toFixed(0)+"' cy='"+sy.toFixed(0)+"' r='"+(i%4?0.7:1.2)+"' fill='#fff' opacity='"+(0.18+(i%5)*0.12).toFixed(2)+"'/>";
+  }
+  /* 底图：仓库自带的羊皮纸城堡插画，节点浮在插画之上 */
+  const artUrl="assets/ui/"+encodeURIComponent("大地图.jpg");
+  const bg=
+   "<defs>"+
+   "<linearGradient id='exSky' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#141d33'/><stop offset='1' stop-color='#0a1020'/></linearGradient>"+
+   "<linearGradient id='exLake' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#2c5a7a'/><stop offset='1' stop-color='#152f47'/></linearGradient>"+
+   "<linearGradient id='exStone' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#5b5748'/><stop offset='1' stop-color='#37352c'/></linearGradient>"+
+   "<pattern id='exArt' width='720' height='400' patternUnits='userSpaceOnUse'><image href='"+artUrl+"' width='720' height='400' preserveAspectRatio='xMidYMid slice'/></pattern>"+
+   "</defs>"+
+   "<rect width='720' height='400' fill='url(#exArt)'/>"+
+   "<rect width='720' height='400' fill='#0a1020' opacity='.34'/>"+
+   stars+
+   "<rect width='720' height='400' fill='none' stroke='#b8892b' stroke-width='2'/>";
+  /* 地点节点：坐标与点击逻辑保持不变 */
   const r=EXP_activeRumor();
   const nodes=EXP_PLACES.map(p=>{
     const known=!!e.visited[p.id],here=S&&S.scene===p.id,rumor=r&&r.place===p.id;
     const fill=here?"#c9a227":(rumor?"#a0523c":known?"#7f2f28":"#4b4a46");
     const label=known?p.name:"？";
     return "<g data-p='"+p.id+"' onclick='HWWorldExpansion.travel(this.getAttribute(\"data-p\"))' style='cursor:pointer'>"+
-      "<circle cx='"+p.x+"' cy='"+p.y+"' r='"+(here?17:12)+"' fill='"+fill+"' stroke='#e8d9b1' stroke-width='1.5'/>"+
-      (rumor?"<circle cx='"+p.x+"' cy='"+p.y+"' r='20' fill='none' stroke='#a0523c' stroke-width='1.5'/>":"")+
-      "<text x='"+p.x+"' y='"+(p.y+28)+"' text-anchor='middle' font-size='11' fill='#f0dfb8'>"+label+"</text></g>";
+      (here?"<circle cx='"+p.x+"' cy='"+p.y+"' r='22' fill='none' stroke='#c9a227' stroke-width='1.5' opacity='.85'/>":"")+
+      (rumor?"<circle cx='"+p.x+"' cy='"+p.y+"' r='21' fill='none' stroke='#a0523c' stroke-width='1.5'/>":"")+
+      "<circle cx='"+p.x+"' cy='"+p.y+"' r='"+(here?16:12)+"' fill='"+fill+"' stroke='#e8d9b1' stroke-width='1.5'/>"+
+      "<text x='"+p.x+"' y='"+(p.y+4)+"' text-anchor='middle' font-size='12' fill='#fff4d8'>"+(known||here?p.icon:"?")+"</text>"+
+      "<text x='"+p.x+"' y='"+(p.y+30)+"' text-anchor='middle' font-size='11' fill='#f0dfb8'>"+label+"</text></g>";
   }).join("");
   const here=S&&SCENES[S.scene]?SCENES[S.scene].name:"城堡";
   return "<svg viewBox='0 0 720 400' style='width:100%;height:auto;background:#111827;border:1px solid #b8892b;border-radius:6px'>"+
-   "<rect x='238' y='86' width='228' height='270' rx='10' fill='#1d2437' stroke='#6b5a3a' stroke-width='2'/>"+
-   "<path d='M238 150 L352 72 L466 150' fill='none' stroke='#b8892b' stroke-width='2' opacity='.7'/>"+
-   "<text x='360' y='384' text-anchor='middle' font-size='11' fill='#bda97f'>"+EXP_term()+" · "+EXP_weather()+" · 你现在在「"+here+"」</text>"+
-   links+nodes+"</svg>";
+   bg+links+nodes+
+   "<text x='360' y='390' text-anchor='middle' font-size='11' fill='#bda97f'>"+EXP_term()+" · "+EXP_weather()+" · 你现在在「"+here+"」</text></svg>";
 }
 function EXP_openMap(){
   if(!S){showModal("城堡地图","<p>先开始学年，地图才会点亮。</p>");return}
