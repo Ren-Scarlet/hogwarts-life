@@ -581,6 +581,20 @@ function candidates(place){const s=state();if(!s)return[];ensure();return EVENTS
 function modifier(s,stat){if(!stat)return 0;const v=(s.traits&&s.traits[stat])||10;return Math.floor((v-10)/2)}
 function roll(stat,dc){const s=state(),d=rand(20)+1,m=modifier(s,stat),total=d+m;return{d,m,total,dc,ok:!stat||d===20||(d!==1&&total>=dc),crit:d===20||d===1}}
 function effect(fx){const s=state();if(!s||!fx)return;s.flags=s.flags||{};s.relations=s.relations||{};for(const k of ["physique","magic","intellect","charm","courage"]){if(fx[k]&&s.traits)s.traits[k]=Math.max(3,Math.min(18,(s.traits[k]||10)+fx[k]))}for(const k of ["energy","mana","knowledge","points"]){if(fx[k]&&s.stats)s.stats[k]=Math.max(0,Math.min(100,(s.stats[k]||0)+fx[k]))}if(fx.gold)s.gold=Math.max(0,(s.gold||0)+fx.gold);if(fx.sickles)s.sickles=Math.max(0,(s.sickles||0)+fx.sickles);if(fx.scene&&window.changeScene)window.changeScene(fx.scene);if(fx.item){s.items=s.items||[];if(!s.items.includes(fx.item))s.items.push(fx.item)}if(fx.clue){s.clues=s.clues||[];if(!s.clues.includes(fx.clue))s.clues.push(fx.clue)}if(fx.flag)s.flags[fx.flag]=true;if(fx.relation){s.relations=s.relations||{};const q=fx.relation;s.relations[q.id]=Math.max(0,Math.min(100,(s.relations[q.id]||0)+q.delta));s.flags["met_"+q.id]=true}if(fx.relation2){s.relations=s.relations||{};for(const q of (Array.isArray(fx.relation2)?fx.relation2:[fx.relation2]))s.relations[q.id]=Math.max(0,Math.min(100,(s.relations[q.id]||0)+q.delta))}if(fx.bestRelation){const api=window.__hwSocialSagaTestAPI,chars=api&&api.characters?api.characters:[];const yr=typeof yearNumber==="function"?yearNumber():(s.year||1);let pool=chars.filter(x=>x.unlock<=yr&&(!x.house||x.house===s.house));if(!pool.length)pool=chars.filter(x=>x.unlock<=yr);if(pool.length){const top=Math.max(...pool.map(x=>s.relations&&s.relations[x.id]||0));const choices=pool.filter(x=>(s.relations&&s.relations[x.id]||0)===top);const who=choices[rand(choices.length)];s.relations=s.relations||{};s.relations[who.id]=Math.min(100,(s.relations[who.id]||0)+fx.bestRelation);s.flags["met_"+who.id]=true;s.flags.lastNightCompanion=who.id;s.flags.lastNightCompanionName=who.name;}}}
+function effectSummary(fx,s){
+ if(!fx)return "<p class='small'>本次没有额外属性奖励；事件结果已写入日记。</p>";
+ const labels={physique:"体魄",magic:"魔力亲和",intellect:"智识",charm:"魅力",courage:"勇气",energy:"体力",mana:"魔力",knowledge:"学识",points:"学院分",gold:"加隆",sickles:"银西可"};
+ const rows=[];
+ Object.keys(labels).forEach(k=>{if(typeof fx[k]==="number"&&fx[k]!==0)rows.push(labels[k]+" "+(fx[k]>0?"+":"")+fx[k])});
+ if(fx.item)rows.push("获得物品："+fx.item);
+ if(fx.clue){const c=typeof CLUES!=="undefined"&&CLUES[fx.clue];rows.push("获得线索："+(c?c.n:fx.clue))}
+ if(fx.relation){const q=fx.relation;const who=YEAR_ONE_NPCS.find(n=>n.id===q.id)||(typeof FRIENDS!=="undefined"?FRIENDS.find(n=>n.id===q.id):null);rows.push((who?who.name:q.id)+" 好感 "+(q.delta>0?"+":"")+q.delta)}
+ if(fx.relation2){(Array.isArray(fx.relation2)?fx.relation2:[fx.relation2]).forEach(q=>{const who=YEAR_ONE_NPCS.find(n=>n.id===q.id)||(typeof FRIENDS!=="undefined"?FRIENDS.find(n=>n.id===q.id):null);rows.push((who?who.name:q.id)+" 好感 "+(q.delta>0?"+":"")+q.delta)})}
+ if(fx.bestRelation&&s.flags.lastNightCompanionName)rows.push("同伙羁绊："+s.flags.lastNightCompanionName+" 好感 +"+fx.bestRelation);
+ if(fx.flag)rows.push("剧情进度已更新");
+ if(fx.scene)rows.push("前往地点："+((typeof SCENES!=="undefined"&&SCENES[fx.scene]&&SCENES[fx.scene].name)||fx.scene));
+ return rows.length?"<div class='rule'></div><p><b>本次实际变化</b></p>"+rows.map(x=>"<p>· "+x+"</p>").join(""):"<p class='small'>本次没有额外数值奖励；事件结果已写入日记。</p>";
+}
 function allowed(o,s){if(!o.when)return true;if(o.when.gold!==undefined&&(s.gold||0)<o.when.gold)return false;if(o.when.origin&&o.when.origin.indexOf(s.origin)<0)return false;if(o.when.item&&!hasItem(s,o.when.item))return false;if(o.when.flag&&!s.flags[o.when.flag])return false;if(o.when.period!==undefined&&s.period!==o.when.period)return false;if(o.when.house&&s.house!==o.when.house)return false;return true}
 function showEvent(e){const s=state();if(!s)return;ensure();let html="<p class='lead'>"+e.text+"</p><p class='small' style='opacity:.72'>你可以选择不同的处理方式。需要检定时会掷出 D20，并显示属性调整值与难度。</p>";e.opts.forEach((o,i)=>{if(!allowed(o,s))return;const check=o.stat?" · "+({physique:"体魄",magic:"魔力亲和",intellect:"智识",charm:"魅力",courage:"勇气",insight:"洞察"}[o.stat]||o.stat)+" 检定 DC "+o.dc:" · 无需检定";html+="<button class='choice' onclick='window.HWStorylets.choose(\""+e.id+"\","+i+")'>"+o.label+"<span class='small' style='display:block;opacity:.7'>"+check+"</span></button>"});html+="<p class='small' style='opacity:.6'>部分选项会因出身、财力、属性或此前经历而出现。</p>";window.showModal(e.title,html)}
 function reopen(id){const e=EVENTS.find(x=>x.id===id);if(e)showEvent(e);else window.showModal("事件已无法恢复","<p class='lead'>这条事件记录暂时无法重新打开。请关闭窗口后继续探索。</p>")}
@@ -608,8 +622,8 @@ function choose(id,index){
   if(window.addJournal)window.addJournal("校园遭遇",e.title+"："+result);
   if(window.saveGame)window.saveGame();
   if(window.renderHUD)window.renderHUD();
-  let html="<p class='lead'>"+result+"</p><div class='rule'></div><p><b>"+modText+"</b></p><p style='font-weight:bold;color:"+(r.ok?"#39734a":"#9b3b31")+"'>"+(r.ok?(r.crit?"大成功":"成功"):(r.crit?"大失败":"失败"))+"</p>";
-  if(fx){if(fx.gold)html+="<p>加隆 "+(fx.gold>0?"+":"")+fx.gold+"</p>";if(fx.sickles)html+="<p>银西可 "+(fx.sickles>0?"+":"")+fx.sickles+"</p>";if(fx.bestRelation&&s.flags.lastNightCompanionName)html+="<p>同伙羁绊 · "+s.flags.lastNightCompanionName+" 好感 +"+fx.bestRelation+"</p>";if(fx.item)html+="<p>获得："+fx.item+"</p>";if(fx.clue)html+="<p>日记中记下了一条线索。</p>";if(fx.relation){const who=YEAR_ONE_NPCS.find(n=>n.id===fx.relation.id)||(typeof FRIENDS!=="undefined"?FRIENDS.find(n=>n.id===fx.relation.id):null);html+="<p>人物关系 · "+(who?who.name:fx.relation.id)+" 好感 +"+fx.relation.delta+"</p>"}}
+  let html="<p class='lead'>"+result+"</p><div class='rule'></div><p><b>"+modText+"</b></p><p style='font-weight:bold;color:"+(r.ok?"#39734a":"#9b3b31")+"'>"+(r.ok?(r.crit?"大成功":"成功"):(r.crit?"大失败":"失败"))+"</p>"+effectSummary(fx,s);
+  if(id==="core_34_clock_bird"&&!r.ok)html+="<p class='small'>铜鸟仍未修复，这条关键调查不会因失败而关闭。你可以稍后重新尝试。</p><button class='choice' onclick='window.HWStorylets.reopen(\"core_34_clock_bird\")'>重新检查铜鸟零件</button>";
   st.processing[id]=false;
   window.showModal(e.title+" · 结果",html);
  }catch(err){
