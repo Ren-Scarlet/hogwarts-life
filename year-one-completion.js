@@ -42,6 +42,7 @@ window.todaySchedule=function(){
  const out=baseSchedule.apply(this,arguments),s=st();if(!s||!out||!Array.isArray(out)||Number(s.year||1)!==1)return out;
  const d=day();out[4]=out[4]||[];out[3]=out[3]||[];
  if(d>=2&&!s.flags.year1BasicSpellsUnlocked&&!out[3].some(x=>x.yearOneExtra==="spell_retake"))out[3].push({id:"y1_spell_retake",n:"魔咒基础理论补习",i:"✦",place:"classroom",d:"重新练习羽毛咒，掌握昏昏倒地与荧光闪烁",fx:[],subject:"charms",yearOneExtra:"spell_retake"});
+ if(d>=3&&!s.flags.year1FlightLessonDone&&!out[3].some(x=>x.yearOneExtra==="flight_retake"))out[3].push({id:"y1_flight_retake",n:"飞行课补训",i:"⚡",place:"quidditch",d:"重新练习起飞、绕桩与降落",fx:[],yearOneExtra:"flight_retake"});
  if(d>=7&&s.flags.year1BrushAnalyzed&&!s.flags.year1StudioDone&&!out[4].some(x=>x.yearOneExtra==="studio"))
   out[4].push(action("studio","东翼画室 · 暴走画灵与银甲守卫","追查银墨画笔的来源，面对画灵与守卫的联合袭击"));
  if(d>=13&&!s.flags.year1FinalDungeonDone&&!out[4].some(x=>x.yearOneExtra==="final_dungeon"))
@@ -138,6 +139,37 @@ if(typeof oldFinish==="function")window.battleFinish=function(){
 };
 
 
+
+let flight=null;
+const flightTasks=[
+ {title:"起飞与悬停",q:"霍琦夫人吹响哨子。扫帚开始轻微颤动，你要如何起飞？",opts:["握稳扫帚，明确喊出“上”，再控制重心","立刻猛蹬地面并向前扑","连续挥动手臂保持平衡"],correct:0,stat:"courage",dc:13},
+ {title:"低空绕桩",q:"前方三根标杆组成狭窄路线。你要如何通过？",opts:["只顾加速，最后一刻急转","提前观察间距，轻微倾斜扫帚逐个绕过","闭眼直冲，相信扫帚会自己转弯"],correct:1,stat:"insight",dc:14},
+ {title:"减速与着陆",q:"终点线前有一名同学横穿场地。你应该？",opts:["继续高速冲线","猛拉扫帚尾端，突然急停","收紧重心，逐渐减速并选择空旷落点"],correct:2,stat:"courage",dc:14}
+];
+function flightStart(a){
+ const s=st();if(!s)return;currentAction=a;
+ if(s.scene!=="quidditch"){const p=typeof route==="function"?route(s.scene,"quidditch"):["quidditch"];modal("前往魁地奇球场","<p class='lead'>飞行课必须在球场进行。请沿城堡道路步行前往魁地奇球场，不会自动传送。</p><p class='small'>路线："+p.map(id=>(SCENES[id]&&SCENES[id].name)||id).join(" → ")+"</p>");return}
+ flight={step:0,success:0};
+ showFlightStep();
+}
+function showFlightStep(feedback){
+ const t=flightTasks[flight.step];
+ modal("飞行课 · "+t.title,"<p class='lead'>"+t.q+"</p>"+(feedback||"")+"<div class='rule'></div>"+t.opts.map((x,i)=>"<button class='choice' onclick='HWYearOneCompletion.answerFlight("+i+")'>"+x+"</button>").join("")+"<p class='small'>训练 "+(flight.step+1)+"/3 · 成功 "+flight.success+" 次</p>");
+}
+function answerFlight(i){
+ const s=st();if(!s||!flight)return;const t=flightTasks[flight.step],r=roll(t.stat,t.dc);r.key=t.stat;const correct=i===t.correct;
+ if(correct&&r.ok)flight.success++;
+ else{s.stats.energy=clamp(Number(s.stats.energy||0)-3,0,100)}
+ const feedback=checkHtml(r)+(correct&&r.ok?"<p class='lead'>动作正确，扫帚保持稳定。</p>":!correct?"<p class='lead'>动作选择不当，扫帚偏离了飞行路线。</p>":"<p class='lead'>判断方向正确，但控制不够稳定，扫帚擦过标杆。</p>");
+ flight.step++;
+ if(flight.step<3){showFlightStep(feedback);return}
+ const passed=flight.success>=2;
+ if(passed){s.flags.year1FlightLessonDone=true;s.flags.year1FlightLicense=true;s.stats.courage=clamp(Number(s.stats.courage||0)+4,0,100);s.stats.insight=clamp(Number(s.stats.insight||0)+2,0,100);s.items=s.items||[];if(!s.items.includes("飞行课合格记录"))s.items.push("飞行课合格记录")}
+ journal("飞行课",passed?"你完成了起飞、低空绕桩与安全着陆，霍琦夫人认可了你的控制能力。":"你完成了飞行训练，但仍需要更多练习。");
+ complete(currentAction,passed?"飞行课合格：起飞、绕桩与安全着陆均已掌握。勇气 +4，洞察 +2，获得飞行课合格记录。":"飞行课暂未合格：成功 "+flight.success+"/3。体力已因失误消耗，可在后续时段重新补训。",[]);
+ flight=null;currentAction=null;modal("飞行课 · 训练结果",passed?"<p class='lead'>霍琦夫人满意地点头：“不错，记住，飞得快不如飞得稳。”你获得了飞行课合格记录。</p>":"<p class='lead'>霍琦夫人让你先休息：“别急着证明自己。等准备好了，再来完成训练。”你可以在后续时段补训。</p>");
+}
+
 function copperBirdStart(a){
  const s=st();if(!s)return;currentAction=a;
  if(s.scene!=="clocktower"){const p=typeof route==="function"?route(s.scene,"clocktower"):["clocktower"];modal("寻找发条铜鸟","<p class='lead'>铜鸟零件藏在钟楼塔梯间。请先步行进入钟楼内部，再开始搜索。</p><p class='small'>路线："+p.map(id=>(SCENES[id]&&SCENES[id].name)||id).join(" → ")+"</p>");return}
@@ -205,7 +237,9 @@ function answerExam(i){
 function nextExam(){if(!exam)return;showExamQuestion()}
 function runExtra(a){
  if(!a)return;
+ if(a.yearOneExtra==="flight_retake"){flightStart(a);return}
  if(a.yearOneExtra==="spell_retake"){if(typeof startSchoolGame==="function")startSchoolGame(a);else modal("魔咒补习","<p class=lead>课堂小游戏尚未加载。</p>");return}
+ if(day()===2&&a.id==="train"&&String(a.n||"").includes("飞行课")){flightStart(a);return}
  if(a.yearOneExtra==="studio"){studioStart(a);return}
  if(a.yearOneExtra==="final_dungeon"){dungeonStart(a);return}
  if(a.yearOneEvent==="copper_bird"){copperBirdStart(a);return}
@@ -215,11 +249,11 @@ const oldDo=window.doAction;
 window.doAction=function(index){
  const s=st();if(s&&Number(s.year||1)===1){
   const a=(window.todaySchedule()[s.period]||[])[index];
-  if(a&&(a.yearOneExtra||a.yearOneEvent==="exams"||a.yearOneEvent==="copper_bird")){runExtra(a);return}
+  if(a&&(a.yearOneExtra||a.yearOneEvent==="exams"||a.yearOneEvent==="copper_bird"||(day()===2&&a.id==="train"&&String(a.n||"").includes("飞行课")))){runExtra(a);return}
  }
  return oldDo.apply(this,arguments);
 };
 if(window.HWYearOneCalendar)window.HWYearOneCalendar.forceExam=function(){const s=st();if(!s)return;s.done=(s.done||[]).filter(k=>k!==s.day+"-"+s.period);examStart({id:"y1_makeup_exam",n:"第一学年补考",d:"完成四科独立考试",fx:[]});};
 function retryDungeon(){const s=st();if(!s)return;const a=action("final_dungeon","继续钟楼终局行动","继续当前副本阶段");currentAction=a;combat={type:"dungeon",stage:Number(s.flags.year1DungeonStage)||1};if(combat.stage===1){beginBattle("year1_cornish_pixies");applyDungeonTactic()}else if(combat.stage===2)beginBattle("year1_clock_guard");else beginBattle("year1_final_automaton")}
-window.HWYearOneCompletion={startStudioBattle:studioBattle,stealthChoice,startNextDungeonBattle,retryDungeon,answerExam,nextExam,searchCopperBird,searchAgainCopperBird,repairCopperBird,progress:()=>{const s=st();return s?{studioDone:!!s.flags.year1StudioDone,dungeonDone:!!s.flags.year1FinalDungeonDone,dungeonStage:Number(s.flags.year1DungeonStage)||0,examDone:!!s.flags.year1ExamDone,grades:s.flags.year1ExamGrades||{}}:null},test:()=>!!(typeof ENEMIES!=="undefined"&&ENEMIES.year1_patrol_knight_1&&ENEMIES.year1_patrol_knight_2&&ENEMIES.year1_patrol_knight_3&&ENEMIES.year1_patrol_knight_4&&ENEMIES.year1_ink_aberration&&ENEMIES.year1_silver_sentinel&&ENEMIES.year1_cornish_pixies&&ENEMIES.year1_clock_guard&&ENEMIES.year1_final_automaton&&typeof window.todaySchedule==="function"&&typeof window.doAction==="function"&&typeof startBattle==="function"&&SCENES.portrait_studio&&SCENES.clocktower)};
+window.HWYearOneCompletion={startStudioBattle:studioBattle,stealthChoice,startNextDungeonBattle,retryDungeon,answerExam,nextExam,answerFlight,searchCopperBird,searchAgainCopperBird,repairCopperBird,progress:()=>{const s=st();return s?{studioDone:!!s.flags.year1StudioDone,dungeonDone:!!s.flags.year1FinalDungeonDone,dungeonStage:Number(s.flags.year1DungeonStage)||0,examDone:!!s.flags.year1ExamDone,grades:s.flags.year1ExamGrades||{}}:null},test:()=>!!(typeof ENEMIES!=="undefined"&&ENEMIES.year1_patrol_knight_1&&ENEMIES.year1_patrol_knight_2&&ENEMIES.year1_patrol_knight_3&&ENEMIES.year1_patrol_knight_4&&ENEMIES.year1_ink_aberration&&ENEMIES.year1_silver_sentinel&&ENEMIES.year1_cornish_pixies&&ENEMIES.year1_clock_guard&&ENEMIES.year1_final_automaton&&typeof window.todaySchedule==="function"&&typeof window.doAction==="function"&&typeof startBattle==="function"&&SCENES.portrait_studio&&SCENES.clocktower)};
 })();
