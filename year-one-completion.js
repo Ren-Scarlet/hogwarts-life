@@ -271,6 +271,11 @@ window.doAction=function(index){
  return oldDo.apply(this,arguments);
 };
 if(window.HWYearOneCalendar)window.HWYearOneCalendar.forceExam=function(){const s=st();if(!s)return;s.done=(s.done||[]).filter(k=>k!==s.day+"-"+s.period);examStart({id:"y1_makeup_exam",n:"第一学年补考",d:"完成四科独立考试",fx:[]});};
+const oldCheckEnding=window.checkEnding;
+if(typeof oldCheckEnding==="function")window.checkEnding=function(){
+ const s=st();if(s&&Number(s.year||1)===1&&day()===15&&!s.flags.year1ExamInteractiveDone){modal("期末考试尚未完成","<p class='lead'>四科互动考试尚未完成。完成魔咒、变形、魔药与魔法史逐科考试后，才能进入学年结算。</p><button class='choice' onclick='HWYearOneCalendar.forceExam()'>现在参加期末考试</button>");return}
+ return oldCheckEnding.apply(this,arguments);
+};
 function retryDungeon(){const s=st();if(!s)return;const a=action("final_dungeon","继续钟楼终局行动","继续当前副本阶段");currentAction=a;combat={type:"dungeon",stage:Number(s.flags.year1DungeonStage)||1};if(combat.stage===1){beginBattle("year1_cornish_pixies");applyDungeonTactic()}else if(combat.stage===2)beginBattle("year1_clock_guard");else{s.flags.year1ClockworkBattle=true;beginBattle("year1_final_automaton")}}
 window.HWYearOneCompletion={startStudioBattle:studioBattle,enterFinalDungeon:()=>dungeonStart(action("final_dungeon","钟楼终局副本","潜入钟楼内环并修复核心")),stealthChoice,startNextDungeonBattle,retryDungeon,answerExam,nextExam,answerFlight,searchCopperBird,searchAgainCopperBird,repairCopperBird,progress:()=>{const s=st();return s?{studioDone:!!s.flags.year1StudioDone,dungeonDone:!!s.flags.year1FinalDungeonDone,dungeonStage:Number(s.flags.year1DungeonStage)||0,examDone:!!s.flags.year1ExamDone,grades:s.flags.year1ExamGrades||{}}:null},test:()=>!!(typeof ENEMIES!=="undefined"&&ENEMIES.year1_patrol_knight_1&&ENEMIES.year1_patrol_knight_2&&ENEMIES.year1_patrol_knight_3&&ENEMIES.year1_patrol_knight_4&&ENEMIES.year1_ink_aberration&&ENEMIES.year1_silver_sentinel&&ENEMIES.year1_cornish_pixies&&ENEMIES.year1_clock_guard&&ENEMIES.year1_final_automaton&&typeof window.todaySchedule==="function"&&typeof window.doAction==="function"&&typeof startBattle==="function"&&typeof answerFlight==="function"&&typeof searchCopperBird==="function"&&typeof repairCopperBird==="function"&&SCENES.portrait_studio&&SCENES.clocktower)};
 })();
