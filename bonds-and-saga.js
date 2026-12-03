@@ -166,10 +166,16 @@ function openBondCharacter(id){
   const unlocked=yearNumber()>=c.unlock;
   const finalReady=yearNumber()>=6&&v>=90&&!S.flags.bondFinals[id];
   const finalDone=!!S.flags.bondFinals[id];
+  /* 地点按剧情阶段动态计算：分院前显示初遇地点，入学后显示常驻地点。
+     绝不能再写死 c.scene——那会让还在对角巷的玩家看到「当前地点：魁地奇球场」。 */
+  let place=null;
+  try{if(window.HWIdentity&&typeof window.HWIdentity.currentPlace==="function")place=window.HWIdentity.currentPlace(id)}catch(e){}
+  const placeName=place?place.name:((SCENES[c.scene]&&SCENES[c.scene].name)||c.scene);
+  const placeTag=place?(place.before?"初遇地点":"常在地点"):"常在地点";
   let html="<p class='lead'>"+c.name+" · "+c.role+"</p><p class='small'>"+c.desc+"</p><div class='rule'></div>"+
     "<div style='display:flex;justify-content:space-between;font-size:12px'><b>Rank "+rank+" / 10</b><span>"+v+" / 100</span></div>"+
     "<div class='mag-bar' style='height:7px;margin:8px 0 12px'><i style='width:"+v+"%'></i></div>"+
-    "<p class='small'>所属："+c.house+" · 相识年级："+c.unlock+"年级 · 当前地点："+(SCENES[c.scene]?SCENES[c.scene].name:c.scene)+"</p>";
+    "<p class='small'>所属："+c.house+" · 相识年级："+c.unlock+"年级 · "+placeTag+"："+placeName+"</p>";
   if(!unlocked)html+="<p class='small' style='margin-top:10px;color:#9a7850'>这位角色将在"+c.unlock+"年级登场。</p>";
   else if(finalDone)html+="<p class='lead' style='margin-top:10px'>最终羁绊已完成："+(S.flags.bondChoices[id]==="romance"?"彼此回应了心意":"选择成为一生挚友")+"</p>";
   else if(finalReady)html+="<div class='rule'></div><p class='lead'>Rank 10 · 最终羁绊事件</p><p class='small'>六年级起，才会认真讨论未来与感情。你可以回应心意，也可以珍惜这份深厚的友情。</p><button class='choice' onclick='finishBond(\""+id+"\",\"romance\")'>♡ 回应她的心意</button><button class='choice' onclick='finishBond(\""+id+"\",\"friend\")'>✦ 珍惜挚友关系</button>";
@@ -195,10 +201,39 @@ function openBondBook(){
 }
 function travelToCharacter(id){
   const c=CHARACTERS.find(x=>x.id===id);if(!c)return;
-  closeModal();
   if(yearNumber()<c.unlock){toast("还未到相识的年级");return}
-  changeScene(c.scene);
-  toast("已抵达 · "+c.name+"常在的地方");
+  /* 严重 bug 修复：过去这里直接 changeScene(c.scene) 一步瞬移到未解锁地点
+     （例：一年级还在对角巷就跳到魁地奇球场）。现改为——
+     1) 用统一身份表算出角色此刻真正所在的场景；2) 走正常路线系统逐站前往。 */
+  let place=null;
+  try{if(window.HWIdentity&&typeof window.HWIdentity.currentPlace==="function")place=window.HWIdentity.currentPlace(id)}catch(e){}
+  const target=(place&&place.scene)||c.scene;
+  const via=(place&&place.via)||target;           /* 店铺要先到对角巷枢纽 */
+  const isShop=!!(place&&place.isShop);
+  const guide=(place&&place.guide)||("沿路线前往「"+((SCENES[target]&&SCENES[target].name)||target)+"」找她");
+  /* 目标场景若尚未开放（存档差异/剧情未解锁），不瞬移，明确提示 */
+  if(typeof SCENES!=="undefined"&&!SCENES[target]){
+    showModal("还去不了","<p class='lead'>"+c.name+"现在所在的地方还没开放。先按剧情推进，稍后再来找她。</p>");return;
+  }
+  closeModal();
+  /* 已在目标场景：不必移动 */
+  if(S.scene===target){toast(c.name+"就在这里 · 靠近按 E 交谈");return}
+  /* 店铺：已经在对角巷就提示点招牌进店；否则先沿路线走到对角巷，绝不直接进店 */
+  if(isShop){
+    if(S.scene==="diagon"){toast("在对角巷点「"+((SCENES[target]&&SCENES[target].name)||target)+"」招牌进店找她");return}
+    if(window.HWWorldExpansion&&typeof window.HWWorldExpansion.travel==="function"){
+      window.HWWorldExpansion.travel("diagon");return;
+    }
+    toast("先回对角巷，再进店找她");return;
+  }
+  /* 城堡/列车场景：交给探索地图的 travel，按 route 逐站、花时段、未开放则提示，绝不一步跳到终点 */
+  if(window.HWWorldExpansion&&typeof window.HWWorldExpansion.travel==="function"){
+    window.HWWorldExpansion.travel(via);return;
+  }
+  const rp=(typeof route==="function")?route(S.scene||"hall",via):null;
+  if(!rp||rp.length<2){toast("现在走不过去 · 先按剧情推进");return}
+  const next=rp[1],nm=(SCENES[next]&&SCENES[next].name)||next;
+  showModal("去找"+c.name,"<p class='lead'>"+guide+"。路线："+rp.slice(1).map(x=>(SCENES[x]&&SCENES[x].name)||x).join(" → ")+"</p><p class='small'>一次走一站，也会花掉一个时段。</p><button class='choice' onclick='changeScene(\""+next+"\");if(typeof spendTime===\"function\")spendTime()'>先去「"+nm+"」</button>");
 }
 function canFinishBond(id,choice){
   const c=CHARACTERS.find(x=>x.id===id);

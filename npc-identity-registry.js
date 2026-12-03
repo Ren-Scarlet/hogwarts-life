@@ -44,6 +44,67 @@ function portrait(id){const c=data(id);return c?c.portrait:""}
 function isPixel(id){const c=data(id);return !!(c&&c.pixel)}
 function ids(){return Object.keys(CHARS)}
 
+/* ===== 角色「此刻真实所在地」——唯一权威，档案显示与前往都用它 =====
+ * 关键教训：绝不能把 CHARACTERS 里的常驻 scene（如伊芙琳=quidditch）当成「当前地点」。
+ * 入学前她还在对角巷/列车初遇，城堡球场那时根本不存在这个角色；一键 changeScene 过去
+ * 会从对角巷瞬移到未解锁的球场，是严重 bug。这里按剧情阶段算出真正能找到她的地方。 */
+/* 初遇地点：一年级分院前，角色出现在哪（与 year1-schedule.js 的 encounterNpcs 对齐） */
+const MEET_SCENE={
+ evelyn:"gringotts_interior",   /* 古灵阁柜台 */
+ violet:"malkin_interior",      /* 摩金夫人长袍店 */
+ selena:"train",hannah:"train",erin:"train",nora:"train",gwen:"train" /* 列车初遇（TRAIN_ENCOUNTERS 实际 5 人） */
+};
+/* 入学后羁绊常驻地点——严格照抄 bonds-and-saga.js 的 CHARACTERS.scene，不可臆造 */
+const HOME_SCENE={
+ evelyn:"quidditch",erin:"duelroom",selena:"library",phoebe:"greenhouse",
+ vera:"library",hannah:"common",nora:"greenhouse",violet:"common",
+ serina:"courtyard",chloe:"hogsmeade",gwen:"staircase",ophelia:"corridor"
+};
+/* 游戏里还没真正建好 / 剧情未开放的场景，不作为可前往目标 */
+function sceneOpen(sc){
+ if(!sc)return false;
+ if(typeof SCENES!=="undefined"&&!SCENES[sc])return false;
+ return true;
+}
+/* 是否仍处于分院前（对角巷 ch0 / 列车 ch1 / 开学宴未分院 ch2）。
+   chapter: 0=对角巷 1=列车 2=开学宴分院中 3+=入学后；S.house 分院后才写入。 */
+function beforeSorting(){
+ const s=(typeof state==="function")?state():((typeof S!=="undefined")?S:null);
+ if(!s)return true;
+ if(!s.house)return true;
+ const ch=Number(s.chapter)||0;
+ const yr=(typeof yearNumber==="function")?yearNumber():Number(s.year||1);
+ return yr<=1&&ch<3;
+}
+/* 店铺室内场景：不在 ROUTES/EXP_PLACES 里，需先到对角巷再点店铺招牌进入 */
+const SHOP_HUB={gringotts_interior:"diagon",malkin_interior:"diagon",ollivanders_interior:"diagon",
+ flourish_interior:"diagon",petshop_interior:"diagon",leaky_interior:"diagon"};
+/* 返回 {scene,name,phase,via,guide}：
+   scene=角色真实所在场景；via=可走到的枢纽场景（店铺为 diagon）；guide=给玩家的文字指引 */
+function currentPlace(id){
+ const bare=canon(id);
+ if(!CHARS[bare])return null;
+ const s=(typeof state==="function")?state():((typeof S!=="undefined")?S:null);
+ const before=beforeSorting();
+ let sc,phase;
+ if(before){
+   const meet=MEET_SCENE[bare];
+   sc=meet&&sceneOpen(meet)?meet:null;
+   phase="初遇";
+ }else{
+   const home=HOME_SCENE[bare];
+   sc=home&&sceneOpen(home)?home:null;
+   phase="在校";
+ }
+ /* 兜底：若目标场景因存档差异不存在，退回当前场景，绝不给一个瞬移目标 */
+ if(!sc)sc=(s&&s.scene)||"hall";
+ const nm=(typeof SCENES!=="undefined"&&SCENES[sc]&&SCENES[sc].name)?SCENES[sc].name:sc;
+ const hub=SHOP_HUB[sc];
+ const via=hub||sc;                       /* 能沿路线走到的目标 */
+ const guide=hub?("先到对角巷，再点「"+nm+"」的招牌进店找她"):("沿路线前往「"+nm+"」找她");
+ return {scene:sc,name:nm,phase:phase,before:before,via:via,isShop:!!hub,guide:guide};
+}
+
 /* 统一档案入口：可攻略角色一律走羁绊档案（含 Rank/好感/见面 + 完整人物志 + 立绘 + 回响 + 修罗场），
    普通 NPC 走 npc-identity 的普通档案。所有「查看人物档案」按钮都调用它。 */
 function openProfile(id){
@@ -60,6 +121,7 @@ window.HWIdentity={
  __installed:true,
  canon:canon,isMain:isMain,data:data,name:name,shortName:shortName,
  portrait:portrait,isPixel:isPixel,ids:ids,openProfile:openProfile,chars:CHARS,
+ currentPlace:currentPlace,beforeSorting:beforeSorting,MEET_SCENE:MEET_SCENE,HOME_SCENE:HOME_SCENE,
  test:function(){
   if(!window.HWIdentity)return false;
   const okAll=ids().length===12&&ids().every(function(k){
