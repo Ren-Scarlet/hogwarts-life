@@ -8,7 +8,7 @@
 if(window.__hwLorePlacesLoaded)return;
 window.__hwLorePlacesLoaded=true;
 const A=n=>"assets/ui/"+encodeURIComponent(n);
-const ART={classroom:A("lore_classroom.png"),bathroom:A("lore_bathroom.png"),rune:A("lore_runeroom.png"),books:A("lore_books.png"),shop:A("lore_shop.png"),village:A("lore_village.png")};
+const ART={classroom:A("lore_classroom.png"),bathroom:A("place_bathroom.png"),rune:A("lore_runeroom.png"),books:A("lore_books.png"),shop:A("lore_shop.png"),village:A("lore_village.png"),charms:A("place_charms.png")};
 
 /* ================= 城堡：清单里缺的房间 ================= */
 const ROOMS=[
@@ -20,7 +20,7 @@ const ROOMS=[
    desc:"二楼那间盥洗室的水龙头总在半夜自己滴水。据说有个常驻的幽灵，会问你「你是不是也看见了」。",
    tips:"水池里的纸船会逆着水流漂。有人在那儿哭过很久，久到墙壁都记住了回声。",fx:[["洞察","+2"],["魔力","+1"]],clue:"lore_myrtle",
    hidden:"会说话的水龙头",hiddenText:"你俯身时，一个水龙头忽然开口：「别告诉任何人，我其实能看见走廊里发生的事。」",hiddenFx:[["洞察","+4"],["交际","+2"]]},
-  {id:"charms",name:"魔咒课教室",icon:"✧",x:176,y:112,art:ART.classroom,exitTo:"classroom",
+  {id:"charms",name:"魔咒课教室",icon:"✧",x:176,y:112,art:ART.charms,exitTo:"classroom",
    desc:"弗立维教授站在一摞书上讲课，粉笔在空气中划出小小的旋涡。这里的咒语总是从最轻的一根羽毛开始。",
    tips:"把羽毛飘起来只是第一步，难的是让它听懂你要它去哪儿。",fx:[["魔力","+3"],["学识","+2"]],clue:"lore_charms",
    hidden:"多出来的羽毛",hiddenText:"练习桌下有一根不属于任何人的羽毛，摸上去还带着微弱的温度，像刚被人握过。",hiddenFx:[["魔力","+3"],["洞察","+2"]]},

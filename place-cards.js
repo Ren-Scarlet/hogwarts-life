@@ -31,7 +31,7 @@ const CARDS={
     desc:"大礼堂的穹顶被施了魔法，看上去永远是夜空。四张长桌分属四个学院，高桌留给教授。",
     tips:"饭点前后总有多出来的馅饼，也总有人在长桌间交换传闻。",
     gains:[["体力","+5"],["交际","+1"]],coin:false,gem:false,go:"走进大礼堂"},
-  library:{art:img("日记.png"),icon:"◈",tag:"霍格沃茨 · 图书馆",
+  library:{art:img("place_library.png"),icon:"◈",tag:"霍格沃茨 · 图书馆",
     desc:"成千上万本书沿着书架排开，安静得能听见羽毛笔划过羊皮纸。平斯夫人盯着每一排书架。",
     tips:"这里适合补笔记、查资料，也适合撞见某些不该自己翻动的书页。",
     gains:[["学识","+3"],["魔力","+2"]],coin:false,gem:false,go:"走进图书馆"},
@@ -83,7 +83,7 @@ const CARDS={
     desc:"旋转楼梯的尽头，一扇门后是校长办公的地方。凤凰在架子上打盹，桌上摊着没写完的学期记录。",
     tips:"校长说的话，往往要比字面意思多一层。",
     gains:[["洞察","+2"],["胆识","+2"]],coin:false,gem:true,go:"走进校长办公室"},
-  divination:{art:img("地图中占卜课教室按钮.png"),icon:"◉",tag:"霍格沃茨 · 占卜课教室",
+  divination:{art:img("place_divination.png"),icon:"◉",tag:"霍格沃茨 · 占卜课教室",
     desc:"塔楼顶层的教室烟雾缭绕，水晶球和茶渣摊了一桌。特里劳妮教授说，看见什么全凭心领神会。",
     tips:"占卜未必准，但总能让人换个角度想事情。",
     gains:[["魔力","+2"],["洞察","+2"]],coin:false,gem:false,go:"走进占卜课教室"},
@@ -118,16 +118,16 @@ function PC_open(id){
   const c=CARDS[id],name=PC_name(id);
   if(!c){PC_doTravel(id);return}
   let h="<div class='pcard'>";
+  h+="<div class='pcard-head'><span class='pcard-ic'>"+c.icon+"</span><div class='pcard-hd-txt'><div class='pcard-tag'>"+c.tag+"</div><div class='pcard-name'>"+name+"</div></div><span class='pcard-plane'>➤</span></div>";
   const art=PC_art(c);
   if(art)h+="<div class='pcard-art'><img src='"+art+"' alt='"+name+"'></div>";
-  h+="<div class='pcard-head'><span class='pcard-ic'>"+c.icon+"</span><div><div class='pcard-tag'>"+c.tag+"</div><div class='pcard-name'>"+name+"</div></div></div>";
   h+="<p class='pcard-desc'>"+c.desc+"</p>";
   h+="<p class='pcard-tip'>"+c.tips+"</p>";
   h+="<div class='pcard-sec'>在此可获得</div><div class='pcard-gains'>"+PC_gainHtml(c.gains);
   if(c.coin)h+="<span class='pc-gain'><img class='pc-coin' src='"+img("coin_galleon.png")+"' alt=''> 加隆</span>";
   if(c.gem)h+="<span class='pc-gain'><img class='pc-coin' src='"+img("gem.png")+"' alt=''> 宝石</span>";
   h+="</div>";
-  h+="<div class='pcard-go'><button class='btn' onclick='HWPlaceCards.go(\""+id+"\")'>"+c.icon+" "+c.go+" →</button></div>";
+  h+="<div class='pcard-go'><button class='btn' onclick='HWPlaceCards.go(\""+id+"\")'><span>"+c.go+"</span><span class='pcard-go-plane'>➤</span></button></div>";
   h+="</div>";
   if(typeof showModal==="function")showModal("地点 · "+name,h);
   const box=document.querySelector("#modalBg .modal");
@@ -170,23 +170,28 @@ function PC_style(){
   if(document.getElementById("pcardStyle"))return;
   const s=document.createElement("style");s.id="pcardStyle";
   s.textContent=
-    ".pcard{font-family:Georgia,'Songti SC',serif;color:#3b2b1d}"+
-    ".pcard-art{position:relative;width:100%;height:150px;overflow:hidden;border:1px solid rgba(92,62,28,.45);border-radius:3px;background:#241812;margin:0 0 12px}"+
-    ".pcard-art img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.95)}"+
-    ".pcard-art:after{content:'';position:absolute;inset:0;box-shadow:inset 0 -24px 32px rgba(20,12,6,.5);pointer-events:none}"+
-    ".pcard-head{display:flex;align-items:center;gap:11px;padding-bottom:9px;border-bottom:1px solid rgba(92,62,28,.25)}"+
-    ".pcard-ic{display:flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none;border-radius:50%;background:linear-gradient(180deg,#b8892c,#7c5418);color:#fff4d6;font-size:21px;box-shadow:0 2px 6px rgba(0,0,0,.28)}"+
-    ".pcard-tag{font-size:11px;color:#8a6a3a;letter-spacing:1px}"+
-    ".pcard-name{font-size:19px;font-weight:bold;color:#4a2f16;line-height:1.3}"+
-    ".pcard-desc{font-size:13.5px;line-height:1.85;margin:12px 0 8px;color:#4b3826}"+
-    ".pcard-tip{font-size:12px;line-height:1.7;margin:0 0 12px;color:#7a6143;font-style:italic}"+
-    ".pcard-sec{font-size:12px;font-weight:bold;color:#7c5418;letter-spacing:.5px;margin-bottom:7px}"+
-    ".pcard-gains{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}"+
-    ".pc-gain{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border:1px solid rgba(124,84,24,.35);border-radius:3px;background:rgba(184,137,43,.12);font-size:12px;color:#5b4326}"+
-    ".pc-gain b{color:#7c2f20}"+
-    ".pc-coin{width:20px;height:20px;object-fit:contain}"+
-    ".pcard-go .btn{width:100%;font-size:14px;padding:11px 16px;background:linear-gradient(180deg,#7c4a2a,#5a3218)!important;color:#fff2d4!important;border:1px solid rgba(92,62,28,.5);border-radius:3px;cursor:pointer;letter-spacing:.5px}"+
-    ".pcard-go .btn:hover{filter:brightness(1.12)}"+
+    ".pcard{font-family:Georgia,'Songti SC',serif;color:#7d2f24;position:relative;padding:12px 14px 14px;border:1px solid #b9a075;border-radius:2px;background:radial-gradient(ellipse at 30% 20%,#f2e7cb,#e3d2ad 70%,#d8c399);box-shadow:inset 0 0 38px rgba(126,92,44,.18),0 4px 14px rgba(40,24,10,.28);transform:rotate(-.35deg)}"+
+    ".pcard:before{content:'';position:absolute;inset:4px;border:1px solid rgba(126,92,44,.28);pointer-events:none}"+
+    ".pcard>*{position:relative;z-index:1}"+
+    ".pcard-head{display:flex;align-items:center;gap:9px;padding:0 4px 8px;border-bottom:2px solid rgba(110,78,40,.34)}"+
+    ".pcard-hd-txt{flex:1;min-width:0}"+
+    ".pcard-ic{display:flex;align-items:center;justify-content:center;width:30px;height:30px;flex:none;border:1px solid rgba(110,78,40,.45);border-radius:3px;background:rgba(255,248,225,.5);color:#7d2f24;font-size:18px}"+
+    ".pcard-tag{font-size:10.5px;color:#96734a;letter-spacing:1px}"+
+    ".pcard-name{font-size:19px;font-weight:bold;color:#7d2f24;line-height:1.25;letter-spacing:1px}"+
+    ".pcard-plane{font-size:18px;color:#a33c2c;opacity:.85}"+
+    ".pcard-art{position:relative;width:calc(100% - 10px);height:158px;margin:12px auto 10px;padding:5px;background:#fbf5e6;box-shadow:0 1px 5px rgba(74,50,24,.3)}"+
+    ".pcard-art img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.88) sepia(.08)}"+
+    ".pcard-desc{font-size:13.5px;line-height:1.9;margin:6px 4px 8px;color:#7d2f24}"+
+    ".pcard-tip{font-size:12px;line-height:1.7;margin:0 4px 12px;color:#8a6746;font-style:italic}"+
+    ".pcard-sec{font-size:11px;color:#96734a;letter-spacing:1px;margin:0 4px 6px}"+
+    ".pcard-gains{display:flex;flex-wrap:wrap;gap:5px;margin:0 4px 14px}"+
+    ".pc-gain{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border:1px solid rgba(126,92,44,.3);background:rgba(255,248,225,.45);font-size:11.5px;color:#6f5335}"+
+    ".pc-gain b{color:#7d2f24}"+
+    ".pc-coin{width:18px;height:18px;object-fit:contain}"+
+    ".pcard-go{margin:0 4px}"+
+    ".pcard-go .btn,.pcard .btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px!important;letter-spacing:3px;padding:10px 14px;background:linear-gradient(180deg,#f6ecd3,#dfcda4)!important;color:#5a3210!important;border:1px solid rgba(110,78,40,.6)!important;border-radius:2px;cursor:pointer;box-shadow:0 2px 4px rgba(74,50,24,.22);text-shadow:none!important;font-weight:bold!important}"+
+    ".pcard-go .btn:hover,.pcard .btn:hover{background:linear-gradient(180deg,#fff6e0,#e8d6ae)!important;filter:none!important}"+
+    ".pcard-go-plane{font-size:17px;color:#a33c2c;letter-spacing:0;transform:rotate(-18deg)}"+
     ".modal.pcard-modal{max-height:78vh}";
   document.head.appendChild(s);
 }

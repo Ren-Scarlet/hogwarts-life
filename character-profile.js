@@ -42,6 +42,26 @@ function PF_bar(label,icon,val,max){
   return "<div style='margin:7px 0'><div style='display:flex;justify-content:space-between;font-size:12px;color:#3b2b1d'><span>"+icon+" "+label+"</span><span style='color:#6b3f16;font-weight:bold'>"+PF_num(val)+"</span></div><div style='height:6px;border-radius:3px;background:rgba(59,43,29,.18);overflow:hidden;margin-top:3px'><i style='display:block;height:100%;width:"+pct+"%;background:linear-gradient(90deg,#7f2f28,#c9a227)'></i></div></div>";
 }
 
+const PF_AVATARS=["A","B","C"];
+function PF_avatarChoice(){return PF_AVATARS.indexOf(S.avatar)===-1?"A":S.avatar}
+function PF_setAvatar(k){
+  if(PF_AVATARS.indexOf(k)===-1)return;
+  S.avatar=k;
+  if(typeof saveGame==="function")saveGame();
+  if(typeof renderHUD==="function")renderHUD();
+  if(typeof toast==="function")toast("已切换形象 · "+k);
+  if(typeof modalOpen!=="undefined"&&modalOpen&&typeof showModal==="function")PF_open();
+}
+function PF_portraitHtml(){
+  const k=PF_avatarChoice();
+  let h="<div class='pf-portrait'>";
+  h+="<img src='assets/ui/avatar_"+k+".png' alt='玩家半身立绘 "+k+"'>";
+  h+="<div class='pf-portrait-pick'>";
+  PF_AVATARS.forEach(x=>{h+="<button class='pf-pick"+(x===k?" on":"")+"' onclick='HWCharacterProfile.setAvatar(\""+x+"\")' title='切换形象 "+x+"'>"+x+"</button>"});
+  h+="</div></div>";
+  return h;
+}
+
 function PF_identity(){
   const o=S.origin||{},house=S.house?HOUSES[S.house]:"";
   const wand=(window.HWCharacter&&window.HWCharacter.wands)||(typeof WANDS!=="undefined"?WANDS:[]);
@@ -134,7 +154,7 @@ function PF_open(){
   const secs=[
     ["身份",PF_identity],["五维与资源",PF_stats],["检定对照",PF_traits],["装备与物品",PF_gear],["学会的咒语",PF_spells],["好友",PF_relations],["线索",PF_clues]
   ];
-  let h="<p class='lead'>"+S.name+" · "+(S.house?HOUSES[S.house].name+"学院":"尚未分院")+" · 入学第 "+S.day+" 天</p>";
+  let h="<div class='pf-top'>"+PF_portraitHtml()+"<div class='pf-top-info'><p class='lead'>"+S.name+" · "+(S.house?HOUSES[S.house].name+"学院":"尚未分院")+" · 入学第 "+S.day+" 天</p><p class='small' style='opacity:.7'>点立绘下方的 A / B / C 可随时切换形象，选择会自动保存。</p></div></div>";
   secs.forEach((s,i)=>{
     h+="<details class='pf-sec'"+(i<2?" open":"")+"><summary>"+s[0]+"</summary><div class='pf-body'>"+s[1]()+"</div></details>";
   });
@@ -162,6 +182,13 @@ function PF_style(){
   const s=document.createElement("style");s.id="pfStyle";
   s.textContent=
    ".pf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 14px}"+
+   ".pf-top{display:flex;gap:14px;align-items:flex-start;margin-bottom:10px}"+
+   ".pf-top-info{flex:1;min-width:0}"+
+   ".pf-portrait{flex:0 0 132px;text-align:center}"+
+   ".pf-portrait img{width:132px;height:200px;object-fit:cover;object-position:center 18%;border:1px solid rgba(92,62,28,.5);border-radius:4px;box-shadow:0 3px 9px rgba(40,24,10,.3);background:#241812;display:block}"+
+   ".pf-portrait-pick{display:flex;gap:5px;justify-content:center;margin-top:6px}"+
+   ".pf-pick{width:30px;height:24px;font:bold 12px Georgia,serif;color:#6b3f16;background:rgba(255,255,255,.45);border:1px solid rgba(109,74,37,.4);border-radius:3px;cursor:pointer}"+
+   ".pf-pick.on{background:linear-gradient(180deg,#b8892c,#7c5418);color:#fff4d6;border-color:#7c5418}"+
    ".pf-k{display:inline-block;min-width:64px;color:#6b5740;font-size:11px}"+
    ".pf-v{color:#3b2b1d;font-size:12px;font-weight:bold}"+
    ".pf-sec{border:1px solid var(--line);border-radius:4px;margin:7px 0;background:rgba(255,255,255,.3);overflow:hidden}"+
@@ -177,7 +204,7 @@ function PF_style(){
    ".pf-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}"+
    ".pf-tag{display:inline-block;padding:3px 8px;border:1px solid var(--line);border-radius:3px;background:rgba(255,255,255,.5);font-size:11.5px;color:#3b2b1d}"+
    ".opacity{opacity:.72}"+
-   "@media(max-width:560px){.pf-th,.pf-tr{grid-template-columns:1fr 1fr .5fr}.pf-th span:last-child,.pf-tr span:last-child{display:none}}";
+   "@media(max-width:560px){.pf-th,.pf-tr{grid-template-columns:1fr 1fr .5fr}.pf-th span:last-child,.pf-tr span:last-child{display:none}.pf-top{display:block}.pf-portrait{float:left;width:104px;margin:0 12px 8px 0}.pf-portrait img{width:104px;height:158px}}";
   (document.head||document.body).appendChild(s);
 }
 
@@ -201,6 +228,7 @@ try{PF_style()}catch(e){}
 
 window.HWCharacterProfile={
   traits:PF_TRAIT_MAP,stats:PF_STATS,ensure:PF_ensure,open:PF_open,statsHtml:PF_statsHtml,
+  setAvatar:PF_setAvatar,avatarChoice:PF_avatarChoice,portraitHtml:PF_portraitHtml,
   test:function(){
     if(!S)return false;
     PF_ensure();

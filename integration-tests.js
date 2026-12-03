@@ -331,6 +331,16 @@ function runTests(){
     check("宝石系统",!!gm&&gm.test&&gm.test()&&gmState,"宝石独立产出、每日上限、六件稀有商品、宝石/加隆双向兑换且每日限次");
     const lore=window.HWLore;
     check("原作地点清单",!!lore&&lore.test&&lore.test(),"城堡补齐8处教室与厨房，对角巷7家、霍格莫德13处店铺街全部可进");
+    const prof=window.HWCharacterProfile;
+    const avatarsOk=!!prof&&typeof prof.setAvatar==="function"&&typeof prof.portraitHtml==="function"&&prof.portraitHtml().indexOf("avatar_")>=0;
+    check("玩家半身立绘",avatarsOk,
+      "玩家形象ABC裁出居中半身图，档案页作为立绘，可点A/B/C切换并存档");
+    const book=window.HWBook;
+    const bookOk=(function(){if(!book||!book.test||!book.test())return false;const keep=S;S=freshState("无名之书自检");S.year=1;let ok=false;try{book.chapter("stone");book.choose("stone",0,0);S.nb.scene={};book.finish("stone");ok=!!S.nb.done.stone}catch(e){ok=false}S=keep;return ok})();
+    check("无名之书互动剧情",bookOk,"双页书本目录按学年解锁，6章互动故事含属性检定/分支/结算，完成后发放加隆与宝石");
+    const fu=window.HWFeatureUnlock;
+    const fuOk=(function(){if(!fu||!fu.test||!fu.test())return false;const keep=S;S=freshState("发现解锁自检");const before=!fu.has("book");fu.checkScene("library");const after=fu.has("book");const rogueLocked=!fu.has("rogue");fu.checkScene("forest");const rogueFound=fu.has("rogue");S=keep;return before&&after&&rogueLocked&&rogueFound})();
+    check("玩法探索发现解锁",fuOk,"委托/远征/无名之书/店铺街/宝石商默认隐藏，走进对应地点探索后才解锁入口");
     const rogue=window.HWRogue;
     check("禁林远征模块",!!rogue&&rogue.stages.length===7&&rogue.test&&!!document.getElementById("rogueNavButton"),"七层禁林远征按学年解锁，敌人/事件/奖励均绑定对应学年主题");
     if(rogue){
