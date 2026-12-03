@@ -53,6 +53,7 @@ window.todaySchedule=function(){
 let currentAction=null,combat=null,exam=null;
 function studioStart(a){
  const s=st();if(!s)return;currentAction=a;
+ if(s.scene!=="portrait_studio"){const p=typeof route==="function"?route(s.scene,"portrait_studio"):["portrait_studio"];modal("前往东翼画室","<p class='lead'>联合遭遇只能在东翼废弃画室开始。请沿画像走廊东侧的门步行前往，不会自动传送。</p><p class='small'>路线："+p.map(id=>(SCENES[id]&&SCENES[id].name)||id).join(" → ")+"</p>");return}
  if(s.flags.year1StudioDone){modal("东翼画室","<p class='lead'>画室已经恢复平静。联合遭遇记录在你的调查手记中。</p>");return}
  if(!s.flags.year1BrushAnalyzed){modal("线索尚未齐备","<p class='lead'>先在图书馆分析半截古代画笔，确认 L.A. 的身份，再回来调查画室。</p>");return}
  s.flags.year1StudioStage=0;combat={type:"studio",stage:0};
@@ -68,6 +69,7 @@ function showStealthOptions(){
 }
 function dungeonStart(a){
  const s=st();if(!s)return;currentAction=a;
+ if(s.scene!=="clocktower"){const p=typeof route==="function"?route(s.scene,"clocktower"):["clocktower"];modal("前往钟楼内部","<p class='lead'>夜间终局行动必须从钟楼内部开始。请先步行前往钟楼旧门，再进入齿轮平台。</p><p class='small'>路线："+p.map(id=>(SCENES[id]&&SCENES[id].name)||id).join(" → ")+"</p>");return}
  const mainq=s.hwYearOneMain;
  if(!mainq||mainq.stage<4||!mainq.gearAligned){modal("终局行动尚未开放","<p class='lead'>先完成钟楼调查与主齿轮定位，再进入夜间终局副本。</p>");return}
  const stage=Number(s.flags.year1DungeonStage)||0;
