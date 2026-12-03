@@ -40,13 +40,15 @@ function runTests(){
     check("第一学年补完模块加载",!!window.HWYearOneCompletion&&window.HWYearOneCompletion.test(),"四副独立盔甲、画室联合战、铜鸟修复、飞行课与钟楼终局模块均已注册");
     const schedSnap={day:S.day,period:S.period,year:S.year,flags:JSON.parse(JSON.stringify(S.flags||{}))},schedSave=window.saveGame,schedRender=window.renderHUD;
     window.saveGame=function(){};window.renderHUD=function(){};
-    S.year=1;S.flags.year1BrushAnalyzed=true;S.flags.year1StudioDone=false;S.flags.year1CopperBirdVisited=false;S.flags.year1FinalDungeonDone=false;S.flags.year1BasicSpellsUnlocked=true;S.flags.year1FlightLessonDone=true;S.hwYearOneMain={stage:4,gearAligned:true};
+    S.year=1;S.flags.year1BrushAnalyzed=true;S.flags.year1StudioDone=false;S.flags.year1CopperBirdVisited=true;S.flags.clock_bird_repaired=false;S.flags.year1CopperBirdRepaired=false;S.flags.year1FinalDungeonDone=false;S.flags.year1BasicSpellsUnlocked=true;S.flags.year1FlightLessonDone=true;S.flags.year1ExamDone=true;S.flags.year1ExamInteractiveDone=false;S.hwYearOneMain={stage:4,gearAligned:true};
     S.day=7;const studioSchedule=window.todaySchedule();
     S.day=9;const birdSchedule=window.todaySchedule();
     S.day=13;const dungeonSchedule=window.todaySchedule();
+    S.day=15;const examSchedule=window.todaySchedule();
     check("第七天画室联合遭遇排程",studioSchedule[4].some(a=>a.yearOneExtra==="studio"),"夜间可进入东翼废弃画室，连续挑战暴走画灵与银甲守卫");
-    check("第九天铜鸟三件零件排程",birdSchedule[3].some(a=>a.yearOneEvent==="copper_bird"),"铜羽、发条弹簧与定位销可逐件搜索并修复");
+    check("第九天铜鸟三件零件排程",birdSchedule[3].some(a=>a.yearOneEvent==="copper_bird"),"即使旧存档曾打开过旧铜鸟事件，只要尚未修复仍会出现新搜集链");
     check("第十三天钟楼终局副本排程",dungeonSchedule[4].some(a=>a.yearOneExtra==="final_dungeon"),"夜间潜入、康沃尔郡小精灵、银甲守卫与机械齿轮偶连续战斗");
+    check("旧存档期末互动考试入口",examSchedule[3].some(a=>a.yearOneEvent==="exams"),"旧存档即使已有自动成绩，也能补做四科互动考试");
     S.day=3;S.flags.year1BasicSpellsUnlocked=false;S.flags.year1FlightLessonDone=false;const makeUpSchedule=window.todaySchedule();
     check("基础魔咒与飞行课补训入口",makeUpSchedule[3].some(a=>a.yearOneExtra==="spell_retake")&&makeUpSchedule[3].some(a=>a.yearOneExtra==="flight_retake"),"缺课或未通过时可在后续自由时段补训，不会永久丢失关键咒语");
     S.day=schedSnap.day;S.period=schedSnap.period;S.year=schedSnap.year;S.flags=schedSnap.flags;window.saveGame=schedSave;window.renderHUD=schedRender;
