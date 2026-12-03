@@ -202,7 +202,9 @@ function runTests(){
     exApi.goalCheck({type:"discover"});
     const goalGold=S.gold;exApi.goalCheck({type:"discover"});
     check("今日目标只结算一次",ex0.goal.done===true&&S.gold===goalGold,"同一目标重复触发不会重复发放奖励");
-    exApi.travel("courtyard");
+    /* 卡片只在玩家点击时拦截；自检要走真正的移动逻辑 */
+    const rawTravel=(window.HWPlaceCards&&window.HWPlaceCards.rawTravel&&window.HWPlaceCards.rawTravel())||exApi.travel;
+    rawTravel("courtyard");
     check("地图移动消耗时段并点亮地点",S.scene==="courtyard"&&S.period===1&&exApi.state().visited.courtyard>=1,"相邻地点可点击前往，移动花掉一个时段，走过的地方才显示名字");
     const onceBefore=Object.keys(S.once||{}).filter(k=>k.indexOf("exp-fix-courtyard")>=0).length;
     exApi.placeFixed("courtyard");exApi.placeFixed("courtyard");
@@ -314,6 +316,11 @@ function runTests(){
     check("城堡平面地图",/exArt/.test(mapBody)&&/assets\/ui\//.test(mapBody)&&/data-p=/.test(mapBody),"地图以城堡插画为底图，节点浮于其上且保留可点击地点");
     check("地图地点入口素材",/map_title_08ec46e/.test(mapBody)&&/map-entry/.test(mapBody)&&/地图中大礼堂|%E5%A4%A7%E7%A4%BC%E5%A0%82/.test(mapBody),"地图标题飘带与地点入口按钮取自 assets/ui");
     check("地图入口分区折叠",/map-legend-group/.test(mapBody)&&/map-unknown/.test(mapBody)&&/map-entry mini/.test(mapBody),"地点入口按区域分组、已去过的显示图标短名、未探索的折叠收纳");
+    const pc=window.HWPlaceCards;
+    const pcShaped=!!pc&&pc.test&&pc.test()&&!!pc.cards.forest.art&&!!pc.cards.duelroom.art;
+    let pcCardBody="";
+    try{const oldSM=window.showModal;window.showModal=function(t,h){pcCardBody=h||""};pc.open("forest");window.showModal=oldSM}catch(e){}
+    check("地点介绍卡片",pcShaped&&/pcard-art/.test(pcCardBody)&&/pcard-go/.test(pcCardBody)&&/前往|进入/.test(pcCardBody),"点击地点先弹插画介绍卡，卡内「前往」才真正进入，禁林与决斗俱乐部用截图裁出的场景图");
     const rogue=window.HWRogue;
     check("禁林远征模块",!!rogue&&rogue.stages.length===7&&rogue.test&&!!document.getElementById("rogueNavButton"),"七层禁林远征按学年解锁，敌人/事件/奖励均绑定对应学年主题");
     if(rogue){
