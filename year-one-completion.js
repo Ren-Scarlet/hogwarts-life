@@ -29,11 +29,11 @@ if(typeof ENEMIES!=="undefined"){
 const baseSchedule=window.todaySchedule;
 window.todaySchedule=function(){
  const out=baseSchedule.apply(this,arguments),s=st();if(!s||!out||!Array.isArray(out)||Number(s.year||1)!==1)return out;
- const d=day();out[3]=out[3]||[];
- if(d>=7&&s.flags.year1BrushFound&&!s.flags.year1StudioDone&&!out[3].some(x=>x.yearOneExtra==="studio"))
-  out[3].push(action("studio","东翼画室 · 暴走画灵与银甲守卫","追查银墨画笔的来源，面对画灵与守卫的联合袭击"));
- if(d>=13&&!s.flags.year1FinalDungeonDone&&!out[3].some(x=>x.yearOneExtra==="final_dungeon"))
-  out[3].push(action("final_dungeon",s.flags.year1DungeonStage?"继续钟楼终局行动":"钟楼终局副本 · 夜间潜入","潜行穿过钟楼外围、击退小精灵与银甲守卫，进入核心平台"));
+ const d=day();out[4]=out[4]||[];
+ if(d>=7&&s.flags.year1BrushFound&&!s.flags.year1StudioDone&&!out[4].some(x=>x.yearOneExtra==="studio"))
+  out[4].push(action("studio","东翼画室 · 暴走画灵与银甲守卫","追查银墨画笔的来源，面对画灵与守卫的联合袭击"));
+ if(d>=13&&!s.flags.year1FinalDungeonDone&&!out[4].some(x=>x.yearOneExtra==="final_dungeon"))
+  out[4].push(action("final_dungeon",s.flags.year1DungeonStage?"继续钟楼终局行动":"钟楼终局副本 · 夜间潜入","潜行穿过钟楼外围、击退小精灵与银甲守卫，进入核心平台"));
  return out;
 };
 
