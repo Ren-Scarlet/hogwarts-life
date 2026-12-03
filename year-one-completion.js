@@ -91,7 +91,15 @@ function stealthChoice(i){
 }
 function startNextDungeonBattle(){const s=st();if(!s)return;combat={type:"dungeon",stage:Number(s.flags.year1DungeonStage)||1};beginBattle("year1_cornish_pixies")}
 function onBattleFinished(kind,won){
- const s=st();if(!s||!combat)return;
+ const s=st();if(!s)return;
+ if(/^year1_patrol_knight_[1-4]$/.test(kind)){
+  if(!won){if(window.HWYearOne&&window.HWYearOne.armorBattleResult)window.HWYearOne.armorBattleResult(false);return}
+  const q=s.hwYearOneMain||(s.hwYearOneMain={});q.armorWave=(Number(q.armorWave)||0)+1;
+  if(q.armorWave<4){toast("第 "+q.armorWave+" 副盔甲已缴械 · 还有 "+(4-q.armorWave)+" 副");beginBattle("year1_patrol_knight_"+(q.armorWave+1));return}
+  if(window.HWYearOne&&window.HWYearOne.armorBattleResult)window.HWYearOne.armorBattleResult(true);
+  toast("四副活化白银盔甲已逐一击退");return;
+ }
+ if(!combat)return;
  if(combat.type==="studio"){
   if(!won){toast("画室战斗失败 · 可以恢复后重新调查");combat=null;currentAction=null;return}
   if(combat.stage===0){combat.stage=1;toast("画灵被击退！操纵银甲的墨线暴露了");beginBattle("year1_silver_sentinel");return}
@@ -197,6 +205,7 @@ function runExtra(a){
  if(!a)return;
  if(a.yearOneExtra==="studio"){studioStart(a);return}
  if(a.yearOneExtra==="final_dungeon"){dungeonStart(a);return}
+ if(a.yearOneEvent==="copper_bird"){copperBirdStart(a);return}
  if(a.yearOneEvent==="exams"){examStart(a);return}
 }
 const oldDo=window.doAction;
