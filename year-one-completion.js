@@ -216,6 +216,7 @@ window.doAction=function(index){
  }
  return oldDo.apply(this,arguments);
 };
+if(window.HWYearOneCalendar)window.HWYearOneCalendar.forceExam=function(){const s=st();if(!s)return;s.done=(s.done||[]).filter(k=>k!==s.day+"-"+s.period);examStart({id:"y1_makeup_exam",n:"第一学年补考",d:"完成四科独立考试",fx:[]});};
 function retryDungeon(){const s=st();if(!s)return;const a=action("final_dungeon","继续钟楼终局行动","继续当前副本阶段");currentAction=a;combat={type:"dungeon",stage:Number(s.flags.year1DungeonStage)||1};if(combat.stage===1)beginBattle("year1_cornish_pixies");else if(combat.stage===2)beginBattle("year1_clock_guard");else beginBattle("year1_final_automaton")}
 window.HWYearOneCompletion={startStudioBattle:studioBattle,stealthChoice,startNextDungeonBattle,retryDungeon,answerExam,nextExam,searchCopperBird,searchAgainCopperBird,repairCopperBird,progress:()=>{const s=st();return s?{studioDone:!!s.flags.year1StudioDone,dungeonDone:!!s.flags.year1FinalDungeonDone,dungeonStage:Number(s.flags.year1DungeonStage)||0,examDone:!!s.flags.year1ExamDone,grades:s.flags.year1ExamGrades||{}}:null},test:()=>!!(typeof ENEMIES!=="undefined"&&ENEMIES.year1_patrol_knight_1&&ENEMIES.year1_patrol_knight_2&&ENEMIES.year1_patrol_knight_3&&ENEMIES.year1_patrol_knight_4&&ENEMIES.year1_ink_aberration&&ENEMIES.year1_silver_sentinel&&ENEMIES.year1_cornish_pixies&&ENEMIES.year1_clock_guard&&ENEMIES.year1_final_automaton&&typeof window.todaySchedule==="function"&&typeof window.doAction==="function"&&typeof startBattle==="function"&&SCENES.portrait_studio&&SCENES.clocktower)};
 })();
