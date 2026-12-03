@@ -47,7 +47,7 @@ const CARDS={
     desc:"喷泉的水声盖过了走廊里的脚步，天气好的时候学生们在这里晒太阳、交换卡片。",
     tips:"许愿池里堆着硬币，角落的灌木通往更隐蔽的地方。",
     gains:[["交际","+2"],["体力","+3"]],coin:false,gem:false,go:"走进庭院"},
-  staircase:{art:img("map_castle_awakened.png"),icon:"↟",tag:"霍格沃茨 · 主楼梯",
+  staircase:{art:img("place_staircase.png"),icon:"↟",tag:"霍格沃茨 · 主楼梯",
     desc:"城堡里的楼梯会自己换方向，通往八楼的那一段尤其任性。画像们靠在框里指挥来往的学生。",
     tips:"别在第三级台阶上停留太久，也别相信黄铜箭头指的方向。",
     gains:[["胆识","+2"],["洞察","+2"]],coin:false,gem:false,go:"走上主楼梯"},
@@ -87,7 +87,7 @@ const CARDS={
     desc:"塔楼顶层的教室烟雾缭绕，水晶球和茶渣摊了一桌。特里劳妮教授说，看见什么全凭心领神会。",
     tips:"占卜未必准，但总能让人换个角度想事情。",
     gains:[["魔力","+2"],["洞察","+2"]],coin:false,gem:false,go:"走进占卜课教室"},
-  potions:{art:img("地图中魔药课教师.png"),icon:"⚗",tag:"霍格沃茨 · 魔药课教室",
+  potions:{art:img("place_potions.png"),icon:"⚗",tag:"霍格沃茨 · 魔药课教室",
     desc:"地下教室的坩埚咕嘟作响，斯内普教授的袍角掠过一排排配料架。这里容不得半点差错。",
     tips:"按配方来，别自作聪明；运气好能多熬出一份。",
     gains:[["学识","+3"],["魔力","+2"]],coin:false,gem:false,go:"走进魔药课教室"}

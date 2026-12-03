@@ -321,6 +321,11 @@ function runTests(){
     let pcCardBody="";
     try{const oldSM=window.showModal;window.showModal=function(t,h){pcCardBody=h||""};pc.open("forest");window.showModal=oldSM}catch(e){}
     check("地点介绍卡片",pcShaped&&/pcard-art/.test(pcCardBody)&&/pcard-go/.test(pcCardBody)&&/前往|进入/.test(pcCardBody),"点击地点先弹插画介绍卡，卡内「前往」才真正进入，禁林与决斗俱乐部用截图裁出的场景图");
+    check("新增场景插画接入",/place_staircase/.test(pc.cards.staircase.art)&&/place_potions/.test(pc.cards.potions.art),"主楼梯与魔药课教室改用新截图裁出的场景插画");
+    const hudIc=!!window.HWHudIcons&&window.HWHudIcons.test&&window.HWHudIcons.test();
+    check("HUD素材图标",hudIc,"背包按钮与金币栏接入真实素材图标");
+    const potSkin=!!window.HWPotionSkin&&window.HWPotionSkin.test&&window.HWPotionSkin.test();
+    check("魔药界面素材重制",potSkin,"魔药界面改为左侧材料架+中间角色坩埚主视觉+右侧配方的三栏布局，玩法逻辑不变");
     const rogue=window.HWRogue;
     check("禁林远征模块",!!rogue&&rogue.stages.length===7&&rogue.test&&!!document.getElementById("rogueNavButton"),"七层禁林远征按学年解锁，敌人/事件/奖励均绑定对应学年主题");
     if(rogue){
