@@ -154,7 +154,7 @@ function resolve(source,id,index){
  applyReward(rew);
  if(r.critical&&r.success){const key=o.stat==="insight"?"knowledge":o.stat;if(ATTRS.includes(key))S.stats[key]=clamp((S.stats[key]||0)+1)}
  const msg=r.success?o.ok:o.bad;
- const details="<p class='lead'>"+msg+"</p><div class='rule'></div><p><b>"+statName(o.stat)+"检定：</b> D20 "+r.d+" "+(r.mod>=0?"+ ":"- ")+Math.abs(r.mod)+" = <b>"+r.total+"</b> / DC "+r.dc+"</p><p style='color:"+(r.success?"#367447":"#9b3a30")+";font-weight:bold'>"+(r.success?(r.critical?"大成功！":"检定成功"):(r.critical?"大失败！":"检定失败"))+"</p>"+rewardSummary(rew);
+ const details="<p class='lead'>"+msg+"</p>"+(!r.success&&window.HWCampusFlavor?"<p class='fl-fail'>"+window.HWCampusFlavor.failFlavor(msg,o.label)+"</p>":"")+"<div class='rule'></div><p><b>"+statName(o.stat)+"检定：</b> D20 "+r.d+" "+(r.mod>=0?"+ ":"- ")+Math.abs(r.mod)+" = <b>"+r.total+"</b> / DC "+r.dc+"</p><p style='color:"+(r.success?"#367447":"#9b3a30")+";font-weight:bold'>"+(r.success?(r.critical?"大成功！":"检定成功"):(r.critical?"大失败！":"检定失败"))+"</p>"+rewardSummary(rew);
  if(!S.lifeEvents)S.lifeEvents={};
  S.lifeEvents[id]=true;
  if(source==="station")S.lifeEvents.stationDone=true;

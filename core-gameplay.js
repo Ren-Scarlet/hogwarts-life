@@ -308,6 +308,11 @@ function potionFinish(){
   $("miniWrap").classList.remove("on");potion=null;
   completeAction(A,{text:text,fx:q[3],extra:extra,silent:true});
   toast("魔药调制 · "+q[0]+" · "+sc+"/300");
+  /* 炸锅不是冷冰冰的扣数值：接一段禁闭剧场（防重复由剧场池负责） */
+  if(q[2]===0&&window.HWCampusTheater&&typeof window.HWCampusTheater.detention==="function"){
+    window.__thPotionDirect=true;
+    setTimeout(function(){window.__thPotionDirect=false;window.HWCampusTheater.detention("魔药课把坩埚煮炸了，布莱克伍德教授点了你的名字。")},180);
+  }
 }
 
 /* ===================== 咒语卡牌对决（回合制） ===================== */

@@ -628,7 +628,7 @@ function choose(id,index){
   if(window.addJournal)window.addJournal("校园遭遇",e.title+"："+result);
   if(window.saveGame)window.saveGame();
   if(window.renderHUD)window.renderHUD();
-  let html="<p class='lead'>"+result+"</p><div class='rule'></div><p><b>"+modText+"</b></p><p style='font-weight:bold;color:"+(r.ok?"#39734a":"#9b3b31")+"'>"+(r.ok?(r.crit?"大成功":"成功"):(r.crit?"大失败":"失败"))+"</p>"+effectSummary(fx,s);
+  let html="<p class='lead'>"+result+"</p>"+(!r.ok&&window.HWCampusFlavor?"<p class='fl-fail'>"+window.HWCampusFlavor.failFlavor(result,e.title)+"</p>":"")+"<div class='rule'></div><p><b>"+modText+"</b></p><p style='font-weight:bold;color:"+(r.ok?"#39734a":"#9b3b31")+"'>"+(r.ok?(r.crit?"大成功":"成功"):(r.crit?"大失败":"失败"))+"</p>"+effectSummary(fx,s);
   if(id==="core_34_clock_bird"&&!r.ok)html+="<p class='small'>铜鸟仍未修复，这条关键调查不会因失败而关闭。你可以稍后重新尝试。</p><button class='choice' onclick='window.HWStorylets.reopen(\"core_34_clock_bird\")'>重新检查铜鸟零件</button>";
   st.processing[id]=false;
   window.showModal(e.title+" · 结果",html);

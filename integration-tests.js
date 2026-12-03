@@ -554,6 +554,77 @@ function runTests(){
       ok=ok&&S.scene==="library";
       S=keep}catch(e){S=keep}return ok})();
     check("地图前往直达传送",tpOk,"点地图的「前往对角巷/某地」会真正切换场景并花一个时段，不再只弹说明不移动");
+
+    /* ===== 校园血肉内容：群像 / 剧场 / 家书 / 彩蛋 ===== */
+    const campusOk=(function(){const keep=S;let ok=false;try{
+      ok=!!window.HWCampusPeople&&window.HWCampusPeople.test()&&
+         !!window.HWCampusTheater&&window.HWCampusTheater.test()&&
+         !!window.HWCampusFlavor&&window.HWCampusFlavor.test();
+      S=freshState("校园群像自检");S.gold=50;
+      HWCampusPeople.buy("cheat");
+      ok=ok&&S.gold===40&&S.flags.popQuizCheat===true&&
+         HWCampusPeople.sickleToGold===2&&HWCampusPeople.goods.length===3;
+      S=keep;
+    }catch(e){S=keep}return ok})();
+    check("校园群像与加文黑市",campusOk,
+      "托比/巴纳比/加文与四位原创教授并存于场景，加文黑市按 1 银西可=2 加隆折算，小抄/大粪蛋/密道图可买");
+
+    const theaterOk=(function(){const keep=S;let ok=false;try{
+      S=freshState("剧场防重复自检");
+      const T=window.HWCampusTheater;
+      T.detention("自检");
+      ok=S.flags.campusCount.detention===1&&S.flags.campusSeen.detention.length===1;
+      T.detention("自检");
+      ok=ok&&S.flags.campusCount.detention===2&&S.flags.campusSeen.detention.length===2;
+      T.detention("自检");
+      ok=ok&&S.flags.campusCount.detention===3&&S.flags.campusSeen.detention.length===2;
+      T.infirmary("自检");
+      ok=ok&&S.flags.campusCount.infirmary===1&&S.flags.campusSeen.infirmary.length===1;
+      ok=ok&&T.detentionPool.length===8&&T.infirmaryPool.length===5&&
+         T.shortPools.work.length>=5&&T.shortPools.inter.length>=5;
+      S=keep;
+    }catch(e){S=keep}return ok})();
+    check("禁闭与校医院剧场防重复",theaterOk,
+      "13 个完整剧场看过即剔除，惯犯阶梯台词与轻量短日志拼装池生效，第 3 次起不再重播长剧情");
+
+    const letterOk=(function(){const keep=S;let ok=false;try{
+      S=freshState("家书自检");
+      S.origin={bloodlineId:"pure",bloodline:"纯血世家"};
+      HWCampusFlavor.letter("start");
+      let html=(document.getElementById("modalContent")||{}).textContent||"";
+      ok=html.indexOf("二十枚金加隆")>=0&&html.indexOf("庄园")>=0;
+      S.origin={bloodlineId:"squib",bloodline:"哑炮家庭意外觉醒"};
+      HWCampusFlavor.letter("start");
+      html=(document.getElementById("modalContent")||{}).textContent||"";
+      ok=ok&&html.indexOf("等了一辈子")>=0;
+      S=keep;
+    }catch(e){S=keep}return ok})();
+    check("按血统猫头鹰家书",letterOk,
+      "麻瓜/纯血/混血/哑炮四种出身各有开学与期末两轮信件，奖励只发一次");
+
+    const flavorOk=(function(){const keep=S;let ok=false;try{
+      S=freshState("校园彩蛋自检");S.day=5;
+      const before=S.stats.insight;
+      HWCampusFlavor.standPick(2);
+      ok=HWCampusFlavor.riddles.length===6&&HWCampusFlavor.fails.length===10&&
+         S.flags["stand-"+(S.year||1)]===true&&S.stats.insight>=before+1;
+      S.flags.riddleDone=[];
+      HWCampusFlavor.answer(0,"水");
+      ok=ok&&S.flags.riddleDone.indexOf(0)>=0;
+      ok=ok&&HWCampusFlavor.failFlavor("漂浮咒").indexOf("噗叽")>=0;
+      S=keep;
+    }catch(e){S=keep}return ok})();
+    check("鹰环谜题看台与失败文案",flavorOk,
+      "六道鹰环谜题、风雨看台抉择与 10 条施法大失败文案均已实装，失败文案追加而非覆盖原剧情");
+
+    const hookOk=(function(){
+      return !!(typeof takeClass==="function"&&takeClass.__cpClass)&&
+        !!(typeof battleFinish==="function"&&battleFinish.__thInfirmary)&&
+        !!(typeof newDay==="function"&&newDay.__flDay)&&
+        !!(typeof showModal==="function"&&showModal.__flBreakfast);
+    })();
+    check("校园内容触发挂接",hookOk,
+      "课堂小抄、魔药炸锅、夜游被抓、决斗落败、早餐流言与新一天家书均已挂到既有流程");
   }catch(e){
     check("自检执行异常",false,String(e&&e.stack||e));
   }finally{

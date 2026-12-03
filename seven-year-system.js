@@ -210,6 +210,18 @@ function expansionEffect(a){
       return {fx:fx,text:"你把脚步放得很轻。管理员的灯光从拐角扫过，你及时躲进一尊盔甲后面。等走廊重新安静下来，你发现墙缝里有一缕微弱的银色光。"};
     }
     S.warnings=(S.warnings||0)+1;
+    /* 加文的大粪蛋 / 东翼密道图可以救场；否则接一段禁闭剧场 */
+    if(S.items&&S.items.indexOf("大粪蛋")>=0&&window.HWCampusPeople){
+      S.items.splice(S.items.indexOf("大粪蛋"),1);
+      if(typeof saveGame==="function")saveGame();
+      return {fx:fx,text:"洛丽丝夫人刚要叫，你捏碎一颗大粪蛋。刺鼻的黑烟炸开，你趁乱溜回了楼梯阴影里。"};
+    }
+    if(S.flags.eastwing_map&&Math.random()<0.5){
+      return {fx:fx,text:"你想起加文画的密道残图，侧身闪进墙后的窄道。管理员的灯笼从面前扫过，什么也没发现。"};
+    }
+    if(window.HWCampusTheater&&typeof window.HWCampusTheater.detention==="function"){
+      setTimeout(function(){window.HWCampusTheater.detention("夜游时被巡夜抓住，记了名字。")},180);
+    }
     return {fx:fx.concat([["学院分","-4"]]),text:"你刚走到楼梯口，洛丽丝夫人便竖起耳朵。你匆忙躲进一间空教室，虽然没被抓个正着，但第二天还是听说学院因此被扣了分。"};
   }
   if(a.kind==="social"){
