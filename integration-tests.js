@@ -414,6 +414,34 @@ function runTests(){
       regionBody.indexOf("地图不会直接给任何收获")>=0;
     check("区域地图按原图图标标定",mapClean,
       "地图只展示原图；按用户提供的图标对照放透明热区，不再叠加自造标记，点击仅看名称不发奖励");
+    /* 霍格沃茨最初原图地图 */
+    const ogm=window.HWHogwartsMap;
+    const ogmShaped=!!ogm&&ogm.test&&ogm.test()&&ogm.marks.length>=12;
+    let ogmBody="";
+    try{const sm=window.showModal;window.showModal=function(t,h){ogmBody=h||""};ogm.show();window.showModal=sm}catch(e){}
+    const ogmOk=ogmShaped&&/map_hogwarts_full/.test(ogmBody)&&/hwom-dot/.test(ogmBody)&&
+      ogmBody.indexOf("大礼堂")>=0&&ogmBody.indexOf("图书馆")>=0&&ogmBody.indexOf("禁林边缘")>=0&&
+      /打开探索地图/.test(ogmBody);
+    check("霍格沃茨最初原图地图",ogmOk,
+      "霍格沃茨区域改用最初的城堡原图，游戏地点标按原图图标位置放置，点击先看说明再前往，仍可打开原探索地图");
+    /* 场景门入口招牌美术 */
+    const doorOk=(function(){
+      const fn=String(typeof doorMark==="function"?doorMark:"");
+      return fn.indexOf("DOOR_SIGN")>=0&&fn.indexOf("drawImage")>=0&&fn.indexOf("strokeText")>=0&&
+        typeof DOOR_SIGN!=="undefined"&&DOOR_SIGN.hall.en==="GREAT HALL"&&!!DOOR_SIGN.library&&!!DOOR_SIGN.duelroom;
+    })();
+    check("场景门入口招牌美术",doorOk,
+      "场景里前往其他地点的灰色方块门改成场景截图做底+烫金英文小标+中文招牌字");
+    /* 魔杖外观收藏 */
+    const wd=window.HWWands;
+    const wdShaped=!!wd&&wd.test&&wd.test()&&wd.wands.length===11;
+    const wdGrant=(function(){const keep=S;let ok=false;try{
+      S=freshState("魔杖自检");S.gems=99;
+      ok=wd.grant("time","自检")&&wd.owns("time")&&wd.set("time")&&wd.active().id==="time"&&
+        wd.fx().draw===1&&wd.grant("time","自检")===false;
+      S=keep}catch(e){S=keep}return ok})();
+    check("魔杖外观收藏",wdShaped&&wdGrant,
+      "11支魔杖外观只从宝石兑换/任务/远征获得，可在档案与背包查看切换，提供适度的战斗加成");
     const shopGate=(function(){const keep=S;let ok=false;try{
       S=freshState("店铺距离自检");S.scene="hall";
       const before=S.gold||0,gemsBefore=S.gems||0;

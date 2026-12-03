@@ -165,7 +165,47 @@ function spotMark(s,t,active){const pulse=1+Math.sin(t*3+s.x)*.07,label=spotLabe
   txt(s.icon||"✦",s.x,s.y-1,20,"#ffe6a8");
   if(label){ctx.font="12px Georgia,serif";const w=ctx.measureText(label).width+18;rr(s.x-w/2,s.y+(s.r||30)+5,w,20,10,"rgba(10,12,20,.72)");txt(label,s.x,s.y+(s.r||30)+15,12,"#f2e2bd")}
   ctx.restore()}
-function doorMark(e){ctx.save();const cx=e.x+e.w/2,cy=e.y+e.h/2;rr(e.x,e.y,e.w,e.h,4,"rgba(120,90,40,.35)","rgba(235,200,120,.75)",1.5);txt("➤",cx,cy-2,16,"#ffe8b0");txt(e.label,cx,cy+e.h/2+13,12,"#f0dfb8");ctx.restore()}
+/* 地点入口招牌：场景截图做底 + 烫金英文小标 + 中文招牌字（参考对角巷店铺招牌质感）。 */
+var DOOR_SIGN={
+ hall:{img:"card_hall.png",en:"GREAT HALL"},library:{img:"card_library.png",en:"LIBRARY"},
+ classroom:{img:"card_charms.png",en:"CHARMS CLASS"},potions:{img:"card_dungeon.png",en:"POTIONS"},
+ greenhouse:{img:"card_greenhouse.png",en:"GREENHOUSE"},corridor:{img:"card_corridor.png",en:"PORTRAIT GALLERY"},
+ common:{img:"card_common_gryffindor.png",en:"COMMON ROOM"},dorm:{img:"card_castle.png",en:"DORMITORY"},
+ staircase:{img:"card_castle.png",en:"GRAND STAIRCASE"},courtyard:{img:"card_castle.png",en:"COURTYARD"},
+ quidditch:{img:"place_quidditch.png",en:"QUIDDITCH"},duelroom:{img:"card_dungeon.png",en:"DUELING CLUB"},
+ forest:{img:"card_greenhouse.png",en:"FORBIDDEN FOREST"},hogsmeade:{img:"map_hogsmeade_bg.png",en:"HOGSMEADE"},
+ clocktower:{img:"card_castle.png",en:"CLOCK TOWER"},bathroom:{img:"card_bathroom.png",en:"BATHROOM"},
+ portrait_studio:{img:"card_corridor.png",en:"EAST WING"},diagon:{img:"map_diagon_bg.png",en:"DIAGON ALLEY"},
+ platform:{img:"card_castle.png",en:"PLATFORM 9¾"},train:{img:"card_castle.png",en:"HOGWARTS EXPRESS"}
+};
+var DOOR_IMG={};
+function doorImage(name){if(!DOOR_IMG[name]){const im=new Image();im.src="assets/ui/"+encodeURIComponent(name);DOOR_IMG[name]=im}return DOOR_IMG[name]}
+function doorMark(e){
+ ctx.save();
+ const x=e.x,y=e.y,w=e.w,h=e.h,cx=x+w/2,cy=y+h/2;
+ const cfg=DOOR_SIGN[e.to]||{en:""};
+ const img=cfg.img?doorImage(cfg.img):null;
+ rr(x,y,w,h,4,"rgba(20,16,10,.72)","rgba(226,187,92,.9)",1.6);
+ if(img&&img.complete&&img.naturalWidth>0){
+  ctx.save();ctx.beginPath();ctx.moveTo(x+4,y);ctx.arcTo(x+w,y,x+w,y+h,4);ctx.arcTo(x+w,y+h,x,y+h,4);ctx.arcTo(x,y+h,x,y,4);ctx.arcTo(x,y,x+w,y,4);ctx.closePath();ctx.clip();
+  ctx.globalAlpha=.52;ctx.drawImage(img,x,y,w,h,0,0);ctx.restore();
+ }
+ const g=ctx.createLinearGradient(x,y,x,y+h);g.addColorStop(0,"rgba(16,12,8,.42)");g.addColorStop(1,"rgba(16,12,8,.66)");ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
+ rr(x+2,y+2,w-4,h-4,3,null,"rgba(226,187,92,.45)",.8);
+ const cn=String(e.label||"").replace(/^(前往|进入|回到|到站\s*·\s*)/,"");
+ const tall=h>w;
+ if(tall){
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(-Math.PI/2);
+  if(cfg.en){ctx.font="italic 9px Georgia,serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#f0d492";ctx.shadowColor="rgba(0,0,0,.7)";ctx.shadowBlur=3;ctx.fillText(cfg.en,0,-6);ctx.shadowBlur=0}
+  ctx.font="bold 12px Georgia,'Songti SC',serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineWidth=3;ctx.strokeStyle="rgba(0,0,0,.75)";ctx.strokeText(cn,0,8);ctx.fillStyle="#ffe9b0";ctx.fillText(cn,0,8);
+  ctx.restore();
+ }else{
+  if(cfg.en){ctx.font="italic 9px Georgia,serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#f0d492";ctx.shadowColor="rgba(0,0,0,.7)";ctx.shadowBlur=3;ctx.fillText(cfg.en,cx,cy-5);ctx.shadowBlur=0}
+  ctx.font="bold 12px Georgia,'Songti SC',serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineWidth=3;ctx.strokeStyle="rgba(0,0,0,.75)";ctx.strokeText(cn,cx,cy+7);ctx.fillStyle="#ffe9b0";ctx.fillText(cn,cx,cy+7);
+ }
+ txt("➤",x+9,cy,12,"#ffe8b0");
+ ctx.restore();
+}
 
 /* ===================== 场景 ===================== */
 const SCENES={};
