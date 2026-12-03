@@ -1,0 +1,167 @@
+/* 第一学年补完模块：画室联合遭遇、钟楼终局副本、分科考试与收尾记录 */
+(function(){
+"use strict";
+if(window.__hwYearOneCompletionLoaded)return;
+window.__hwYearOneCompletionLoaded=true;
+const st=()=>typeof S!=="undefined"?S:null;
+const day=()=>typeof yearDay==="function"?yearDay():(st()?((Number(st().day||1)-1)%16)+1:1);
+const save=()=>{if(window.saveGame)window.saveGame();if(window.renderHUD)window.renderHUD()};
+const journal=(a,b)=>{if(window.addJournal)window.addJournal(a,b)};
+const toast=t=>{if(window.toast)window.toast(t)};
+const modal=(a,b)=>{if(window.showModal)window.showModal(a,b)};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const roll=(stat,dc)=>{const s=st(),v=Number(s&&s.stats&&s.stats[stat]||0),die=1+Math.floor(Math.random()*20),total=die+Math.floor(v/8);return {die,total,stat:v,ok:total>=dc,dc};};
+const names={magic:"魔咒",insight:"洞察",courage:"胆识",knowledge:"学识",charm:"交际"};
+function checkHtml(r){return "<p><b>"+names[r.key]+"检定：</b>D20 "+r.die+" + 属性修正 "+Math.floor(r.stat/8)+" = <b>"+r.total+"</b> / DC "+r.dc+" · "+(r.ok?"成功":"失败")+"</p>"}
+function complete(a,text,fx){if(typeof completeAction==="function")completeAction(a,{text,fx:fx||[],silent:true});else{journal("第一学年",text);if(window.spendTime)window.spendTime(1);save()}}
+function action(id,n,desc){return {id:"y1_extra_"+id,n:n,i:"✦",place:id==="studio"?"clocktower":id==="final_dungeon"?"clocktower":"classroom",d:desc,fx:[],yearOneExtra:id};}
+
+/* 画室联合遭遇与终局副本使用独立敌人类型，避免污染A线原有Boss结果回调。 */
+if(typeof ENEMIES!=="undefined"){
+ ENEMIES.year1_ink_aberration={n:"暴走银墨画灵",hp:66,moves:[{t:"attack",v:9},{t:"charge"},{t:"attack",v:13},{t:"defend",v:7}]};
+ ENEMIES.year1_silver_sentinel={n:"银甲守卫",hp:78,moves:[{t:"attack",v:10},{t:"defend",v:10},{t:"charge"},{t:"attack",v:14}]};
+ ENEMIES.year1_cornish_pixies={n:"康沃尔郡小精灵群",hp:58,moves:[{t:"attack",v:8},{t:"attack",v:11},{t:"charge"},{t:"defend",v:5}]};
+ ENEMIES.year1_clock_guard={n:"钟楼齿轮守卫",hp:82,moves:[{t:"attack",v:12},{t:"charge"},{t:"defend",v:12},{t:"attack",v:16}]};
+ ENEMIES.year1_final_automaton={n:"钟楼机械齿轮偶 · 核心形态",hp:118,moves:[{t:"attack",v:13},{t:"charge"},{t:"attack",v:17},{t:"defend",v:10}]};
+}
+
+/* 追加到原课表末尾，不覆盖原有课程与自由行动。 */
+const baseSchedule=window.todaySchedule;
+window.todaySchedule=function(){
+ const out=baseSchedule.apply(this,arguments),s=st();if(!s||!out||!Array.isArray(out)||Number(s.year||1)!==1)return out;
+ const d=day();out[3]=out[3]||[];
+ if(d>=7&&s.flags.year1BrushFound&&!s.flags.year1StudioDone&&!out[3].some(x=>x.yearOneExtra==="studio"))
+  out[3].push(action("studio","东翼画室 · 暴走画灵与银甲守卫","追查银墨画笔的来源，面对画灵与守卫的联合袭击"));
+ if(d>=13&&!s.flags.year1FinalDungeonDone&&!out[3].some(x=>x.yearOneExtra==="final_dungeon"))
+  out[3].push(action("final_dungeon",s.flags.year1DungeonStage?"继续钟楼终局行动":"钟楼终局副本 · 夜间潜入","潜行穿过钟楼外围、击退小精灵与银甲守卫，进入核心平台"));
+ return out;
+};
+
+let currentAction=null,combat=null,exam=null;
+function studioStart(a){
+ const s=st();if(!s)return;currentAction=a;
+ if(s.flags.year1StudioDone){modal("东翼画室","<p class='lead'>画室已经恢复平静。联合遭遇记录在你的调查手记中。</p>");return}
+ if(!s.flags.year1BrushAnalyzed){modal("线索尚未齐备","<p class='lead'>先在图书馆分析半截古代画笔，确认 L.A. 的身份，再回来调查画室。</p>");return}
+ s.flags.year1StudioStage=0;combat={type:"studio",stage:0};
+ modal("东翼画室 · 银墨暴走","<p class='lead'>你们循着画笔上的银墨痕迹进入废弃画室。墙上的肖像同时转向你，银墨从画布中涌出，凝成一只比先前更庞大的画灵。画架后方，一具银甲守卫正被墨线操纵。</p><p>这不是普通的画像骚动：画灵负责牵制，银甲守卫封锁退路。</p><button class='choice' onclick='HWYearOneCompletion.startStudioBattle()'>拔出魔杖，迎战暴走画灵</button>");
+}
+function beginBattle(kind){if(typeof startBattle!=="function"){toast("战斗系统暂不可用");return}startBattle(kind)}
+function studioBattle(){beginBattle("year1_ink_aberration")}
+function dungeonStart(a){
+ const s=st();if(!s)return;currentAction=a;
+ const stage=Number(s.flags.year1DungeonStage)||0;
+ if(s.flags.year1FinalDungeonDone){modal("钟楼终局行动","<p class='lead'>钟楼核心已修复，终局行动完成。</p>");return}
+ combat={type:"dungeon",stage:stage};
+ if(stage===0){s.flags.year1Stealth={step:0,alarm:0,success:0};modal("钟楼外围 · 潜入","<p class='lead'>夜色压住钟楼尖顶。你和伙伴从东侧维护通道靠近，巡逻盔甲每隔一段时间便会经过。行动分为三段：绕开巡逻、穿过小精灵栖息的齿轮廊、打开核心平台的锁扣。</p><p class='small'>每段选择都会进行 D20 属性检定。失败不会直接结束副本，但会提高警戒，令后续战斗更危险。</p><button class='choice' onclick='HWYearOneCompletion.stealthChoice(0)'>开始潜入</button>");}
+ else if(stage===1)beginBattle("year1_cornish_pixies");
+ else if(stage===2)beginBattle("year1_clock_guard");
+ else if(stage===3)beginBattle("year1_final_automaton");
+ else modal("钟楼终局行动","<p class='lead'>潜入记录异常，请重新开始本阶段。</p><button class='choice' onclick='HWYearOneCompletion.retryDungeon()'>重新尝试</button>");
+}
+const stealthOptions=[
+ [{label:"沿着排水槽攀上外墙",hint:"胆识检定 · DC 14",stat:"courage",dc:14},{label:"观察盔甲巡逻间隔，从换岗空隙通过",hint:"洞察检定 · DC 13",stat:"insight",dc:13},{label:"用荧光闪烁引开远处巡逻者",hint:"魔咒检定 · DC 15",stat:"magic",dc:15}],
+ [{label:"用驱逐咒把小精灵引向空齿轮井",hint:"魔咒检定 · DC 15",stat:"magic",dc:15},{label:"压低身形，贴着齿轮阴影移动",hint:"洞察检定 · DC 14",stat:"insight",dc:14},{label:"让伙伴制造声响吸引小精灵",hint:"交际检定 · DC 15",stat:"charm",dc:15}],
+ [{label:"按旧图纸依次拨动锁扣",hint:"学识检定 · DC 14",stat:"knowledge",dc:14},{label:"用修复如初校准断裂的定位销",hint:"魔咒检定 · DC 15",stat:"magic",dc:15},{label:"与伙伴同时压住两侧机关",hint:"交际检定 · DC 14",stat:"charm",dc:14}]
+];
+function stealthChoice(i){
+ const s=st(),p=s&&s.flags.year1Stealth;if(!s||!p)return;
+ const opts=stealthOptions[p.step];if(!opts||!opts[i])return;
+ const o=opts[i],r=roll(o.stat,o.dc);r.key=o.stat;
+ if(r.ok){p.success++;toast("潛入成功 · 没有惊动守卫")}else{p.alarm++;s.stats.energy=clamp(Number(s.stats.energy||0)-5,0,100);toast("潜入失误 · 警戒 +1，体力 -5")}
+ p.step++;save();
+ const result=checkHtml(r)+(r.ok?"<p class='lead'>你们抓住空隙，顺利通过这一段。</p>":"<p class='lead'>金属碰撞声在塔内回荡。巡逻守卫被惊动，但伙伴及时掩护，你们仍然抵达下一处通道。</p>");
+ if(p.step<3){modal("潜入进度 · "+p.step+"/3",result+"<div class='rule'></div>"+stealthOptions[p.step].map((x,j)=>"<button class='choice' onclick='HWYearOneCompletion.stealthChoice("+j+")'>"+x.label+"<span class='small'>"+x.hint+"</span></button>").join(""));return}
+ s.flags.year1DungeonStage=1;
+ const bonus=p.success===3?"完美潜入：下一战开始时获得战术优势。":p.alarm>=2?"警报大作：守卫已做好准备。":"潜入完成：你们抵达钟楼内环。";
+ s.flags.year1DungeonBonus=p.success===3;s.flags.year1DungeonAlarm=p.alarm;
+ journal("钟楼终局潜入","潜入成功 "+p.success+"/3，警戒 "+p.alarm+"。"+bonus);
+ save();
+ modal("抵达钟楼内环",result+"<p class='lead'>"+bonus+"</p><button class='choice' onclick='HWYearOneCompletion.startNextDungeonBattle()'>进入齿轮廊 · 清除康沃尔郡小精灵</button>");
+}
+function startNextDungeonBattle(){const s=st();if(!s)return;combat={type:"dungeon",stage:Number(s.flags.year1DungeonStage)||1};beginBattle("year1_cornish_pixies")}
+function onBattleFinished(kind,won){
+ const s=st();if(!s||!combat)return;
+ if(combat.type==="studio"){
+  if(!won){toast("画室战斗失败 · 可以恢复后重新调查");combat=null;currentAction=null;return}
+  if(combat.stage===0){combat.stage=1;toast("画灵被击退！操纵银甲的墨线暴露了");beginBattle("year1_silver_sentinel");return}
+  s.flags.year1StudioDone=true;s.flags.year1StudioStage=2;s.flags.year1StudioReward=true;
+  s.stats.points=Number(s.stats.points||0)+12;s.stats.knowledge=clamp(Number(s.stats.knowledge||0)+4,0,100);
+  s.items=s.items||[];if(!s.items.includes("银墨画室封印碎片"))s.items.push("银墨画室封印碎片");
+  journal("东翼画室联合遭遇","你先击退暴走画灵，再拆除银甲守卫胸口的银墨操纵符文。两者并非独立作乱，而是被同一枚旧封印牵引。你取得封印碎片，钟楼图纸上出现了新的齿轮标记。");
+  complete(currentAction,"东翼画室联合遭遇完成：暴走画灵与银甲守卫均已击败。获得银墨画室封印碎片、学识 +4、学院分 +12。",[]);
+  toast("东翼联合遭遇完成");combat=null;currentAction=null;return;
+ }
+ if(combat.type==="dungeon"){
+  if(!won){toast("终局副本战斗失败 · 可以恢复后继续当前阶段");return}
+  if(combat.stage===1){s.flags.year1DungeonStage=2;journal("钟楼终局","康沃尔郡小精灵被驱散，齿轮廊重新畅通。");combat.stage=2;beginBattle("year1_clock_guard");return}
+  if(combat.stage===2){s.flags.year1DungeonStage=3;journal("钟楼终局","银甲守卫的武器被缴械，核心平台入口打开。");combat.stage=3;beginBattle("year1_final_automaton");return}
+  if(combat.stage===3){
+   s.flags.year1FinalDungeonDone=true;s.flags.year1DungeonStage=4;s.flags.year1ClocktowerFixed=true;
+   s.stats.points=Number(s.stats.points||0)+20;s.stats.fame=clamp(Number(s.stats.fame||0)+4,0,100);
+   s.items=s.items||[];if(!s.items.includes("钟楼修复者徽记"))s.items.push("钟楼修复者徽记");
+   journal("钟楼终局副本","你击败核心形态机械齿轮偶，先用昏昏倒地打断蓄力，再以霹雳爆炸命中暴露核心。钟楼的主轴恢复正常，莱奥留下的最后一段银墨记忆消散。");
+   const a=currentAction;complete(a,"钟楼终局副本通关：潜行 3 段、康沃尔郡小精灵、银甲守卫与机械齿轮偶均已完成。学院分 +20，名气 +4，获得钟楼修复者徽记。",[]);
+   modal("第一学年 · 钟楼终局","<div style='text-align:center;padding:12px;border:1px solid #b8892b;background:linear-gradient(135deg,#f3e6c8,#d8c59a)'><div style='font-size:42px'>⚙ ✦ ⚙</div><h2 style='color:#6b4a26'>钟声继续向前</h2><p>齿轮停止逆转，铜鸟掠过表盘。画中的少年向你与伙伴们点头，银墨像晨雾一样散去。</p><p style='font-size:12px'>钟楼修复者 · 第一学年终局纪念</p></div><p class='lead'>你完成了第一学年钟楼危机的最终行动。</p>");
+   combat=null;currentAction=null;save();return;
+  }
+ }
+}
+const oldFinish=window.battleFinish;
+if(typeof oldFinish==="function")window.battleFinish=function(){
+ const kind=typeof battle!=="undefined"&&battle?battle.kind:"";
+ const won=!!(typeof battle!=="undefined"&&battle&&battle.win);
+ const ours=["year1_ink_aberration","year1_silver_sentinel","year1_cornish_pixies","year1_clock_guard","year1_final_automaton"].includes(kind);
+ const res=oldFinish.apply(this,arguments);
+ if(ours)onBattleFinished(kind,won);
+ return res;
+};
+
+function examStart(a){
+ const s=st();if(!s)return;currentAction=a;exam={step:0,scores:{},total:0};
+ const subjects=[
+ {name:"魔咒学",stat:"magic",dc:13,q:"一道基础咒语在空中偏转，羽毛即将落地。你应该先调整哪一项？",opts:["魔杖角度与发音节奏","提高音量连续挥杖","闭眼集中全部魔力"],ok:0},
+ {name:"变形术",stat:"insight",dc:14,q:"火柴变形时针尖总是弯曲。最合理的修正方式是？",opts:["稳定结构，再逐步改变长度","一次性注入更多魔力","不断更换目标物"],ok:0},
+ {name:"魔药学",stat:"knowledge",dc:14,q:"坩埚颜色突然变暗并出现沉淀。你应当？",opts:["立刻加入更多材料","检查火候与投料顺序","快速搅拌直到颜色变亮"],ok:1},
+ {name:"魔法史",stat:"knowledge",dc:13,q:"档案记载妖精叛乱在1612年爆发，之后应先查找哪一年事件？",opts:["1616年叛乱平息","1614年霍格莫德战役","1601年魔杖改革"],ok:1}
+ ];
+ exam.subjects=subjects;showExamQuestion();
+}
+function showExamQuestion(){
+ const e=exam;if(!e)return;const q=e.subjects[e.step];
+ modal("期末考试 · "+q.name,"<p class='lead'>"+q.q+"</p>"+q.opts.map((x,i)=>"<button class='choice' onclick='HWYearOneCompletion.answerExam("+i+")'>"+x+"</button>").join("")+"<p class='small'>第 "+(e.step+1)+" / 4 科 · 每科独立评分</p>");
+}
+function answerExam(i){
+ const s=st(),e=exam;if(!s||!e)return;const q=e.subjects[e.step],r=roll(q.stat,q.dc),correct=i===q.ok;
+ const score=(correct?55:20)+(r.ok?35:0)+Math.min(10,Math.floor(Number(s.stats[q.stat]||0)/15));
+ e.scores[q.name]=score;e.total+=score;
+ const grade=score>=82?"O":score>=65?"E":"A";
+ const html="<p>"+q.name+" · "+(correct?"答案正确":"答案不正确")+"；属性检定 "+r.total+"/"+r.dc+"。</p><p><b>本科学分表现："+grade+"</b>（"+score+"分）</p>";
+ e.step++;
+ if(e.step<4){modal("考试反馈",html+"<button class='choice' onclick='HWYearOneCompletion.nextExam()'>下一科 →</button>");return}
+ const grades=e.scores,points=Object.values(grades).reduce((n,v)=>n+(v>=82?8:v>=65?5:3),0);
+ s.flags.year1ExamDone=true;s.flags.year1ExamGrades=Object.fromEntries(Object.entries(grades).map(([k,v])=>[k,v>=82?"O":v>=65?"E":"A"]));s.flags.year1ExamScores=grades;s.flags.year1ExamPoints=points;
+ s.stats.points=Number(s.stats.points||0)+points;s.stats.knowledge=clamp(Number(s.stats.knowledge||0)+3,0,100);
+ const report=Object.entries(s.flags.year1ExamGrades).map(([k,v])=>k+"："+v).join(" · ");
+ journal("第一学年期末考试","四科独立考试完成。"+report+"。学院分 +"+points+"。");
+ complete(currentAction,"四科独立考试完成："+report+"。学院分 +"+points+"。",[]);
+ currentAction=null;exam=null;save();
+ modal("第一学年 · 成绩单","<div style='text-align:center;padding:12px;border:1px solid #b8892b;background:#f2e4c2'><div style='font-size:32px'>✦</div><h2>一年级成绩单</h2>"+Object.entries(s.flags.year1ExamGrades).map(([k,v])=>"<p style='padding:5px;border-bottom:1px solid #b8892b44'>"+k+" <b>"+v+"</b></p>").join("")+"<p><b>学院分奖励 +"+points+"</b></p></div>");
+}
+function nextExam(){if(!exam)return;showExamQuestion()}
+function runExtra(a){
+ if(!a)return;
+ if(a.yearOneExtra==="studio"){studioStart(a);return}
+ if(a.yearOneExtra==="final_dungeon"){dungeonStart(a);return}
+ if(a.yearOneEvent==="exams"){examStart(a);return}
+}
+const oldDo=window.doAction;
+window.doAction=function(index){
+ const s=st();if(s&&Number(s.year||1)===1){
+  const a=(window.todaySchedule()[s.period]||[])[index];
+  if(a&&(a.yearOneExtra||a.yearOneEvent==="exams")){runExtra(a);return}
+ }
+ return oldDo.apply(this,arguments);
+};
+function retryDungeon(){const s=st();if(!s)return;const a=action("final_dungeon","继续钟楼终局行动","继续当前副本阶段");currentAction=a;combat={type:"dungeon",stage:Number(s.flags.year1DungeonStage)||1};if(combat.stage===1)beginBattle("year1_cornish_pixies");else if(combat.stage===2)beginBattle("year1_clock_guard");else beginBattle("year1_final_automaton")}
+window.HWYearOneCompletion={startStudioBattle:studioBattle,stealthChoice,startNextDungeonBattle,retryDungeon,answerExam,nextExam,progress:()=>{const s=st();return s?{studioDone:!!s.flags.year1StudioDone,dungeonDone:!!s.flags.year1FinalDungeonDone,dungeonStage:Number(s.flags.year1DungeonStage)||0,examDone:!!s.flags.year1ExamDone,grades:s.flags.year1ExamGrades||{}}:null}};
+})();
