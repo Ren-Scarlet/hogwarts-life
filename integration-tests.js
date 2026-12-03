@@ -326,6 +326,11 @@ function runTests(){
     check("HUD素材图标",hudIc,"背包按钮与金币栏接入真实素材图标");
     const potSkin=!!window.HWPotionSkin&&window.HWPotionSkin.test&&window.HWPotionSkin.test();
     check("魔药界面素材重制",potSkin,"魔药界面改为左侧材料架+中间角色坩埚主视觉+右侧配方的三栏布局，玩法逻辑不变");
+    const gm=window.HWGems;
+    const gmState=(function(){const keep=S;S=freshState("宝石自检");const g=gm.gain(3,"自检");const ok=g===3&&S.gems===3&&gm.spend(1)&&S.gems===2;S=keep;return ok})();
+    check("宝石系统",!!gm&&gm.test&&gm.test()&&gmState,"宝石独立产出、每日上限、六件稀有商品、宝石/加隆双向兑换且每日限次");
+    const lore=window.HWLore;
+    check("原作地点清单",!!lore&&lore.test&&lore.test(),"城堡补齐8处教室与厨房，对角巷7家、霍格莫德13处店铺街全部可进");
     const rogue=window.HWRogue;
     check("禁林远征模块",!!rogue&&rogue.stages.length===7&&rogue.test&&!!document.getElementById("rogueNavButton"),"七层禁林远征按学年解锁，敌人/事件/奖励均绑定对应学年主题");
     if(rogue){
