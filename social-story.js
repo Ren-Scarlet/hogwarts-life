@@ -300,30 +300,7 @@ function advanceSaga(index){
   if(S.period>=4||periodDone()){showModal("时间不够","<p class='lead'>这项调查需要一个完整的行动时段。请在今天尚未安排的时段继续。</p>");return;}
   if(st.final){
     const text=st.text+"<br><br><b>你要如何处理星穹核心？</b><br><button class='choice' onclick='finishSagaEnding(\"restore\")'>修复核心 · 让它继续守护城堡</button><button class='choice' onclick='finishSagaEnding(\"seal\")'>封存核心 · 让任何人都无法再使用</button>";
-    showModal(st.title,"<p class='lead'>"+text+"</p>");
-    return;
-  }
-  let text=st.text;
-  const statCheck=sagaStatCheck(st);
-  const stat=statCheck.label;
-  const strong=statCheck.strong;
-  if(st.relic){
-    text+="<br><br>"+(strong?"你凭借扎实的"+stat+"与敏锐判断，迅速找到了正确的解法。":"你没有足够把握一次破解机关，于是放慢速度，逐个排除错误。虽然多花了些力气，仍然成功取得信物。");
-  }
-  if(st.relic){
-    S.flags.relics.push(st.relic);
-    S.items=S.items||[];
-    if(S.items.indexOf(st.relic)<0)S.items.push(st.relic);
-    if(st.clue&&!S.clues.includes(st.clue))addClue(st.clue,true);
-  }
-  S.flags.sagaStages[st.id]=true;
-  const reward=st.relic?[["学识","+4"],["洞察","+3"],["学院分","+8"]]:[["学识","+3"],["交际","+2"],["学院分","+5"]];
-  applyFx(reward);
-  addJournal("星穹调查",st.year+"年级 · "+st.title+(st.relic?" · 获得「"+st.relic+"」":""));
-  // 先完成状态与时间结算，再展示剧情，刷新/关闭弹窗都不会重复领取奖励。
-  spendTime(1);
-  saveGame();renderHUD();
-  showModal(st.title,"<p class='lead'>"+text+"</p>"+(st.relic?"<p class='lead' style='color:var(--gold)'>✦ 获得创始人信物："+st.relic+"</p>":"")+fxHtml(reward));
+    showModal(st.title,"<p class='lead'>"+text+"</p>"+checkLine+(st.relic?"<p class='lead' style='color:var(--gold)'>✦ 获得创始人信物："+st.relic+"</p>":"")+fxHtml(reward));
 }
 Object.assign(CLUES,{
  lion_key:{n:"狮心铜钥",how:"完成第一学年的钟楼调查"},
