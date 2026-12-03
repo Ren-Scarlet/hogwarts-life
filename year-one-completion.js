@@ -65,7 +65,7 @@ function dungeonStart(a){
  if(s.flags.year1FinalDungeonDone){modal("钟楼终局行动","<p class='lead'>钟楼核心已修复，终局行动完成。</p>");return}
  combat={type:"dungeon",stage:stage};
  if(stage===0){s.flags.year1Stealth={step:0,alarm:0,success:0};modal("钟楼外围 · 潜入","<p class='lead'>夜色压住钟楼尖顶。你和伙伴从东侧维护通道靠近，巡逻盔甲每隔一段时间便会经过。行动分为三段：绕开巡逻、穿过小精灵栖息的齿轮廊、打开核心平台的锁扣。</p><p class='small'>每段选择都会进行 D20 属性检定。失败不会直接结束副本，但会提高警戒，令后续战斗更危险。</p><button class='choice' onclick='HWYearOneCompletion.stealthChoice(0)'>开始潜入</button>");}
- else if(stage===1)beginBattle("year1_cornish_pixies");
+ else if(stage===1){beginBattle("year1_cornish_pixies");applyDungeonTactic();}
  else if(stage===2)beginBattle("year1_clock_guard");
  else if(stage===3)beginBattle("year1_final_automaton");
  else modal("钟楼终局行动","<p class='lead'>潜入记录异常，请重新开始本阶段。</p><button class='choice' onclick='HWYearOneCompletion.retryDungeon()'>重新尝试</button>");
@@ -85,12 +85,13 @@ function stealthChoice(i){
  if(p.step<3){modal("潜入进度 · "+p.step+"/3",result+"<div class='rule'></div>"+stealthOptions[p.step].map((x,j)=>"<button class='choice' onclick='HWYearOneCompletion.stealthChoice("+j+")'>"+x.label+"<span class='small'>"+x.hint+"</span></button>").join(""));return}
  s.flags.year1DungeonStage=1;
  const bonus=p.success===3?"完美潜入：下一战开始时获得战术优势。":p.alarm>=2?"警报大作：守卫已做好准备。":"潜入完成：你们抵达钟楼内环。";
- s.flags.year1DungeonBonus=p.success===3;s.flags.year1DungeonAlarm=p.alarm;
+ s.flags.year1DungeonBonus=p.success===3;s.flags.year1DungeonAlarm=p.alarm;s.flags.year1DungeonTacticApplied=false;
  journal("钟楼终局潜入","潜入成功 "+p.success+"/3，警戒 "+p.alarm+"。"+bonus);
  save();
  modal("抵达钟楼内环",result+"<p class='lead'>"+bonus+"</p><button class='choice' onclick='HWYearOneCompletion.startNextDungeonBattle()'>进入齿轮廊 · 清除康沃尔郡小精灵</button>");
 }
-function startNextDungeonBattle(){const s=st();if(!s)return;combat={type:"dungeon",stage:Number(s.flags.year1DungeonStage)||1};beginBattle("year1_cornish_pixies")}
+function applyDungeonTactic(){const s=st();if(!s||!battle||s.flags.year1DungeonTacticApplied)return;if(s.flags.year1DungeonBonus){battle.me.block+=10;blog("完美潜入：你们抢占高处，首轮获得 10 点护盾。",true)}else if(Number(s.flags.year1DungeonAlarm)>=2){battle.enemy.block+=8;blog("警报大作：守卫已有准备，敌方获得 8 点护盾。",true)}s.flags.year1DungeonTacticApplied=true;if(typeof renderBattle==="function")renderBattle()}
+function startNextDungeonBattle(){const s=st();if(!s)return;combat={type:"dungeon",stage:Number(s.flags.year1DungeonStage)||1};s.flags.year1DungeonTacticApplied=false;beginBattle("year1_cornish_pixies");applyDungeonTactic()}
 function onBattleFinished(kind,won){
  const s=st();if(!s)return;
  if(/^year1_patrol_knight_[1-4]$/.test(kind)){
@@ -219,6 +220,6 @@ window.doAction=function(index){
  return oldDo.apply(this,arguments);
 };
 if(window.HWYearOneCalendar)window.HWYearOneCalendar.forceExam=function(){const s=st();if(!s)return;s.done=(s.done||[]).filter(k=>k!==s.day+"-"+s.period);examStart({id:"y1_makeup_exam",n:"第一学年补考",d:"完成四科独立考试",fx:[]});};
-function retryDungeon(){const s=st();if(!s)return;const a=action("final_dungeon","继续钟楼终局行动","继续当前副本阶段");currentAction=a;combat={type:"dungeon",stage:Number(s.flags.year1DungeonStage)||1};if(combat.stage===1)beginBattle("year1_cornish_pixies");else if(combat.stage===2)beginBattle("year1_clock_guard");else beginBattle("year1_final_automaton")}
+function retryDungeon(){const s=st();if(!s)return;const a=action("final_dungeon","继续钟楼终局行动","继续当前副本阶段");currentAction=a;combat={type:"dungeon",stage:Number(s.flags.year1DungeonStage)||1};if(combat.stage===1){beginBattle("year1_cornish_pixies");applyDungeonTactic()}else if(combat.stage===2)beginBattle("year1_clock_guard");else beginBattle("year1_final_automaton")}
 window.HWYearOneCompletion={startStudioBattle:studioBattle,stealthChoice,startNextDungeonBattle,retryDungeon,answerExam,nextExam,searchCopperBird,searchAgainCopperBird,repairCopperBird,progress:()=>{const s=st();return s?{studioDone:!!s.flags.year1StudioDone,dungeonDone:!!s.flags.year1FinalDungeonDone,dungeonStage:Number(s.flags.year1DungeonStage)||0,examDone:!!s.flags.year1ExamDone,grades:s.flags.year1ExamGrades||{}}:null},test:()=>!!(typeof ENEMIES!=="undefined"&&ENEMIES.year1_patrol_knight_1&&ENEMIES.year1_patrol_knight_2&&ENEMIES.year1_patrol_knight_3&&ENEMIES.year1_patrol_knight_4&&ENEMIES.year1_ink_aberration&&ENEMIES.year1_silver_sentinel&&ENEMIES.year1_cornish_pixies&&ENEMIES.year1_clock_guard&&ENEMIES.year1_final_automaton&&typeof window.todaySchedule==="function"&&typeof window.doAction==="function"&&typeof startBattle==="function"&&SCENES.portrait_studio&&SCENES.clocktower)};
 })();
