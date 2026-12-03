@@ -405,8 +405,24 @@ function runTests(){
     check("三大区域地图",mapsOk,"顶部魔法地图分为霍格沃茨/对角巷/霍格莫德三大区域，各有独立大地图底图");
     let regionBody="",regionBody2="";
     try{const sm=window.showModal;window.showModal=function(t,h){regionBody=h||""};maps.region("diagon");window.showModal=function(t,h){regionBody2=h||""};maps.region("hogsmeade");window.showModal=sm}catch(e){}
-    check("区域地图小地点标",/rm-pin/.test(regionBody)&&/card|rm-canvas/.test(regionBody)&&regionBody.indexOf("奥利凡德")>=0&&/rm-pin/.test(regionBody2)&&regionBody2.indexOf("蜂蜜公爵")>=0,
-      "对角巷7家店铺、霍格莫德13处地点以小地点标叠在区域大地图上，点击直达店铺玩法");
+    const mapClean=regionBody.indexOf("rm-pin")<0&&regionBody2.indexOf("rm-pin")<0&&
+      (regionBody.match(/class='rm-hot'/g)||[]).length===8&&
+      (regionBody2.match(/class='rm-hot'/g)||[]).length===14&&
+      /rm-canvas/.test(regionBody)&&/rm-canvas/.test(regionBody2)&&
+      regionBody.indexOf("奥利凡德魔杖店")>=0&&regionBody2.indexOf("帕笛芙夫人茶馆")>=0&&
+      regionBody.indexOf("前往对角巷")>=0&&regionBody2.indexOf("前往霍格莫德村")>=0&&
+      regionBody.indexOf("地图不会直接给任何收获")>=0;
+    check("区域地图按原图图标标定",mapClean,
+      "地图只展示原图；按用户提供的图标对照放透明热区，不再叠加自造标记，点击仅看名称不发奖励");
+    const shopGate=(function(){const keep=S;let ok=false;try{
+      S=freshState("店铺距离自检");S.scene="hall";
+      const before=S.gold||0,gemsBefore=S.gems||0;
+      let body="";const sm=window.showModal;window.showModal=function(t,h){body=h||""};
+      window.HWLore.shop("diagon","weasley_jokes");
+      ok=body.indexOf("先亲自走到")>=0&&(S.gold||0)===before&&(S.gems||0)===gemsBefore;
+      window.showModal=sm;
+    }catch(e){ok=false}S=keep;return ok})();
+    check("店铺需身处当地",shopGate,"在城堡点店铺只提示前往，不发属性、加隆或宝石");
     const pcFull=window.HWPlaceCards&&window.HWPlaceCards.fullCards;
     const fullCardsOk=(function(){
       const names=["card_hall.png","card_library.png","card_greenhouse.png","card_common_gryffindor.png","card_divination.png"];
@@ -414,7 +430,12 @@ function runTests(){
     })();
     check("完整原图地点卡",fullCardsOk,"地点卡直接用素材原图当界面，底部「前往」按钮位置盖透明热区，点击进入地点");
     const bp=window.HWButtonPolish;
-    check("新按钮素材美化",!!bp&&bp.test&&bp.test(),"主按钮用羊皮纸前往长条、返回/继续用金色纸飞机图标");
+    check("按钮改为学院烫金风",!!bp&&bp.test&&bp.test(),"按钮不再拉伸前往素材图，改用深红+烫金的 CSS 学院风");
+    const se=window.HWSceneEntry;
+    const seOk=!!se&&se.test&&se.test()&&typeof se.show==="function"&&se.words&&se.words.diagon==="DIAGON ALLEY";
+    check("游戏内地点入场画面",seOk,"进入场景时在画面上呈现门框标题与中英文地名，不弹窗不拦路");
+    const ui=window.HWUIRefresh;
+    check("整体界面氛围重制",!!ui&&ui.test&&ui.test(),"顶部导航、行动卡、侧栏与弹窗改为夜色城堡+烫金羊皮纸风格");
   }catch(e){
     check("自检执行异常",false,String(e&&e.stack||e));
   }finally{

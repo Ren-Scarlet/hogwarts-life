@@ -1,60 +1,53 @@
 /* Hogwarts Life · 按钮美化
- * 用新素材「前往按钮.png」(羊皮纸长条+纸飞机) 与「返回按钮」(金色纸飞机) 重做按钮：
- * - 主按钮 .btn：羊皮纸长条底，右侧纸飞机，深墨字
- * - 幽灵按钮 .btn.ghost：浅色羊皮纸底
- * - 返回/继续：金色纸飞机图标
- * 纯增量样式层，在 ui-asset-skin 之后加载以覆盖。
+ * 不再拉伸「前往」素材图（那张图自带文字与纸飞机，套到所有按钮上很别扭）。
+ * 改用学院深红 + 烫金的 CSS 按钮：像羊皮纸文件上的蜡封印章，清晰、克制、统一。
  */
 (function(){
 "use strict";
 if(window.__hwButtonPolishLoaded)return;
 window.__hwButtonPolishLoaded=true;
-const A=n=>"assets/ui/"+encodeURIComponent(n);
 function BP_style(){
  if(document.getElementById("bpStyle"))return;
  const s=document.createElement("style");s.id="bpStyle";
  s.textContent=[
-  /* 主按钮：整张羊皮纸长条铺底（左端平、右端纸飞机），端帽用 background 固定不拉伸中间文字 */
-  ".btn,.topbar .row1>div:last-child .btn{",
-  "  border:0!important;border-radius:3px!important;",
-  "  background-image:url('"+A("btn_go_parchment.png")+"')!important;",
-  "  background-repeat:no-repeat!important;background-size:100% 100%!important;background-color:transparent!important;",
-  "  color:#5a3210!important;text-shadow:0 1px 0 rgba(255,244,214,.7)!important;",
-  "  font-weight:bold!important;letter-spacing:1px;padding:8px 30px 8px 14px!important;min-height:32px;",
-  "  box-shadow:0 2px 5px rgba(50,32,12,.24)!important;transition:.15s}",
-  ".btn:hover{filter:brightness(1.06);transform:translateY(-1px)}",
-  /* 幽灵按钮：同一素材但降饱和，表示次要操作 */
-  ".btn.ghost,.topbar .row1>div:last-child .btn.ghost,.parchment .btn.ghost,.modal .btn.ghost{",
-  "  background-image:url('"+A("btn_go_parchment.png")+"')!important;",
-  "  background-size:100% 100%!important;border:0!important;",
-  "  color:#5a3210!important;text-shadow:0 1px 0 rgba(255,244,214,.7)!important;opacity:.92}",
-  ".btn.sm{padding:5px 26px 5px 12px!important;min-height:26px;font-size:12px!important}",
-  /* 弹窗内按钮保持深字，避免皮肤覆盖成白字 */
-  ".parchment .btn,.modal .btn{color:#5a3210!important;text-shadow:0 1px 0 rgba(255,244,214,.7)!important}",
-  /* 返回/继续：金色纸飞机图标 */
-  ".ui-back::before{content:'';display:inline-block;width:16px;height:16px;margin-right:6px;vertical-align:-3px;",
-  "  background:url('"+A("btn_back_paperplane.png")+"') center/contain no-repeat;transition:.15s}",
-  ".ui-next::after{content:'';display:inline-block;width:16px;height:16px;margin-left:6px;vertical-align:-3px;",
-  "  background:url('"+A("btn_back_paperplane.png")+"') center/contain no-repeat;transform:scaleX(-1);transition:.15s}",
-  /* 地点卡大按钮：用新素材整张，去掉旧渐变 */
-  ".pcard-go .btn,.pcard .btn{background-image:url('"+A("btn_go_parchment.png")+"')!important;",
-  "  background-size:100% 100%!important;border:0!important;color:#5a3210!important;",
-  "  text-shadow:0 1px 0 rgba(255,244,214,.7)!important;font-size:15px!important;letter-spacing:2px}",
-  /* 区域地图返回按钮 */
-  ".rm-bar .btn{font-size:12.5px}"
+  ".btn{font-family:Georgia,'Songti SC',serif;font-size:13px;letter-spacing:1.2px;",
+  "  color:#f7e9c8!important;text-shadow:0 1px 2px rgba(20,8,8,.65)!important;",
+  "  background:linear-gradient(180deg,#7d332d 0%,#5a2324 52%,#41191d 100%)!important;",
+  "  border:1px solid #c9a227!important;border-width:1px!important;border-image:none!important;border-radius:3px!important;",
+  "  padding:8px 16px!important;min-height:30px;",
+  "  box-shadow:inset 0 1px 0 rgba(255,226,160,.28),inset 0 -2px 6px rgba(0,0,0,.25),0 2px 6px rgba(0,0,0,.3)!important;",
+  "  cursor:pointer;transition:transform .15s,box-shadow .15s,filter .15s}",
+  ".btn:hover{transform:translateY(-1px);filter:brightness(1.08);box-shadow:inset 0 1px 0 rgba(255,226,160,.35),0 3px 10px rgba(0,0,0,.38),0 0 12px rgba(201,162,39,.22)!important}",
+  ".btn:active{transform:translateY(1px)}",
+  ".btn.ghost{background:linear-gradient(180deg,rgba(255,246,220,.10),rgba(255,246,220,.03))!important;",
+  "  color:#ead9b2!important;border-color:rgba(201,162,39,.5)!important;border-width:1px!important;border-image:none!important;",
+  "  text-shadow:none!important;box-shadow:none!important}",
+  ".btn.ghost:hover{background:rgba(201,162,39,.16)!important;color:#fff2cf!important}",
+  ".btn.sm{padding:5px 11px!important;min-height:24px;font-size:11.5px!important}",
+  ".parchment .btn,.modal .btn,.ov-card .btn{background:linear-gradient(180deg,#7d332d,#41191d)!important;color:#f7e9c8!important}",
+  ".parchment .btn.ghost,.modal .btn.ghost,.ov-card .btn.ghost{",
+  "  background:linear-gradient(180deg,#f7edd4,#e4d2ac)!important;color:#5a3210!important;",
+  "  border-color:rgba(110,78,40,.55)!important;text-shadow:0 1px 0 rgba(255,248,225,.7)!important}",
+  ".parchment .btn.ghost:hover,.modal .btn.ghost:hover,.ov-card .btn.ghost:hover{background:linear-gradient(180deg,#fff6e0,#ead8b2)!important;color:#4a2a0d!important}",
+  /* 地点卡里的「前往」保持羊皮纸质感，与卡片本身一致 */
+  ".pcard-go .btn,.pcard .btn{background:linear-gradient(180deg,#f7edd4,#e0cda5)!important;",
+  "  color:#5a3210!important;text-shadow:0 1px 0 rgba(255,248,225,.75)!important;",
+  "  border:1px solid rgba(110,78,40,.6)!important;border-radius:2px!important;letter-spacing:2px}",
+  /* 返回 / 继续：金色纸飞机只做小图标，不再撑满按钮 */
+  ".ui-back::before{content:'← ';display:inline;color:#d9b559}",
+  ".ui-next::after{content:' →';display:inline;color:#d9b559}"
  ].join("\n");
  document.head.appendChild(s);
 }
-function BP_moveLast(){
- const s=document.getElementById("bpStyle");if(s)document.head.appendChild(s);
-}
+function BP_moveLast(){const s=document.getElementById("bpStyle");if(s)document.head.appendChild(s)}
 BP_style();
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",BP_moveLast);
 else BP_moveLast();
 window.HWButtonPolish={
  test:function(){
   const s=document.getElementById("bpStyle");
-  return !!s&&s.textContent.indexOf("btn_go_parchment")>=0&&s.textContent.indexOf("btn_back_paperplane")>=0;
+  return !!s&&s.textContent.indexOf("#7d332d")>=0&&s.textContent.indexOf("#c9a227")>=0&&
+    s.textContent.indexOf("btn_go_parchment")<0;
  }
 };
 })();

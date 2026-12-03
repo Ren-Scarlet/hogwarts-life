@@ -121,21 +121,47 @@ function L_installRooms(){
 }
 
 /* ================= 街区面板 ================= */
+/* 店铺奖励必须要求玩家真的站在这条街上；远处只能看清单，不能拿收获。 */
+function L_here(key){
+  if(!S)return false;
+  if(S.scene===key)return true;
+  if(key==="diagon"&&/(?:_interior)$/.test(S.scene||""))return true;
+  return false;
+}
+function L_go(key){
+  if(!S){if(typeof showModal==="function")showModal("还没开始","先开始学年，才能前往那里。");return}
+  if(typeof window.HWWorldExpansion!=="undefined"&&typeof window.HWWorldExpansion.travel==="function"){
+    window.HWWorldExpansion.travel(key);
+  }else if(typeof changeScene==="function"){changeScene(key)}
+}
 function L_streetPanel(key){
   const d=STREETS[key];if(!d)return;
   if(!S){if(typeof showModal==="function")showModal(d.name,"先开始学年，才能走进这条街。");return}
+  const here=L_here(key);
   let h="<p class='lead'>"+d.desc+"</p><p class='small'>"+d.tips+"</p>";
+  if(!here)h+="<p class='ls-far'>你现在不在"+d.name+"。下面只是店铺清单；想进店收获，得先真正走到那里。</p>";
   h+="<div class='ls-grid'>";
   d.shops.forEach(s=>{
-    h+="<button class='ls-shop' onclick='HWLore.shop(\""+key+"\",\""+s.id+"\")'><span class='ls-ic'>"+s.icon+"</span><span><b>"+s.name+"</b><small>"+s.desc.slice(0,30)+"…</small></span></button>";
+    h+="<button class='ls-shop"+(here?"":" far")+"' onclick='HWLore.shop(\""+key+"\",\""+s.id+"\")'><span class='ls-ic'>"+s.icon+"</span><span><b>"+s.name+"</b><small>"+s.desc.slice(0,30)+"…</small></span></button>";
   });
-  h+="</div><p class='small' style='margin-top:10px'>每家店每天只能逛一次。部分店铺会给出稀有收获，其中有几家会掉宝石。</p>";
-  if(typeof showModal==="function")showModal(d.name+" · 店铺街",h);
+  h+="</div>";
+  if(here){
+    h+="<p class='small' style='margin-top:10px'>每家店每天只能逛一次。部分店铺会给出稀有收获，其中有几家会掉宝石。</p>";
+  }else{
+    h+="<div style='margin-top:10px'><button class='btn sm' onclick='HWLore.go(\""+key+"\")'>前往"+d.name+" →</button></div>";
+  }
+  if(typeof showModal==="function")showModal(d.name+" · "+(here?"店铺街":"店铺清单"),h);
 }
 function L_shop(key,sid){
   const d=STREETS[key];if(!d)return;
   const s=d.shops.find(x=>x.id===sid);if(!s)return;
   if(!S){L_streetPanel(key);return}
+  if(!L_here(key)){
+    if(typeof showModal==="function")showModal(d.name+" · "+s.name,
+      "<p class='lead'>你站在别处，隔着街道看不清"+s.name+"的招牌。要进店，先亲自走到"+d.name+"。</p>"+
+      "<button class='btn sm' onclick='HWLore.go(\""+key+"\")'>前往"+d.name+" →</button>");
+    return;
+  }
   const key2="lore_shop_"+sid;
   const fresh=typeof dailyOnce==="function"?dailyOnce(key2):true;
   let h="<div class='ls-detail'><div class='ls-detail-ic'>"+s.icon+"</div><h3>"+s.name+"</h3><p class='lead'>"+s.desc+"</p>";
@@ -186,6 +212,9 @@ function L_style(){
     ".ls-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:7px;margin-top:10px}"+
     ".ls-shop{display:flex;align-items:center;gap:9px;padding:8px 10px;text-align:left;border:1px solid rgba(109,74,37,.3);border-radius:4px;background:rgba(255,255,255,.3);cursor:pointer;font:12.5px Georgia,serif;color:#3b2b1d}"+
     ".ls-shop:hover{border-color:#b8892b;background:rgba(184,137,43,.14)}"+
+    ".ls-shop.far{opacity:.62;cursor:default}"+
+    ".ls-shop.far:hover{border-color:rgba(109,74,37,.3);background:rgba(255,255,255,.3)}"+
+    ".ls-far{margin:8px 0;padding:8px 11px;border-left:3px solid var(--gold);background:rgba(184,137,43,.10);font-size:12px;color:#6b5334;line-height:1.7}"+
     ".ls-shop .ls-ic{flex:0 0 30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:linear-gradient(180deg,#b8892c,#7c5418);color:#fff4d6;font-size:16px}"+
     ".ls-shop small{display:block;font-size:11px;color:#7a6143;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}"+
     ".ls-detail{color:#3b2b1d}.ls-detail-ic{float:right;font-size:36px;color:#b8892c}.ls-detail h3{font-size:17px;color:#4a2f16;margin:0 0 8px}";
@@ -198,7 +227,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 else{L_bindNav();L_wrapCards()}
 
 window.HWLore={
-  rooms:ROOMS,streets:STREETS,street:L_streetPanel,shop:L_shop,
+  rooms:ROOMS,streets:STREETS,street:L_streetPanel,shop:L_shop,go:L_go,here:L_here,
   test:function(){
     const api=window.HWWorldExpansion;
     const roomsOk=ROOMS.length===8&&ROOMS.every(r=>!!SCENES[r.id]&&api.places.some(p=>p.id===r.id)&&!!window.HWPlaceCards.cards[r.id]);

@@ -1,8 +1,7 @@
 /* Hogwarts Life · 三大区域地图
- * 顶部「魔法地图」入口改为三层：区域选择 → 区域大地图 → 地点玩法。
- * 霍格沃茨沿用原 HWWorldExpansion.openMap()（保持移动/时段/传闻逻辑与自检）；
- * 对角巷、霍格莫德用新底图并叠加小地点标，点击直接进原作店铺街玩法。
- * 纯增量：只拦截顶部按钮 onclick，不改任何既有地图函数。
+ * 顶部「魔法地图」入口改为三层：区域选择 → 区域大地图 → 真正前往。
+ * 区域地图只展示原图，不再叠加自制标记；原图上的图标保持可见。
+ * 地图本身不发任何奖励，逛店铺必须先真正走到对角巷 / 霍格莫德。
  */
 (function(){
 "use strict";
@@ -19,38 +18,42 @@ const REGIONS=[
   desc:"英国唯一全是巫师的村庄。蜂蜜公爵、三把扫帚、尖叫棚屋散落在雪泥覆盖的石板路两边。",mark:"❄"}
 ];
 
-/* 对角巷 7 家店铺在底图上的坐标（960×540 底图，位置贴近原图圆形标记） */
-const DIAGON_PINS=[
- {id:"ollivanders",name:"奥利凡德魔杖店",icon:"✧",x:49,y:16},
- {id:"gringotts",name:"古灵阁",icon:"▣",x:51,y:33},
- {id:"malkin",name:"摩金夫人长袍店",icon:"▤",x:44,y:41},
- {id:"eagle_owl",name:"咿啦猫头鹰商店",icon:"✉",x:58,y:42},
- {id:"fortune_wheel",name:"幸运轮盘",icon:"◉",x:46,y:57},
- {id:"weasley_jokes",name:"韦斯莱魔法把戏坊",icon:"✺",x:24,y:73},
- {id:"quidditch_gear",name:"魁地奇精品店",icon:"⚡",x:63,y:64}
+/* 原图图标的透明热区：位置按用户提供的地图与图标对照图逐个标定。
+ * 只在原图标上放透明命中区；默认不可见，hover 才出现淡金描边和名称，不遮挡原图。
+ * 点击只显示地点说明，不发属性；要进店必须真正前往当地。
+ */
+const DIAGON_MARKS=[
+ {name:"古灵阁",id:"gringotts",x:48.8,y:28.5},
+ {name:"韦斯莱魔法把戏坊",id:"weasley_jokes",x:44.1,y:40.3},
+ {name:"咿啦猫头鹰商店",id:"eagle_owl",x:53.5,y:41.3},
+ {name:"幸运轮盘",id:"fortune_wheel",x:44.7,y:52.1},
+ {name:"奥利凡德魔杖店",id:"ollivanders",x:53.7,y:52.8},
+ {name:"摩金夫人长袍专卖店",id:"malkin",x:41.0,y:61.8},
+ {name:"魁地奇精品店",id:"quidditch_gear",x:57.8,y:66.0},
+ {name:"对角巷",id:"diagon_gate",x:49.0,y:74.3}
 ];
-/* 霍格莫德 13 处地点底图坐标 */
-const HOGSMEADE_PINS=[
- {id:"honeyducks",name:"蜂蜜公爵",icon:"✦",x:49,y:29},
- {id:"owl_post",name:"猫头鹰邮局",icon:"✉",x:55,y:39},
- {id:"three_broomsticks",name:"三把扫帚",icon:"☕",x:39,y:33},
- {id:"gladrags",name:"风雅牌服装店",icon:"▤",x:43,y:35},
- {id:"doris",name:"安德烈美味工坊",icon:"❀",x:34,y:35},
- {id:"zokos",name:"佐科笑话商店",icon:"✺",x:27,y:61},
- {id:"scrivenshafts",name:"文人居羽毛笔店",icon:"✎",x:49,y:54},
- {id:"madam_puddifoot",name:"帕笛芙夫人茶馆",icon:"♡",x:51,y:37},
- {id:"hog_head",name:"猪头旅馆",icon:"☕",x:51,y:56},
- {id:"shrieking_shack",name:"尖叫棚屋",icon:"☾",x:65,y:35},
- {id:"gringotts_hogsmeade",name:"格尔丁宅",icon:"▣",x:61,y:41},
- {id:"paw_toys",name:"爪爪玩具店",icon:"✦",x:36,y:43},
- {id:"crazy_vines",name:"疯狂藤蔓",icon:"❀",x:54,y:69}
+const HOGSMEADE_MARKS=[
+ {name:"帕笛芙夫人茶馆",id:"madam_puddifoot",x:51.6,y:24.0},
+ {name:"猪头旅馆",id:"hog_head",x:60.9,y:25.7},
+ {name:"尖叫棚屋",id:"shrieking_shack",x:36.7,y:35.4},
+ {name:"风雅牌巫师服装店",id:"gladrags",x:46.9,y:34.7},
+ {name:"格尔丁宅",id:"gringotts_hogsmeade",x:42.2,y:39.2},
+ {name:"安德烈美味工坊",id:"doris",x:53.5,y:35.8},
+ {name:"爪爪玩具店",id:"paw_toys",x:50.8,y:41.0},
+ {name:"佐科笑话商店",id:"zokos",x:39.5,y:68.1},
+ {name:"猫头鹰邮局",id:"owl_post",x:53.1,y:65.3},
+ {name:"文人居羽毛笔店",id:"scrivenshafts",x:52.0,y:51.4},
+ {name:"三把扫帚",id:"three_broomsticks",x:44.1,y:47.2},
+ {name:"蜂蜜公爵糖果店",id:"honeyducks",x:43.0,y:59.0},
+ {name:"疯狂藤蔓",id:"crazy_vines",x:57.4,y:72.9},
+ {name:"霍格莫德村",id:"hogsmeade_gate",x:48.6,y:81.3}
 ];
 
 function RM_style(){
  if(document.getElementById("rmStyle"))return;
  const s=document.createElement("style");s.id="rmStyle";s.textContent=[
-  ".rm-modal .modal{max-width:min(920px,94vw);max-height:92vh!important;background:linear-gradient(rgba(240,228,201,.98),rgba(230,214,180,.98))!important;color:#3b2b1d}",
-  ".rm-modal .modal .lead{color:#4a2f16!important}",
+  ".modal.rm-modal{max-width:min(920px,94vw);width:100%;max-height:92vh!important;background:linear-gradient(rgba(240,228,201,.98),rgba(230,214,180,.98))!important;color:#3b2b1d}",
+  ".modal.rm-modal .lead{color:#4a2f16!important}",
   ".rm-regions{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:6px 0 10px}",
   ".rm-region{position:relative;display:block;padding:0;border:2px solid #b89a5e;border-radius:6px;overflow:hidden;cursor:pointer;background:#e9dcbd;box-shadow:0 4px 12px rgba(60,40,16,.28);transition:.18s}",
   ".rm-region:hover{transform:translateY(-3px);border-color:#8a5f22;box-shadow:0 8px 20px rgba(60,40,16,.34)}",
@@ -59,12 +62,15 @@ function RM_style(){
   ".rm-region .rm-cap b{display:block;font-size:15px;color:#4a2f16;margin-bottom:2px}",
   ".rm-region .rm-cap small{display:block;font-size:11px;color:#7a6143}",
   ".rm-region .rm-mark{position:absolute;top:8px;left:9px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(59,43,29,.78);color:#f6e7c0;font-size:16px;box-shadow:0 2px 5px rgba(0,0,0,.3)}",
-  ".rm-canvas{position:relative;width:100%;border:2px solid #b89a5e;border-radius:5px;overflow:hidden;background:#d8c59d}",
+  ".rm-canvas{position:relative;width:100%;border:2px solid #b89a5e;border-radius:5px;overflow:hidden;background:#d8c59d;box-shadow:inset 0 0 0 1px rgba(255,246,220,.5)}",
   ".rm-canvas>img{display:block;width:100%;height:auto}",
-  ".rm-pin{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;border:0;background:transparent;padding:0;color:#3b2b1d;font:11px Georgia,serif;text-shadow:0 1px 2px #f4e7c8,0 0 4px #f4e7c8;transition:.15s}",
-  ".rm-pin:hover{transform:translate(-50%,-50%) scale(1.16);z-index:3}",
-  ".rm-pin .rm-dot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff2d4;background:radial-gradient(circle at 35% 30%,#b8892c,#6b3f16);border:2px solid #f4e7c8;box-shadow:0 2px 6px rgba(0,0,0,.45)}",
-  ".rm-pin .rm-nm{white-space:nowrap;background:rgba(244,231,200,.78);padding:0 4px;border-radius:6px;font-size:10.5px}",
+  ".rm-note{margin:8px 0 2px;font-size:12px;line-height:1.7;color:#6b5334;background:rgba(184,137,43,.10);border-left:3px solid var(--gold);padding:7px 11px}",
+  ".rm-hot{position:absolute;transform:translate(-50%,-50%);width:4.6%;aspect-ratio:1;border:1px dashed transparent;border-radius:50%;background:transparent;padding:0;cursor:pointer;transition:.15s}",
+  ".rm-hot:hover,.rm-hot:focus-visible{border-color:rgba(255,226,150,.85);background:rgba(255,228,160,.10);box-shadow:0 0 14px rgba(255,210,110,.65);outline:none}",
+  ".rm-hot:after{content:attr(data-nm);position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%) translateY(3px);",
+  "  white-space:nowrap;font:11px Georgia,'Songti SC',serif;color:#fff0c8;background:rgba(34,24,14,.92);border:1px solid rgba(201,162,39,.7);",
+  "  border-radius:3px;padding:3px 7px;opacity:0;pointer-events:none;transition:.15s;box-shadow:0 3px 8px rgba(0,0,0,.35)}",
+  ".rm-hot:hover:after,.rm-hot:focus-visible:after{opacity:1;transform:translateX(-50%)}",
   ".rm-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}",
   ".rm-bar .btn{font-size:12.5px}",
   "@media(max-width:620px){.rm-regions{grid-template-columns:1fr}.rm-region img{height:96px}}"
@@ -83,13 +89,34 @@ function RM_open(){
  RM_style();
  if(typeof showModal!=="function")return;
  showModal("魔法世界 · 地图","<p class='lead'>选择要探索的区域。每走一步都会花掉一个时段。</p><div class='rm-regions'>"+RM_h()+"</div>"+
-  "<p class='small'>霍格沃茨的地点需要按相邻路线逐步前往；对角巷与霍格莫德的点位可直接进入对应店铺。</p>");
+  "<p class='small'>地图上的图标只是地标，点开只能看名称与说明，不会直接发任何收获；霍格沃茨需按相邻路线逐步前往，对角巷与霍格莫德要真正走到当地才能进店。</p>");
  const box=document.querySelector("#modalBg .modal");if(box){box.classList.add("rm-modal");box.scrollTop=0}
 }
 
-function RM_pinsHtml(pins,key){
- return pins.map(p=>"<button class='rm-pin' style='left:"+p.x+"%;top:"+p.y+"%' title='"+p.name+"' onclick='HWMaps.shop(\""+key+"\",\""+p.id+"\")'>"+
-   "<span class='rm-dot'>"+p.icon+"</span><span class='rm-nm'>"+p.name+"</span></button>").join("");
+function RM_marksHtml(key){
+ const marks=key==="diagon"?DIAGON_MARKS:HOGSMEADE_MARKS;
+ return marks.map(m=>"<button class='rm-hot' style='left:"+m.x+"%;top:"+m.y+"%' data-nm='"+m.name+"' "+
+  "title='"+m.name+" · 仅查看，不获得奖励' onclick='HWMaps.info(\""+key+"\",\""+m.id+"\",\""+m.name+"\")' aria-label='"+m.name+"'></button>").join("");
+}
+function RM_info(key,sid,name){
+ const d=window.HWLore&&window.HWLore.streets?window.HWLore.streets[key]:null;
+ const s=d&&d.shops?d.shops.find(function(x){return x.id===sid}):null;
+ const desc=s?s.desc:(key==="diagon"?"破釜酒吧后院砖墙里的魔法街，是入学采购的第一站。":"雪中的巫师村庄，石板路两边是糖果店、茶馆和笑话店。");
+ const region=d?d.name:(key==="diagon"?"对角巷":"霍格莫德村");
+ if(typeof showModal!=="function")return;
+ showModal(region+" · "+name,
+   "<p class='lead'>"+desc+"</p>"+
+   "<p class='small'>这是地图原图上的地标。看地图不会得到任何属性、加隆或宝石；只有亲自走到"+region+"，才能和这里的店铺互动。</p>"+
+   "<button class='btn sm' onclick='HWMaps.go(\""+key+"\")'>前往"+region+" →</button>");
+ const box=document.querySelector("#modalBg .modal");if(box){box.classList.add("rm-modal")}
+}
+function RM_goRegion(id){
+ const name=id==="diagon"?"对角巷":"霍格莫德村";
+ if(!S){if(typeof showModal==="function")showModal(name,"先开始学年，才能前往那里。");return}
+ if(S.scene===id){if(typeof toast==="function")toast("你已经在"+name+"了");return}
+ if(window.HWWorldExpansion&&typeof window.HWWorldExpansion.travel==="function"){
+   window.HWWorldExpansion.travel(id);
+ }else if(typeof changeScene==="function"){changeScene(id)}
 }
 function RM_region(id){
  RM_style();
@@ -102,16 +129,16 @@ function RM_region(id){
   return;
  }
  const r=REGIONS.find(x=>x.id===id);if(!r)return;
- const pins=id==="diagon"?DIAGON_PINS:HOGSMEADE_PINS;
  const name=id==="diagon"?"对角巷":"霍格莫德村";
  const cnt=id==="diagon"?"7 家店铺":"13 处地点";
  if(typeof showModal!=="function")return;
  showModal(name+" · 大地图",
    "<p class='lead'>"+r.desc+"</p>"+
-   "<div class='rm-canvas'><img src='"+r.bg+"' alt='"+name+"'>"+
-   "<div style='position:absolute;inset:0'>"+RM_pinsHtml(pins,id)+"</div></div>"+
+   "<div class='rm-canvas'><img src='"+r.bg+"' alt='"+name+"'><div style='position:absolute;inset:0'>"+RM_marksHtml(id)+"</div></div>"+
+   "<p class='rm-note'>圆形图标与名称均按你提供的原图对照标定；鼠标移到图标上只会显示名称。地图不会直接给任何收获；只有真正走到"+name+"，才能进店或触发事件。</p>"+
    "<div class='rm-bar'><button class='btn ghost sm' onclick='HWMaps.open()'>← 三大区域</button>"+
-   "<button class='btn sm' onclick='HWMaps.street(\""+id+"\")'>查看全部 "+cnt+" →</button></div>");
+   "<button class='btn sm' onclick='HWMaps.go(\""+id+"\")'>前往"+name+" →</button>"+
+   "<button class='btn ghost sm' onclick='HWMaps.street(\""+id+"\")'>查看全部 "+cnt+"（只浏览）</button></div>");
  const box=document.querySelector("#modalBg .modal");if(box){box.classList.add("rm-modal");box.scrollTop=0}
 }
 function RM_shop(key,sid){
@@ -136,13 +163,15 @@ RM_style();
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",RM_bindNav);else RM_bindNav();
 
 window.HWMaps={
- open:RM_open,region:RM_region,shop:RM_shop,street:RM_street,regions:REGIONS,
- pins:function(key){return key==="diagon"?DIAGON_PINS:(key==="hogsmeade"?HOGSMEADE_PINS:[])},
+ open:RM_open,region:RM_region,go:RM_goRegion,info:RM_info,shop:RM_shop,street:RM_street,regions:REGIONS,
+ marks:function(key){return key==="diagon"?DIAGON_MARKS:(key==="hogsmeade"?HOGSMEADE_MARKS:[])},
+ pins:function(){return []},
  test:function(){
-  const pinsOk=DIAGON_PINS.length===7&&HOGSMEADE_PINS.length===13;
   const imgsOk=REGIONS.every(r=>!!r.bg&&!!r.full);
+  const marksOk=DIAGON_MARKS.length===8&&HOGSMEADE_MARKS.length===14;
   const btn=document.getElementById("worldMapNavButton");
-  return pinsOk&&imgsOk&&!!btn&&btn.textContent.indexOf("魔法地图")>=0&&
+  return imgsOk&&marksOk&&!!btn&&btn.textContent.indexOf("魔法地图")>=0&&
+    typeof RM_goRegion==="function"&&typeof RM_info==="function"&&
     typeof window.HWWorldExpansion.openMap==="function"&&!!(window.HWLore&&window.HWLore.street);
  }
 };
