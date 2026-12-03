@@ -398,6 +398,23 @@ function runTests(){
     /* 发现解锁：支线入口默认隐藏，走到公告板大厅后才出现 */
     const sqDiscoverOk=(function(){const keep=S;try{S=freshState("支线发现自检");S.year=1;const b=document.getElementById("sideQuestNavButton");b.classList.add("fu-locked");const before=b.classList.contains("fu-locked");changeScene("hall");const after=!b.classList.contains("fu-locked")&&!!S.discoveries.sidequest;S=keep;return before&&after}catch(e){S=keep;return false}})();
     check("支线探索发现解锁",sqDiscoverOk,"支线入口起初隐藏，走进大礼堂/画像走廊后才在顶部出现");
+
+    /* ===== 三区域地图 / 完整地点卡 / 按钮美化 ===== */
+    const maps=window.HWMaps;
+    const mapsOk=!!maps&&maps.regions.length===3&&maps.regions.map(r=>r.id).join(",")==="hogwarts,diagon,hogsmeade"&&maps.test&&maps.test();
+    check("三大区域地图",mapsOk,"顶部魔法地图分为霍格沃茨/对角巷/霍格莫德三大区域，各有独立大地图底图");
+    let regionBody="",regionBody2="";
+    try{const sm=window.showModal;window.showModal=function(t,h){regionBody=h||""};maps.region("diagon");window.showModal=function(t,h){regionBody2=h||""};maps.region("hogsmeade");window.showModal=sm}catch(e){}
+    check("区域地图小地点标",/rm-pin/.test(regionBody)&&/card|rm-canvas/.test(regionBody)&&regionBody.indexOf("奥利凡德")>=0&&/rm-pin/.test(regionBody2)&&regionBody2.indexOf("蜂蜜公爵")>=0,
+      "对角巷7家店铺、霍格莫德13处地点以小地点标叠在区域大地图上，点击直达店铺玩法");
+    const pcFull=window.HWPlaceCards&&window.HWPlaceCards.fullCards;
+    const fullCardsOk=(function(){
+      const names=["card_hall.png","card_library.png","card_greenhouse.png","card_common_gryffindor.png","card_divination.png"];
+      return names.every(n=>!!document.createElement("img")&&!!pcFull&&Object.values(pcFull).indexOf(n)>=0);
+    })();
+    check("完整原图地点卡",fullCardsOk,"地点卡直接用素材原图当界面，底部「前往」按钮位置盖透明热区，点击进入地点");
+    const bp=window.HWButtonPolish;
+    check("新按钮素材美化",!!bp&&bp.test&&bp.test(),"主按钮用羊皮纸前往长条、返回/继续用金色纸飞机图标");
   }catch(e){
     check("自检执行异常",false,String(e&&e.stack||e));
   }finally{

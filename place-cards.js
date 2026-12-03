@@ -27,7 +27,7 @@ const CARDS={
     coin:true,gem:false,
     go:"进入决斗俱乐部"
   },
-  hall:{art:img("地图中大礼堂.png"),icon:"✦",tag:"霍格沃茨 · 城堡核心",
+  hall:{art:img("place_great hall.png"),icon:"✦",tag:"霍格沃茨 · 城堡核心",
     desc:"大礼堂的穹顶被施了魔法，看上去永远是夜空。四张长桌分属四个学院，高桌留给教授。",
     tips:"饭点前后总有多出来的馅饼，也总有人在长桌间交换传闻。",
     gains:[["体力","+5"],["交际","+1"]],coin:false,gem:false,go:"走进大礼堂"},
@@ -35,11 +35,11 @@ const CARDS={
     desc:"成千上万本书沿着书架排开，安静得能听见羽毛笔划过羊皮纸。平斯夫人盯着每一排书架。",
     tips:"这里适合补笔记、查资料，也适合撞见某些不该自己翻动的书页。",
     gains:[["学识","+3"],["魔力","+2"]],coin:false,gem:false,go:"走进图书馆"},
-  common:{art:"",icon:"♨",tag:"学院 · 公共休息室",
+  common:{art:img("place_common_gryffindor.png"),icon:"♨",tag:"学院 · 公共休息室",
     desc:"壁炉的火从不熄灭，沙发和矮桌上散落着课本与纸条。这里是你在这座城堡里最接近「家」的地方。",
     tips:"壁炉边总能听到高年级聊天，偶尔能捡到别人落下的东西。",
     gains:[["体力","+6"],["魔力","+4"]],coin:false,gem:false,go:"回到公共休息室"},
-  greenhouse:{art:"",icon:"❀",tag:"霍格沃茨 · 温室",
+  greenhouse:{art:img("place_greenhouse.png"),icon:"❀",tag:"霍格沃茨 · 温室",
     desc:"玻璃屋顶下蒸腾着泥土和叶片的气味，一排排奇怪的植物在暖意里轻轻摆动。",
     tips:"斯普劳特教授总在忙，浇水、除草都能学到东西。",
     gains:[["学识","+2"],["体力","+3"]],coin:false,gem:false,go:"走进温室"},
@@ -51,7 +51,7 @@ const CARDS={
     desc:"城堡里的楼梯会自己换方向，通往八楼的那一段尤其任性。画像们靠在框里指挥来往的学生。",
     tips:"别在第三级台阶上停留太久，也别相信黄铜箭头指的方向。",
     gains:[["胆识","+2"],["洞察","+2"]],coin:false,gem:false,go:"走上主楼梯"},
-  corridor:{art:"",icon:"◇",tag:"霍格沃茨 · 画像走廊",
+  corridor:{art:img("place_corridor.png"),icon:"◇",tag:"霍格沃茨 · 画像走廊",
     desc:"走廊两侧的画像会互相串门、抱怨、评头论足。有的画像掌握着别人不知道的传闻。",
     tips:"跟画像骑士聊聊他的帽子，多半不会空手而归。",
     gains:[["交际","+2"],["洞察","+2"]],coin:false,gem:false,go:"走进画像走廊"},
@@ -59,7 +59,7 @@ const CARDS={
     desc:"塔楼高处的宿舍安静得只剩下窗外的风。床帷、箱子和猫头鹰笼子，构成你自己的小角落。",
     tips:"整理箱子时常常能翻到忘掉的东西。",
     gains:[["体力","+5"]],coin:false,gem:false,go:"回到宿舍"},
-  classroom:{art:"",icon:"✧",tag:"霍格沃茨 · 教室",
+  classroom:{art:img("place_castle.png"),icon:"✧",tag:"霍格沃茨 · 教室",
     desc:"教室里的黑板写着今天的咒语，粉笔灰落在每一张课桌上。提前到能占个好位置。",
     tips:"黑板上偶尔会出现不属于任何课程的公式。",
     gains:[["学识","+3"],["魔力","+2"]],coin:false,gem:false,go:"走进教室"},
@@ -107,8 +107,36 @@ function PC_name(id){
   const p=PC_place(id);
   return p?p.name:id;
 }
-function PC_art(c){
-  return c.art||"";
+/* 有完整原图卡片的地点：直接用素材图当界面（图底部自带「前往」长条按钮） */
+const FULL_CARDS={
+  hall:"card_hall.png",library:"card_library.png",greenhouse:"card_greenhouse.png",
+  corridor:"card_corridor.png",classroom:"card_castle.png",dorm:"card_common_gryffindor.png",
+  common:"card_common_gryffindor.png",divination:"card_divination.png",
+  bathroom:"card_bathroom.png",charms:"card_charms.png",
+  stairwell:"card_castle.png",castle:"card_castle.png"
+};
+/* 宿舍按学院切换完整卡片 */
+function PC_fullCard(id){
+  let f=FULL_CARDS[id]||"";
+  if(id==="dorm"||id==="common"){
+    const m={gryffindor:"card_common_gryffindor.png",slytherin:"card_common_slytherin.png",ravenclaw:"card_common_ravenclaw.png",hufflepuff:"card_common_hufflepuff.png"};
+    f=m[(S&&S.house)||"gryffindor"]||f;
+  }
+  return f?img(f):"";
+}
+function PC_art(c,id){
+  if(c.art)return c.art;
+  /* 宿舍按当前学院显示对应休息室插画 */
+  if(id==="dorm"){
+    const m={gryffindor:"place_common_gryffindor.png",slytherin:"place_common_slytherin.png",ravenclaw:"place_common_ravenclaw.png",hufflepuff:"place_common_hufflepuff.png"};
+    return img(m[(S&&S.house)||"gryffindor"]||m.gryffindor);
+  }
+  if(id==="clocktower")return img("place_castle.png");
+  if(id==="portrait_studio")return img("place_staircase.png");
+  if(id==="quidditch")return img("map_hogwarts_full.png");
+  if(id==="courtyard")return img("place_great hall.png");
+  if(id==="owlery"||id==="trophy"||id==="armory"||id==="archive"||id==="roomreq")return img("place_castle.png");
+  return "";
 }
 function PC_gainHtml(g){
   return g.map(x=>"<span class='pc-gain'>"+x[0]+" <b>"+x[1]+"</b></span>").join("");
@@ -117,9 +145,18 @@ function PC_open(id){
   if(!S){if(typeof showModal==="function")showModal("地点","先开始学年，才能前往那里。");return}
   const c=CARDS[id],name=PC_name(id);
   if(!c){PC_doTravel(id);return}
+  /* 完整原图卡片：直接用素材图当界面，图上「前往」按钮位置盖透明热区 */
+  const full=PC_fullCard(id);
+  if(full){
+    let h="<div class='pcard-full'><img src='"+full+"' alt='"+name+"'>"+
+      "<button class='pcard-hot' title='前往"+name+"' onclick='HWPlaceCards.go(\""+id+"\")'>"+c.go+" →</button></div>";
+    if(typeof showModal==="function")showModal("地点 · "+name,h);
+    const box=document.querySelector("#modalBg .modal");if(box){box.classList.add("pcard-modal","pcard-full-modal");box.scrollTop=0}
+    return;
+  }
   let h="<div class='pcard'>";
   h+="<div class='pcard-head'><span class='pcard-ic'>"+c.icon+"</span><div class='pcard-hd-txt'><div class='pcard-tag'>"+c.tag+"</div><div class='pcard-name'>"+name+"</div></div><span class='pcard-plane'>➤</span></div>";
-  const art=PC_art(c);
+  const art=PC_art(c,id);
   if(art)h+="<div class='pcard-art'><img src='"+art+"' alt='"+name+"'></div>";
   h+="<p class='pcard-desc'>"+c.desc+"</p>";
   h+="<p class='pcard-tip'>"+c.tips+"</p>";
@@ -192,12 +229,18 @@ function PC_style(){
     ".pcard-go .btn,.pcard .btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px!important;letter-spacing:3px;padding:10px 14px;background:linear-gradient(180deg,#f6ecd3,#dfcda4)!important;color:#5a3210!important;border:1px solid rgba(110,78,40,.6)!important;border-radius:2px;cursor:pointer;box-shadow:0 2px 4px rgba(74,50,24,.22);text-shadow:none!important;font-weight:bold!important}"+
     ".pcard-go .btn:hover,.pcard .btn:hover{background:linear-gradient(180deg,#fff6e0,#e8d6ae)!important;filter:none!important}"+
     ".pcard-go-plane{font-size:17px;color:#a33c2c;letter-spacing:0;transform:rotate(-18deg)}"+
-    ".modal.pcard-modal{max-height:78vh}";
+    ".modal.pcard-modal{max-height:88vh}"+
+    /* 完整原图卡片：整张素材图当界面，图上「前往」位置盖透明热区 */
+    ".modal.pcard-full-modal{max-width:400px!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;overflow:visible!important}"+
+    ".pcard-full{position:relative;display:block;width:100%;filter:drop-shadow(0 6px 14px rgba(20,12,6,.45))}"+
+    ".pcard-full img{display:block;width:100%;height:auto;border-radius:2px}"+
+    ".pcard-hot{position:absolute;left:19%;width:62%;top:85%;height:9%;border:0;background:transparent;cursor:pointer;line-height:1;font-size:11px;color:transparent;transition:.15s}"+
+    ".pcard-hot:hover{background:rgba(255,240,200,.28);border-radius:3px}";
   document.head.appendChild(s);
 }
 
 window.HWPlaceCards={
-  cards:CARDS,open:PC_open,go:PC_go,travel:PC_doTravel,rawTravel:function(){return PC_rawTravel},
+  cards:CARDS,fullCards:FULL_CARDS,open:PC_open,go:PC_go,travel:PC_doTravel,rawTravel:function(){return PC_rawTravel},
   test:function(){
     const need=["forest","duelroom","hall","library","hogsmeade","headmaster"];
     const shaped=need.every(k=>CARDS[k]&&CARDS[k].art&&CARDS[k].desc&&CARDS[k].go);
