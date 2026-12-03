@@ -553,6 +553,18 @@ function runTests(){
     check("NPC档案与立绘接口",nciOk&&eyeOk&&nciProfile,
       "角色只留竖向两豆豆眼；NPC按身份差异化外观与名字颜色，对话可查看档案，预留立绘接口");
 
+    /* ===== 五位角色立绘 ===== */
+    const portraitOk=(function(){
+      const p=window.HWPortraits;if(!p||typeof p.url!=="function")return false;
+      const ids=["evelyn","serina","violet","erin","selena"];
+      const mapped=ids.every(function(id){return p.url(id).indexOf("npc_")>=0&&p.cardHtml(id).indexOf("npc_")>=0});
+      const linked=!!window.HWCharacterLore&&typeof window.HWCharacterLore.profileHtml==="function"&&
+        !!window.HWCharacterLore.profileHtml.__hwPortraitWrapped;
+      return mapped&&linked;
+    })();
+    check("五位角色立绘接入",portraitOk,
+      "伊芙琳/瑟琳娜/维奥莱特/艾琳/赛琳娜的立绘进入人物档案与对话弹窗，点击可看大图");
+
     /* ===== 地图前往按钮直达传送 ===== */
     const tpOk=(function(){const keep=S;let ok=false;try{
       S=freshState("前往自检");S.scene="hall";S.day=3;S.period=1;
