@@ -36,9 +36,15 @@ function sgHerb(i){const g=schoolGame,v=SG.herbology.acts[i].v;g.moisture=Math.m
 function sgHistory(id){const g=schoolGame;if(!g||g.selected.includes(id))return;const expected=SG.history.events[g.selected.length].id;if(id===expected){g.score+=25;g.selected.push(id);toast("年代吻合，档案归位")}else{g.score=Math.max(0,g.score-8);toast("年代不对，重新检查档案")}if(g.selected.length===4)finishSchoolGame();else renderSchoolGame()}
 function finishSchoolGame(){const g=schoolGame;if(!g)return;const score=g.score,sub=g.sub,grade=g.abandoned?"未完成":score>=90?"优秀":score>=60?"合格":"未达标",text=g.abandoned?"你选择暂时结束本次课堂练习。教授记下了你的进度，当前时段已经结算，之后仍可按课表继续学习。":score>=90?"你出色完成了课堂实践，教授认可了你的独立判断。":score>=60?"你完成了课堂实践，但还有值得改进的地方。":"课堂实践未达标，教授要求你课后重新练习。",fx=!g.abandoned&&score>=90?[["学识","+3"]]:[];if(!g.abandoned&&score>=60&&typeof unlockCardForSubject==="function")unlockCardForSubject(sub,score);if(!g.abandoned&&sub==="charms"&&Number(S.year||1)===1&&score>=60){
  S.flags=S.flags||{};S.flags.unlockedSpells=Array.isArray(S.flags.unlockedSpells)?S.flags.unlockedSpells:[];
- ["昏昏倒地","荧光闪烁"].forEach(x=>{if(!S.flags.unlockedSpells.includes(x))S.flags.unlockedSpells.push(x)});
- S.cards=Array.isArray(S.cards)?S.cards:[];["stupefy","lumos"].forEach(x=>{if(!S.cards.includes(x))S.cards.push(x)});
- S.flags.year1BasicSpellsUnlocked=true;g.extra=(g.extra||"")+" · 解锁咒语：昏昏倒地、荧光闪烁";toast("魔咒基础理论掌握 · 解锁昏昏倒地与荧光闪烁");
+ ["除你武器","铁甲咒","昏昏倒地","荧光闪烁","飞来咒"].forEach(x=>{if(!S.flags.unlockedSpells.includes(x))S.flags.unlockedSpells.push(x)});
+ /* 第一堂魔咒学课达标：正式学会五个基础咒式（入学与分院时咒语书都是空的） */
+ S.cards=Array.isArray(S.cards)?S.cards:[];const before=S.cards.length;
+ S.flags.year1BasicSpellsUnlocked=true;
+ if(typeof grantBasicSpells==="function")grantBasicSpells(S);else["expelliarmus","protego","stupefy","lumos","accio"].forEach(id=>{if(!S.cards.includes(id))S.cards.push(id)});
+ const learned=S.cards.length>before;
+ g.extra=(g.extra||"")+(learned?" · 弗立维教授教会你五个基础咒式：除你武器、铁甲咒、昏昏倒地、荧光闪烁、飞来咒":" · 魔咒学课已达标，基础咒式已记入咒语书");
+ if(learned&&typeof addJournal==="function")addJournal("咒语书","在弗立维教授的魔咒学课上，我第一次真正学会了咒语：除你武器、铁甲咒、昏昏倒地、荧光闪烁、飞来咒。它们已经记进咒语书。");
+ toast(learned?"✦ 学会五个基础咒式 · 已记入咒语书":"魔咒学课达标 · 基础咒式已掌握");
 }if(!g.abandoned&&sub==="herbology"&&score>=60){S.items=S.items||[];S.items.push(score>=90?"健康曼德拉草幼苗":"曼德拉草幼苗")}if(!g.abandoned&&sub==="history"&&score>=90&&typeof addClue==="function")addClue("diary");$("miniWrap").classList.remove("on");schoolGame=null;completeAction(g.a,{text:text+"（"+grade+" · "+score+"分）",fx,extra:g.extra,silent:true});toast(g.abandoned?"课堂已结算 · 未完成":"课程结束 · "+grade+" · "+score+"分")}
 
 function sgAbandon(){if(!schoolGame)return;schoolGame.abandoned=true;finishSchoolGame()}

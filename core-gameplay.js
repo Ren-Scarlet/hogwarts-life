@@ -57,12 +57,10 @@ function finishSorting(h,success,attempted){
   S.house=h;applyTheme();const H=HOUSES[h];
   S.flags=S.flags||{};S.flags.sortingArgumentAttempted=!!attempted;S.flags.sortingPersuasionPassed=!!success;
   const note=success?"你没有接受最初的推荐，而是清楚地说出了自己想成为怎样的人。分院帽沉默片刻，最终尊重了你的选择。":attempted?"你努力说服分院帽，但它仍认为"+H.name+"最适合你。它提醒你，勇气也包括接受自己的长处。":"你接受了分院帽的判断。";
-  showModal("分院仪式",`<p class="lead">帽子在你头顶停了很久。“嗯……我看到了你的心地，也看到了你的锋芒。”</p><p>${note}</p><p class="center" style="font-size:22px;color:${H.color};margin-top:12px">${H.name}</p><p class="small center">${H.desc}</p><p class="small center" style="margin-top:10px;opacity:.7">从现在起，这张长桌就是你的位置。</p>`,()=>{
+  showModal("分院仪式",`<p class="lead">帽子在你头顶停了很久。“嗯……我看到了你的心地，也看到了你的锋芒。”</p><p>${note}</p><p class="center" style="font-size:22px;color:${H.color};margin-top:12px">${H.name}</p><p class="small center">${H.desc}</p><p class="small center" style="margin-top:10px;opacity:.7">从现在起，这张长桌就是你的位置。</p><p class="small center" style="margin-top:8px;opacity:.6">分院只决定你属于哪里。真正的咒语，要等弗立维教授在魔咒课上亲口教你——现在你的咒语书还是空的。</p>`,()=>{
     S.chapter=3;S.px=620;S.py=470;
-    /* 入学完成后才真正掌握五个基础咒式；此前咒语书为空 */
-    grantBasicSpells(S);
+    /* 分院不授予咒语：五个基础咒式要等第一堂魔咒学课达标才解锁 */
     addJournal("开学宴","分院帽把我分到了"+H.name+"。"+note);
-    addJournal("咒语书","开学宴之后，我把入学前反复练习的五个基础咒式正式记进了咒语书：除你武器、铁甲咒、昏昏倒地、荧光闪烁、飞来咒。");
     renderHUD();saveGame();
     setTimeout(()=>showModal("级长在等你",`<p class="lead">宴席快要散了。一位胸前别着${H.name}徽章的级长朝你走来：“新来的？跟我走，我带你回塔楼。”<br><br><b>走到级长面前按 E，跟着他回公共休息室。</b></p>`),450);
   });
@@ -347,7 +345,7 @@ function unlockCardForSubject(sub){
 }
 function battleDeck(){
   if(!S.cards)S.cards=[];
-  /* 基础咒语在分院后进入 S.cards；未入学的极端情况保留练习牌兜底 */
+  /* 咒语须上魔咒课才学会；没学之前（极端情况开打）保留练习牌兜底，保证战斗不卡死 */
   const d=S.cards.length?S.cards.slice().filter(c=>CARDS[c]):["expelliarmus","expelliarmus","protego","protego","accio"];
   ["expelliarmus","protego"].forEach(id=>{if(d.indexOf(id)>=0)d.push(id)});
   FRIENDS.forEach(f=>{if((S.relations[f.id]||0)>=25)d.push("friend_"+f.id)});
@@ -534,6 +532,10 @@ function npcTalk(id){
     }
     if(id==="portrait"&&fresh)addClue("portrait");
     if(id==="pipsqueak"&&fresh&&!S.flags.pipCourage){S.flags.pipCourage=true;mod("courage",1)}
+  }
+  /* 记忆钩子：增量层可根据玩家已做的事追加一句「他记得你」的台词，不改变任何数值 */
+  if(typeof window.HWNpcMemory==="function"){
+    try{const memo=window.HWNpcMemory(id,n);if(memo)line+="<br><br>"+memo}catch(e){}
   }
   showModal(n.name,"<p class='lead'>"+line+"</p>"+(fx.length?fxHtml(fx):(fresh?"":"<p class='small center' style='margin-top:10px;opacity:.7'>（今天已经打过招呼了 · 明天再来）</p>")));
   saveGame();renderHUD();

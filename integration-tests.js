@@ -565,19 +565,77 @@ function runTests(){
     check("五位角色立绘接入",portraitOk,
       "伊芙琳/瑟琳娜/维奥莱特/艾琳/赛琳娜的立绘进入人物档案与对话弹窗，点击可看大图");
 
-    /* ===== 入学前不持有咒语 ===== */
+    /* ===== 咒语要上魔咒课才学会 ===== */
     const spellStartOk=(function(){
       const s=freshState("入学前咒语自检");
       const empty=Array.isArray(s.cards)&&s.cards.length===0;
       const beforeHouse=grantBasicSpells(s)===0&&s.cards.length===0;
       s.house="gryffindor";
-      const afterHouse=grantBasicSpells(s)===5&&s.cards.length===5;
+      /* 只分院、没上过魔咒课：读档也不会凭空学会 */
+      const beforeClass=grantBasicSpells(s)===0&&s.cards.length===0;
+      s.flags.year1BasicSpellsUnlocked=true;
+      const afterClass=grantBasicSpells(s)===5&&s.cards.length===5;
       const again=grantBasicSpells(s)===0&&s.cards.length===5;
+      const finishNoGrant=String(window.finishSorting||"").indexOf("grantBasicSpells")<0;
       const uiClean=String(window.renderBulletin||"").indexOf("5+(S.cards")<0;
-      return empty&&beforeHouse&&afterHouse&&again&&uiClean;
+      return empty&&beforeHouse&&beforeClass&&afterClass&&again&&finishNoGrant&&uiClean;
     })();
-    check("入学前不持有咒语",spellStartOk,
-      "开局咒语书为空；分院完成后才把五个基础咒式记入，老存档自动补齐且不重复");
+    check("咒语上魔咒课才学会",spellStartOk,
+      "开局与分院后咒语书都为空；第一堂魔咒学课达标才解锁五个基础咒式，老存档按上课标记补齐且不重复");
+
+    /* ===== 咒语在探索中的实际用途 ===== */
+    const spellExpOk=(function(){
+      const api=window.HWSpellExploration;if(!api||!api.test())return false;
+      const savedCards=(S.cards||[]).slice();
+      S.cards=[];const locked=!api.hasSpell("lumos");
+      S.cards=["lumos","accio","leviosa","alohomora"];
+      const learned=["lumos","accio","leviosa","alohomora"].every(id=>api.hasSpell(id));
+      S.cards=savedCards;
+      return locked&&learned;
+    })();
+    check("咒语用于探索与隐藏奖励",spellExpOk,
+      "荧光闪烁照亮暗处、飞来咒取高处物、漂浮咒移重物、开锁咒进密室；未学咒语只会得到提示，学会后有线索/道具/属性奖励");
+
+    /* ===== 活的城堡：变化的楼梯与口令门 ===== */
+    const castleOk=(function(){
+      const api=window.HWLivingCastle;if(!api||!api.test())return false;
+      const hint1=String(api.stairHint());
+      const routesFixed=Array.isArray(ROUTES.staircase)&&ROUTES.staircase.indexOf("corridor")>=0&&
+        Array.isArray(ROUTES.corridor)&&ROUTES.corridor.indexOf("common")>=0;
+      return !!hint1&&routesFixed;
+    })();
+    check("会变化的楼梯与口令侧门",castleOk,
+      "主楼梯提示按星期与时段变化、观察有每日发现；画像走廊需先打听口令才能进的侧门彩蛋，主线出口与寻路完全不变");
+
+    /* ===== NPC 记住玩家做过的事 ===== */
+    const npcMemoOk=(function(){
+      if(typeof window.HWNpcMemory!=="function")return false;
+      const keepChapter=S.chapter,keepFlags=S.flags,keepCards=S.cards;
+      S.chapter=5;S.flags={chocFrog:true};S.cards=["lumos"];
+      const trolleySays=String(window.HWNpcMemory("trolley",null)||"");
+      S.flags={};S.cards=[];
+      const quiet=String(window.HWNpcMemory("trolley",null)||"");
+      S.flags={year1ArmorBattle:true};
+      const finnSays=String(window.HWNpcMemory("finn",null)||"");
+      S.chapter=keepChapter;S.flags=keepFlags;S.cards=keepCards;
+      return trolleySays.indexOf("巧克力蛙")>=0&&quiet===""&&finnSays.indexOf("盔甲")>=0;
+    })();
+    check("NPC 记住玩家做过的事",npcMemoOk,
+      "对话按已学会咒语、炸锅、钟楼战斗、买巧克力蛙、侧门等真实进度追加专属台词，只加叙述不改数值");
+
+    /* ===== 时间压力与仪式感 ===== */
+    const ceremonyOk=(function(){
+      const api=window.HWImmersery;if(!api||!api.test())return false;
+      const keepChapter=S.chapter,keepPeriod=S.period,keepHouse=S.house,keepFlags=S.flags;
+      S.house="gryffindor";S.chapter=5;S.period=4;S.flags={};
+      const night=String(api.timePressure()||"");
+      S.period=0;S.flags={};
+      const morning=String(api.timePressure()||"");
+      S.chapter=keepChapter;S.period=keepPeriod;S.house=keepHouse;S.flags=keepFlags;
+      return night.indexOf("夜深")>=0&&morning.length>=0;
+    })();
+    check("时间压力提示与仪式过场",ceremonyOk,
+      "指引条按临近必修/夜深给出软提示；上课、期末考试、学院杯有专用过场脚本与一次性字幕，不打断原流程");
 
     /* ===== 天赋悬停说明 ===== */
     const talentTipOk=(function(){

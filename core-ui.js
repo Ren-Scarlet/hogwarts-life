@@ -92,7 +92,10 @@ function renderGuide(){
     const rp=route(S.scene,first.place);
     if(rp&&rp.length>1)routeTxt=" <span class='route'>· 当前在「"+SCENES[S.scene].name+"」，去「"+SCENES[first.place].name+"」的路线："+rp.map(id=>SCENES[id].name).join(" → ")+"</span>";
   }
-  g.innerHTML="<span class='lab'>▸ 指引</span>"+label+routeTxt+(typeof storyHintText==="function"?storyHintText():"");
+  /* 时间压力钩子：增量层可追加「临近上课/夜深」等软提示，不改变任何判定 */
+  let pressure="";
+  if(typeof window.HWTimePressure==="function"){try{pressure=window.HWTimePressure()||""}catch(e){}}
+  g.innerHTML="<span class='lab'>▸ 指引</span>"+label+routeTxt+(typeof storyHintText==="function"?storyHintText():"")+pressure;
 }
 function renderActions(){
   const acts=S.house?todaySchedule()[S.period]:[];

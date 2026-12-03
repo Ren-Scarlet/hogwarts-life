@@ -159,10 +159,12 @@ function chance(p){return Math.random()<p}
 function fmt(n){return Math.round(n)}
 function shade(hex,amt){const n=parseInt(hex.slice(1),16);let r=clamp((n>>16)+amt,0,255),g=clamp(((n>>8)&255)+amt,0,255),b=clamp((n&255)+amt,0,255);return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
 
-/* 入学前不持有咒语；分院完成后才把五个基础咒式记入咒语书 */
+/* 咒语要上魔咒课才学会：必须已分院且已在课上解锁，才把五个基础咒式记入咒语书 */
 const BASIC_SPELLS=["expelliarmus","protego","stupefy","lumos","accio"];
 function grantBasicSpells(d){
  if(!d||!d.house)return 0;
+ /* 尚未上过魔咒学课：不授予任何咒语 */
+ if(!(d.flags&&d.flags.year1BasicSpellsUnlocked))return 0;
  if(!Array.isArray(d.cards))d.cards=[];
  let n=0;BASIC_SPELLS.forEach(id=>{if(d.cards.indexOf(id)<0){d.cards.push(id);n++}});
  return n;
@@ -180,8 +182,8 @@ function loadGame(){try{const d=JSON.parse(localStorage.getItem("hw_save"));if(!
   const def={once:{},socialDay:0,socialCount:0,attendance:{},warnings:0,clues:[],storyChapter:0,storyDone:[],cards:[],deck:[],potionBook:{},duels:0,year:1,done:[],items:[],subjects:{},flags:{},relations:{finn:10,ivia:10,luca:5,nina:10}};
   for(const k in def)if(d[k]===undefined)d[k]=def[k];
   if(d.stats.points===undefined)d.stats.points=30;
-  /* 老存档若已分院则补齐基础咒语，避免读档后牌库为空 */
-  grantBasicSpells(d);
+  /* 咒语要上魔咒课才会：仅当老存档已上过魔咒课（或已持有咒语）才补齐，避免读档后凭空学会 */
+  if((d.flags&&d.flags.year1BasicSpellsUnlocked)||(Array.isArray(d.cards)&&d.cards.length))grantBasicSpells(d);
   return d}catch(e){return null}}
 /* 每日一次：同一天同一个互动只结算一次收益 */
 function dailyOnce(key){if(!S.once)S.once={};const k=S.day+"-"+key;if(S.once[k])return false;S.once[k]=1;return true}
