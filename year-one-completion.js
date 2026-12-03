@@ -60,12 +60,23 @@ function studioStart(a){
 }
 function beginBattle(kind){if(typeof startBattle!=="function"){toast("战斗系统暂不可用");return}startBattle(kind)}
 function studioBattle(){beginBattle("year1_ink_aberration")}
+function showStealthOptions(){
+ const s=st(),p=s&&s.flags.year1Stealth;if(!s||!p)return;
+ const opts=stealthOptions[p.step];if(!opts)return;
+ const intro=p.step===0?"夜色压住钟楼尖顶。你和伙伴从东侧维护通道靠近，巡逻盔甲每隔一段时间便会经过。先选择绕开巡逻的方式。":"你们继续深入钟楼，前方的通道出现新的障碍。";
+ modal("钟楼外围 · 潜入 "+(p.step+1)+"/3,"<p class='lead'>"+intro+"</p><p class='small'>每段进行一次 D20 属性检定。失败会提高警戒并损失体力，但仍能继续。</p>"+opts.map((o,i)=>"<button class='choice' onclick='HWYearOneCompletion.stealthChoice("+i+")'>"+o.label+"<span class='small'>"+o.hint+"</span></button>").join(""));
+}
 function dungeonStart(a){
  const s=st();if(!s)return;currentAction=a;
+ const mainq=s.hwYearOneMain;
+ if(!mainq||mainq.stage<4||!mainq.gearAligned){modal("终局行动尚未开放","<p class='lead'>先完成钟楼调查与主齿轮定位，再进入夜间终局副本。</p>");return}
  const stage=Number(s.flags.year1DungeonStage)||0;
  if(s.flags.year1FinalDungeonDone){modal("钟楼终局行动","<p class='lead'>钟楼核心已修复，终局行动完成。</p>");return}
  combat={type:"dungeon",stage:stage};
- if(stage===0){s.flags.year1Stealth={step:0,alarm:0,success:0};modal("钟楼外围 · 潜入","<p class='lead'>夜色压住钟楼尖顶。你和伙伴从东侧维护通道靠近，巡逻盔甲每隔一段时间便会经过。行动分为三段：绕开巡逻、穿过小精灵栖息的齿轮廊、打开核心平台的锁扣。</p><p class='small'>每段选择都会进行 D20 属性检定。失败不会直接结束副本，但会提高警戒，令后续战斗更危险。</p><button class='choice' onclick='HWYearOneCompletion.stealthChoice(0)'>开始潜入</button>");}
+ if(stage===0){
+  if(!s.flags.year1DungeonStarted){s.flags.year1Stealth={step:0,alarm:0,success:0};s.flags.year1DungeonStarted=true;}
+  showStealthOptions();
+ }
  else if(stage===1){beginBattle("year1_cornish_pixies");applyDungeonTactic();}
  else if(stage===2)beginBattle("year1_clock_guard");
  else if(stage===3){s.flags.year1ClockworkBattle=true;beginBattle("year1_final_automaton");}
