@@ -27,6 +27,12 @@ function skinStyle(){
     ".btn.ghost,.topbar .row1>div:last-child .btn.ghost{",
     "  border-image-source:url('"+A("按钮ui.png")+"')!important;",
     "  color:#4b3520!important;text-shadow:none!important;box-shadow:0 2px 6px rgba(0,0,0,.16)!important}",
+    /* index.html 的旧对比度补丁对 .parchment .btn.ghost 用了更高优先级，这里同优先级后覆盖 */
+    ".parchment .btn,.modal .btn{background-image:none!important;background-color:transparent!important;",
+    "  color:#fff2d4!important;text-shadow:0 1px 2px rgba(0,0,0,.55)!important}",
+    ".parchment .btn.ghost,.modal .btn.ghost{background-image:none!important;background-color:transparent!important;",
+    "  border-image-source:url('"+A("按钮ui.png")+"')!important;border-image-slice:0 26 fill!important;",
+    "  border-image-width:0 26px!important;color:#3b2b1d!important;text-shadow:none!important}",
     ".btn.sm,.topbar .row1>div:last-child .btn.sm{padding:4px 5px!important;font-size:12px!important;min-height:26px}",
     ".btn:hover,.btn.ghost:hover{filter:brightness(1.08);transform:translateY(-1px)}",
     /* 选项按钮：浅色羊皮纸长条 */
