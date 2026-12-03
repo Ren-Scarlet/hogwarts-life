@@ -28,7 +28,7 @@ function requireScene(id){
  if(s.scene!==id){
   const current=(typeof SCENES!=="undefined"&&SCENES[s.scene]&&SCENES[s.scene].name)||s.scene;
   const target=(typeof SCENES!=="undefined"&&SCENES[id]&&SCENES[id].name)||id;
-  modal("前往调查地点","<p class='lead'>当前地点："+current+"。下一步需要前往："+target+"。</p><button class='choice' onclick='HWYearOne.go()'>前往当前调查地点</button>");
+  modal("前往调查地点","<p class='lead'>当前地点："+current+"。下一步需要前往："+target+"。</p><button class='choice' onclick='HWYearOne.go()'>查看步行路线提示</button>");
   return false;
  }
  return true;
@@ -42,7 +42,7 @@ function stageText(){
  "在钟楼里拼凑建筑学徒留下的记忆，弄清他为何被封进画像",
  "在钟楼校准齿轮，让时间重新向前流动",
  "回到东翼画像前，听见钟声并解开学徒的执念",
- "第一学年年度事件已完成；狮心铜钥已收入你的物品栏"
+ "第一学年A线已完成；星穹主线B线将独立调查第一枚信物"
  ][q.stage];
 }
 function reward(){
@@ -50,18 +50,14 @@ function reward(){
  q.done=true;q.stage=6;
  s.flags.year1SilverInkDone=true;
  s.flags.year1ClocktowerFixed=true;
- s.flags.lionheartCopperKey=true;
- s.flags.sagaStages=(!s.flags.sagaStages||Array.isArray(s.flags.sagaStages))?{}:s.flags.sagaStages;s.flags.sagaStages.y1a=true;s.flags.sagaStages.y1b=true;
- s.flags.relics=Array.isArray(s.flags.relics)?s.flags.relics:[];if(!s.flags.relics.includes("狮心铜钥"))s.flags.relics.push("狮心铜钥");
- s.clues=Array.isArray(s.clues)?s.clues:[];if(!s.clues.includes("lion_key"))s.clues.push("lion_key");
- s.items=s.items||[];
- if(!s.items.includes("狮心铜钥"))s.items.push("狮心铜钥");
+ s.flags.sagaStages=(!s.flags.sagaStages||Array.isArray(s.flags.sagaStages))?{}:s.flags.sagaStages;
+ s.flags.sagaStages.y1a=true;
+ // A线只负责解开莱奥的执念；狮心铜钥属于独立的B线调查，不在这里提前发放。
  s.stats=s.stats||{};
  if(!q.bossDefeated)s.stats.points=Math.max(0,Number(s.stats.points)||0)+30;
  q.houseAwarded=true;
- journal("年度主线","哭泣的银墨画像与钟楼异变：钟楼机械齿轮偶被击败，齿轮重新顺向运转，画中建筑学徒终于放下执念。钟楼战斗与机关修复奖励共计 20 学院分。你在钟楼表盘暗格中发现第一枚信物【狮心铜钥】。");
- journal("重要物品","获得【狮心铜钥】。它是六枚创始人信物之一，钥匙齿间刻着一头仰首的狮子。");
- notify("年度主线完成 · 获得狮心铜钥");
+ journal("年度主线A线","哭泣的银墨画像与钟楼异变：钟楼机械齿轮偶被击败，齿轮重新顺向运转，画中建筑学徒终于放下执念。莱奥的执念已经解开，但六枚创始人信物的调查才刚刚开始。");
+ notify("年度主线A线完成 · 星穹主线B线已开放");
  save();
 }
 function startInkSpiritBattle(){
@@ -327,8 +323,8 @@ function openBook(){
  const q=ensure();if(!q)return;
  const s=state();
  let html="<p class='lead'><b>第一学年年度事件：哭泣的银墨画像 & 钟楼异变</b></p><p>东翼古画渗出冰冷银墨，深夜石像与盔甲无意识列队巡逻，钟楼齿轮甚至开始倒转。你和新生伙伴需要在宵禁后调查这一切。</p><div class='rule'></div><p><b>当前进度：</b>"+(q.done?"已完成":stageText())+"</p>";
- html+="<p class='small'>完成后获得 20 学院分与第一枚信物【狮心铜钥】。调查画灵时还会找到刻有“L.A.”的古代画笔残段。这枚钥匙会保留在重要物品栏，作为六枚信物长线的第一环。</p>";
- if(q.done)html+="<p style='color:#39734a'><b>✓ 已完成 · 狮心铜钥已获得</b></p>";
+  html+="<p class='small'>A线完成后会解开莱奥的执念；第一枚信物【狮心铜钥】属于独立的星穹主线B线，需要另行调查，不会随A线自动发放。调查画灵时会找到刻有“L.A.”的古代画笔残段。</p>";
+  if(q.done)html+="<p style='color:#39734a'><b>✓ A线已完成 · 莱奥已解脱</b></p><p class='small'>接下来可打开顶部「星穹主线」，独立调查第一枚信物【狮心铜钥】（1/6）。</p><button class='btn sm' onclick='openSagaBook()'>查看第一枚信物调查 →</button>";
  else html+="<p class='small'>调查按学年阶段逐步开放，不会占满每天的行动。画像与盔甲的夜间异象只能在夜晚时段（宵禁后）调查；未到线索窗口时，你可以自由安排课程、兼职、社交与探索。</p><p class='small'>当前阶段最早开放：第 "+(STAGE_EARLIEST[q.stage]||1)+" 天。请在校园里亲自寻找线索，不会自动传送到调查现场。</p><button class='btn sm' onclick='HWYearOne.go()'>查看路线提示</button>";
  html+="<div class='rule'></div><button class='btn ghost sm' onclick='HWYearOne.sideStory()'>查看支线：《没有署名的日记》</button>";
  modal("第一学年主线",html);
