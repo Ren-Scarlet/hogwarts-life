@@ -339,7 +339,9 @@ function wrapPotionResult(){
  const wrapped=function(title,html){
   const r=old.apply(this,arguments);
   try{
-   if(String(title||"").indexOf("魔药")>=0&&String(html||"").indexOf("失败")>=0&&window.HWCampusTheater&&!window.__thPotionDirect){
+   /* 魔药课做砸只是成绩不好，不该直接关禁闭：禁闭留给夜游违纪，魔药失败已由课程本身结算（体力 -5、成绩差）。
+      保留这个观察器但不触发禁闭，避免误伤已有的夜游禁闭链路。 */
+   if(false&&String(title||"").indexOf("魔药")>=0&&String(html||"").indexOf("失败")>=0&&window.HWCampusTheater&&!window.__thPotionDirect){
     setTimeout(function(){window.HWCampusTheater.detention("魔药课把坩埚煮炸了，布莱克伍德教授点了你的名字。")},80);
    }
   }catch(e){}

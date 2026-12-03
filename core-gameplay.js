@@ -319,17 +319,21 @@ function potionFinish(){
 
 /* ===================== 咒语卡牌对决（回合制） ===================== */
 const CARDS={
+ /* 尚未上魔咒课时的练习招式：只撑住战斗，不算学会的真咒语，不进咒语书 */
+ practice_strike:{n:"挥杖练习",cost:0,type:"attack",d:"基础的挥杖进攻，造成 4 点伤害",dmg:4,hidden:true},
+ practice_guard:{n:"举手格挡",cost:0,type:"defend",d:"基础的格挡姿势，获得 4 点护盾",block:4,hidden:true},
+ practice_focus:{n:"稳住呼吸",cost:0,type:"attack",d:"稳住手腕轻点一击，造成 3 点伤害",dmg:3,hidden:true},
  expelliarmus:{n:"除你武器",cost:2,type:"attack",d:"造成 8 点伤害，并削弱敌人本回合 3 点攻势",dmg:8,weaken:3},
  protego:{n:"铁甲咒",cost:1,type:"defend",d:"获得 8 点护盾",block:8},
  stupefy:{n:"昏昏倒地",cost:2,type:"attack",d:"造成 13 点伤害",dmg:13},
- lumos:{n:"荧光闪烁",cost:0,type:"buff",d:"抽 1 张牌，回复 1 点魔力",draw:1,mana:1},
+ lumos:{n:"荧光闪烁",cost:0,type:"buff",d:"抽 1 张牌（本场决斗一次）",draw:1,exhaust:true},
  accio:{n:"飞来咒",cost:1,type:"control",d:"抽 2 张牌",draw:2},
  leviosa:{n:"漂浮咒",cost:2,type:"control",d:"造成 6 点伤害，抽 1 张牌",dmg:6,draw:1,from:"魔咒学"},
  smoke:{n:"隐形烟雾",cost:1,type:"defend",d:"获得 10 点护盾，抽 1 张牌",block:10,draw:1,from:"魔药学"},
  expecto:{n:"呼神护卫",cost:3,type:"attack",d:"造成 20 点伤害，获得 6 点护盾",dmg:20,block:6,from:"黑魔法防御术"},
  transfig:{n:"变形咒",cost:2,type:"attack",d:"造成 11 点伤害，大幅削弱敌人攻势",dmg:11,weaken:6,from:"变形术"},
  bind:{n:"草药束缚",cost:1,type:"control",d:"造成 5 点伤害，削弱敌人 5 点攻势",dmg:5,weaken:5,from:"草药学"},
- memory:{n:"记忆咒",cost:0,type:"buff",d:"抽 2 张牌，回复 1 点魔力",draw:2,mana:1,from:"魔法史"},
+ memory:{n:"记忆咒",cost:1,type:"buff",d:"抽 2 张牌，回复 2 点魔力（本场决斗一次）",draw:2,mana:2,exhaust:true,from:"魔法史"},
  bombarda:{n:"霹雳爆炸",cost:3,type:"attack",d:"核心暴露时造成额外伤害",dmg:22,from:"钟楼机关研究"},
  friend_finn:{n:"奥利弗 · 助威",cost:2,type:"attack",d:"造成 12 点伤害，获得 4 点护盾",dmg:12,block:4,from:"与奥利弗成为朋友"},
  friend_ivia:{n:"艾薇 · 查阅",cost:1,type:"buff",d:"抽 2 张牌，回复 2 点魔力",draw:2,mana:2,from:"与艾薇成为朋友"},
@@ -345,10 +349,10 @@ function unlockCardForSubject(sub){
 }
 function battleDeck(){
   if(!S.cards)S.cards=[];
-  /* 咒语须上魔咒课才学会；没学之前（极端情况开打）保留练习牌兜底，保证战斗不卡死 */
-  const d=S.cards.length?S.cards.slice().filter(c=>CARDS[c]):["expelliarmus","expelliarmus","protego","protego","accio"];
-  ["expelliarmus","protego"].forEach(id=>{if(d.indexOf(id)>=0)d.push(id)});
-  FRIENDS.forEach(f=>{if((S.relations[f.id]||0)>=25)d.push("friend_"+f.id)});
+  /* 咒语须上魔咒课才学会：没学之前用练习招式兜底，绝不给真咒语，避免"没上课就有咒语" */
+  const learned=S.cards.slice().filter(c=>CARDS[c]&&!CARDS[c].hidden);
+  const d=learned.length?learned.slice():["practice_strike","practice_strike","practice_guard","practice_focus","practice_strike"];
+  FRIENDS.forEach(f=>{if((S.relations[f.id]||0)>=25&&CARDS["friend_"+f.id])d.push("friend_"+f.id)});
   for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
   return d;
 }
@@ -429,8 +433,11 @@ function battlePlay(i){
   if(c.block){M.block+=c.block;blog("「"+c.n+"」撑起护盾 +"+c.block+"。")}
   if(c.heal){M.hp=Math.min(M.maxhp,M.hp+c.heal);blog("「"+c.n+"」让你恢复了 "+c.heal+" 点体力。")}
   if(c.weaken&&battle.intent){battle.intent.v=Math.max(0,battle.intent.v-c.weaken);blog("敌人的攻势被削弱了 "+c.weaken+" 点。")}if((battle.kind==="clockwork"||battle.kind==="year1_final_automaton")&&id==="stupefy"&&battle.intent&&battle.intent.t==="charge"){battle.clockCoreExposed=true;battle.intent={t:"attack",v:0,boost:1};blog("昏昏倒地打断机械偶蓄力！齿轮护板错开，核心暴露！",true)}
-  if(c.mana){M.mana+=c.mana;blog("魔力回复 +"+c.mana+"。")}
-  battle.hand.splice(i,1);battle.discard.push(id);
+  if(c.mana){const before=M.mana;M.mana=Math.min(M.maxmana,M.mana+c.mana);blog("魔力回复 +"+(M.mana-before)+"（魔力上限 "+M.maxmana+"）。")}
+  battle.hand.splice(i,1);
+  /* 本场一次（exhaust）的牌打出后移出牌库，不再进弃牌堆被洗回来，杜绝无限循环 */
+  if(c.exhaust)blog("「"+c.n+"」本场决斗已用尽，之后不会再抽到。");
+  else battle.discard.push(id);
   if(c.draw){drawCards(c.draw);blog("抽了 "+c.draw+" 张牌。")}
   if(E.hp<=0){E.hp=0;battle.over=true;battle.win=true;renderBattleResult();return}
   renderBattle();
@@ -469,9 +476,7 @@ function battleRewards(){
     fx=[["学院分","+"+pts],["勇气","+4"],["魔力","+5"]];
     text="你收起魔杖，对手朝你点了点头。围观的人鼓起掌来——这场决斗你赢了。";
     blog("✦ 胜利！学院分 +"+pts+"。",true);
-    /* 胜利解锁新卡 / 剧情线索 */
-    const locked=Object.keys(CARD_UNLOCK).map(k=>CARD_UNLOCK[k]).filter(id=>(S.cards||[]).indexOf(id)<0);
-    if(locked.length&&chance(.55)){const id=pick(locked);if(!S.cards)S.cards=[];S.cards.push(id);text+="<br><br>你在对决里顿悟了一个新咒语：<b>"+CARDS[id].n+"</b>。";blog("✦ 解锁咒语卡 · "+CARDS[id].n,true)}
+    /* 咒语只能靠上课学会：决斗胜利不再凭空送出没学过的咒语，改以少量学院分体现成长 */
     if(kind==="story")addClue("duel");
   }else{
     mod("energy",-12);mod("knowledge",3);
@@ -763,7 +768,7 @@ function openSpellbook(){
   h+="<p class='small' style='color:var(--gold);letter-spacing:1px'>已掌握（"+owned.length+"）</p><div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:9px'>";
   owned.forEach(id=>{const c=CARDS[id];if(!c)return;h+="<div style='border:1px solid var(--line);border-left:3px solid "+({attack:"#a03228",defend:"#2b5a8a",buff:"#b8892b",control:"#6a4a8a"})[c.type]+";border-radius:3px;padding:8px 10px;background:rgba(255,255,255,.3)'><div style='font-size:12.5px'><b>"+c.n+"</b> <span class='small'>· "+c.cost+" 魔力</span></div><div style='font-size:11px;color:var(--ink2);line-height:1.6;margin-top:3px'>"+c.d+"</div></div>"});
   h+="</div><div class='rule'></div><p class='small' style='color:var(--gold);letter-spacing:1px'>尚未学会</p>";
-  Object.keys(CARDS).forEach(id=>{if(owned.indexOf(id)>=0)return;const c=CARDS[id];h+="<div style='font-size:11.5px;padding:5px 0;border-bottom:1px dashed var(--line);color:var(--ink2)'>？？？ <span style='opacity:.75'>· "+(c.from||"在决斗中顿悟")+"</span></div>"});
+  Object.keys(CARDS).forEach(id=>{if(owned.indexOf(id)>=0||CARDS[id].hidden)return;const c=CARDS[id];h+="<div style='font-size:11.5px;padding:5px 0;border-bottom:1px dashed var(--line);color:var(--ink2)'>？？？ <span style='opacity:.75'>· "+(c.from||"课堂与探险中学会")+"</span></div>"});
   h+="<div class='rule'></div><p class='small center' style='opacity:.7'>去上课、去交朋友、去决斗俱乐部——卡牌会一张张多起来。</p>";
   showModal("咒语书",h);
 }

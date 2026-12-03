@@ -333,10 +333,26 @@ function addSpots(){
 function openBook(){
  const q=ensure();if(!q)return;
  const s=state();
- let html="<p class='lead'><b>第一学年年度事件：哭泣的银墨画像 & 钟楼异变</b></p><p>东翼古画渗出冰冷银墨，深夜石像与盔甲无意识列队巡逻，钟楼齿轮甚至开始倒转。你和新生伙伴需要在宵禁后调查这一切。</p><div class='rule'></div><p><b>当前进度：</b>"+(q.done?"已完成":stageText())+"</p>";
-  html+="<p class='small'>A线完成后会解开莱奥的执念；第一枚信物【狮心铜钥】属于独立的星穹主线B线，需要另行调查，不会随A线自动发放。调查画灵时会找到刻有“L.A.”的古代画笔残段。</p>";
-  if(q.done)html+="<p style='color:#39734a'><b>✓ A线已完成 · 莱奥已解脱</b></p><p class='small'>接下来可打开顶部「星穹主线」，独立调查第一枚信物【狮心铜钥】（1/6）。</p><button class='btn sm' onclick='openSagaBook()'>查看第一枚信物调查 →</button>";
- else html+="<p class='small'>调查按学年阶段逐步开放，不会占满每天的行动。画像与盔甲的夜间异象只能在夜晚时段（宵禁后）调查；未到线索窗口时，你可以自由安排课程、兼职、社交与探索。</p><p class='small'>当前阶段最早开放：第 "+(STAGE_EARLIEST[q.stage]||1)+" 天。请在校园里亲自寻找线索，不会自动传送到调查现场。</p><button class='btn sm' onclick='HWYearOne.go()'>查看路线提示</button>";
+ /* 分阶段揭示：只写已经查到的现象，结局、执念真相、信物归属与画笔来历一律留到调查完成后，避免一进门就剧透。 */
+ let html="<p class='lead'><b>第一学年年度事件：画像与钟楼的异变</b></p><p>入夜后，东翼走廊那幅古画总会渗出冰冷的银色墨迹。你隐约听说，深夜的石像与盔甲会自己列队走动，连钟楼的指针都不太对劲。事情的真相，得靠你一步步查出来。</p><div class='rule'></div><p><b>当前进度：</b>"+(q.done?"调查已完成":stageText())+"</p>";
+ /* 已查到的线索随阶段推进逐条解锁；未推进前只留悬念 */
+ const found=[
+   "画像上渗出的银墨不像普通颜料，摸上去凉得像结了霜。",
+   "午夜的主楼梯上，石像与盔甲果然在无声列队，像在重复某个很久以前的夜晚。",
+   "钟楼的齿轮在倒着转。老校工说，上一次这样还是很多年前的一个雨夜。",
+   "画像深处似乎困着一个建筑学徒的残影，他反复比划着一组齿轮的位置；你还找到半截刻着“L.A.”的古代画笔。",
+   "齿轮归位后，画像里的残影安静了下来，像是终于等到了什么。"
+ ];
+ const shown=q.done?found.length:Math.max(0,Math.min(found.length,q.stage));
+ if(shown>0){
+  html+="<div class='rule'></div><p class='small' style='color:var(--gold)'>已经查到的事</p>";
+  for(let i=0;i<shown;i++)html+="<p class='small'>· "+found[i]+"</p>";
+ }
+ if(q.done){
+  html+="<div class='rule'></div><p style='color:#39734a'><b>✓ 调查完成</b></p><p class='small'>钟楼重新走时，画像里那位叫莱奥的学徒终于放下执念。但这件事只是一连串更大谜题的开头——顶部的「星穹主线」里还藏着六枚创始人信物，第一枚与钟楼有关，需要另行调查，不会随这次调查自动到手。</p><button class='btn sm' onclick='openSagaBook()'>查看星穹主线 →</button>";
+ }else{
+  html+="<p class='small'>调查按阶段逐步开放，不会占满每天的行动。画像与盔甲的夜间异象只在夜晚时段（宵禁后）才能调查；未到线索窗口时，你可以自由安排课程、兼职、社交与探索。当前阶段最早开放：第 "+(STAGE_EARLIEST[q.stage]||1)+" 天。请在校园里亲自寻找线索，不会自动传送到调查现场。</p><button class='btn sm' onclick='HWYearOne.go()'>查看路线提示</button>";
+ }
  html+="<div class='rule'></div><button class='btn ghost sm' onclick='HWYearOne.sideStory()'>查看支线：《没有署名的日记》</button>";
  modal("第一学年主线",html);
 }

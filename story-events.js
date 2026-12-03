@@ -583,19 +583,19 @@ const EVENTS=[
 {label:"用修复如初给发条接缝做最后校准。",stat:"magic",dc:7,ok:"微弱的金光闪过，发条走动得比先前稳得多。铜鸟发出清脆的「叮铃」，振翅绕壁炉转了一圈，安静落在图纸旁。",bad:"接缝勉强稳住了，飞得还有些歪。维奥莱特接过细铜镊子，费了半晌工夫总算把发条调顺。",fx:{magic:2,relation:{id:"evelyn",delta:5},flag:"requirementBirdTuned",clue:"clock_bird_final_tune"},fail:{energy:-3,relation:{id:"violet",delta:5},flag:"requirementBirdTuned",clue:"clock_bird_final_tune"}},
 {label:"先对照钟楼图纸的齿轮尺寸，再动手校准。",stat:"intellect",dc:6,ok:"你发现铜鸟腹腔里还卡着一小撮四百年前的灰尘。清理干净后再上发条，它走得格外平稳。",bad:"灰尘迷了眼睛，你打了个大喷嚏，大家七手八脚摁住铜鸟才把接缝校准完。",fx:{knowledge:2,flag:"requirementBirdTuned",clue:"clock_bird_final_tune"},fail:{energy:-3,flag:"requirementBirdTuned",clue:"clock_bird_final_tune"}}
 ]},
-{id:"dorm_talk_gryffindor",core:false,place:"dorm",title:"熄灯后的塔楼夜话",when:{yearMax:1,dayMin:2,dayMax:45,house:"gryffindor"},text:"熄灯后的塔楼寝室被晚风吹得窗框微微作响。壁炉里最后一点红炭还没冷透，莉亚穿着厚绒睡衣从四柱床帷幔里探出半颗脑袋，手里挥着一根借来的羽毛笔：「嘿，别睡那么快——魔法史那段'1612年妖精叛乱'我全记混了！还有，你今天上飞行课差点撞上旗杆的样子，差点把伊芙琳笑岔气……给，分你半块我偷藏的太妃糖。」",opts:[
+{id:"dorm_talk_gryffindor",core:false,place:"dorm",title:"熄灯后的塔楼夜话",when:{yearMax:1,dayMin:2,dayMax:45,house:"gryffindor",period:4},text:"熄灯后的塔楼寝室被晚风吹得窗框微微作响。壁炉里最后一点红炭还没冷透，莉亚穿着厚绒睡衣从四柱床帷幔里探出半颗脑袋，手里挥着一根借来的羽毛笔：「嘿，别睡那么快——魔法史那段'1612年妖精叛乱'我全记混了！还有，你今天上飞行课差点撞上旗杆的样子，差点把伊芙琳笑岔气……给，分你半块我偷藏的太妃糖。」",opts:[
 {label:"盘腿坐在地毯上，和她小声对半天要交的笔记。",stat:null,dc:0,ok:"两个人对着烛光把年份一条条核对清楚，心里踏实了不少。（学识 +1 · 体力 +5）",fx:{knowledge:1,energy:5}},
 {label:"接过太妃糖，把今天走廊里的趣事小声讲给她听。",stat:null,dc:0,ok:"莉亚笑得用被子捂住脸，生怕被隔壁听见。（交际 +1 · 体力 +10）",fx:{charm:1,energy:10}}
 ]},
-{id:"dorm_talk_ravenclaw",core:false,place:"dorm",title:"鹰塔的午夜谜题",when:{yearMax:1,dayMin:2,dayMax:45,house:"ravenclaw"},text:"蓝铜色帷幔外，高耸的塔楼窗户正对着一片澄澈星夜。奥莉薇娅·奎因借着一点微弱的魔法烛光，苦恼地盯着桌上一道铜鹰环新出的怪谜题：「天啊……明早进门要是再被鹰环考住可太丢人了。'什么东西越分享反而变得越多？'你觉得答案是'秘密'还是'知识'？算了，先别管了——你的黑色发带能借我明天用一下吗？我那根昨天被猫头鹰叼去筑巢了。」",opts:[
+{id:"dorm_talk_ravenclaw",core:false,place:"dorm",title:"鹰塔的午夜谜题",when:{yearMax:1,dayMin:2,dayMax:45,house:"ravenclaw",period:4},text:"蓝铜色帷幔外，高耸的塔楼窗户正对着一片澄澈星夜。奥莉薇娅·奎因借着一点微弱的魔法烛光，苦恼地盯着桌上一道铜鹰环新出的怪谜题：「天啊……明早进门要是再被鹰环考住可太丢人了。'什么东西越分享反而变得越多？'你觉得答案是'秘密'还是'知识'？算了，先别管了——你的黑色发带能借我明天用一下吗？我那根昨天被猫头鹰叼去筑巢了。」",opts:[
 {label:"把备用发带递给她，自信地告诉她答案肯定是「知识」。",stat:null,dc:0,ok:"奥莉薇娅眼睛一亮，抓着发带比划了半天。（学识 +1 · 交际 +1）",fx:{knowledge:1,charm:1}},
 {label:"笑着用修复如初，试着帮她把撕坏一半的旧发带接起来。",stat:null,dc:0,ok:"断口严丝合缝地接上了，她惊喜地翻来覆去看了好几遍。（魔咒 +1）",fx:{magic:1}}
 ]},
-{id:"dorm_talk_hufflepuff",core:false,place:"dorm",title:"地下室的热牛奶",when:{yearMax:1,dayMin:2,dayMax:45,house:"hufflepuff"},text:"圆形木窗外是泥土与夜草安静的剪影。地下一层温暖得像一只大烤炉，走廊对面隐约飘来厨房夜班小精灵烤最后一批燕麦饼干的黄油香。艾米抱着暖水袋趴在床边，小声说起今天照料草药的趣事：「刚才我溜去厨房门口挠了挠梨子画框，小精灵塞给我一小壶热牛奶！快趁热喝一口——汉娜今天烤糊了一整盘饼干差点急哭，明天上午咱们去温室多帮她搭把手好不好？」",opts:[
+{id:"dorm_talk_hufflepuff",core:false,place:"dorm",title:"地下室的热牛奶",when:{yearMax:1,dayMin:2,dayMax:45,house:"hufflepuff",period:4},text:"圆形木窗外是泥土与夜草安静的剪影。地下一层温暖得像一只大烤炉，走廊对面隐约飘来厨房夜班小精灵烤最后一批燕麦饼干的黄油香。艾米抱着暖水袋趴在床边，小声说起今天照料草药的趣事：「刚才我溜去厨房门口挠了挠梨子画框，小精灵塞给我一小壶热牛奶！快趁热喝一口——汉娜今天烤糊了一整盘饼干差点急哭，明天上午咱们去温室多帮她搭把手好不好？」",opts:[
 {label:"端起温热的牛奶喝一口，心里暖烘烘地答应下来。",stat:null,dc:0,ok:"牛奶的暖意一直淌到心里。你记下了明天要帮汉娜的忙。（体力 +15 · 汉娜好感 +3）",fx:{energy:15,relation:{id:"hannah",delta:3}}},
 {label:"一边喝牛奶，一边跟她认真讨论明天温室课的草药辨识重点。",stat:null,dc:0,ok:"两个人就着烛光把草药图谱翻了半本。（学识 +1 · 体力 +10）",fx:{knowledge:1,energy:10}}
 ]},
-{id:"dorm_talk_slytherin",core:false,place:"dorm",title:"黑湖窗外的暗影",when:{yearMax:1,dayMin:2,dayMax:45,house:"slytherin"},text:"黑湖水底幽绿的光线穿过高大的弧形石窗，把宿舍石壁照得如梦似幻。一条巨型乌贼的褐色触手慢吞吞贴着窗外游了过去。塞拉正优雅地用银梳子理顺长发，瞥见窗外后淡淡开口：「习惯就好，它们晚上偶尔会过来蹭窗户。对了——维奥莱特刚才在休息室冷着脸没说话，其实明天高年级要抽查魔药笔记，你今晚记得把材料比例再背一遍，别给咱们院丢分。」",opts:[
+{id:"dorm_talk_slytherin",core:false,place:"dorm",title:"黑湖窗外的暗影",when:{yearMax:1,dayMin:2,dayMax:45,house:"slytherin",period:4},text:"黑湖水底幽绿的光线穿过高大的弧形石窗，把宿舍石壁照得如梦似幻。一条巨型乌贼的褐色触手慢吞吞贴着窗外游了过去。塞拉正优雅地用银梳子理顺长发，瞥见窗外后淡淡开口：「习惯就好，它们晚上偶尔会过来蹭窗户。对了——维奥莱特刚才在休息室冷着脸没说话，其实明天高年级要抽查魔药笔记，你今晚记得把材料比例再背一遍，别给咱们院丢分。」",opts:[
 {label:"谢过塞拉的提醒，借着幽绿水光把魔药比例多看两遍。",stat:null,dc:0,ok:"绿光下背配方别有一番安静的滋味，笔记记得格外牢。（学识 +1）",fx:{knowledge:1}},
 {label:"凑到玻璃窗边贴住冰冷的窗面，看着水波外的奇幻景象出神。",stat:null,dc:0,ok:"触手缓缓滑过，你在那片幽绿里站了很久。（胆识 +1 · 体力 +5）",fx:{courage:1,energy:5}}
 ]},
