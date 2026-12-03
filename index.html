@@ -1144,7 +1144,7 @@ function unlockCardForSubject(sub){
 }
 function battleDeck(){
   if(!S.cards)S.cards=[];
-  const d=["expelliarmus","expelliarmus","protego","protego","stupefy","lumos","accio"].concat(S.cards.filter(c=>CARDS[c]));
+  const d=["expelliarmus","expelliarmus","protego","protego","accio"].concat(S.cards.filter(c=>CARDS[c]));
   FRIENDS.forEach(f=>{if((S.relations[f.id]||0)>=25)d.push("friend_"+f.id)});
   for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
   return d;
