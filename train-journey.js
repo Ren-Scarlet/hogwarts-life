@@ -120,6 +120,13 @@ if(typeof oldChange==="function"){
   if(result===false)return result;
   if(id==="train")setArrivalDoorVisible(trainReady());
   if(entry){s.px=entry.x;s.py=entry.y;if(typeof window.renderHUD==="function")window.renderHUD();if(typeof window.saveGame==="function")window.saveGame()}
+  /* 上车厢后把玩家稳稳放在车厢过道中间：过去偶发坐标落在出口边缘或 NaN，
+     像素小人会整个画不出来，看着像「进入列车后玩家消失」。 */
+  if(id==="train"&&SCENES.train&&SCENES.train.spawn){
+   const sp=SCENES.train.spawn;
+   s.px=sp.x;s.py=sp.y;s.moving=false;
+   if(typeof window.saveGame==="function")window.saveGame();
+  }
   if(from==="train"&&id==="entrance"&&s.journeyTrain){
    s.journeyTrain.active=false;s.journeyTrain.allowArrival=false;s.journeyTrain.arrived=true;
    if(typeof window.addJournal==="function")window.addJournal("抵达","列车终于停靠在霍格沃茨站。我完成了旅途中的几次探索，跟随新生们下车。");

@@ -181,7 +181,15 @@ function openBondCharacter(id){
   else if(finalReady)html+="<div class='rule'></div><p class='lead'>Rank 10 · 最终羁绊事件</p><p class='small'>六年级起，才会认真讨论未来与感情。你可以回应心意，也可以珍惜这份深厚的友情。</p><button class='choice' onclick='finishBond(\""+id+"\",\"romance\")'>♡ 回应她的心意</button><button class='choice' onclick='finishBond(\""+id+"\",\"friend\")'>✦ 珍惜挚友关系</button>";
   else if(yearNumber()<6&&v>=80)html+="<p class='small' style='margin-top:10px;color:#9a7850'>你们已经建立了深厚信任。最终关系选择会在六年级以后开放。</p>";
   else html+="<p class='small' style='margin-top:10px'>下一次见面时继续推进个人事件。人物事件每个自然日最多推进一次。</p>";
-  if(unlocked&&!finalDone)html+="<button class='btn sm' style='margin-top:12px' onclick='travelToCharacter(\""+id+"\")'>前往见面地点 →</button>";
+  /* 尚未真正相识时，档案只给「可能遇见的地方」提示，不提供一键前往；
+     已相识且当天还有空闲时段，才给按路线寻访按钮，避免把档案当成任意传送门。 */
+  const met=!!(S.flags.bondIntroduced[id]||S.flags["met_"+id]||v>0);
+  if(unlocked&&!finalDone&&met){
+    if(place&&place.isShop)html+="<p class='small' style='margin-top:10px;color:#9a7850'>线索："+place.guide+"</p>";
+    html+="<button class='btn sm' style='margin-top:12px' onclick='travelToCharacter(\""+id+"\")'>按路线去找她 →</button>";
+  }else if(unlocked&&place){
+    html+="<p class='small' style='margin-top:10px;color:#9a7850'>你们还没有正式相识。听说在「"+place.name+"」能遇见她——在那边主动搭话，才算真正认识。</p>";
+  }
   if(window.HWCharacterLore&&window.HWCharacterLore.profileHtml)html+=window.HWCharacterLore.profileHtml(id);
   showModal("人物档案",html);
 }
@@ -202,6 +210,9 @@ function openBondBook(){
 function travelToCharacter(id){
   const c=CHARACTERS.find(x=>x.id===id);if(!c)return;
   if(yearNumber()<c.unlock){toast("还未到相识的年级");return}
+  /* 档案不是传送门：只有真正认识的人才能按路线寻访。初遇靠在场景里主动搭话。 */
+  const met=!!(S.flags.bondIntroduced[id]||S.flags["met_"+id]||(S.relations[id]||0)>0);
+  if(!met){toast("你们还没有正式相识 · 先去可能遇见的地方主动搭话");return}
   /* 严重 bug 修复：过去这里直接 changeScene(c.scene) 一步瞬移到未解锁地点
      （例：一年级还在对角巷就跳到魁地奇球场）。现改为——
      1) 用统一身份表算出角色此刻真正所在的场景；2) 走正常路线系统逐站前往。 */

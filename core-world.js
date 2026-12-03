@@ -319,6 +319,11 @@ SCENES.train={name:"霍格沃茨特快",spawn:{x:480,y:470},hint:"窗外风景�
   rr(100,128,760,18,3,"#4a3320");for(let i=0;i<5;i++)rr(150+i*150,104,50,24,3,"#6b4a2c","#3a2818",1);
   candle(480,132,t,.7);rr(880,300,60,180,4,"#3a2618","#20140c",2);txt("车尾",910,390,12,"#e8d4a4");
   ctx.fillStyle="rgba(255,190,90,.05)";ctx.fillRect(0,120,W,410);
+  /* 车厢里再保险画一次玩家：过去偶发进车厢后主循环绘制被状态吞掉，玩家看起来凭空消失。
+     HWPlayerSprite 内部按帧去重，这里不会和主循环重复画两遍。 */
+  if(window.HWPlayerSprite&&typeof window.HWPlayerSprite.draw==="function"){
+   try{window.HWPlayerSprite.draw(ctx,S,t)}catch(e){}
+  }
  },
  spots:[
   {x:250,y:205,r:34,label:"看窗外的风景",icon:"✧",fn:trainWindow},

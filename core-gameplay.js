@@ -111,7 +111,7 @@ function doAction(i){
       const t=ACTION_TEXT.sleep;addJournal(periodName(),"睡觉："+t);
       if(!S.done)S.done=[];S.done.push(S.day+"-"+S.period);S.nextGoal="";
       showModal("晚安",`<p class="lead">${t}</p><p class='small center' style='margin-top:10px'>按继续，迎接新的一天。</p>`,()=>{
-        checkEnding(()=>{S.period=0;S.day++;mod("energy",55);mod("mana",35);saveGame();newDay()});
+        checkEnding(beginNewDay);
       });
       renderHUD();saveGame();return;
     }
@@ -555,12 +555,26 @@ function forest(){if(!spendOrBlock())return;mod("courage",5);mod("energy",-12);m
   else{const g=pick([3,5,8]);S.gold+=g;t="月光透过枝叶洒在小径上。你在一棵老树的树洞里发现了一小袋加隆——大概是某个学生藏的零花钱。";fx.push(["加隆","+"+g])}
   if(S.clues.indexOf("clue1")>=0&&S.clues.indexOf("passage")<0){addClue("passage");t+=" 你在树根旁发现一段被苔藓遮住的旧石阶，石阶尽头似乎通向城堡内部。"}
   addJournal("禁林",t);showModal("禁林边缘",`<p class="lead">${t}</p>${fxHtml(fx)}`);spendTime()}
+/* 统一「跨到新的一天」：旧代码在两处睡觉路径里，一处忘了 day++，
+   还会把昨天的 day-period 完成标记留在今天，导致第二天整排日程按钮全灰。
+   这里一次做完：推进天数、回到清晨、恢复体力魔力、清掉过期标记。 */
+function beginNewDay(){
+  S.period=0;
+  S.day=(Number(S.day)||1)+1;
+  mod("energy",55);mod("mana",35);
+  if(Array.isArray(S.done)){
+    const today=String(S.day)+"-";
+    S.done=S.done.filter(k=>String(k).indexOf(today)===0);
+  }
+  S.nextGoal="";
+  saveGame();newDay();
+}
 function sleep(){
   const firstNight=S.chapter===4;
   if(firstNight){S.chapter=5;addJournal("宿舍","来到霍格沃茨的第一个夜晚。我钻进四柱床，帷幔隔绝了外面的烛光，窗外是城堡的尖顶和陌生的星空。");
     renderHUD();saveGame();
-    showModal("第一夜",`<p class="lead">你躺在陌生的床上，听见有人均匀的呼吸声，还有远处猫头鹰掠过窗台的扑翼。<br><br>箱子靠在床脚，里面有你的魔杖、长袍和课本。明天开始，你要去上课了。<br><br><b>你的霍格沃茨生活，从明天正式开始。</b></p>`,()=>{S.period=0;saveGame();newDay()});return}
-  checkEnding(()=>{S.period=0;S.day++;mod("energy",55);mod("mana",35);saveGame();newDay()})
+    showModal("第一夜",`<p class="lead">你躺在陌生的床上，听见有人均匀的呼吸声，还有远处猫头鹰掠过窗台的扑翼。<br><br>箱子靠在床脚，里面有你的魔杖、长袍和课本。明天开始，你要去上课了。<br><br><b>你的霍格沃茨生活，从明天正式开始。</b></p>`,beginNewDay);return}
+  checkEnding(beginNewDay)
 }
 function checkEnding(next){checkStory();next()}
 

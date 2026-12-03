@@ -29,7 +29,7 @@
   }
   var img = getImg("gryffindor");
 
-  var st = { enabled: true, divisor: DIVISOR, facing: 1, lastX: null, house: null, cfg: HOUSE_SRC.gryffindor };
+  var st = { enabled: true, divisor: DIVISOR, facing: 1, lastX: null, house: null, cfg: HOUSE_SRC.gryffindor, lastDrawT: null, lastDrawCtx: null };
   function spriteSize() { return st.cfg.source / st.cfg.divisor; }
 
   function fallback(c, S, t) {
@@ -46,6 +46,10 @@
 
   function draw(c, S, t) {
     if (!c || !S) return;
+    /* 同一帧只画一次：场景自身和主循环都会尝试绘制（列车场景有保险调用），
+       用时间戳去重，避免重影或地面投影叠加。 */
+    if (st.lastDrawT === t && st.lastDrawCtx === c) return true;
+    st.lastDrawT = t; st.lastDrawCtx = c;
     /* 按当前学院选图；每帧读一次，分院后立刻切换，不影响 NPC 与存档 */
     var house = S.house || "gryffindor";
     if (!HOUSE_SRC[house]) house = "gryffindor";
@@ -59,6 +63,16 @@
     if (!st.enabled || !img || !img.complete || !img.naturalWidth) { fallback(c, S, t); return; }
 
     var x = S.px, y = S.py;
+    /* 防御：切到列车等场景时，如果存档/路线把坐标写成 NaN 或跑到地图外，
+       小人会因为 drawImage 坐标非法而整个消失。这里回退到当前场景的安全出生点。 */
+    var sc = (typeof SCENES !== "undefined" && S.scene) ? SCENES[S.scene] : null;
+    var sp = sc && sc.spawn;
+    var b = sc && sc.bounds;
+    var outside = !!(b && (x < b.x0 || x > b.x1 || y < b.y0 || y > b.y1));
+    if (!isFinite(x) || !isFinite(y) || outside) {
+      if (sp && isFinite(sp.x) && isFinite(sp.y)) { x = sp.x; y = sp.y; S.px = x; S.py = y; }
+      else { fallback(c, S, t); return; }
+    }
     /* 由位移判断朝向；切场景时距离突变，直接重置，不会瞬间翻面 */
     if (st.lastX === null || Math.abs(x - st.lastX) > 60) st.lastX = x;
     else if (x > st.lastX + 0.08) st.facing = 1;
