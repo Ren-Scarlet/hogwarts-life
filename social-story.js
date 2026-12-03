@@ -300,7 +300,41 @@ function advanceSaga(index){
   if(S.period>=4||periodDone()){showModal("时间不够","<p class='lead'>这项调查需要一个完整的行动时段。请在今天尚未安排的时段继续。</p>");return;}
   if(st.final){
     const text=st.text+"<br><br><b>你要如何处理星穹核心？</b><br><button class='choice' onclick='finishSagaEnding(\"restore\")'>修复核心 · 让它继续守护城堡</button><button class='choice' onclick='finishSagaEnding(\"seal\")'>封存核心 · 让任何人都无法再使用</button>";
-    showModal(st.title,"<p class='lead'>"+text+"</p>"+checkLine+(st.relic?"<p class='lead' style='color:var(--gold)'>✦ 获得创始人信物："+st.relic+"</p>":"")+fxHtml(reward));
+    showModal(st.title,"<p class='lead'>"+text+"</p>");
+    return;
+  }
+  let text=st.text;
+  const statCheck=sagaStatCheck(st);
+  const stat=statCheck.label;
+  const variation=st.stat?(Math.floor(Math.random()*5)-2):0;
+  const total=statCheck.value+variation;
+  const strong=!st.stat||total>=statCheck.threshold;
+  const checkLine=st.stat?"<div class='rule'></div><p><b>能力检定："+stat+"</b></p><p>基础能力 "+statCheck.value.toFixed(1)+"　检定波动 "+(variation>=0?"+":"")+variation+"　= <b>"+total.toFixed(1)+" / DC "+statCheck.threshold+"</b></p><p style='font-weight:bold;color:"+(strong?"#39734a":"#9b3b31")+"'>"+(strong?"检定成功":"检定失败")+"</p>":"";
+  if(st.relic&&!strong){
+    S.flags.sagaAttempts=S.flags.sagaAttempts||{};
+    S.flags.sagaAttempts[st.id]=(Number(S.flags.sagaAttempts[st.id])||0)+1;
+    S.stats.energy=Math.max(0,(Number(S.stats.energy)||0)-2);
+    const failText="你尝试破解机关，但当前能力还不足以稳定完成。信物没有被取走，调查进度也没有推进。你可以先上课、训练或寻找伙伴帮助，再回来重试。";
+    addJournal("星穹检定",st.title+"："+failText+"（"+stat+" "+total.toFixed(1)+" / DC "+statCheck.threshold+"）");
+    spendTime(1);saveGame();renderHUD();
+    showModal(st.title,"<p class='lead'>"+failText+"</p>"+checkLine+"<p class='small'>本次消耗一个行动时段，体力 -2。失败不会永久锁死事件，也不会扣除信物。</p>");
+    return;
+  }
+  if(st.relic){
+    text+="<br><br>你通过了"+stat+"检定，找到了机关的正确解法。";
+    S.flags.relics=S.flags.relics||[];
+    if(!S.flags.relics.includes(st.relic))S.flags.relics.push(st.relic);
+    S.items=S.items||[];
+    if(S.items.indexOf(st.relic)<0)S.items.push(st.relic);
+    if(st.clue&&!S.clues.includes(st.clue))addClue(st.clue,true);
+  }
+  S.flags.sagaStages[st.id]=true;
+  const reward=st.relic?[["学识","+4"],["洞察","+3"],["学院分","+8"]]:[["学识","+3"],["交际","+2"],["学院分","+5"]];
+  applyFx(reward);
+  addJournal("星穹调查",st.year+"年级 · "+st.title+(st.relic?" · 获得「"+st.relic+"」":""));
+  spendTime(1);
+  saveGame();renderHUD();
+  showModal(st.title,"<p class='lead'>"+text+"</p>"+checkLine+(st.relic?"<p class='lead' style='color:var(--gold)'>✦ 获得创始人信物："+st.relic+"</p>":"")+fxHtml(reward));
 }
 Object.assign(CLUES,{
  lion_key:{n:"狮心铜钥",how:"完成第一学年的钟楼调查"},
