@@ -472,6 +472,19 @@ window.newDay=function(){
  return result;
 };
 
+/* 真实初遇文本唯一真源：档案「回看·初识对话」从这里读取，避免另写一套与游戏初遇不符的原创剧情。
+   shop 初遇（古灵阁/长袍店）+ train 初遇（赛琳娜/汉娜/艾琳/诺拉/格温）都覆盖。 */
+window.HWEncounters={
+ firstMeetText:function(id){
+  const shop=SHOP_ENCOUNTERS["enc_"+id];
+  if(shop)return shop.text;
+  const train=TRAIN_ENCOUNTERS.find(c=>c.id===id);
+  if(train)return train.text;
+  return null;
+ },
+ hasFirstMeet:function(id){return !!window.HWEncounters.firstMeetText(id)}
+};
+
 window.HWYearOneCalendar={
  run,choose,roomStep,forceExam,forceHouseCup,finishTrainEncounter,trainEncounter,openTrainEncounter,
  progress:()=>{const s=state();return s?{day:day(),purpleWormDefeated:!!s.flags.year1PurpleWormDefeated,halloweenDone:!!s.flags.year1HalloweenDone,roomUnlocked:!!s.flags.roomOfRequirementUnlocked,examDone:!!s.flags.year1ExamDone,houseCupDone:!!s.flags.year1HouseCupCeremonyDone}:null;},

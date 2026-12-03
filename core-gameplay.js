@@ -3,9 +3,14 @@
 function buyShop(shop){
   if(shop==="gringotts"){
     if(S.flags.bank){showModal("古灵阁",`<p class="lead">“${S.name} ${S.gender==="女"?"小姐":S.gender==="男"?"先生":"同学"}，你的金库已经取空了，要省着点花啊。”</p>`);return}
-    const deposit=Math.max(1,Number(S.origin&&S.origin.bankBalance)||75);S.flags.bank=true;S.gold+=deposit;S.items.push("家中小金库");
-    showModal("古灵阁巫师银行",`<p class="lead">妖精职员推来一箱金币。“这是你家中为入学准备的储蓄——<em style='color:var(--gold)'>${deposit} 加隆</em>。家境不同，能支配的第一笔钱也不同，记得精打细算。”</p>${fxHtml([["加隆","+"+deposit]])}`);
-    addJournal("对角巷","在古灵阁取出了家庭存款 "+deposit+" 加隆。");renderHUD();saveGame();return;
+    const homeGold=Math.max(1,Number(S.origin&&S.origin.bankBalance)||75);
+    /* 入学最低保障：魔杖10+长袍15+课本20=45。家境再拮据也保证买得起这三样，
+       差额由霍格沃茨入学基金垫付；富余家庭仍按原存款发放，家境差异保留在余钱上。 */
+    const SETUP_MIN=45,aid=Math.max(0,SETUP_MIN-homeGold),deposit=homeGold+aid;
+    S.flags.bank=true;S.gold+=deposit;S.items.push("家中小金库");
+    const aidLine=aid>0?`<p class="small">你家境拮据，家中只存了 ${homeGold} 加隆。妖精核对账册后补了一句：“霍格沃茨有入学基金，垫上差额 <em style='color:var(--gold)'>${aid} 加隆</em>，正好够魔杖、长袍和课本——后面的日子就得靠你自己省着过了。”</p>`:"";
+    showModal("古灵阁巫师银行",`<p class="lead">妖精职员推来一箱金币。“这是你家中为入学准备的储蓄——<em style='color:var(--gold)'>${homeGold} 加隆</em>。”</p>${aidLine}<p class="small">合计到手 ${deposit} 加隆，记得精打细算。</p>${fxHtml([["加隆","+"+deposit]])}`);
+    addJournal("对角巷","在古灵阁取出家庭存款 "+homeGold+" 加隆"+(aid>0?"，另由入学基金垫付 "+aid+" 加隆":"")+"。");renderHUD();saveGame();return;
   }
   if(shop==="ollivander"){
     if(S.wand){showModal("奥利凡德魔杖店",`<p class="lead">“你的魔杖已经选定了你，${S.name}。好好待它。”</p>`);return}
