@@ -647,7 +647,9 @@ function render(t){
     });
     if(near)npcBubble(n.x,n.y,t);
   });
-  drawChar(S.px,S.py,"#101319",t,!!S.moving,S.name,false,{hair:(S.appearance||{}).hair||"short",hairColor:(S.appearance||{}).hairColor||"#3a2a1c",skin:(S.appearance||{}).skin||"#e9c8a0",gender:S.gender||"其他/不透露",uniform:!!(S.robe&&(S.chapter||0)>=2),tie:(HOUSES[S.house]||{color:"#6b5a3a"}).color});
+  /* 玩家像素小人：图片未加载或关闭时自动回退到原来的手绘小人，NPC 绘制不受影响 */
+  if(window.HWPlayerSprite&&typeof window.HWPlayerSprite.draw==="function")window.HWPlayerSprite.draw(ctx,S,t);
+  else drawChar(S.px,S.py,"#101319",t,!!S.moving,S.name,false,{hair:(S.appearance||{}).hair||"short",hairColor:(S.appearance||{}).hairColor||"#3a2a1c",skin:(S.appearance||{}).skin||"#e9c8a0",gender:S.gender||"其他/不透露",uniform:!!(S.robe&&(S.chapter||0)>=2),tie:(HOUSES[S.house]||{color:"#6b5a3a"}).color});
   const p=S.period;
   if(p===0){ctx.fillStyle="rgba(255,205,140,.08)";ctx.fillRect(0,0,W,H)}
   else if(p===3){ctx.fillStyle="rgba(8,12,34,.46)";ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation="lighter";(sc.lights||[]).forEach(l=>{const g=ctx.createRadialGradient(l.x,l.y,0,l.x,l.y,l.r);g.addColorStop(0,"rgba(255,180,90,.30)");g.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=g;ctx.fillRect(l.x-l.r,l.y-l.r,l.r*2,l.r*2)});const g=ctx.createRadialGradient(S.px,S.py,0,S.px,S.py,90);g.addColorStop(0,"rgba(255,210,140,.20)");g.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=g;ctx.fillRect(S.px-90,S.py-90,180,180);ctx.globalCompositeOperation="source-over"}

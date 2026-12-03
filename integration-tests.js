@@ -336,6 +336,15 @@ function runTests(){
       /(avatar_|pose_)/.test(prof.portraitHtml());
     check("玩家半身立绘",avatarsOk,
       "档案页展示玩家立绘（新时装立绘优先，旧ABC半身图作兜底），选择自动存档");
+    const pixelSpriteOk=(function(){
+      const api=window.HWPlayerSprite;
+      if(!api||typeof api.test!=="function"||!api.test())return false;
+      const fn=String(typeof render==="function"?render:"");
+      return fn.indexOf("HWPlayerSprite.draw")>=0&&api.size()===66&&
+        typeof api.setEnabled==="function"&&typeof api.toggle==="function";
+    })();
+    check("玩家像素小人",pixelSpriteOk,
+      "地图玩家改用原图整数倍最近邻绘制，不裁切不模糊；单张图做出朝向、踏步浮动、倾斜、残影与脚步尘点，可一键回退手绘小人");
     /* 时装 / 玩家立绘：动作+发型组合，捏脸4发型、宝石/委托/成就解锁 */
     const cs=window.HWCostume;
     const csOk=!!cs&&cs.test&&cs.test()&&cs.looks.length===8&&cs.defaults().length===4&&
@@ -646,6 +655,18 @@ function runTests(){
     })();
     check("天赋悬停说明",talentTipOk,
       "档案与出身弹窗里鼠标停在天赋上，能看到描述和实际加成的五维");
+
+    /* ===== 纯卡牌决斗演出 ===== */
+    const battleShowOk=(function(){
+      const api=window.BattleShow;
+      if(!api||typeof api.test!=="function"||!api.test())return false;
+      const w=api.state&&api.state.wrapped;
+      return !!(w&&w.start&&w.render&&w.play&&w.end&&w.result&&w.finish)&&
+        typeof window.startBattle==="function"&&!!window.startBattle.__bsWrapped&&
+        typeof window.battlePlay==="function"&&!!window.battlePlay.__bsWrapped;
+    })();
+    check("纯卡牌决斗演出",battleShowOk,
+      "暗色石厅舞台、镜头字幕、飞卡/符文/光束/飘字、连咒与核心高光、本场高光结算已挂到正式战斗，数值与禁林远征不变");
 
     /* ===== 地图前往按钮直达传送 ===== */
     const tpOk=(function(){const keep=S;let ok=false;try{
