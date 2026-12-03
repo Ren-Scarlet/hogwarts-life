@@ -133,7 +133,8 @@ function onBattleFinished(kind,won){
   if(combat.stage===1){s.flags.year1DungeonStage=2;journal("钟楼终局","康沃尔郡小精灵被驱散，齿轮廊重新畅通。");combat.stage=2;beginBattle("year1_clock_guard");return}
   if(combat.stage===2){s.flags.year1DungeonStage=3;journal("钟楼终局","银甲守卫的武器被缴械，核心平台入口打开。");combat.stage=3;s.flags.year1ClockworkBattle=true;beginBattle("year1_final_automaton");return}
   if(combat.stage===3){
-   if(window.HWYearOne&&window.HWYearOne.bossBattleResult)window.HWYearOne.bossBattleResult(true);
+   if(s.hwYearOneMain&&s.hwYearOneMain.bossDefeated)s.flags.year1ClockworkBattle=false;
+   else if(window.HWYearOne&&window.HWYearOne.bossBattleResult)window.HWYearOne.bossBattleResult(true);
    s.flags.year1FinalDungeonDone=true;s.flags.year1DungeonStage=4;s.flags.year1ClocktowerFixed=true;
    s.stats.points=Number(s.stats.points||0)+20;s.stats.fame=clamp(Number(s.stats.fame||0)+4,0,100);
    s.items=s.items||[];if(!s.items.includes("钟楼修复者徽记"))s.items.push("钟楼修复者徽记");
