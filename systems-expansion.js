@@ -561,8 +561,10 @@ window.checkEnding=function(next){
     const bondText=bonds.length?bonds.map(function(x){return x.name+"（"+x.value+"）"}).join("、"):"伙伴关系记录已保存";
     const houseWinner=rec.houseCupWinner||"";
     const houseNames={gryffindor:"格兰芬多",slytherin:"斯莱特林",ravenclaw:"拉文克劳",hufflepuff:"赫奇帕奇"};
+    const hasLionKey=(S.flags.relics||[]).includes("狮心铜钥");
+    const relicJourney=hasLionKey?"与第一枚信物【狮心铜钥】一同踏上归途。":"星穹主线B线尚未取得狮心铜钥，未完成的调查会保留到后续继续。";
     const firstYearSummary=completed===1?
-      "<div class='rule'></div><p class='lead'><b>期末成绩：</b>"+gradeText+"</p><p class='lead'><b>学院杯：</b>"+(houseNames[houseWinner]||"本届获胜学院")+"</p><p class='small'><b>本学年最亲近的伙伴：</b>"+bondText+"</p><p class='lead'>返程列车已经停在站台。你与伙伴们交换最后的约定，带着成绩、羁绊、物品与第一枚信物【狮心铜钥】踏上归途。</p><p class='small'>存档会完整继承到二年级；"+(rec.fameBonus?"学院杯冠军名气加成 +"+rec.fameBonus+" 已记录。":"本学年的选择与人际关系已记录。")+"</p>":"";
+      "<div class='rule'></div><p class='lead'><b>期末成绩：</b>"+gradeText+"</p><p class='lead'><b>学院杯：</b>"+(houseNames[houseWinner]||"本届获胜学院")+"</p><p class='small'><b>本学年最亲近的伙伴：</b>"+bondText+"</p><p class='lead'>返程列车已经停在站台。你与伙伴们交换最后的约定，带着成绩、羁绊、物品"+relicJourney+"</p><p class='small'>存档会完整继承到二年级；"+(rec.fameBonus?"学院杯冠军名气加成 +"+rec.fameBonus+" 已记录。":"本学年的选择与人际关系已记录。")+"</p>":"";
     const body="<p class='lead'>你完成了这一学年的课程与考核。"+YEAR_THEMES[completed-1]+"。</p>"+
       "<p class='lead'>学识 "+rec.knowledge+" · 魔咒 "+rec.magic+" · 洞察 "+rec.insight+" · 学院分 "+rec.points+"</p>"+
       firstYearSummary+"<p class='small'>下学年将开放新的课程、地点与校园活动。继续前进，迎接新的学年吧。</p>";
