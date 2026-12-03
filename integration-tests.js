@@ -47,7 +47,7 @@ function runTests(){
       S.day=13;window.HWYearOne.action();window.HWYearOne.resolve(2);
       S.stats.points+=10;window.HWYearOne.bossBattleResult(true);
       window.HWYearOne.action();window.HWYearOne.resolve(0);
-      check("钟楼Boss战与年度主线完整闭环",window.HWYearOne.progress().done&&window.HWYearOne.progress().bossDefeated&&S.items.includes("狮心铜钥")&&S.flags.relics.includes("狮心铜钥")&&S.flags.sagaStages.y1a&&S.flags.sagaStages.y1b&&S.stats.points===43&&S.items.includes("半截古代画笔（L.A.）")&&window.HWYearOne.progress().armorPatrolDefeated,"画像调查→银墨画灵×2→L.A.画笔→盔甲巡逻→学徒真相→齿轮机关→机械齿轮偶Boss战→告别→狮心铜钥；银墨画灵+10、盔甲战+18、钟楼Boss+20，夜间违规扣5后净得43分");
+      check("钟楼Boss战与年度A线闭环",window.HWYearOne.progress().done&&window.HWYearOne.progress().bossDefeated&&S.flags.sagaStages.y1a&&!S.flags.sagaStages.y1b&&!S.items.includes("狮心铜钥")&&S.stats.points===43&&S.items.includes("半截古代画笔（L.A.）")&&window.HWYearOne.progress().armorPatrolDefeated,"画像调查→银墨画灵×2→L.A.画笔→盔甲巡逻→学徒真相→齿轮机关→机械齿轮偶Boss战→莱奥告别；A线完成但不提前发放B线信物");
     }finally{
       S=savedState;window.showModal=oldModal;window.changeScene=oldChange;window.saveGame=oldSaveFn;window.renderHUD=oldRenderFn;window.toast=oldToast;window.startBattle=oldStartBattle;
     }
@@ -85,6 +85,7 @@ function runTests(){
     check("主线不能跳章",!api.sagaCanStart(1),"未完成上一段时不能进入下一段");
     S.flags.sagaStages.y1a=true;
     check("前章完成后解锁",api.sagaCanStart(1),"完成一年级A线后开放一年级B线");
+    const relicModal=window.showModal,relicSave=window.saveGame,relicRender=window.renderHUD,relicRandom=Math.random;S.day=1;S.period=0;S.done=[];S.flags.year1SilverInkDone=true;S.flags.sagaStages.y1a=true;S.flags.sagaStages.y1b=false;S.flags.relics=[];S.items=[];S.stats.courage=100;S.stats.insight=100;window.showModal=function(){};window.saveGame=function(){};window.renderHUD=function(){};Math.random=function(){return 0.5};window.advanceSaga(1);const separateRelic=S.flags.sagaStages.y1b&&S.items.includes("狮心铜钥")&&S.flags.relics.includes("狮心铜钥");check("A线结束后B线独立取得狮心铜钥",separateRelic,"莱奥解脱只完成A线；通过独立勇气检定后才获得六枚信物中的第一枚");window.showModal=relicModal;window.saveGame=relicSave;window.renderHUD=relicRender;Math.random=relicRandom;
 
     let chainOk=true;
     S.flags.sagaStages={};S.flags.relics=[];S.flags.year1SilverInkDone=true;
