@@ -1,4 +1,4 @@
-/* Hogwarts Life · 魔法世界沉浸层：店铺室内、对话入口、UI适配与BGM占位 */
+/* Hogwarts Life · 魔法世界沉浸层：店铺室内、对话入口、UI适配与场景BGM */
 (function(){
 "use strict";
 if(window.__hwWorldImmersionLoaded)return;
@@ -28,7 +28,9 @@ forest:{file:"assets/audio/music/Yeah-Sir - 场景 - 禁林.mp3",label:"禁林"}
 library:{file:"assets/audio/music/Yeah-Sir - 场景 - 图书馆.mp3",label:"图书馆"},
 greenhouse:{file:"assets/audio/music/Yeah-Sir - 场景 - 草药课教室.mp3",label:"草药课教室"},
 quidditch:{file:"assets/audio/music/Yeah-Sir - 场景 - 魁地奇.mp3",label:"魁地奇"},
-duelroom:{file:"assets/audio/music/Yeah-Sir - 场景 - 决斗派对.mp3",label:"决斗派对"}
+duelroom:{file:"assets/audio/music/Yeah-Sir - 场景 - 决斗派对.mp3",label:"决斗派对"},
+flourish_interior:{file:"assets/audio/music/Yeah-Sir - 场景 - 图书馆.mp3",label:"丽痕书店"},
+hogsmeade:{file:"assets/audio/music/Yeah-Sir - 场景 - 韦斯莱魔法把戏坊.mp3",label:"霍格莫德村"}
 };
 const musicLibrary = [
 {file:"Yeah-Sir - 场景 - 保护神奇生物课.mp3",label:"保护神奇生物课",kind:"scene"},
@@ -78,7 +80,7 @@ window.HWMusic={
 tracks:musicTracks,
 library:musicLibrary,
 preload:preloadAllMusic,
-getMissing:()=>[],
+getMissing(){const fs=[];Object.keys(musicTracks).forEach(id=>{const t=musicTracks[id];if(!t||!t.file)fs.push({id,label:id})});return fs},
 getLibrary:()=>musicLibrary.map(t=>({label:t.label,file:musicBase+t.file,kind:t.kind})),
 stop(){if(currentAudio){currentAudio.pause();currentAudio=null}},
 setEnabled(v){musicEnabled=!!v;if(!musicEnabled)this.stop();else if(currentScene)this.playScene(currentScene)},

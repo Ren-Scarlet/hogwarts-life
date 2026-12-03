@@ -20,77 +20,7 @@ const YEAR_THEMES=[
 "N.E.W.T.s：星穹核心的秘密走向最终试炼"
 ];
 
-const oldFreshState=window.freshState;
-window.freshState=function(name){
-  const s=oldFreshState(name);
-  s.day=1;s.year=1;s.period=0;
-  s.stats.magic=8;s.stats.insight=8;s.stats.fame=0;
-  const bloodlines=["纯血巫师","混血巫师","麻瓜出身"];
-  const bloodline=bloodlines[Math.floor(Math.random()*bloodlines.length)];
-  const families={
-    "纯血巫师":[
-      {name:"古老巫师家族",gold:150,fx:{charm:2,knowledge:1}},
-      {name:"低调守旧的纯血家庭",gold:115,fx:{knowledge:2,insight:1}},
-      {name:"经营魔法商铺的家族",gold:130,fx:{charm:1,insight:2}}
-    ],
-    "混血巫师":[
-      {name:"稳定工薪巫师家庭",gold:115,fx:{courage:2,insight:1}},
-      {name:"拮据的混血家庭",gold:80,fx:{insight:2,courage:1}},
-      {name:"普通双职工家庭",gold:100,fx:{knowledge:2,charm:1}}
-    ],
-    "麻瓜出身":[
-      {name:"麻瓜中产家庭",gold:100,fx:{knowledge:2,charm:1}},
-      {name:"麻瓜工薪家庭",gold:80,fx:{courage:2,insight:1}},
-      {name:"支持孩子求学的宽裕家庭",gold:140,fx:{knowledge:1,charm:2}}
-    ]
-  };
-  const familyPool=families[bloodline]||families["混血巫师"];
-  const family=familyPool[Math.floor(Math.random()*familyPool.length)];
-  const talents=[
-    {name:"魔咒直觉",fx:{magic:3},wand:"magic"},
-    {name:"魔药亲和",fx:{knowledge:3},wand:"knowledge"},
-    {name:"敏锐洞察",fx:{insight:3},wand:"insight"},
-    {name:"交际天赋",fx:{charm:3},wand:"charm"},
-    {name:"无畏胆识",fx:{courage:3},wand:"courage"},
-    {name:"古代魔法感应",fx:{magic:2,insight:2},wand:"ancient"},
-    {name:"神奇生物亲和",fx:{knowledge:1,charm:2},wand:"creature"}
-  ];
-  const talent=talents[Math.floor(Math.random()*talents.length)];
-  const bloodFx=bloodline==="纯血巫师"?{knowledge:2,charm:1}:bloodline==="混血巫师"?{magic:1,insight:1}:{insight:2,courage:1};
-  Object.entries(family.fx).forEach(([k,v])=>s.stats[k]=(s.stats[k]||0)+v);
-  Object.entries(talent.fx).forEach(([k,v])=>s.stats[k]=(s.stats[k]||0)+v);
-  Object.entries(bloodFx).forEach(([k,v])=>s.stats[k]=(s.stats[k]||0)+v);
-  s.origin={bloodline:bloodline,family:family.name,bankBalance:family.gold,talent:talent.name,wandAffinity:talent.wand};
-  s.journal.push({tag:"出身档案",text:"血统："+bloodline+"；家境："+family.name+"；天赋："+talent.name+"。家庭金库登记存款 "+family.gold+" 加隆。五项核心能力已根据出身与天赋生成。",date:"入学前",year:1,day:0});
-  s.flags=s.flags||{};
-  s.flags.originAssigned=true;
-  s.flags.mailRead=false;
-  s.flags.roomOfRequirement=false;
-  s.flags.roomOfRequirementUnlocked=false;
-  s.flags.prefect=false;
-  s.flags.jobs={};
-  s.yearRecords=[];
-  return s;
-};
-
-const oldLoadGame=window.loadGame;
-window.loadGame=function(){
-  const s=oldLoadGame();
-  if(!s)return s;
-  s.year=Math.max(1,Math.min(7,Math.floor(((s.day||1)-1)/YEAR_DAYS)+1));
-  s.stats=s.stats||{};
-  if(s.stats.magic===undefined)s.stats.magic=8;
-  if(s.stats.insight===undefined)s.stats.insight=8;
-  if(s.stats.fame===undefined)s.stats.fame=0;
-  if(!s.origin)s.origin={bloodline:"旧存档",family:"未记录",bankBalance:150,talent:"未记录",wandAffinity:"unknown"};
-  s.flags=s.flags||{};
-  if(s.flags.mailRead===undefined)s.flags.mailRead=false;
-  if(s.flags.roomOfRequirement===undefined)s.flags.roomOfRequirement=false;
-  if(s.flags.roomOfRequirementUnlocked===undefined)s.flags.roomOfRequirementUnlocked=false;
-  if(!s.flags.jobs)s.flags.jobs={};
-  if(!s.yearRecords)s.yearRecords=[];
-  return s;
-};
+/* 出身/家境/天赋/魔杖已统一由 character-system.js 负责，此处不再覆盖 freshState / loadGame。 */
 
 window.yearNumber=function(){
   if(!S)return 1;
@@ -540,7 +470,7 @@ window.checkEnding=function(next){
     return;
   }
   if(S.day>=TOTAL_DAYS){
-    showModal("毕业典礼","<p class='lead'>七年的课程、考试、朋友与秘密，都在这一刻汇聚。礼堂的烛火映在高高的天花板上，你终于走到了霍格沃茨生活的终点。<br><br><b>毕业并不意味着故事结束。真正重要的，是你决定带着这些经历走向哪里。</b></p><p class='small'>七年制主线框架已完成到毕业节点；后续将接入六枚信物与星穹核心最终剧情。</p>",function(){
+    showModal("毕业典礼","<p class='lead'>七年的课程、考试、朋友与秘密，都在这一刻汇聚。礼堂的烛火映在高高的天花板上，你终于走到了霍格沃茨生活的终点。<br><br><b>毕业并不意味着故事结束。真正重要的，是你决定带着这些经历走向哪里。</b></p><p class='small'>六枚创始人信物与星穹核心的最终抉择已经写进你的档案；带走的不是成绩单，而是这一路做出的选择。</p>",function(){
       S.flags.graduated=true;
       S.flags.endingSeen=true;
       saveGame();

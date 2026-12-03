@@ -579,8 +579,13 @@ function hasItem(s,name){return Array.isArray(s.items)&&s.items.includes(name)}
 function eligible(e,s){if(s.storylets.seen[e.id])return false;if(e.when){if(e.when.origin&&e.when.origin.indexOf(s.origin)<0)return false;if(e.when.gold!==undefined&&(s.gold||0)<e.when.gold)return false;if(e.when.item&&!hasItem(s,e.when.item))return false;if(e.when.flag&&!s.flags[e.when.flag])return false;if(e.when.after&&!s.storylets.seen[e.when.after])return false;if(e.when.period!==undefined&&s.period!==e.when.period)return false;if(e.when.house&&s.house!==e.when.house)return false;if(e.when.yearMax&&(s.year||1)>e.when.yearMax)return false;if(e.when.dayMin!==undefined&&(s.day||1)<e.when.dayMin)return false;if(e.when.chapterMin!==undefined&&(s.chapter||0)<e.when.chapterMin)return false;if(e.when.dayMax!==undefined&&(s.day||1)>e.when.dayMax)return false;if(e.when.books&&!s.books&&!hasItem(s,'《标准咒语，一级》'))return false;if(e.when.trait&&((s.traits||{})[e.when.trait.stat]||0)<e.when.trait.min)return false;if(e.when.relation&&((s.relations||{})[e.when.relation.id]||0)<e.when.relation.min)return false}return true}
 function candidates(place){const s=state();if(!s)return[];ensure();return EVENTS.filter(e=>e.place===place&&eligible(e,s))}
 function modifier(s,stat){if(!stat)return 0;const v=(s.traits&&s.traits[stat])||10;return Math.floor((v-10)/2)}
-function roll(stat,dc){const s=state(),d=rand(20)+1,m=modifier(s,stat),total=d+m;return{d,m,total,dc,ok:!stat||d===20||(d!==1&&total>=dc),crit:d===20||d===1}}
+function roll(stat,dc){const s=state(),raw=rand(20)+1,d=(window.spellRoll?window.spellRoll(stat,raw):raw),m=modifier(s,stat)+(window.potionBonus&&stat==="knowledge"?window.potionBonus():0),total=d+m;return{d,m,total,dc,ok:!stat||d===20||(d!==1&&total>=dc),crit:d===20||d===1}}
 function effect(fx){const s=state();if(!s||!fx)return;s.flags=s.flags||{};s.relations=s.relations||{};for(const k of ["physique","magic","intellect","charm","courage"]){if(fx[k]&&s.traits)s.traits[k]=Math.max(3,Math.min(18,(s.traits[k]||10)+fx[k]))}for(const k of ["energy","mana","knowledge","points"]){if(fx[k]&&s.stats)s.stats[k]=Math.max(0,Math.min(100,(s.stats[k]||0)+fx[k]))}if(fx.gold)s.gold=Math.max(0,(s.gold||0)+fx.gold);if(fx.sickles)s.sickles=Math.max(0,(s.sickles||0)+fx.sickles);if(fx.scene&&window.changeScene)window.changeScene(fx.scene);if(fx.item){s.items=s.items||[];if(!s.items.includes(fx.item))s.items.push(fx.item)}if(fx.clue){s.clues=s.clues||[];if(!s.clues.includes(fx.clue))s.clues.push(fx.clue)}if(fx.flag)s.flags[fx.flag]=true;if(fx.relation){s.relations=s.relations||{};const q=fx.relation;s.relations[q.id]=Math.max(0,Math.min(100,(s.relations[q.id]||0)+q.delta));s.flags["met_"+q.id]=true}if(fx.relation2){s.relations=s.relations||{};for(const q of (Array.isArray(fx.relation2)?fx.relation2:[fx.relation2]))s.relations[q.id]=Math.max(0,Math.min(100,(s.relations[q.id]||0)+q.delta))}if(fx.bestRelation){const api=window.__hwSocialSagaTestAPI,chars=api&&api.characters?api.characters:[];const yr=typeof yearNumber==="function"?yearNumber():(s.year||1);let pool=chars.filter(x=>x.unlock<=yr&&(!x.house||x.house===s.house));if(!pool.length)pool=chars.filter(x=>x.unlock<=yr);if(pool.length){const top=Math.max(...pool.map(x=>s.relations&&s.relations[x.id]||0));const choices=pool.filter(x=>(s.relations&&s.relations[x.id]||0)===top);const who=choices[rand(choices.length)];s.relations=s.relations||{};s.relations[who.id]=Math.min(100,(s.relations[who.id]||0)+fx.bestRelation);s.flags["met_"+who.id]=true;s.flags.lastNightCompanion=who.id;s.flags.lastNightCompanionName=who.name;}}}
+function relName(id){
+ const inList=function(list){return list&&list.find?list.find(n=>n.id===id):null};
+ const who=inList(YEAR_ONE_NPCS)||(typeof FRIENDS!=="undefined"?inList(FRIENDS):null)||(function(){const a=window.__hwSocialSagaTestAPI;return a&&a.characters?inList(a.characters):null})();
+ return who?who.name:id;
+}
 function effectSummary(fx,s){
  if(!fx)return "<p class='small'>本次没有额外属性奖励；事件结果已写入日记。</p>";
  const labels={physique:"体魄",magic:"魔力亲和",intellect:"智识",charm:"魅力",courage:"勇气",energy:"体力",mana:"魔力",knowledge:"学识",points:"学院分",gold:"加隆",sickles:"银西可"};
@@ -588,14 +593,14 @@ function effectSummary(fx,s){
  Object.keys(labels).forEach(k=>{if(typeof fx[k]==="number"&&fx[k]!==0)rows.push(labels[k]+" "+(fx[k]>0?"+":"")+fx[k])});
  if(fx.item)rows.push("获得物品："+fx.item);
  if(fx.clue){const c=typeof CLUES!=="undefined"&&CLUES[fx.clue];rows.push("获得线索："+(c?c.n:fx.clue))}
- if(fx.relation){const q=fx.relation;const who=YEAR_ONE_NPCS.find(n=>n.id===q.id)||(typeof FRIENDS!=="undefined"?FRIENDS.find(n=>n.id===q.id):null);rows.push((who?who.name:q.id)+" 好感 "+(q.delta>0?"+":"")+q.delta)}
- if(fx.relation2){(Array.isArray(fx.relation2)?fx.relation2:[fx.relation2]).forEach(q=>{const who=YEAR_ONE_NPCS.find(n=>n.id===q.id)||(typeof FRIENDS!=="undefined"?FRIENDS.find(n=>n.id===q.id):null);rows.push((who?who.name:q.id)+" 好感 "+(q.delta>0?"+":"")+q.delta)})}
+ if(fx.relation){const q=fx.relation;rows.push(relName(q.id)+" 好感 "+(q.delta>0?"+":"")+q.delta)}
+ if(fx.relation2){(Array.isArray(fx.relation2)?fx.relation2:[fx.relation2]).forEach(q=>{rows.push(relName(q.id)+" 好感 "+(q.delta>0?"+":"")+q.delta)})}
  if(fx.bestRelation&&s.flags.lastNightCompanionName)rows.push("同伙羁绊："+s.flags.lastNightCompanionName+" 好感 +"+fx.bestRelation);
  if(fx.flag)rows.push("剧情进度已更新");
  if(fx.scene)rows.push("前往地点："+((typeof SCENES!=="undefined"&&SCENES[fx.scene]&&SCENES[fx.scene].name)||fx.scene));
  return rows.length?"<div class='rule'></div><p><b>本次实际变化</b></p>"+rows.map(x=>"<p>· "+x+"</p>").join(""):"<p class='small'>本次没有额外数值奖励；事件结果已写入日记。</p>";
 }
-function allowed(o,s){if(!o.when)return true;if(o.when.gold!==undefined&&(s.gold||0)<o.when.gold)return false;if(o.when.origin&&o.when.origin.indexOf(s.origin)<0)return false;if(o.when.item&&!hasItem(s,o.when.item))return false;if(o.when.flag&&!s.flags[o.when.flag])return false;if(o.when.period!==undefined&&s.period!==o.when.period)return false;if(o.when.house&&s.house!==o.when.house)return false;return true}
+function allowed(o,s){if(!o.when)return true;if(o.when.gold!==undefined&&(s.gold||0)<o.when.gold)return false;if(o.when.origin){const og=s.origin||{};const tags=[og.bloodlineId,og.wealthId,og.bloodline,og.family].filter(Boolean);const legacy={old:"pure",comfortable:"half",ordinary:"half",poor:"poor",merchant:"welloff",muggle:"muggle"};o.when.origin.forEach(function(w){const mapped=legacy[w]||w;if(tags.indexOf(w)>=0||tags.indexOf(mapped)>=0)tags.push("__match__")});if(tags.indexOf("__match__")<0)return false;}if(o.when.item&&!hasItem(s,o.when.item))return false;if(o.when.flag&&!s.flags[o.when.flag])return false;if(o.when.period!==undefined&&s.period!==o.when.period)return false;if(o.when.house&&s.house!==o.when.house)return false;return true}
 function showEvent(e){const s=state();if(!s)return;ensure();let html="<p class='lead'>"+e.text+"</p><p class='small' style='opacity:.72'>你可以选择不同的处理方式。需要检定时会掷出 D20，并显示属性调整值与难度。</p>";e.opts.forEach((o,i)=>{if(!allowed(o,s))return;const check=o.stat?" · "+({physique:"体魄",magic:"魔力亲和",intellect:"智识",charm:"魅力",courage:"勇气",insight:"洞察"}[o.stat]||o.stat)+" 检定 DC "+o.dc:" · 无需检定";html+="<button class='choice' onclick='window.HWStorylets.choose(\""+e.id+"\","+i+")'>"+o.label+"<span class='small' style='display:block;opacity:.7'>"+check+"</span></button>"});html+="<p class='small' style='opacity:.6'>部分选项会因出身、财力、属性或此前经历而出现。</p>";window.showModal(e.title,html)}
 function reopen(id){const e=EVENTS.find(x=>x.id===id);if(e)showEvent(e);else window.showModal("事件已无法恢复","<p class='lead'>这条事件记录暂时无法重新打开。请关闭窗口后继续探索。</p>")}
 function choose(id,index){
@@ -618,7 +623,8 @@ function choose(id,index){
   if(r.crit&&r.ok&&o.stat){const key=o.stat==="insight"?"intellect":o.stat;if(s.traits)s.traits[key]=Math.min(18,(s.traits[key]||10)+1)}
   const result=(r.ok?o.ok:o.bad)||"你处理了眼前的事情，并记下了这次经历。";
   const modText=o.stat?"D20 "+r.d+(r.m>=0?" + ":" - ")+Math.abs(r.m)+" = "+r.total+" / DC "+r.dc:"无需检定";
-  st.seen[id]=true;
+  /* 铜鸟零件是关键调查链：检定失败只扣代价，不消耗事件本身 */
+  if(!(id==="core_34_clock_bird"&&!r.ok))st.seen[id]=true;
   if(window.addJournal)window.addJournal("校园遭遇",e.title+"："+result);
   if(window.saveGame)window.saveGame();
   if(window.renderHUD)window.renderHUD();

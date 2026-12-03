@@ -1,0 +1,736 @@
+/* Hogwarts Life · core-gameplay.js */
+"use strict";
+function buyShop(shop){
+  if(shop==="gringotts"){
+    if(S.flags.bank){showModal("古灵阁",`<p class="lead">“${S.name} ${S.gender==="女"?"小姐":S.gender==="男"?"先生":"同学"}，你的金库已经取空了，要省着点花啊。”</p>`);return}
+    const deposit=Math.max(1,Number(S.origin&&S.origin.bankBalance)||75);S.flags.bank=true;S.gold+=deposit;S.items.push("家中小金库");
+    showModal("古灵阁巫师银行",`<p class="lead">妖精职员推来一箱金币。“这是你家中为入学准备的储蓄——<em style='color:var(--gold)'>${deposit} 加隆</em>。家境不同，能支配的第一笔钱也不同，记得精打细算。”</p>${fxHtml([["加隆","+"+deposit]])}`);
+    addJournal("对角巷","在古灵阁取出了家庭存款 "+deposit+" 加隆。");renderHUD();saveGame();return;
+  }
+  if(shop==="ollivander"){
+    if(S.wand){showModal("奥利凡德魔杖店",`<p class="lead">“你的魔杖已经选定了你，${S.name}。好好待它。”</p>`);return}
+    if(!S.flags.bank){showModal("奥利凡德魔杖店",`<p class="lead">“哦，你还没有钱吗？先去街那头的古灵阁取些加隆吧。”</p>`);return}
+    const w=matchedWand();
+    let html=`<p class="lead">“魔杖会选择它的主人。”奥利凡德先生看过你的手掌与施法反应，又听你谈起自己的天赋。</p><p>他从架上取下一根魔杖，轻轻递给你：<b>${w.name}</b>。</p><p class="small">${w.desc}</p><p class="small">这不是供你挑选的一排商品，而是与你的出身、天赋和五项能力相呼应的唯一匹配。</p><button class="choice" onclick='chooseWand("${w.id}")'>接受这根魔杖（10 加隆）</button>`;
+    showModal("奥利凡德 · 魔杖匹配",html,null,true);return;
+  }
+  if(shop==="malkin"){
+    if(S.robe){showModal("摩金夫人长袍店",`<p class="lead">“你的长袍已经做好了，穿着合身吗？”</p>`);return}
+    if(!S.flags.bank){showModal("摩金夫人长袍店",`<p class="lead">“先去取钱吧，孩子，这里可不赊账。”</p>`);return}
+    showModal("摩金夫人长袍店",`<p class="lead">摩金夫人拿软尺绕着你量了一圈。“霍格沃茨的礼服长袍，镶边按你未来的学院配色——不过那要等分院之后啦。”</p><p class='small'>一套长袍 · 15 加隆</p><button class='choice' onclick='buyRobe()'>买下长袍（15 加隆）</button>`);return;
+  }
+  if(shop==="flourish"){
+    if(S.books){showModal("丽痕书店",`<p class="lead">“课本都在这儿了，别忘了一年级的《魔法药剂与药水》。”</p>`);return}
+    if(!S.flags.bank){showModal("丽痕书店",`<p class="lead">“没钱可买不走这些书，孩子。”</p>`);return}
+    showModal("丽痕书店",`<p class="lead">书架高得快要碰到天花板。店员抱来一摞书：《魔法史》《变形术指南》《魔法药剂与药水》……空气中全是油墨和旧纸的味道。</p><p class='small'>一年级课本套装 · 20 加隆</p><button class='choice' onclick='buyBooks()'>买下课本套装（20 加隆）</button>`);return;
+  }
+  if(shop==="pet"){
+    if(S.pet){showModal("神奇动物商店",`<p class="lead">“你的${S.pet==="owl"?"雪枭":S.pet==="cat"?"姜黄猫":"蟾蜍"}已经等在笼子里了。”</p>`);return}
+    let html="<p class='lead'>笼子里传来各种声响。你会带哪一个上车？</p>";
+    PETS.forEach(p=>{html+=`<button class='choice' onclick='choosePet("${p.id}")'>${p.name} · ${p.price} 加隆 <span class='small'>— ${p.desc}</span></button>`});
+    showModal("神奇动物商店",html,null,true);return;
+  }
+}
+function buyRobe(){if(S.gold<15){toast("加隆不够");return}S.gold-=15;S.robe=true;S.items.push("礼服长袍");addJournal("对角巷","在摩金夫人那里定做了一套长袍。");closeModal();toast("长袍已备好")}
+function buyBooks(){if(S.gold<20){toast("加隆不够");return}S.gold-=20;S.books=true;S.items.push("一年级课本套装");addJournal("对角巷","在丽痕书店买齐了课本。");closeModal();toast("课本已备好")}
+function chooseWand(id){if(S.gold<10){toast("加隆不够");return}S.gold-=10;S.wand=id;const w=(window.HWCharacter?window.HWCharacter.wands:WANDS).find(x=>x.id===id);S.wandCore=w&&w.coreId;for(const k in w.fx)mod(k,w.fx[k]);S.items.push(w.name);
+  showModal("魔杖选择了你",`<p class="lead">你握住${w.name}的一瞬，指尖涌起一阵温暖的刺痛。奥利凡德先生笑了：“果然如此。这根魔杖会跟着你很久，${S.name}。”</p>${fxHtml(Object.keys(w.fx).map(k=>[({energy:"体力",mana:"魔力",magic:"魔咒",knowledge:"学识",insight:"洞察",charm:"魅力",courage:"勇气"})[k],"+"+w.fx[k]]))}`);
+  addJournal("对角巷","奥利凡德的魔杖选择了我："+w.name+"。");renderHUD();saveGame()}
+function choosePet(id){const p=PETS.find(x=>x.id===id);if(S.gold<p.price){toast("加隆不够");return}S.gold-=p.price;S.pet=id;S.items.push(p.name);
+  showModal("新的伙伴",`<p class="lead">你把它抱在怀里。从现在起，它就是你入学行装的一部分了——也会是你在城堡里第一个真正意义上的朋友。</p>`);
+  addJournal("对角巷","我买了一只"+p.name+"作为宠物。");renderHUD();saveGame()}
+
+function startSorting(){quizStep=0;quizScore={gryffindor:0,slytherin:0,ravenclaw:0,hufflepuff:0};renderSort()}
+function renderSort(){
+  if(quizStep>=QUIZ.length){
+    const h=Object.keys(quizScore).reduce((a,b)=>quizScore[a]>=quizScore[b]?a:b);
+    const H=HOUSES[h];
+    const html=`<p class="lead">帽子已经看见你的选择与潜质。它最推荐你加入 <b style="color:${H.color}">${H.name}</b>。</p><p class="small">${H.desc}</p><button class="choice" onclick='acceptSorting("${h}")'>接受分院帽的推荐</button><button class="choice" onclick='challengeSorting("${h}")'>我想为自己争取另一所学院</button><p class="small">你可以尊重帽子的判断，也可以用自己的意志说服它。</p>`;
+    showModal("分院帽 · 最终判断",html,null,true);
+    return;
+  }
+  const q=QUIZ[quizStep];let html=`<p class="small">分院帽正在端详你 · 第 ${quizStep+1} / ${QUIZ.length} 题</p><p class="lead" style="margin:10px 0 16px">${q.q}</p>`;
+  q.o.forEach((o,i)=>{html+=`<button class='choice' onclick='sortAnswer(${i})'>${String.fromCharCode(65+i)}. ${o[0]}</button>`});
+  showModal("分院帽",html,null,true);
+}
+function finishSorting(h,success,attempted){
+  S.house=h;applyTheme();const H=HOUSES[h];
+  S.flags=S.flags||{};S.flags.sortingArgumentAttempted=!!attempted;S.flags.sortingPersuasionPassed=!!success;
+  const note=success?"你没有接受最初的推荐，而是清楚地说出了自己想成为怎样的人。分院帽沉默片刻，最终尊重了你的选择。":attempted?"你努力说服分院帽，但它仍认为"+H.name+"最适合你。它提醒你，勇气也包括接受自己的长处。":"你接受了分院帽的判断。";
+  showModal("分院仪式",`<p class="lead">帽子在你头顶停了很久。“嗯……我看到了你的心地，也看到了你的锋芒。”</p><p>${note}</p><p class="center" style="font-size:22px;color:${H.color};margin-top:12px">${H.name}</p><p class="small center">${H.desc}</p><p class="small center" style="margin-top:10px;opacity:.7">从现在起，这张长桌就是你的位置。</p>`,()=>{
+    S.chapter=3;S.px=620;S.py=470;
+    addJournal("开学宴","分院帽把我分到了"+H.name+"。"+note);
+    renderHUD();saveGame();
+    setTimeout(()=>showModal("级长在等你",`<p class="lead">宴席快要散了。一位胸前别着${H.name}徽章的级长朝你走来：“新来的？跟我走，我带你回塔楼。”<br><br><b>走到级长面前按 E，跟着他回公共休息室。</b></p>`),450);
+  });
+}
+function acceptSorting(h){finishSorting(h,false,false)}
+function challengeSorting(recommended){
+  const html=`<p class="lead">你想让帽子考虑另一种可能。选择你真正向往的学院；说服检定会参考你的交际、胆识与洞察。</p>`+Object.keys(HOUSES).map(h=>`<button class="choice" onclick='argueSorting("${h}","${recommended}")'>${HOUSES[h].name} · ${HOUSES[h].desc}</button>`).join("");
+  showModal("分院帽 · 争取自己的选择",html,null,true);
+}
+function argueSorting(chosen,recommended){
+  if(chosen===recommended){finishSorting(chosen,false,false);return}
+  const score=(S.stats.charm||0)+(S.stats.courage||0)+(S.stats.insight||0);
+  const roll=Math.floor(Math.random()*10)+1;
+  const success=score+roll>=38;
+  S.flags=S.flags||{};S.flags.sortingArgumentScore=score+roll;
+  finishSorting(success?chosen:recommended,success,true);
+}
+function sortAnswer(i){quizScore[QUIZ[quizStep].o[i][1]]+=2;quizStep++;renderSort()}
+
+function spendOrBlock(){
+  if(periodDone()){showModal("这个时段已经过去了",`<p class="lead">${periodName()}已经做过事了。<br>从下方日程选择下一件，或回宿舍睡觉迎接明天。</p>`);return false}
+  if(S.period>=PERIODS.length-1){showModal("今天已经很晚了",`<p class="lead">五个时段都过去了。回宿舍睡一觉，明天继续吧。</p>`);return false}return true}
+
+/* ===== 日程行动：先按真实路线抵达地点，再做这件事，然后推进时段 ===== */
+function doAction(i){
+  if(modalOpen||cut)return;
+  const a=todaySchedule()[S.period][i];if(!a)return;
+  if(periodDone()&&a.id!=="sleep"){showModal("这个时段已经过去了",`<p class="lead">${periodName()}已经做过了。选择下方下一件日程吧。</p>`);return}
+  const rp=route(S.scene,a.place);
+  const go=()=>{
+    if(a.place!==S.scene)changeScene(a.place,true);
+    if(a.id==="train"||a.id==="we_quidditch"){startQuidditch(a);return}
+    /* 上课时段：记录出勤或跷课 */
+    let extra="";
+    const cls=todayClass(S.period);
+    if(cls&&(a.required||a.skip))extra=markAttendance(cls,a.required?"present":"skip");
+    if(a.id==="class_potions"){startPotion(a,extra);return}
+    if(a.required&&a.subject&&a.subject!=="potions"){startSchoolGame(a,extra);return}
+    if(a.battle){startBattle(a.enemyKind||(a.id==="we_duel2"?"club2":"club"),a);return}
+    if(a.id==="sleep"){
+      const t=ACTION_TEXT.sleep;addJournal(periodName(),"睡觉："+t);
+      if(!S.done)S.done=[];S.done.push(S.day+"-"+S.period);S.nextGoal="";
+      showModal("晚安",`<p class="lead">${t}</p><p class='small center' style='margin-top:10px'>按继续，迎接新的一天。</p>`,()=>{
+        checkEnding(()=>{S.period=0;S.day++;mod("energy",55);mod("mana",35);saveGame();newDay()});
+      });
+      renderHUD();saveGame();return;
+    }
+    completeAction(a,{extra:extra});
+  };
+  if(rp&&rp.length>1){
+    toast("前往 "+SCENES[a.place].name+" · "+rp.slice(1).map(id=>SCENES[id].name).join(" → "));
+    rp.slice(1).forEach(id=>changeScene(id,true));
+    go();
+  }else go();
+}
+/* 统一结算一次行动（小游戏/战斗也会调用） */
+function completeAction(a,opts){
+  opts=opts||{};
+  applyFx(a.fx);if(opts.fx)applyFx(opts.fx);
+  const fx=a.fx.concat(opts.fx||[]);
+  const t=(opts.text||ACTION_TEXT[a.id]||a.d)+(opts.extra||"");
+  addJournal(periodName(),a.n+"："+String(t).replace(/<[^>]+>/g,""));
+  if(!S.done)S.done=[];S.done.push(S.day+"-"+S.period);S.nextGoal="";
+  if(opts.silent){spendTime();renderHUD();saveGame();return}
+  showModal(a.n,`<p class="lead">${t}</p>${fxHtml(fx)}`,()=>{spendTime();renderHUD()});
+  renderHUD();saveGame();
+}
+function markAttendance(subject,status){
+  if(!S.attendance)S.attendance={};
+  S.attendance[S.day+"-"+S.period]={subject:subject,status:status};
+  if(status==="present"){
+    mod("points",5);S.subjects[subject]=(S.subjects[subject]||0)+1;
+    return "<br><br><span class='small' style='color:#3a7a4a'>✓ 出勤已记入名册 · 学院分 +5</span>";
+  }
+  S.warnings=(S.warnings||0)+1;mod("points",-5);
+  let extra="<br><br><b style='color:#a03228'>你缺席了"+SUBJECTS[subject].name+"。教授在名册上记了一笔 · 学院分 -5</b>";
+  addJournal("旷课","我缺席了"+SUBJECTS[subject].name+"，"+CLASS_MASTER[subject]+"教授记了我的名字。");
+  if(S.warnings===3){mod("points",-10);extra+="<br><br><b style='color:#a03228'>这已经是第三次了。院长助理在走廊叫住你，说明天要去办公室谈话。</b>";S.flags.headTalk=true}
+  return extra;
+}
+function applyFx(fx){(fx||[]).forEach(f=>{const k=({"体力":"energy","魔力":"mana","魔咒":"magic","学识":"knowledge","洞察":"insight","魅力":"charm","勇气":"courage","胆识":"courage","名气":"fame","加隆":"gold","学院分":"points"})[f[0]];const v=parseInt(String(f[1]).replace(/[^-\d]/g,""));if(isNaN(v))return;if(k==="gold")S.gold=Math.max(0,S.gold+v);else if(k)mod(k,v)})}
+const ACTION_TEXT={
+ breakfast:"银盘里凭空堆满了烤牛肉、约克郡布丁和南瓜汁。你和新认识的同学边吃边聊，把早晨吃得很饱。",
+ morningwalk:"喷泉的水珠溅在手背上，凉丝丝的。几个高年级从你身边走过，长袍下摆扫过石板路。",
+ earlystudy:"平斯夫人还没来。你挑了靠窗的位置，就着晨光把昨天的笔记重新看了一遍。",
+ class_charms:"弗立维教授踮着脚演示了一个让羽毛飞起来的咒语。你跟着念了三遍，羽毛终于颤巍巍地浮了起来。",
+ class_potions:"坩埚里的药水从浑浊慢慢变得清澈。斯内普教授走过来瞥了一眼，破天荒地点了下头。",
+ class_defense:"你举起魔杖喊出咒语，红光从杖尖弹出，在空中凝成一道屏障。这一刻你真的觉得自己像个巫师。",
+ class_trans:"麦格教授把一只玻璃杯变成了一只猪。轮到你时，你至少让它长出了一条尾巴。",
+ study:"图书馆安静得能听见羽毛笔划过羊皮纸的声音。你在书架间转了三圈，最后抱着五本书坐下。",
+ train:"扫帚在风里发抖。你俯身冲刺，抓住飞贼的一瞬间，整个球场都在欢呼。",
+ explore:"楼梯在你脚下忽然转了个方向。你扶住墙，等它停下来——在霍格沃茨，迷路是家常便饭。",
+ forest:"月光透过枝叶洒在小径上。林子深处传来低沉的呜咽，你握紧魔杖，决定不再往里走。",
+ dinner:"银盘里凭空出现了热腾腾的食物。你坐在自己的学院长桌旁，听人们谈论着明天的课。",
+ social:"你把行李箱靠在扶手椅边，和伙伴们挤在壁炉前说笑。炉火把每个人的脸都照得暖洋洋的。",
+ courtyard:"夕阳把彩色玻璃窗的影子投在草地上。你坐在喷泉边，看光线一点点变成金色。",
+ nightstudy:"图书馆的蜡烛一支支熄灭。你借着最后一点光，把今天的笔记补完。",
+ fireside:"你陷进扶手椅里，火光在长袍上跳动。没有人说话，只有木柴的噼啪声。",
+ sleep:"你钻进四柱床，帷幔隔绝了外面的烛光。窗外猫头鹰掠过，城堡慢慢安静下来。"
+};
+Object.assign(ACTION_TEXT,{
+ class_herb:"温室里闷热潮湿。你给一盆会咬人的植物换土，它试图咬你的手套，被斯普劳特教授轻轻拍了一下。",
+ class_hist:"宾斯教授飘进教室，用单调得能催眠的声音讲一四七三年的妖精叛乱。你努力睁着眼睛记笔记。",
+ skip_study:"你没去上课，在图书馆靠窗坐下。翻开书时，远处教室传来同学们齐声念咒的声音，你有点走神。",
+ skip_walk:"你逃了课，在庭院喷泉边坐了一整个时段。水声很好听，但心里总惦记着没点到的名。",
+ skip_train:"你抱着扫帚溜去球场。风很痛快，只是飞过教室窗口时，你看见了教授站在讲台前的影子。",
+ we_liein:"没有早课的早晨，你一直睡到阳光爬上被角。帷幔外有人轻手轻脚地起床，没人叫你。",
+ we_owl:"门厅里挤满了等信的学生。一只灰斑猫头鹰落在你手腕上，带来家里捎的几枚加隆和一小包糖。",
+ we_market:"高年级在拱廊下摆开毯子交换巧克力蛙卡片。你用一张重复的换到了一张没见过的。",
+ we_hogsmeade:"沿着吊桥走出城堡，雪在靴子下咯吱作响。村子里飘着黄油啤酒和烤栗子的味道——这是属于周末的自由。",
+ we_duel:"决斗台上，对面的高年级朝你欠了欠身。魔杖举起的那一刻，围观的人安静下来。",
+ we_quidditch:"看台上挤满了人。当找球手俯冲下去时，整片看台都站了起来，你也跟着喊到嗓子发哑。",
+ we_butterbeer:"黄油啤酒烫得刚好，泡沫沾在上唇。邻桌几个高年级压低声音聊着城堡里一间会消失的教室。",
+ we_duel2:"你又站上了决斗台。这一次，你想起上次被打飞的魔杖，握杖的手稳了一些。",
+ we_forest:"周末的白天，禁林没那么吓人。你沿着小径往里走了一段，在树根下发现几枚发亮的蘑菇。",
+ we_friends:"壁炉边挤了五六个人，有人弹起了走调的曲子。你靠着扶手椅，什么都不想做，也什么都不想。",
+ we_dinner:"周末的晚餐比平时热闹，长桌上摆着南瓜馅饼。有人把一盘糖浆馅饼推到你面前。",
+ we_sunset:"黑湖被夕阳染成金色，巨大的乌贼在远处浮了一下又沉下去。你靠着栏杆看了很久。",
+ we_letter:"你把这一周写进信里：课、朋友、一场决斗、还有那间据说会消失的教室。写完时天已经黑了。"
+});
+
+/* ===================== 魔药课 · 调制小游戏 ===================== */
+const POTIONS=[
+ {name:"清醒剂",color:"#8fd0a8",steps:[
+  {q:"第一步 · 坩埚底部先倒入什么？",hint:"配方：「以蒸馏水打底，再加干料」",ings:[["蒸馏水","无色，最基础的底液"],["缬草根","切碎的浅褐根块"],["月石粉","银灰色细粉"],["苦艾汁","深绿色浓液"]],ok:0,act:"顺时针搅拌三圈"},
+  {q:"第二步 · 该加入哪味干料？",hint:"配方：「两撮缬草根，不可多放」",ings:[["月石粉","银灰色细粉"],["缬草根","切碎的浅褐根块"],["独角兽毛","银白长毛"],["南瓜籽","烘过的种子"]],ok:1,act:"小火加热，等第一次冒泡"},
+  {q:"第三步 · 收尾要撒什么？",hint:"配方：「离火后撒月石粉，静置」",ings:[["苦艾汁","深绿色浓液"],["水仙根粉","灰白粉末"],["月石粉","银灰色细粉"],["蝙蝠脾","皱缩的暗块"]],ok:2,act:"离火静置，默数三下"}
+ ]},
+ {name:"遗忘药水",color:"#9a8fd0",steps:[
+  {q:"第一步 · 先放哪一种液体？",hint:"配方：「以忘忧水为底，切忌用错底液」",ings:[["苦艾汁","深绿色浓液"],["忘忧水","近乎透明的淡蓝"],["南瓜汁","橙色，早餐剩下的"],["蒸馏水","无色，最基础的底液"]],ok:1,act:"逆时针搅拌两圈"},
+  {q:"第二步 · 加入哪种粉末？",hint:"配方：「晒干的水仙根粉，研至极细」",ings:[["月石粉","银灰色细粉"],["缬草根","切碎的浅褐根块"],["水仙根粉","灰白粉末"],["龙血粉","暗红色，很危险"]],ok:2,act:"保持微沸，别让它溢出"},
+  {q:"第三步 · 最后滴入什么？",hint:"配方：「三滴缬草浸液，即刻封瓶」",ings:[["蝙蝠脾","皱缩的暗块"],["独角兽毛","银白长毛"],["月石粉","银灰色细粉"],["缬草浸液","深褐色小瓶"]],ok:3,act:"滴完立刻封瓶"}
+ ]},
+ {name:"荣光药剂",color:"#e8bf68",steps:[
+  {q:"第一步 · 底液选哪一种？",hint:"配方：「以晨露与蒸馏水各半」",ings:[["晨露","清晨收集的透明水珠"],["苦艾汁","深绿色浓液"],["南瓜汁","橙色，早餐剩下的"],["忘忧水","近乎透明的淡蓝"]],ok:0,act:"缓缓搅动，不要起泡"},
+  {q:"第二步 · 该放哪种材料？",hint:"配方：「月石粉一撮，见光即融」",ings:[["水仙根粉","灰白粉末"],["月石粉","银灰色细粉"],["缬草根","切碎的浅褐根块"],["蝙蝠脾","皱缩的暗块"]],ok:1,act:"移到火上，等它变成金色"},
+  {q:"第三步 · 收尾加什么？",hint:"配方：「离火后放一片金盏花瓣」",ings:[["金盏花瓣","干燥的橙黄花瓣"],["独角兽毛","银白长毛"],["龙血粉","暗红色，很危险"],["月石粉","银灰色细粉"]],ok:0,act:"静置到表面浮起光泽"}
+ ]}
+];
+let potion=null,potionTimer=null;
+function startPotion(a,extra){
+  potion={a:a||{id:"class_potions",n:"魔药课",fx:[],place:"classroom"},extra:extra||"",
+    p:POTIONS[(S.day-1)%POTIONS.length],step:0,phase:"ing",score:0,log:[],msg:"",needle:0,dir:1,zoneZ:25};
+  $("miniWrap").classList.add("on");renderPotion();
+}
+function stopPotionTimer(){if(potionTimer){clearInterval(potionTimer);potionTimer=null}}
+function startPotionTimer(){
+  stopPotionTimer();
+  potionTimer=setInterval(()=>{
+    if(!potion||potion.phase!=="timing"){stopPotionTimer();return}
+    potion.needle+=potion.dir*1.7;
+    if(potion.needle>=100){potion.needle=100;potion.dir=-1}
+    if(potion.needle<=0){potion.needle=0;potion.dir=1}
+    const el=$("potNeedle");if(el)el.style.left=potion.needle+"%";
+  },24);
+}
+function cauldronSVG(color,step){
+  const bubbles=step+1;let b="";
+  for(let i=0;i<bubbles*2;i++){const x=62+i*9,y=64-(i%3)*6;b+='<circle cx="'+x+'" cy="'+y+'" r="'+(2+i%3)+'" fill="rgba(255,255,255,.45)"/>'}
+  return '<svg width="180" height="152" viewBox="0 0 180 152" fill="none" stroke="#b8892b" stroke-width="1.6" stroke-linejoin="round">'+
+   '<path d="M42 58 Q40 132 90 132 Q140 132 138 58 Z" fill="#2b2b30"/>'+
+   '<path d="M36 58 Q34 138 90 138 Q146 138 144 58" opacity=".45"/>'+
+   '<ellipse cx="90" cy="58" rx="52" ry="14" fill="#1c1c20"/>'+
+   '<ellipse class="pot-liquid" cx="90" cy="60" rx="46" ry="10" fill="'+color+'" stroke="none"/>'+b+
+   '<path d="M40 132 L32 146 M140 132 L148 146" stroke-width="3"/>'+
+   '<path d="M60 44 q10-14 20 0 M100 40 q10-14 20 0" opacity=".35"/>'+
+   '<path d="M90 148 h36" opacity=".4"/></svg>';
+}
+function renderPotion(){
+  if(!potion)return;
+  const P=potion.p,idx=Math.min(potion.step,2),st=P.steps[idx];
+  let stepsHtml="";
+  for(let i=0;i<3;i++)stepsHtml+="<span class='pot-step "+(i<potion.step?"ok":i===potion.step?"on":"")+"'>第 "+(i+1)+" 步"+(i<potion.step?" ✓":"")+"</span>";
+  let head='<div class="ov-head"><h2>⚗ 魔药课 · 坩埚台</h2><span class="sub">'+P.name+' · 第 '+(potion.step+1)+' / 3 步 · 得分 <b class="pot-score">'+potion.score+'</b> / 300</span></div>';
+  let body="";
+  if(potion.phase==="result"){
+    const sc=potion.score,q=sc>=260?["完美","闪耀的一瓶",3]:sc>=200?["良好","成色不错",2]:sc>=120?["勉强","勉强能用",1]:["失败","一坨冒烟的糊状物",0];
+    body='<div class="result-box"><div class="small">坩埚里的'+P.name+'终于安静下来。</div><div class="big">'+q[0]+'</div>'+
+      '<p class="lead">'+q[1]+'。'+(q[0]==="完美"?"斯内普教授走过来，破天荒地多看了一眼，什么也没说就走开了。":q[0]==="失败"?"你把坩埚刷干净，决定下次一定先把配方背熟。":"你把成品装进小瓶，塞进长袍口袋。")+'</p>'+
+      '<p class="small" style="margin-top:10px">最终得分 '+sc+' / 300 · 材料与火候都会影响成色</p>'+
+      '<div style="margin-top:16px"><button class="ov-btn" onclick="potionFinish()">收好药剂，下课 →</button></div></div>';
+  }else{
+    const liquid=potion.step===0?"#8aa8b0":potion.step===1?shade(P.color,-30):P.color;
+    const ingHtml=st.ings.map((g,i)=>"<button class='ing' onclick='potionPick("+i+")'>"+g[0]+"<small>"+g[1]+"</small></button>").join("");
+    let lower="";
+    if(potion.phase==="ing"){
+      lower='<div class="ing-grid">'+ingHtml+'</div><p class="pot-msg">'+potion.msg+'</p>';
+    }else{
+      const z=potion.zoneZ;
+      lower='<div class="pot-q">'+st.act+' —— <b>在指针进入金色区时按下「动手」</b></div>'+
+        '<div class="timing"><div class="zone" style="left:'+z+'%;width:30%"></div><div class="zone perfect" style="left:'+(z+9)+'%;width:12%"></div><div class="needle" id="potNeedle" style="left:'+potion.needle+'%"></div></div>'+
+        '<div style="text-align:center;margin-top:8px"><button class="ov-btn" onclick="potionHit()">✦ 动手</button></div>'+
+        '<p class="pot-msg">'+potion.msg+'</p>';
+    }
+    body='<div class="pot-grid"><div class="pot-cauldron">'+cauldronSVG(liquid,potion.step)+'<div class="small" style="margin-top:6px">'+P.name+'</div></div>'+
+      '<div><div>'+stepsHtml+'</div><div class="pot-recipe" style="margin:8px 0 14px">'+st.hint+'</div>'+
+      '<div class="pot-q">'+st.q+'</div>'+lower+
+      '<div class="small" style="margin-top:10px;opacity:.7">键盘：1–4 选材料 · 空格 / 回车 在时机条上动手</div></div></div>';
+  }
+  $("potCard").innerHTML=head+body;
+  if(potion.phase==="timing")startPotionTimer();
+}
+function potionPick(i){
+  if(!potion||potion.phase!=="ing")return;
+  const st=potion.p.steps[potion.step],right=i===st.ok;
+  potion.score+=right?50:0;
+  potion.msg=right?("✓ 放对了 · "+st.ings[i][0]+"落进坩埚，液体开始变化。"):("✗ 放错了 · "+st.ings[i][0]+"不是配方要的，正确应是 "+st.ings[st.ok][0]+"。这一步没拿到分。");
+  potion.log.push((right?"✓":"✗")+" 第"+(potion.step+1)+"步材料：" +st.ings[i][0]);
+  potion.phase="timing";potion.needle=0;potion.dir=1;potion.zoneZ=16+Math.random()*58;
+  renderPotion();
+}
+function potionHit(){
+  if(!potion||potion.phase!=="timing")return;
+  stopPotionTimer();
+  const n=potion.needle,z=potion.zoneZ;
+  let gain=5,word="太早或太晚了，火候没掌握好";
+  if(n>=z+9&&n<=z+21){gain=50;word="完美的时机！"}
+  else if(n>=z&&n<=z+30){gain=30;word="还不错，勉强赶上"}
+  potion.score+=gain;
+  potion.log.push("◆ 第"+(potion.step+1)+"步火候："+word+"（+"+gain+"）");
+  potion.step++;
+  if(potion.step>=3){potion.phase="result";renderPotion();return}
+  potion.phase="ing";potion.needle=0;potion.dir=1;
+  potion.msg="◆ "+word+"（+"+gain+"）。下一样材料是什么？";
+  renderPotion();
+}
+function potionFinish(){
+  if(!potion)return;
+  stopPotionTimer();
+  const A=potion.a,extra=potion.extra,P=potion.p,sc=potion.score;
+  const q=sc>=260?["完美","一瓶闪耀的"+P.name,3,[["学识","+8"],["魔力","+8"],["学院分","+8"]]]:
+            sc>=200?["良好","成色不错的"+P.name,2,[["学识","+5"],["魔力","+4"],["学院分","+4"]]]:
+            sc>=120?["勉强","勉强能用的"+P.name,1,[["学识","+2"],["学院分","+1"]]]:
+                     ["失败","一坨冒烟的糊状物",0,[["体力","-5"]]];
+  if(q[2]>=2){S.items.push(q[1]);if(typeof unlockCardForSubject==="function")unlockCardForSubject("potions",q[2]===3?90:60);}
+  if(!S.potionBook)S.potionBook={};S.potionBook[P.name]=Math.max(S.potionBook[P.name]||0,q[2]);
+  if(q[2]===3)addClue("potion");
+  const text="坩埚里的"+P.name+"终于安静下来——"+q[1]+"。"+(q[2]===3?"斯内普教授走过来，破天荒地多看了一眼，什么也没说。":q[2]===0?"你把坩埚刷干净，决定下次一定先把配方背熟。":"你把成品装进小瓶，塞进长袍口袋。")+"（调制得分 "+sc+"/300 · "+q[0]+"）";
+  $("miniWrap").classList.remove("on");potion=null;
+  completeAction(A,{text:text,fx:q[3],extra:extra,silent:true});
+  toast("魔药调制 · "+q[0]+" · "+sc+"/300");
+}
+
+/* ===================== 咒语卡牌对决（回合制） ===================== */
+const CARDS={
+ expelliarmus:{n:"除你武器",cost:2,type:"attack",d:"造成 8 点伤害，并削弱敌人本回合 3 点攻势",dmg:8,weaken:3},
+ protego:{n:"铁甲咒",cost:1,type:"defend",d:"获得 8 点护盾",block:8},
+ stupefy:{n:"昏昏倒地",cost:2,type:"attack",d:"造成 13 点伤害",dmg:13},
+ lumos:{n:"荧光闪烁",cost:0,type:"buff",d:"抽 1 张牌，回复 1 点魔力",draw:1,mana:1},
+ accio:{n:"飞来咒",cost:1,type:"control",d:"抽 2 张牌",draw:2},
+ leviosa:{n:"漂浮咒",cost:2,type:"control",d:"造成 6 点伤害，抽 1 张牌",dmg:6,draw:1,from:"魔咒学"},
+ smoke:{n:"隐形烟雾",cost:1,type:"defend",d:"获得 10 点护盾，抽 1 张牌",block:10,draw:1,from:"魔药学"},
+ expecto:{n:"呼神护卫",cost:3,type:"attack",d:"造成 20 点伤害，获得 6 点护盾",dmg:20,block:6,from:"黑魔法防御术"},
+ transfig:{n:"变形咒",cost:2,type:"attack",d:"造成 11 点伤害，大幅削弱敌人攻势",dmg:11,weaken:6,from:"变形术"},
+ bind:{n:"草药束缚",cost:1,type:"control",d:"造成 5 点伤害，削弱敌人 5 点攻势",dmg:5,weaken:5,from:"草药学"},
+ memory:{n:"记忆咒",cost:0,type:"buff",d:"抽 2 张牌，回复 1 点魔力",draw:2,mana:1,from:"魔法史"},
+ bombarda:{n:"霹雳爆炸",cost:3,type:"attack",d:"核心暴露时造成额外伤害",dmg:22,from:"钟楼机关研究"},
+ friend_finn:{n:"奥利弗 · 助威",cost:2,type:"attack",d:"造成 12 点伤害，获得 4 点护盾",dmg:12,block:4,from:"与奥利弗成为朋友"},
+ friend_ivia:{n:"艾薇 · 查阅",cost:1,type:"buff",d:"抽 2 张牌，回复 2 点魔力",draw:2,mana:2,from:"与艾薇成为朋友"},
+ friend_luca:{n:"卢卡 · 讥讽",cost:2,type:"control",d:"造成 9 点伤害，大幅削弱敌人攻势",dmg:9,weaken:7,from:"与卢卡成为朋友"},
+ friend_nina:{n:"妮娜 · 草药",cost:1,type:"defend",d:"回复 8 点体力，获得 5 点护盾",heal:8,block:5,from:"与妮娜成为朋友"}
+};
+const CARD_UNLOCK={charms:"leviosa",potions:"smoke",defense:"expecto",transfiguration:"transfig",herbology:"bind",history:"memory"};
+function unlockCardForSubject(sub){
+  const id=CARD_UNLOCK[sub];if(!id)return;
+  if(!S.cards)S.cards=[];if(S.cards.indexOf(id)>=0)return;
+  S.cards.push(id);addJournal("咒语书","在"+SUBJECTS[sub].name+"课上学会了新咒语：「"+CARDS[id].n+"」。它已经加入我的决斗卡牌。");
+  toast("✦ 解锁咒语卡 · "+CARDS[id].n);
+}
+function battleDeck(){
+  if(!S.cards)S.cards=[];
+  const d=["expelliarmus","expelliarmus","protego","protego","accio"].concat(S.cards.filter(c=>CARDS[c]));
+  FRIENDS.forEach(f=>{if((S.relations[f.id]||0)>=25)d.push("friend_"+f.id)});
+  for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
+  return d;
+}
+const ENEMIES={
+ club:{n:"高年级决斗者",hp:46,moves:[{t:"attack",v:9},{t:"attack",v:13},{t:"defend",v:9},{t:"charge"}]},
+ club2:{n:"决斗俱乐部冠军",hp:62,moves:[{t:"attack",v:12},{t:"attack",v:16},{t:"defend",v:12},{t:"charge"}]},
+ forest:{n:"禁林里的黑影",hp:58,moves:[{t:"attack",v:14},{t:"attack",v:11},{t:"charge"},{t:"defend",v:10}]},
+ story:{n:"画像里的黑袍人",hp:74,moves:[{t:"attack",v:15},{t:"attack",v:18},{t:"defend",v:14},{t:"charge"}]},
+ newbie:{n:"新生决斗练习对手",hp:24,moves:[{t:"attack",v:4},{t:"defend",v:4},{t:"attack",v:5}]},
+ purple_worm:{n:"紫尾虫",hp:38,moves:[{t:"attack",v:7},{t:"charge"},{t:"attack",v:9},{t:"defend",v:5}]},
+ ink_spirits:{n:"银墨画灵 ×2",hp:52,moves:[{t:"attack",v:8},{t:"attack",v:10},{t:"charge"},{t:"defend",v:6}]},
+ clockwork:{n:"钟楼机械齿轮偶",hp:92,moves:[{t:"attack",v:11},{t:"charge"},{t:"attack",v:15},{t:"defend",v:8}]},
+ armor_patrol:{n:"活化白银盔甲 ×4",hp:72,moves:[{t:"attack",v:9},{t:"attack",v:12},{t:"charge"},{t:"defend",v:8}]}
+};
+let battle=null;
+function startBattle(kind,a){
+  const e=ENEMIES[kind]||ENEMIES.club;
+  const maxhp=32+Math.round(S.stats.courage/3);
+  battle={kind:kind,a:a||null,enemy:{n:e.n,hp:e.hp,maxhp:e.hp,block:0,moves:e.moves},
+    me:{hp:maxhp,maxhp:maxhp,block:0,mana:3,maxmana:3},deck:battleDeck(),hand:[],discard:[],
+    turn:1,boost:1,intent:null,log:[],plays:0,over:false,win:false};
+  pickIntent();drawCards(5);
+  blog("决斗开始。对手是「"+e.n+"」。",true);
+  $("battleWrap").classList.add("on");renderBattle();
+}
+function pickIntent(){
+  const m=pick(battle.enemy.moves);
+  battle.intent={t:m.t,v:m.v||0,boost:battle.boost};battle.boost=1;
+}
+function intentLabel(){
+  const i=battle.intent;if(!i)return"";
+  if(i.t==="attack")return"意图：攻击 "+Math.round(i.v*i.boost)+(i.boost>1?"（蓄力 ×"+i.boost+"）":"");
+  if(i.t==="defend")return"意图：架起护盾 +"+i.v;
+  return"意图：正在蓄力，下回合攻势更猛";
+}
+function drawCards(n){
+  for(let k=0;k<n;k++){
+    if(!battle.deck.length){battle.deck=battle.discard.splice(0);if(!battle.deck.length)return;
+      for(let i=battle.deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[battle.deck[i],battle.deck[j]]=[battle.deck[j],battle.deck[i]]}}
+    battle.hand.push(battle.deck.pop());
+  }
+}
+function blog(s,hl){battle.log.push({s:s,hl:!!hl});if(battle.log.length>40)battle.log.shift()}
+function renderBattle(){
+  if(!battle)return;
+  if(battle.over){renderBattleResult();return}
+  const E=battle.enemy,M=battle.me;
+  const head='<div class="ov-head"><h2>⚔ 咒语对决</h2><span class="sub">第 '+battle.turn+' 回合 · 牌库 '+battle.deck.length+' 张 · 弃牌 '+battle.discard.length+' 张</span></div>';
+  const units='<div class="bt-top">'+
+    '<div class="bt-unit"><div class="nm"><b>'+E.n+'</b><span class="small">'+E.hp+' / '+E.maxhp+'</span></div>'+
+      '<div class="hpbar"><i style="width:'+Math.max(0,E.hp/E.maxhp*100)+'%"></i></div>'+
+      '<div class="bt-stat"><span>护盾 <b>'+E.block+'</b></span></div>'+
+      '<div class="bt-intent">'+intentLabel()+'</div></div>'+
+    '<div class="bt-unit"><div class="nm"><b>'+S.name+'</b><span class="small">'+M.hp+' / '+M.maxhp+'</span></div>'+
+      '<div class="hpbar me"><i style="width:'+Math.max(0,M.hp/M.maxhp*100)+'%"></i></div>'+
+      '<div class="bt-stat"><span>魔力 <b>'+M.mana+' / '+M.maxmana+'</b></span><span>护盾 <b>'+M.block+'</b></span></div>'+
+      '<div class="small" style="margin-top:6px;opacity:.7">护盾每回合清空 · 魔力每回合回满</div></div></div>';
+  const log='<div class="bt-log" id="btLog">'+battle.log.slice(-14).map(l=>"<div class='"+(l.hl?"hl":"")+"'>"+l.s+"</div>").join("")+'</div>';
+  const hand='<div class="bt-hand">'+battle.hand.map((id,i)=>{
+    const c=CARDS[id];if(!c)return"";
+    const usable=M.mana>=c.cost&&battle.plays<8;
+    return "<button class='card "+c.type+(usable?"":" disabled")+"' onclick='battlePlay("+i+")'>"+
+      "<span class='cost'>"+c.cost+"</span><div class='cn'>"+c.n+"</div><div class='cd'>"+c.d+"</div>"+
+      "<span class='ct'>"+({attack:"攻击咒",defend:"防御咒",buff:"辅助咒",control:"控制咒"})[c.type]+"</span></button>";
+  }).join("")+'</div>';
+  const foot='<div class="bt-foot"><span class="bt-tip">本回合咒语 '+battle.plays+' / 8 · 点击卡牌打出 · 空格 / 回车 结束回合</span><button class="ov-btn" onclick="battleEndTurn()">结束回合 →</button></div>';
+  $("btCard").innerHTML=head+units+log+hand+foot;
+  const lg=$("btLog");if(lg)lg.scrollTop=lg.scrollHeight;
+}
+function battlePlay(i){
+  if(!battle||battle.over)return;
+  if(battle.plays>=8){toast("本回合已经打出 8 张咒语，该收杖了");return}
+  const id=battle.hand[i],c=CARDS[id];if(!c)return;
+  if(battle.me.mana<c.cost){toast("魔力不够，这张咒语需要 "+c.cost+" 点");return}
+  battle.me.mana-=c.cost;battle.plays++;
+  const E=battle.enemy,M=battle.me;
+  if(c.dmg){let dmg=c.dmg;if((battle.kind==="armor_patrol"||battle.kind.indexOf("year1_patrol_knight_")===0||battle.kind==="year1_silver_sentinel"||battle.kind==="year1_clock_guard")&&!battle.armorDisarmed&&id!=="expelliarmus"){dmg=0;blog("白银盔甲的护板挡住了攻击。必须先用除你武器解除它们的武装。",true)}if((battle.kind==="armor_patrol"||battle.kind.indexOf("year1_patrol_knight_")===0||battle.kind==="year1_silver_sentinel"||battle.kind==="year1_clock_guard")&&id==="expelliarmus"){battle.armorDisarmed=true;E.block=0;blog("除你武器击飞盔甲的武器！队列失去防御阵形。",true)}if((battle.kind==="clockwork"||battle.kind==="year1_final_automaton")&&id==="bombarda"){if(battle.clockCoreExposed){dmg+=18;battle.clockCoreExposed=false;blog("霹雳爆炸击中暴露的齿轮核心，造成额外 18 点伤害！",true)}else{blog("核心仍被齿轮护板遮挡。先用昏昏倒地打断蓄力，再攻击核心。")}}if(E.block>0){const ab=Math.min(E.block,dmg);E.block-=ab;dmg-=ab}E.hp-=dmg;blog("「"+c.n+"」命中，造成 "+dmg+" 点伤害。")}
+  if(c.block){M.block+=c.block;blog("「"+c.n+"」撑起护盾 +"+c.block+"。")}
+  if(c.heal){M.hp=Math.min(M.maxhp,M.hp+c.heal);blog("「"+c.n+"」让你恢复了 "+c.heal+" 点体力。")}
+  if(c.weaken&&battle.intent){battle.intent.v=Math.max(0,battle.intent.v-c.weaken);blog("敌人的攻势被削弱了 "+c.weaken+" 点。")}if((battle.kind==="clockwork"||battle.kind==="year1_final_automaton")&&id==="stupefy"&&battle.intent&&battle.intent.t==="charge"){battle.clockCoreExposed=true;battle.intent={t:"attack",v:0,boost:1};blog("昏昏倒地打断机械偶蓄力！齿轮护板错开，核心暴露！",true)}
+  if(c.mana){M.mana+=c.mana;blog("魔力回复 +"+c.mana+"。")}
+  battle.hand.splice(i,1);battle.discard.push(id);
+  if(c.draw){drawCards(c.draw);blog("抽了 "+c.draw+" 张牌。")}
+  if(E.hp<=0){E.hp=0;battle.over=true;battle.win=true;renderBattleResult();return}
+  renderBattle();
+}
+function battleEndTurn(){
+  if(!battle||battle.over)return;
+  const E=battle.enemy,M=battle.me,i=battle.intent;
+  if(i.t==="attack"){
+    const raw=Math.round(i.v*i.boost),dmg=Math.max(0,raw-M.block);
+    M.hp-=dmg;blog("敌人发起攻击 "+raw+" 点，护盾挡下 "+(raw-dmg)+"，你失去 "+dmg+" 点体力。",true);
+  }else if(i.t==="defend"){E.block+=i.v;blog("敌人架起护盾 +"+i.v+"。")}
+  else{battle.boost=1.8;blog("敌人在蓄力，下回合攻势会更猛。",true)}
+  M.block=0;
+  if(M.hp<=0){
+   if(window.usePhoenixGuard&&window.usePhoenixGuard()){
+     M.hp=Math.max(1,Math.round(M.maxhp*0.2));
+     blog("凤凰尾羽在危急关头自主护主：杖尖爆开一圈金红火焰，把你从致命一击里拉了回来。（每学年一次）",true);
+     renderBattle();return;
+   }
+   M.hp=0;battle.over=true;battle.win=false;renderBattleResult();return;
+  }
+  battle.discard=battle.discard.concat(battle.hand);battle.hand=[];
+  battle.turn++;M.mana=M.maxmana;battle.plays=0;
+  pickIntent();drawCards(5);
+  blog("—— 第 "+battle.turn+" 回合 ——",true);
+  renderBattle();
+}
+function battleRewards(){
+  const win=battle.win,kind=battle.kind;
+  let fx=[],text="";
+  if(win){
+    S.duels=(S.duels||0)+1;
+    const pts=kind==="story"?20:kind==="club2"?14:10;
+    mod("points",pts);S.gold+=6+Math.floor(Math.random()*6);
+    mod("courage",4);mod("mana",5);
+    fx=[["学院分","+"+pts],["勇气","+4"],["魔力","+5"]];
+    text="你收起魔杖，对手朝你点了点头。围观的人鼓起掌来——这场决斗你赢了。";
+    blog("✦ 胜利！学院分 +"+pts+"。",true);
+    /* 胜利解锁新卡 / 剧情线索 */
+    const locked=Object.keys(CARD_UNLOCK).map(k=>CARD_UNLOCK[k]).filter(id=>(S.cards||[]).indexOf(id)<0);
+    if(locked.length&&chance(.55)){const id=pick(locked);if(!S.cards)S.cards=[];S.cards.push(id);text+="<br><br>你在对决里顿悟了一个新咒语：<b>"+CARDS[id].n+"</b>。";blog("✦ 解锁咒语卡 · "+CARDS[id].n,true)}
+    if(kind==="story")addClue("duel");
+  }else{
+    mod("energy",-12);mod("knowledge",3);
+    fx=[["体力","-12"],["学识","+3"]];
+    text="魔杖被打飞，你扶着石台喘气。输了，但你记住了对方出杖的节奏——下次会好一些。";
+    blog("决斗结束 · 你输了，但学到了东西。",true);
+  }
+  return{fx:fx,text:text};
+}
+function renderBattleResult(){
+  const r=battle.reward||(battle.reward=battleRewards());
+  const head='<div class="ov-head"><h2>⚔ 咒语对决</h2><span class="sub">'+(battle.win?"胜利":"落败")+' · 共 '+battle.turn+' 回合</span></div>';
+  $("btCard").innerHTML=head+'<div class="result-box"><div class="big" style="color:'+(battle.win?"#3a7a4a":"#a03228")+'">'+(battle.win?"✦ 胜 利":"✧ 落 败")+'</div>'+
+    '<p class="lead">'+r.text+'</p><div style="margin:12px 0">'+fxHtml(r.fx)+'</div>'+
+    '<div class="bt-log" style="text-align:left;height:auto;max-height:110px">'+battle.log.slice(-8).map(l=>"<div>"+l.s+"</div>").join("")+'</div>'+
+    '<div style="margin-top:16px"><button class="ov-btn" onclick="battleFinish()">离开决斗台 →</button></div></div>';
+}
+function battleFinish(){
+  if(!battle)return;
+  const A=battle.a,r=battle.reward||battleRewards();
+  $("battleWrap").classList.remove("on");
+  const kind=battle.kind,win=battle.win;battle=null;
+  if(A)completeAction(A,{text:r.text,fx:r.fx,silent:true,extra:""});
+  else{saveGame();renderHUD();toast(win?"决斗胜利 · 学院分已计入":"决斗结束")}
+  if(win&&kind==="story")addClue("duel");
+}
+function study(){if(!spendOrBlock())return;mod("knowledge",7);mod("mana",3);const fx=[["学识","+7"],["魔力","+3"]];const t=pick(["图书馆安静得能听见羽毛笔划过羊皮纸的声音。你在书架间转了三圈，最后抱着五本书坐下。","平斯夫人瞪了你一眼，因为你差点把梯子推倒。你赶紧低头翻开书页。","你在《魔法史》的夹页里发现一行褪色的手写批注，字迹很认真。"]);
+  const foundDiary=S.clues.indexOf("diary")<0,foundPage=!foundDiary&&S.clues.indexOf("clue1")<0;
+  if(foundDiary)addClue("diary");else if(foundPage)addClue("clue1");
+  const storyNote=foundDiary?"你在最里排书架的夹缝里摸到一本没有署名的旧日记，封皮已经磨软。":foundPage?"旧日记的夹页里滑出一张手绘楼梯图，背面写着「第七间教室」。":"你把今天的阅读笔记整理好，夹回书页。";
+  addJournal("图书馆",storyNote+" "+t);showModal("图书馆",`<p class="lead">${storyNote}</p><p>${t}</p>${fxHtml(fx)}`);spendTime()}
+function attendClass(){const keys=Object.keys(SUBJECTS);let html="<p class='lead'>今天想认真听哪一堂课？</p>";keys.forEach(k=>{const s=SUBJECTS[k];html+=`<button class='choice' onclick='takeClass("${k}")'>${s.icon} ${s.name}</button>`});showModal("课程表",html,null,true)}
+function takeClass(k){if(!spendOrBlock())return;const s=SUBJECTS[k],fx=[];for(const key in s.gain){mod(key,s.gain[key]);fx.push([({energy:"体力",mana:"魔力",knowledge:"学识",charm:"魅力",courage:"勇气"})[key],(s.gain[key]>0?"+":"")+s.gain[key]])}
+  S.subjects[k]=(S.subjects[k]||0)+1;const t=pick(["教授在黑板上写下一长串公式，你跟着念了三遍才勉强记住。","你举手回答了一个问题，教授点了点头——那感觉还不赖。","同桌的坩埚差点炸了，教授叹了口气，把你的笔记当成了范例。"]);
+  addJournal("课堂",t);showModal(s.name+"课",`<p class="lead">${t}</p>${fxHtml(fx)}`);spendTime()}
+function chat(fid){const f=FRIENDS.find(x=>x.id===fid);
+  const fresh=dailyOnce("chat-"+fid);
+  if(fresh){const inc=1;S.relations[fid]=clamp(S.relations[fid]+inc,0,100);
+    const t=pick([`你和${f.name}坐在窗台上聊了很久，话题从作业一路扯到各自的梦想。`,`${f.name}讲了个笑话，你笑得差点从长凳上掉下去。`,`你们在庭院散步。${f.name}说起刚入学时也和你一样紧张，你忽然觉得没那么孤单了。`]);
+    addJournal("朋友",t);showModal(f.name,`<p class="lead">${t}</p>${fxHtml([["魅力","+2"],[f.name,"+"+inc]])}`)}
+  else showModal(f.name,`<p class="lead">${f.name}朝你点点头。今天已经聊得够久了——有些话，留到明天说也不迟。</p><p class='small center' style='margin-top:10px;opacity:.7'>（今天的交谈已经记进日记，明天再来会有新的话题）</p>`);
+  saveGame();renderHUD()}
+function npcTalk(id){
+  const n=NPCS.find(x=>x.id===id);if(!n)return;
+  const fresh=dailyOnce("talk-"+id);
+  let line,fx=[];
+  if(n.friend&&S.relations[id]!==undefined){
+    const v=S.relations[id];
+    if(fresh){const inc=1;S.relations[id]=clamp(v+inc,0,100);
+      fx=[[n.name,"+"+inc]];line=pick(v>=25?n.close:n.lines);
+      addJournal("朋友",n.name+"："+line.replace(/[“”]/g,""))}
+    else line=pick([`「今天先这样吧，」${n.name}把书合上，「明天见。」`,`${n.name}冲你扬了扬下巴。你们已经打过招呼了，此刻只是安静地各做各的。`,`你又走到${n.name}身边，但一时想不到新的话题。`]);
+  }else{
+    line=fresh?pick(n.lines):"你又见到了"+n.name+"。对方朝你点了点头，没有多说什么。";
+    if(id==="trolley"&&fresh&&!S.flags.chocFrog){
+      if(S.gold>=2){S.gold-=2;S.flags.chocFrog=true;S.items.push("巧克力蛙");line+="<br><br>你花 2 加隆买了一只。卡面上的人冲你眨了眨眼。";addJournal("列车上","买了一只巧克力蛙。")}
+      else line+="<br><br>你摸了摸口袋，加隆不够。女巫把车推走了。";
+    }
+    if(id==="portrait"&&fresh)addClue("portrait");
+    if(id==="pipsqueak"&&fresh&&!S.flags.pipCourage){S.flags.pipCourage=true;mod("courage",1)}
+  }
+  showModal(n.name,"<p class='lead'>"+line+"</p>"+(fx.length?fxHtml(fx):(fresh?"":"<p class='small center' style='margin-top:10px;opacity:.7'>（今天已经打过招呼了 · 明天再来）</p>")));
+  saveGame();renderHUD();
+}
+function trainWindow(){
+  const fresh=dailyOnce("trainWindow");
+  const t=pick(["田野向后退去。一群白色的羊在夕阳下像散落的珍珠。","远处有一座城堡的尖顶，在暮色里一闪而过。你会不会就在那里生活？","一个男孩把脸贴在玻璃上，对着掠过的湖面做鬼脸。","天色慢慢暗下来，车窗变成了镜子。你看见自己的眼睛里有灯火。"]);
+  if(fresh)mod("charm",1);
+  addJournal("列车上",t);showModal("车窗外","<p class='lead'>"+t+"</p>"+(fresh?fxHtml([["魅力","+1"]]):"<p class='small center' style='margin-top:10px;opacity:.7'>（景色还是那片景色，今天已经看过了）</p>"));saveGame();
+}
+function train(){if(!spendOrBlock())return;mod("courage",8);mod("energy",-16);S.relations.finn=clamp(S.relations.finn+2,0,100);
+  const t=pick(["扫帚在风里发抖。你俯身冲刺，抓住飞贼的一瞬间，整个球场都在欢呼。","你从半空摔下来，膝盖青了一块，但笑着爬了起来——训练嘛，哪有不摔的。","奥利弗·瑞德冲你喊：“再快一点！”你咬紧牙关，风从耳边呼啸而过。"]);
+  addJournal("魁地奇",t);showModal("魁地奇训练",`<p class="lead">${t}</p>${fxHtml([["勇气","+8"],["体力","-16"]])}`);spendTime()}
+function forest(){if(!spendOrBlock())return;mod("courage",5);mod("energy",-12);mod("mana",3);
+  let t,fx=[["勇气","+5"],["体力","-12"],["魔力","+3"]];
+  if(chance(.35)){const d=pick([8,10]);mod("energy",-d);t="林子深处传来低沉的呜咽。你后退时踩断一根树枝，黑暗里有什么一闪而过。你跑回城堡时心跳还没平复。";fx.push(["体力","-"+d])}
+  else{const g=pick([3,5,8]);S.gold+=g;t="月光透过枝叶洒在小径上。你在一棵老树的树洞里发现了一小袋加隆——大概是某个学生藏的零花钱。";fx.push(["加隆","+"+g])}
+  if(S.clues.indexOf("clue1")>=0&&S.clues.indexOf("passage")<0){addClue("passage");t+=" 你在树根旁发现一段被苔藓遮住的旧石阶，石阶尽头似乎通向城堡内部。"}
+  addJournal("禁林",t);showModal("禁林边缘",`<p class="lead">${t}</p>${fxHtml(fx)}`);spendTime()}
+function sleep(){
+  const firstNight=S.chapter===4;
+  if(firstNight){S.chapter=5;addJournal("宿舍","来到霍格沃茨的第一个夜晚。我钻进四柱床，帷幔隔绝了外面的烛光，窗外是城堡的尖顶和陌生的星空。");
+    renderHUD();saveGame();
+    showModal("第一夜",`<p class="lead">你躺在陌生的床上，听见有人均匀的呼吸声，还有远处猫头鹰掠过窗台的扑翼。<br><br>箱子靠在床脚，里面有你的魔杖、长袍和课本。明天开始，你要去上课了。<br><br><b>你的霍格沃茨生活，从明天正式开始。</b></p>`,()=>{S.period=0;saveGame();newDay()});return}
+  checkEnding(()=>{S.period=0;S.day++;mod("energy",55);mod("mana",35);saveGame();newDay()})
+}
+function checkEnding(next){checkStory();next()}
+
+/* ===================== 长线主线 · 《没有署名的日记》 ===================== */
+Object.assign(ART,{
+ diary:`<svg width="440" height="180" viewBox="0 0 440 180" fill="none" stroke="#c9a227" stroke-width="1.5" stroke-linejoin="round"><path d="M0 0h440v180H0z" fill="rgba(24,28,42,.55)" stroke="none"/><path d="M120 34h200v120H120z" fill="rgba(122,86,48,.55)"/><path d="M132 34v120M308 34v120" opacity=".6"/><path d="M150 62h140M150 80h120M150 98h136M150 116h90" opacity=".55"/><circle cx="220" cy="148" r="12" fill="rgba(201,162,39,.25)"/><path d="M214 148h12M220 142v12" opacity=".7"/><path d="M60 60l16-10M70 90l12-6M370 50l-14-10M360 84l-12-6" opacity=".4"/></svg>`,
+ mirror:`<svg width="440" height="180" viewBox="0 0 440 180" fill="none" stroke="#c9a227" stroke-width="1.5" stroke-linejoin="round"><path d="M0 0h440v180H0z" fill="rgba(20,26,44,.7)" stroke="none"/><rect x="150" y="12" width="140" height="156" rx="70" fill="rgba(201,162,39,.16)"/><rect x="162" y="24" width="116" height="132" rx="58" fill="rgba(90,120,150,.32)"/><path d="M186 48q34-18 68 0" opacity=".45"/><path d="M220 66v18M220 90v10" opacity=".5"/><circle cx="205" cy="78" r="3" fill="#c9a227" stroke="none"/><circle cx="235" cy="78" r="3" fill="#c9a227" stroke="none"/><path d="M200 106q20 14 40 0" opacity=".6"/><path d="M220 168v-16" opacity=".6"/><path d="M60 40l14-8M70 140l12-6M370 44l-14-8M366 138l-12-6" opacity=".4"/></svg>`
+});
+const CLUES={
+ diary:{n:"没有署名的旧日记",how:"在图书馆自习时偶然翻到"},
+ portrait:{n:"画像骑士的闲话",how:"和大礼堂的画像骑士聊天"},
+ clue1:{n:"日记残页 · 第七间教室",how:"带着旧日记再去图书馆"},
+ passage:{n:"挂毯后的通道",how:"禁林探索时留心树后的路"},
+ butterbeer:{n:"三把扫帚的传闻",how:"周末去霍格莫德喝一杯黄油啤酒"},
+ potion:{n:"教授多看了一眼",how:"在魔药课上调出一瓶完美的药剂"},
+ duel:{n:"黑袍人的挑战",how:"在主线手记里接受挑战并取胜"},
+ mirror:{n:"镜中的自己",how:"读完「画像里的黑袍人」"}
+};
+const STORY_CHAPTERS=[
+ {id:"ch1",title:"书架后的旧日记",label:"第一学年 · 第一章",need:["diary"],
+  reward:[["学识","+6"],["魔力","+4"],["学院分","+5"]],
+  after:"你把日记塞进箱子最底层。它安静地躺在那里，像在等你自己翻开下一页。",
+  scenes:[
+   {art:ART.diary,title:"最里排书架",lines:[
+    "图书馆最里排的书架和墙之间有一道窄缝。你伸手去够掉进去的羽毛笔，却摸到一本没有署名的旧日记——封皮被翻得发软，纸页边缘起了毛。",
+    "第一页只有一句话：「他们把我从所有名册上抹掉了，所以我把自己写在这里。」没有日期，没有姓名。"]},
+   {art:ART.common,title:"熄灯以后",lines:[
+    "你把它带回宿舍。熄灯后，借着魔杖尖的一点光翻到中间——字迹忽然变了，像是另一个人接着写下去：",
+    "「如果你读到这行，说明你也迷路了。别急，城堡会慢慢告诉你。」你合上本子，半天没睡着。"]}
+  ]},
+ {id:"ch2",title:"只在迷路时出现的教室",label:"第一学年 · 第二章",need:["portrait","clue1"],
+  reward:[["勇气","+5"],["学识","+4"]],
+  after:"画像骑士打了个哈欠，又回到他的画框里。你却记住了那句「让它找到你」。",
+  scenes:[
+   {art:ART.portrait,title:"骑士说漏了嘴",lines:[
+    "「我的画歪了三英寸！」画像骑士照例抱怨。你顺口问起旧日记，他的表情忽然认真起来。",
+    "「两百年前，城堡里有一间第七间教室。校董会命人把它的门从所有平面图上抹掉——它只在人真正迷路的时候才出现。」说完他哼了一声：「我什么都没说。」"]},
+   {art:ART.diary,title:"残页与楼梯",lines:[
+    "日记的夹页里掉出一张手绘楼梯图，背面写着「第七间教室」，还有一行很小的字：",
+    "「别去找它。让它找到你。」"]}
+  ]},
+ {id:"ch3",title:"挂毯后面的通道",label:"第一学年 · 第三章",need:["passage"],
+  reward:[["勇气","+6"],["魔力","+5"]],
+  after:"你退回走廊时，挂毯已经恢复了原样。但墙上那行字，你一个字都没忘。",
+  scenes:[
+   {art:ART.corridor,title:"三楼的挂毯",lines:[
+    "禁林回来那晚，你又路过三楼。一幅挂毯的下摆被穿堂风掀起一角，露出后面一道不该存在的窄缝。",
+    "你侧身挤进去。石壁上刻着一行字：「唯有迷失者方能抵达。」"]},
+   {art:ART.hallDoor,title:"数不到的第八级",lines:[
+    "通道尽头不是门，是一段向下的楼梯。你数着台阶：一、二、三……七。",
+    "第八级怎么也踩不到。楼梯停在那里，像在等你真正迷一次路。"]}
+  ]},
+ {id:"ch4",title:"被抹去的名字",label:"第一学年 · 第四章",need:["butterbeer","potion"],
+  reward:[["学识","+8"],["学院分","+10"]],
+  after:"日记新写的那行字让你有点不安。你开始留意走廊里每一幅空着的画框。",
+  scenes:[
+   {art:ART.common,title:"三把扫帚的角落",lines:[
+    "霍格莫德的周末，邻桌一个老巫师压低声音讲起旧事：五十年前有个学生，一夜之间从所有照片、名册和记忆里消失。",
+    "「没人记得他叫什么，」老巫师抿了口黄油啤酒，「可我总觉得，有本日记还记得。」"]},
+   {art:ART.diary,title:"教授多看了一眼",lines:[
+    "那瓶完美的药剂交上去时，斯内普教授破天荒地多看了你一眼，什么也没说。",
+    "当天夜里，日记自己翻到新的一页，墨迹还没干：「魔药对了。现在，有人要来阻止你了。」"]}
+  ]},
+ {id:"ch5",title:"画像里的黑袍人",label:"第一学年 · 第五章",need:["duel"],grant:["mirror"],
+  reward:[["勇气","+10"],["学院分","+15"]],
+  after:"画布上的字慢慢淡去。你把魔杖握得更紧了一些——他说「还会再来」，你相信。",
+  scenes:[
+   {art:ART.portrait,title:"空画框里的人",lines:[
+    "画像走廊尽头那幅一直空着的画，今晚多了一个穿黑袍的人。他没等你开口，魔杖已经抬了起来。",
+    "「把日记留下。」声音像从很远的走廊尽头传来。你后退半步，抽出自己的魔杖。"]},
+   {art:ART.diary,title:"退回去的字",lines:[
+    "最后一道咒语把黑袍人推回画框。画布上慢慢浮出一行字：",
+    "「你还没走到那一步。等你走到，我会再来。」然后墨迹褪尽，画框又空了。"]}
+  ]},
+ {id:"ch6",title:"镜中的另一个人",label:"第一学年 · 终章（不是结局）",need:["mirror"],
+  reward:[["体力","+5"],["魔力","+5"],["学识","+5"],["魅力","+5"],["勇气","+5"],["学院分","+20"]],
+  after:"第一学年结束了。日记后面还有很多空白页，故事会一页一页继续写下去。",
+  scenes:[
+   {art:ART.mirror,title:"第七间教室",lines:[
+    "这一次，门真的开了。房间里只有一张桌子，桌上摆着一面镜子。",
+    "镜中的你穿着一件从没见过的长袍，比你年长几岁，神情是你还不熟悉的那一种笃定。"]},
+   {art:ART.dawn,title:"照常醒来的城堡",lines:[
+    "「你终于来了。」镜中的你说，「但这不是结局——只是第一年。日记后面还有很多空白页，我会一页一页写给你看。」",
+    "光芒散去时天已经亮了。上课铃照常响起，长桌照常摆满银盘。你把日记收进箱底，下楼去吃早餐。你的霍格沃茨生活，还在继续。"]}
+  ]},
+ {id:"ch7",title:"第二学年 · 会呼吸的地图",label:"第二学年 · 待续",coming:true,need:[]},
+ {id:"ch8",title:"第三学年 · 消失的学院杯",label:"第三学年 · 待续",coming:true,need:[]},
+ {id:"ch9",title:"更往后的空白页",label:"长线更新中",coming:true,need:[]}
+];
+STORY_CHAPTERS.forEach(ch=>{if(!ch.coming)CUTSCENES["story_"+ch.id]={chapter:ch.label,scenes:ch.scenes}});
+Object.assign(CUTSCENES,{
+ headmaster:{chapter:"一次谈话",scenes:[
+  {art:ART.corridor,title:"院长办公室门口",lines:[
+   "早饭前，一位高年级在走廊叫住你：「院长想见你。现在。」",
+   "你跟着他穿过画像走廊，心里把最近缺席的课数了一遍。石门上刻着一只石兽，它看了你一眼，才缓缓旋开。"]},
+  {art:ART.portrait,title:"名册上的红笔",lines:[
+   "院长没有提高声音，只是把名册转过来给你看——你的名字旁边，有三道细细的红线。",
+   "「霍格沃茨不缺聪明的孩子，」她说，「缺的是会来的孩子。学院分我记下了，希望下星期这里干净一点。」",
+   "你点点头。走出办公室时，走廊里的画像都装作没在看热闹。"]}
+ ]}
+});
+function storyReady(ch){return !!ch&&!ch.coming&&S.clues&&ch.need.every(c=>S.clues.indexOf(c)>=0)}
+function addClue(id,quiet){
+  if(!S.clues)S.clues=[];
+  if(S.clues.indexOf(id)>=0)return false;
+  S.clues.push(id);const c=CLUES[id]||{n:id,how:""};
+  addJournal("线索",c.n+(quiet?"":" —— "+c.how));
+  if(!quiet)toast("✦ 发现线索 · "+c.n);
+  checkStory();saveGame();renderHUD();return true;
+}
+function checkStory(){
+  const ch=STORY_CHAPTERS[S.storyChapter];
+  if(ch&&storyReady(ch)&&!S.flags["hint_"+ch.id]){
+    S.flags["hint_"+ch.id]=true;
+    addJournal("主线","线索已经凑齐。「"+ch.title+"」可以在「主线」手记里阅读了。");
+    toast("✦ 主线章节可阅读 · "+ch.title);
+  }
+}
+function storyHintText(){
+  if(!S||S.chapter<5||typeof STORY_CHAPTERS==="undefined")return"";
+  const ch=STORY_CHAPTERS[S.storyChapter];
+  return ch&&storyReady(ch)?" <span style='color:#c9a227'>· ✦ 主线「"+ch.title+"」已可阅读（点顶部「主线」）</span>":"";
+}
+function openStoryBook(){
+  if(!S.clues)S.clues=[];if(!S.storyDone)S.storyDone=[];
+  const total=STORY_CHAPTERS.filter(c=>!c.coming).length;
+  let h=`<p class='lead'>第 ${S.year||1} 学年 · <b>《没有署名的日记》</b><br><span class='small'>这是一段长线故事：靠在城堡里生活、上课、交朋友、探索慢慢攒齐线索，一章一章读下去。第一学年只是开始。</span></p>`+
+   `<p class='small' style='margin-top:8px'>进度：已读 <b>${S.storyDone.length} / ${total}</b> 章 · 已获得线索 <b>${S.clues.length} / ${Object.keys(CLUES).length}</b></p><div class='rule'></div>`;
+  STORY_CHAPTERS.forEach((ch,i)=>{
+    const done=S.storyDone.indexOf(ch.id)>=0,ready=storyReady(ch),cur=i===S.storyChapter;
+    if(ch.coming){h+="<div class='story-ch locked'><div class='s'>"+ch.label+"</div><div class='t'>？？？</div><div class='d'>后续学年 · 持续更新中</div></div>";return}
+    if(done){h+="<div class='story-ch done'><div class='s'>✓ 已阅读 · "+ch.label+"</div><div class='t'>"+ch.title+"</div></div>";return}
+    if(ready&&cur){h+="<div class='story-ch' style='border-left-color:#c9a227'><div class='s' style='color:#8a5a1a'>✦ 线索齐了 · 可以阅读</div><div class='t'>"+ch.title+"</div><div class='d'>"+ch.label+"</div><div style='margin-top:8px'><button class='btn sm' onclick='readStoryChapter("+i+")'>阅读本章 →</button></div></div>";return}
+    if(ready){h+="<div class='story-ch'><div class='s'>✦ 线索已齐 · "+ch.label+"</div><div class='t'>"+ch.title+"</div><div class='d'>先读完前面的章节，故事才会接着往下走。</div></div>";return}
+    if(cur){
+      h+="<div class='story-ch'><div class='s'>▶ 当前章节 · "+ch.label+"</div><div class='t'>"+ch.title+"</div><div class='d'>还需要线索：</div>";
+      ch.need.forEach(c=>{const got=S.clues.indexOf(c)>=0,cl=CLUES[c]||{n:c,how:""};
+        h+="<div style='font-size:11px;margin:3px 0;color:"+(got?"#3a7a4a":"#8a6a4a")+"'>"+(got?"✓ ":"○ ")+cl.n+" <span style='opacity:.7'>· "+cl.how+"</span></div>"});
+      h+="</div>";return;
+    }
+    h+="<div class='story-ch locked'><div class='s'>"+ch.label+"</div><div class='t'>？？？</div><div class='d'>先读完前面的章节</div></div>";
+  });
+  /* 黑袍人挑战：第四章读完后出现 */
+  if(S.storyDone.indexOf("ch4")>=0&&S.clues.indexOf("duel")<0&&S.storyDone.indexOf("ch5")<0){
+    h+="<div class='rule'></div><div style='background:rgba(160,50,40,.10);border:1px solid #a03228;border-radius:4px;padding:12px'><div class='small' style='color:#8a2a20'>⚔ 画像走廊尽头，那幅空画框今晚好像有了影子……</div><div style='margin-top:9px'><button class='btn sm' onclick='acceptStoryDuel()'>举起魔杖 · 接受挑战</button></div></div>";
+  }
+  if(S.clues.length){h+="<div class='rule'></div><p class='small' style='letter-spacing:1px;color:var(--gold)'>已记下的线索</p><p class='small' style='margin-top:6px;line-height:1.9'>"+S.clues.map(c=>(CLUES[c]||{n:c}).n).join(" · ")+"</p>"}
+  h+="<div class='rule'></div><p class='small center' style='opacity:.7'>七年之后有终局，但没有标准答案。慢慢过你的学年，故事会一直往下写。</p>";
+  showModal("主线手记",h);
+}
+function acceptStoryDuel(){closeModal();startBattle("story",null)}
+function readStoryChapter(i){
+  const ch=STORY_CHAPTERS[i];if(!ch||ch.coming||!storyReady(ch)||i!==S.storyChapter)return;
+  closeModal();
+  playCut("story_"+ch.id,()=>{
+    if(!S.storyDone)S.storyDone=[];S.storyDone.push(ch.id);S.storyChapter=Math.max(S.storyChapter||0,i+1);
+    applyFx(ch.reward);
+    (ch.grant||[]).forEach(c=>addClue(c,true));
+    addJournal("主线","读完了「"+ch.title+"」。");
+    if(ch.id==="ch6"){S.flags.year1Done=true;addJournal("学年","第一学年结束了。日记后面还有很多空白页——故事还在继续。")}
+    checkStory();renderHUD();saveGame();
+    showModal("主线 · "+ch.title,`<p class='lead'>${ch.after}</p>${fxHtml(ch.reward)}<p class='small center' style='margin-top:12px;opacity:.75'>${i+1<STORY_CHAPTERS.length&&!STORY_CHAPTERS[i+1].coming?"下一段故事需要新的线索。继续在城堡里生活吧。":"第一学年的故事暂告一段落，但你的学年还在继续。"}</p>`);
+  });
+}
+function openSpellbook(){
+  if(!S.cards)S.cards=[];
+  const owned=["expelliarmus","protego","stupefy","lumos","accio"].concat(S.cards);
+  FRIENDS.forEach(f=>{if((S.relations[f.id]||0)>=25)owned.push("friend_"+f.id)});
+  let h=`<p class='lead'>你的咒语书 · 决斗时可打出的卡牌。<br><span class='small'>上课、推进主线、赢下决斗都会解锁新咒语；和朋友好感度到 25 会出现伙伴卡。</span></p><div class='rule'></div>`;
+  h+="<p class='small' style='color:var(--gold);letter-spacing:1px'>已掌握（"+owned.length+"）</p><div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:9px'>";
+  owned.forEach(id=>{const c=CARDS[id];if(!c)return;h+="<div style='border:1px solid var(--line);border-left:3px solid "+({attack:"#a03228",defend:"#2b5a8a",buff:"#b8892b",control:"#6a4a8a"})[c.type]+";border-radius:3px;padding:8px 10px;background:rgba(255,255,255,.3)'><div style='font-size:12.5px'><b>"+c.n+"</b> <span class='small'>· "+c.cost+" 魔力</span></div><div style='font-size:11px;color:var(--ink2);line-height:1.6;margin-top:3px'>"+c.d+"</div></div>"});
+  h+="</div><div class='rule'></div><p class='small' style='color:var(--gold);letter-spacing:1px'>尚未学会</p>";
+  Object.keys(CARDS).forEach(id=>{if(owned.indexOf(id)>=0)return;const c=CARDS[id];h+="<div style='font-size:11.5px;padding:5px 0;border-bottom:1px dashed var(--line);color:var(--ink2)'>？？？ <span style='opacity:.75'>· "+(c.from||"在决斗中顿悟")+"</span></div>"});
+  h+="<div class='rule'></div><p class='small center' style='opacity:.7'>去上课、去交朋友、去决斗俱乐部——卡牌会一张张多起来。</p>";
+  showModal("咒语书",h);
+}
+function exploreHall(){const t=pick(["楼梯在你脚下忽然转了个方向。你扶住墙，等它停下来。","一幅画像里的骑士抱怨他的画框被挪歪了三英寸，坚持要你主持公道。","你在走廊捡到一张巧克力蛙卡片，上面的巫师冲你眨了眨眼。","皮皮鬼从天花板垂下来，抢走你的帽子扔进花瓶。你决定不追究。"]);
+  const fresh=dailyOnce("exploreHall");if(fresh)mod("courage",2);
+  addJournal("探索",t);showModal("城堡一角",`<p class="lead">${t}</p>`+(fresh?fxHtml([["勇气","+2"]]):"<p class='small center' style='margin-top:10px;opacity:.7'>（这段走廊今天已经逛过了）</p>"));saveGame()}
+function openInventory(){
+const counts={};(S.items||[]).forEach(x=>{counts[x]=(counts[x]||0)+1});
+const keys=Object.keys(counts),desc={"巧克力蛙":"会动的巫师卡藏在巧克力里。食用恢复体力与魔力。","礼服长袍":"霍格沃茨学生的黑色校袍。","一年级课本套装":"一年级必修课程教材。","家中小金库":"古灵阁登记的家庭金库。"};
+let html='<p class="small">随身携带 '+keys.reduce((n,k)=>n+counts[k],0)+' 件物品</p>';
+html+=keys.length?keys.map(k=>'<div class="bag-row"><div><b>'+k+'</b><p class="small">'+(desc[k]||"旅途中获得的物品。")+'</p><span class="small">数量 ×'+counts[k]+'</span></div>'+(k==="巧克力蛙"?'<button class="btn sm" onclick="useInventoryItem(&quot;巧克力蛙&quot;)">食用</button>':"")+'</div>').join(""):'<p class="lead">背包空空的。去商店看看，或在旅途中寻找物品吧。</p>';
+html+="<div class=\"rule\"></div><p class=\"small\">收藏卡片："+((S.wizardCards||[]).join("、")||"尚无")+"</p>";showModal("随身背包",html);
+}
+function useInventoryItem(name){const i=S.items.indexOf(name);if(i<0){toast("物品不存在");return}if(name==="巧克力蛙"){S.items.splice(i,1);mod("energy",8);mod("mana",5);S.wizardCards=S.wizardCards||[];S.wizardCards.push("巧克力蛙卡片");addJournal("背包","吃掉了一只巧克力蛙，卡片留了下来。");saveGame();renderHUD();openInventory();toast("体力 +8 · 魔力 +5")}}
+function openDiary(){openDiaryPage(0)}
+function openDiaryPage(page){const all=(Array.isArray(S.journal)?S.journal:[]).slice().reverse(),size=25,total=Math.max(1,Math.ceil(all.length/size));page=clamp(Number(page)||0,0,total-1);const items=all.slice(page*size,(page+1)*size);const html=`<p class='small' style='margin-bottom:12px'>共记录 ${all.length} 件往事 · 按时间倒序排列 · 第 ${page+1}/${total} 页</p>`+(items.length?items.map(j=>`<div style='border-left:2px solid var(--gold);padding:3px 0 9px 13px;margin-left:5px;font-size:12px;line-height:1.7;color:var(--ink2)'><div style='color:var(--gold);font-size:11px'>第${j.year||1}学年 · ${j.date||"旧记录"} · ${j.tag}</div>${j.text}</div>`).join(""):"<p class='lead'>日记还是空白的。你的霍格沃茨生活还没留下记录。</p>")+`<div style='display:flex;justify-content:space-between;align-items:center;margin-top:12px'><button class='btn sm ghost' onclick='openDiaryPage(${Math.max(0,page-1)})' ${page===0?"disabled":""}>← 更新的记录</button><span class='small'>${page+1} / ${total}</span><button class='btn sm ghost' onclick='openDiaryPage(${Math.min(total-1,page+1)})' ${page>=total-1?"disabled":""}>更早的记录 →</button></div>`;showModal("我的魔法日记",html)}
+function openProfile(){const subj=Object.keys(S.subjects).map(k=>SUBJECTS[k].name+" ×"+S.subjects[k]).join(" · ")||"还没有上过课";
+  showModal("档案",`<p class="lead">${S.name} · ${S.house?HOUSES[S.house].name+"学院":"尚未分院"} · 入学第 ${S.day} 天</p><div class='rule'></div><p class='small'>血统：${S.origin?.bloodline||"未记录"} · 家境：${S.origin?.family||"未记录"} · 天赋：${S.origin?.talent||"未记录"}</p><p class='small'>魔杖：${((window.HWCharacter&&window.HWCharacter.wands||WANDS).find(w=>w.id===S.wand)||{}).name||"尚未匹配"}</p><p class='small'>课程：${subj}</p><p class='small' style='margin-top:8px'>随身物品：${S.items.join(" · ")||"无"}</p><p class='small' style='margin-top:8px'>学院分 ${S.stats.points} ｜ 加隆 ${S.gold}</p><div class='rule'></div><button class='btn sm ghost' onclick='if(confirm("重新开始？当前进度将清除。")){localStorage.removeItem("hw_save");location.reload()}'>重新入学</button>`)}
+
+/* ===================== 绘画工具 ===================== */

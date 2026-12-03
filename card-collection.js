@@ -1,7 +1,7 @@
 /* Hogwarts Life · 卡牌图鉴与技能扩展 */
 (function(){
 "use strict";
-const ROOT="https://raw.githubusercontent.com/Ren-Scarlet/hogwarts-life/main/%E5%8D%A1%E7%89%8C%E7%B4%A0%E6%9D%90/";
+const ROOT="./卡牌素材/";
 const url=n=>ROOT+encodeURIComponent(n);
 const records=[
 ["万弹齐发","万弹齐发.png","spell","attack",1,"向目标连续发射微型魔法飞弹。",7,{dmg:7}],

@@ -25,8 +25,17 @@ function runTests(){
     const oldSchoolGame=schoolGame;schoolGame={sub:"transfiguration",round:0,score:0,feedback:"",mistakes:0};const wrongChoice=SG.transfiguration.p[0].o.findIndex((o,i)=>i!==SG.transfiguration.p[0].ok);sgTrans(wrongChoice);const wrongCanRetry=schoolGame.round===0&&schoolGame.mistakes===1;schoolGame=oldSchoolGame;check("变形课答错可重试",wrongCanRetry,"错误答案不会消耗当前题目或卡死进度");
     check("课堂有退出并结算入口",typeof sgAbandon==="function","玩家可主动结束当前课堂并结算时段，不会被小游戏锁住");
         const originProbe=freshState("随机出身自检"),savedProbe=S;S=originProbe;const wandProbe=matchedWand();S=savedProbe;
-        check("随机血统、家境、五维与天赋",!!originProbe.origin&&["纯血巫师","混血巫师","麻瓜出身"].includes(originProbe.origin.bloodline)&&originProbe.origin.bankBalance>=75&&originProbe.origin.bankBalance<=150&&["magic","knowledge","insight","charm","courage"].every(k=>Number.isFinite(originProbe.stats[k]))&&!!originProbe.origin.talent,"新角色生成血统、家庭存款、五项核心能力与天赋");
-        check("奥利凡德唯一魔杖匹配",!!wandProbe&&wandProbe.affinity===originProbe.origin.wandAffinity,"根据角色天赋与能力匹配唯一魔杖，不再提供通用三选一");
+        const originOk=!!originProbe.origin
+          &&window.HWCharacter&&window.HWCharacter.bloodlines.some(b=>b.name===originProbe.origin.bloodline)
+          &&window.HWCharacter.wealth.some(w=>w.name===originProbe.origin.family)
+          &&originProbe.origin.bankBalance>=25&&originProbe.origin.bankBalance<=385
+          &&["magic","knowledge","insight","charm","courage"].every(k=>Number.isFinite(originProbe.stats[k]))
+          &&Array.isArray(originProbe.origin.talents)&&originProbe.origin.talents.length>=1&&originProbe.origin.talents.length<=2
+          &&window.HWCharacter.talents.every(t=>!originProbe.origin.talents.includes(t.name)||!!t.name);
+        check("随机血统、家境、五维与天赋",originOk,"跑团式抽卡：纯血15%/混血45%/麻瓜35%/哑炮5% · 四档家境 · 五维25点 · 1~2个天赋");
+        const coreOk=!!wandProbe&&window.HWCharacter.cores.some(c=>c.name===wandProbe.core)
+          &&wandProbe.affinity===originProbe.origin.wandAffinity;
+        check("奥利凡德唯一魔杖匹配",coreOk,"最高属性+血统+种子决定木材，三种杖芯（凤凰尾羽/龙心弦/独角兽尾毛）附带专属效果");
         const sortSaved=S,sortModal=window.showModal,sortRender=window.renderHUD,sortSave=window.saveGame;S=freshState("分院检定自检");S.stats.charm=100;S.stats.courage=100;S.stats.insight=100;window.showModal=function(){};window.renderHUD=function(){};window.saveGame=function(){};argueSorting("slytherin","gryffindor");const sortingOk=S.house==="slytherin"&&S.flags.sortingPersuasionPassed;check("分院帽交际与胆识争取检定",sortingOk,"高交际、胆识与洞察可说服分院帽尊重玩家选择");S=sortSaved;window.showModal=sortModal;window.renderHUD=sortRender;window.saveGame=sortSave;applyTheme();
         const statSnap={...S.stats};applyFx([["魔咒","+1"],["洞察","+1"],["胆识","+1"],["名气","+1"]]);check("五维与名气奖励正确生效",S.stats.magic===statSnap.magic+1&&S.stats.insight===statSnap.insight+1&&S.stats.courage===statSnap.courage+1&&S.stats.fame===statSnap.fame+1,"课堂、节庆与学年奖励写入真实属性");S.stats=statSnap;
     check("一年级38项核心事件已接入",!!window.HWStorylets&&window.HWStorylets.coreEvents&&window.HWStorylets.coreEvents()===37&&!!window.HWYearOne,"37项可分支核心事件 + 第38项银墨画像/钟楼年度主线");
@@ -58,14 +67,24 @@ function runTests(){
       S=freshState("钟楼主线自检");S.house="gryffindor";S.chapter=5;S.day=3;S.period=4;S.scene="corridor";S.stats.points=0;
       window.showModal=function(){};window.changeScene=function(id){S.scene=id};window.saveGame=function(){};window.renderHUD=function(){};window.toast=function(){};
       window.startBattle=function(kind){if(kind==="clockwork")S.flags.year1ClockworkBattle=true;if(kind==="ink_spirits")S.flags.year1InkSpiritBattle=true;if(kind==="armor_patrol")S.flags.year1ArmorBattle=true;};
-      window.HWYearOne.action();window.HWYearOne.resolve(0);window.HWYearOne.inkSpiritBattleResult(true);S.stats.points+=10;
-      S.day=5;S.scene="staircase";window.HWYearOne.action();window.HWYearOne.resolve(2);S.stats.points+=10;window.HWYearOne.armorBattleResult(true);S.flags.year1LeoRecordFound=true;
+      window.HWYearOne.action();window.HWYearOne.resolve(0);window.HWYearOne.inkSpiritBattleResult(true);
+      S.day=5;S.scene="staircase";window.HWYearOne.action();window.HWYearOne.resolve(2);window.HWYearOne.armorBattleResult(true);S.flags.year1LeoRecordFound=true;
       S.day=6;S.scene="clocktower";window.HWYearOne.action();window.HWYearOne.resolve(0);
       S.day=7;window.HWYearOne.action();window.HWYearOne.resolve(1);
-      S.day=13;window.HWYearOne.action();window.HWYearOne.resolve(2);
-      S.stats.points+=10;window.HWYearOne.bossBattleResult(true);
+      S.day=13;S.scene="clocktower";window.HWYearOne.action();window.HWYearOne.resolve(2);
+      /* 新版：Boss 必须走钟楼终局副本（潜入 3 段 → 小精灵 → 银甲守卫 → 机械齿轮偶） */
+      const bossRandom=Math.random;Math.random=function(){return 0.99};
+      window.HWYearOneCompletion.enterFinalDungeon();
+      for(let n=0;n<3;n++)window.HWYearOneCompletion.stealthChoice(0);
+      window.HWYearOneCompletion.startNextDungeonBattle();
+      const fakeBattle=function(kind){return{kind:kind,win:true,a:null,enemy:{n:"试炼对手",hp:1,maxhp:1,block:0,moves:[]},me:{hp:20,maxhp:20,block:0,mana:3,maxmana:3},deck:[],hand:[],discard:[],turn:1,boost:1,intent:null,log:[],plays:0,over:true}};
+      battle=fakeBattle("year1_cornish_pixies");window.battleFinish();
+      battle=fakeBattle("year1_clock_guard");window.battleFinish();
+      battle=fakeBattle("year1_final_automaton");window.battleFinish();
+      Math.random=bossRandom;
       window.HWYearOne.action();window.HWYearOne.resolve(0);
-      check("钟楼Boss战与年度A线闭环",window.HWYearOne.progress().done&&window.HWYearOne.progress().bossDefeated&&S.flags.sagaStages.y1a&&!S.flags.sagaStages.y1b&&!S.items.includes("狮心铜钥")&&S.stats.points===43&&S.items.includes("半截古代画笔（L.A.）")&&window.HWYearOne.progress().armorPatrolDefeated,"画像调查→银墨画灵×2→L.A.画笔→盔甲巡逻→学徒真相→齿轮机关→机械齿轮偶Boss战→莱奥告别；A线完成但不提前发放B线信物");
+      const bp=window.HWYearOne.progress();
+      check("钟楼Boss战与年度A线闭环",bp.done&&bp.bossDefeated&&S.flags.sagaStages.y1a&&!S.flags.sagaStages.y1b&&!S.items.includes("狮心铜钥")&&S.stats.points===63&&S.items.includes("半截古代画笔（L.A.）")&&bp.armorPatrolDefeated&&S.flags.year1FinalDungeonDone,"画像调查→银墨画灵×2→L.A.画笔→盔甲巡逻→学徒真相→齿轮机关→终局副本→机械齿轮偶Boss战→莱奥告别；A线完成但不提前发放B线信物");
     }finally{
       S=savedState;window.showModal=oldModal;window.changeScene=oldChange;window.saveGame=oldSaveFn;window.renderHUD=oldRenderFn;window.toast=oldToast;window.startBattle=oldStartBattle;
     }

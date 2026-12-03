@@ -6,24 +6,7 @@ window.__hwLifeEventsLoaded=true;
 const ATTRS=["energy","mana","knowledge","charm","courage"];
 const NAMES={physique:"体魄",magic:"魔力亲和",intellect:"智识",charm:"魅力",courage:"勇气"};
 const STAT_TRAIT={energy:"physique",mana:"magic",knowledge:"intellect",charm:"charm",courage:"courage",insight:"intellect"};
-const ORIGINS=[
- {id:"old",name:"古老巫师家族",desc:"家族有些积蓄，也有一长串需要遵守的规矩。",gold:190,mods:{intellect:1,charm:1},tags:["纯血家族"]},
- {id:"comfortable",name:"殷实的混血家庭",desc:"家里不算显赫，但父母为你的入学准备了不少。",gold:165,mods:{physique:1,intellect:1},tags:["混血"]},
- {id:"ordinary",name:"普通巫师家庭",desc:"日子平稳，父母把能给你的都攒了下来。",gold:150,mods:{courage:1,charm:1},tags:["普通家庭"]},
- {id:"muggle",name:"麻瓜出身",desc:"你第一次接触魔法世界，家里没有巫师积蓄。",gold:125,mods:{intellect:1},tags:["麻瓜出身"]},
- {id:"poor",name:"拮据的巫师家庭",desc:"家里并不宽裕，但你从小就学会精打细算。",gold:105,mods:{courage:2,physique:1},tags:["拮据"]},
- {id:"merchant",name:"商贩家庭",desc:"父母常与各种人打交道，你从小就懂得讨价还价。",gold:175,mods:{charm:2},tags:["商贩家庭"]}
-];
-const WAND_POOL=[
- {id:"holly",name:"冬青木 · 凤凰尾羽",trait:"在危急时刻保护他人的意志",stat:"courage"},
- {id:"hawthorn",name:"山楂木 · 龙心弦",trait:"矛盾中仍追求突破的心",stat:"charm"},
- {id:"hazel",name:"榛木 · 独角兽毛",trait:"敏锐、忠诚与稳定",stat:"energy"},
- {id:"vine",name:"葡萄藤木 · 龙心弦",trait:"对知识与未知的渴望",stat:"knowledge"},
- {id:"ash",name:"白蜡木 · 独角兽毛",trait:"坚定而不轻易改变的信念",stat:"courage"},
- {id:"cherry",name:"樱桃木 · 凤凰尾羽",trait:"强烈的魔力与自我要求",stat:"mana"},
- {id:"willow",name:"柳木 · 独角兽毛",trait:"直觉与尚未显露的潜力",stat:"mana"},
- {id:"maple",name:"枫木 · 凤凰尾羽",trait:"好奇心与探索欲",stat:"knowledge"}
-];
+/* 出身与魔杖数据已迁移至 character-system.js。 */
 const STATION_EVENTS=[
  {id:"lost_firstyear",title:"站台边迷路的新生",text:"一个抱着猫头鹰笼子的孩子急得快哭了。他找不到九又四分之三站台的入口，列车员已经开始催促。",opts:[
   {label:"耐心询问细节，帮他找入口",stat:"charm",dc:11,ok:"你注意到他一直盯着那面砖墙。你带他穿过屏障，他感激地塞给你一张巧克力蛙卡。",bad:"你们绕了好几圈，最后还是列车员把你们带了过去。",success:{item:"巧克力蛙卡",charm:2},fail:{energy:-2}},
@@ -156,7 +139,7 @@ function rewardSummary(rew){
 function rollCheck(stat,dc){
  const trait=STAT_TRAIT[stat]||stat;
  const val=(S.traits&&S.traits[trait])||10;
- const mod=rollMod(val),d=die(),total=d+mod;
+ const mod=rollMod(val),raw=die(),d=(window.spellRoll?window.spellRoll(stat,raw):raw),total=d+mod;
  return {d,mod,total,dc,success:d===20|| (d!==1&&total>=dc),critical:d===20||d===1};
 }
 function renderEvent(ev,source){
@@ -183,100 +166,11 @@ function randomEvent(list,filter){
  const pool=list.filter(e=>(!filter||filter(e))&&!(S.lifeEvents&&S.lifeEvents[e.id]));
  return pool.length?pool[rnd(pool.length)]:null;
 }
-function makeLifeProfile(s){
- const origin=ORIGINS[rnd(ORIGINS.length)];
- s.origin=origin.id;s.originName=origin.name;s.originDesc=origin.desc;
- s.stats=s.stats||{};
- s.stats=s.stats||{};
- s.traits={physique:rollStat(),magic:rollStat(),intellect:rollStat(),charm:rollStat(),courage:rollStat()};
- Object.entries(origin.mods).forEach(([k,v])=>{if(s.traits[k]!==undefined)s.traits[k]=Math.max(3,Math.min(18,s.traits[k]+v))});
- s.lifeEvents={};s.lifeEvents.profileRolled=true;
- s.background={origin:origin.id,originName:origin.name,desc:origin.desc};
- s.statsOrigin="随机生成：五项人生属性各掷 3D6，再受家庭背景影响";
- return s;
-}
-const oldFresh=window.freshState;
-if(typeof oldFresh==="function")window.freshState=function(name){return makeLifeProfile(oldFresh(name))};
-const oldLoad=window.loadGame;
-if(typeof oldLoad==="function")window.loadGame=function(){const s=oldLoad();if(!s)return s;if(!s.lifeEvents)s.lifeEvents={};if(!s.origin){const o=ORIGINS[rnd(ORIGINS.length)];s.origin=o.id;s.originName=o.name;s.originDesc=o.desc;s.background={origin:o.id,originName:o.name,desc:o.desc}}if(!s.traits){s.traits={physique:rollStat(),magic:rollStat(),intellect:rollStat(),charm:rollStat(),courage:rollStat()};const o=ORIGINS.find(x=>x.id===s.origin);if(o)Object.entries(o.mods).forEach(([k,v])=>{if(s.traits[k]!==undefined)s.traits[k]=Math.max(3,Math.min(18,s.traits[k]+v))});s.lifeEvents.profileRolled=true}return s};
-const oldBuy=window.buyShop;
-if(typeof oldBuy==="function")window.buyShop=function(shop){
- if(shop!=="ollivander")return oldBuy.apply(this,arguments);
- if(S.wand){window.showModal("奥利凡德魔杖店","<p class='lead'>你的魔杖已经认出了你。</p>");return}
- if(!S.flags.bank){window.showModal("奥利凡德魔杖店","<p class='lead'>先去古灵阁办理金库手续吧。</p>");return}
- const weights=WAND_POOL.map(w=>({w,weight:1+Math.max(0,rollMod((S.traits||{})[STAT_TRAIT[w.stat]||w.stat]||10)+2)}));
- let total=weights.reduce((a,x)=>a+x.weight,0),pick=Math.random()*total,chosen=weights[0].w;
- for(const x of weights){pick-=x.weight;if(pick<=0){chosen=x.w;break}}
- const original=(window.WANDS||[]).find(w=>w.id===chosen.id);
- if(S.gold<10){window.showModal("奥利凡德魔杖店","<p class='lead'>你还差一些加隆，奥利凡德先生让你准备好再来。</p>");return}
- S.gold-=10;S.wand=chosen.id;S.wandName=chosen.name;S.items=S.items||[];S.items.push(chosen.name);
- const stat=chosen.stat,trait=STAT_TRAIT[stat]||stat;S.traits[trait]=Math.max(3,Math.min(18,(S.traits[trait]||10)+1));
- const desc=chosen.trait;
- window.showModal("魔杖选择了你","<p class='lead'>奥利凡德先生没有让你挑选。他拿出几只盒子，魔杖在你靠近时同时轻颤，最后其中一根自己滑出盒子，落进你的手里。</p><p><b>"+chosen.name+"</b></p><p>"+desc+"。</p><p>你的"+statName(stat)+"得到 +1。</p><p class='small'>魔杖并非按价格或稀有度选择你，而是受你的五维倾向影响；每次新人生都会重新生成。</p>");
- if(window.addJournal)window.addJournal("对角巷","奥利凡德的魔杖选择了我："+chosen.name+"。");
- if(window.renderHUD)window.renderHUD();if(window.saveGame)window.saveGame();
-};
-const oldBank=window.buyShop;
-if(typeof oldBank==="function")window.buyShop=function(shop){
- if(shop!=="gringotts")return oldBank.apply(this,arguments);
- if(S.flags.bank)return oldBank.apply(this,arguments);
- const origin=ORIGINS.find(x=>x.id===S.origin)||ORIGINS[2];
- let amount=origin.gold+rnd(31)-15;
- let extra="";
- const d=die();
- if(d>=18){amount+=20;extra="妖精核对账簿时发现一笔迟到的家族利息，额外补给了你 20 加隆。"}
- else if(d<=3){amount-=15;extra="金库管理费和一笔旧账被扣除，你实际拿到的钱少了一些。"}
- S.flags.bank=true;S.gold=(S.gold||0)+amount;S.items=S.items||[];S.items.push("家中小金库");
- const html="<p class='lead'>妖精职员核对了你的家族档案。你的家庭背景是：<b>"+origin.name+"</b>。</p><p>"+origin.desc+"</p><p>本次金库取款：<b style='color:var(--gold)'>"+amount+" 加隆</b>。</p><p>"+extra+"</p><p class='small'>不同家庭的存款不同，取款时还可能遇到利息、手续费或旧账。这个结果会保存在本次人生中。</p>";
- window.showModal("古灵阁 · 家族金库",html);
- if(window.addJournal)window.addJournal("对角巷","在古灵阁取出 "+amount+" 加隆（"+origin.name+"）。");
- if(window.renderHUD)window.renderHUD();if(window.saveGame)window.saveGame();
-};
-const oldChange=window.changeScene;
-if(typeof oldChange==="function")window.changeScene=function(id){
- const r=oldChange.apply(this,arguments);
- if(!S||!S.lifeEvents)return r;
- if(id==="train"&&!S.lifeEvents.trainSpotAdded){
-  S.lifeEvents.trainSpotAdded=true;
-  const sc=typeof SCENES!=="undefined"?SCENES.train:null;
-  if(sc&&Array.isArray(sc.spots))sc.spots.push({x:480,y:455,r:34,label:"走进相邻包厢",icon:"✦",fn:()=>{const ev=randomEvent(TRAIN_EVENTS);if(ev)renderEvent(ev,"train");else window.showModal("列车上的片刻安宁","<p class='lead'>你沿着车厢走了一圈，大家都在忙着自己的事。你回到座位，窗外的田野仍在向后退去。</p>")}});
- }
- if((id==="platform"||id==="train")&&!S.lifeEvents.stationDone&&!S.lifeEvents.stationQueued){
-  S.lifeEvents.stationQueued=true;
-  setTimeout(()=>{if(!S||S.lifeEvents.stationDone)return;const ev=randomEvent(STATION_EVENTS);if(ev)renderEvent(ev,"station");},500);
- }
- return r;
-};
-const oldSpend=window.spendTime;
-if(typeof oldSpend==="function")window.spendTime=function(){
- const r=oldSpend.apply(this,arguments);
- if(!S||!S.lifeEvents||!S.chapter||S.chapter<2)return r;
- const today=S.day||1;
- if(S.lifeEvents.dailyEncounterDay!==today){
-  S.lifeEvents.dailyEncounterDay=today;
-  S.lifeEvents.dailyEncounterCount=0;
- }
- if((S.lifeEvents.dailyEncounterCount||0)>=1||Math.random()>.16)return r;
- const ev=randomEvent(DAILY_EVENTS,e=>e.scene===S.scene);
- if(ev){
-  S.lifeEvents.dailyEncounterCount=1;
-  S.lifeEvents.dailyEncounterId=ev.id;
-  if(window.saveGame)window.saveGame();
-  setTimeout(()=>{if(S&&!modalOpen)renderEvent(ev,"daily")},350);
- }
- return r;
-};
-const oldStatsHtml=window.statsHtml;
-if(typeof oldStatsHtml==="function")window.statsHtml=function(){
- const base=oldStatsHtml.apply(this,arguments);
- if(!S||!S.traits)return base;
- const rows=[["physique","体魄"],["magic","魔力亲和"],["intellect","智识"],["charm","魅力"],["courage","勇气"]];
- return base+"<div class='rule'></div><div class='small' style='letter-spacing:1px;color:var(--gold);margin:7px 0 5px'>天生五维 · D20 检定属性</div><div style='display:grid;grid-template-columns:1fr 1fr;gap:5px'>"+rows.map(([k,n])=>"<div style='display:flex;justify-content:space-between;font-size:11px;padding:4px 6px;background:rgba(201,162,39,.08);border-radius:3px'><span>"+n+"</span><b>"+S.traits[k]+"（"+(rollMod(S.traits[k])>=0?"+":"")+rollMod(S.traits[k])+"）</b></div>").join("")+"</div>";
-};
+/* 出身、天赋与魔杖统一由 character-system.js 负责；本模块只保留随机事件与 D20 检定。 */
 window.HWLife={
  resolve,rollCheck,randomEvent,
- profile(){return S?{origin:S.originName,desc:S.originDesc,traits:Object.fromEntries(Object.keys(NAMES).map(k=>[NAMES[k],S.traits[k]]))}:null},
- events(){return {station:STATION_EVENTS.length,train:TRAIN_EVENTS.length,daily:DAILY_EVENTS.length,origins:ORIGINS.length,wands:WAND_POOL.length}},
- test(){const p=makeLifeProfile({stats:{}});return Object.values(p.traits).every(v=>v>=3&&v<=18)}
+ profile(){return S?window.HWCharacter?window.HWCharacter.profile():null:null},
+ events(){const c=window.HWCharacter;return {station:STATION_EVENTS.length,train:TRAIN_EVENTS.length,daily:DAILY_EVENTS.length,origins:c?c.bloodlines.length:0,wands:c?c.wands.length:0}},
+ test(){return !!window.HWCharacter&&window.HWCharacter.test()}
 };
 })();
