@@ -58,11 +58,11 @@ window.todaySchedule=function(){
  if(d>=11&&!s.flags.year1ChristmasGatheringDone)base[3]=(base[3]||[]).concat([eventAction("christmas","圣诞礼物与雪夜聚会","common","拆开家人与亲近伙伴的礼物，在雪夜里度过节日")]);
  if(d>=12&&!s.flags.year1MinistryPreparationDone)base[3]=(base[3]||[]).concat([eventAction("ministry_prep","钟楼危机 · 周五夜行动筹备","library","在考试前整理线索、分配同伴任务并制定潜入计划")]);
  if(d>=14&&!s.flags.year1RevisionDone)base[3]=(base[3]||[]).concat([eventAction("revision","期末复习小组","library","和同伴制定复习计划，补齐薄弱科目")]);
- if(d===15&&!s.flags.year1ExamDone){
+ if(yearDay()===(window.HWCalendar?window.HWCalendar.YEAR_DAYS-1:54)&&!s.flags.year1ExamDone){
   base[3]=(base[3]||[]).filter(a=>a.kind!=="exam"&&a.id!=="exp_exam");
   base[3].push(eventAction("exams","第一学年期末考试","classroom","完成魔咒、变形、魔药与魔法史综合考试"));
  }
- if(d===16&&!s.flags.year1HouseCupCeremonyDone)base[3]=(base[3]||[]).concat([eventAction("house_cup","学院杯揭晓与学年告别","hall","参加学年末宴会，查看学院杯、成绩与同伴告别")]);
+ if(yearDay()===(window.HWCalendar?window.HWCalendar.YEAR_DAYS:55)&&!s.flags.year1HouseCupCeremonyDone)base[3]=(base[3]||[]).concat([eventAction("house_cup","学院杯揭晓与学年告别","hall","参加学年末宴会，查看学院杯、成绩与同伴告别")]);
  return base;
 };
 window.todayClass=function(period){
@@ -376,10 +376,10 @@ function forceHouseCup(){
 const oldCheckEnding=window.checkEnding;
 if(typeof oldCheckEnding==='function')window.checkEnding=function(next){
  const s=state();
- if(s&&isFirst()&&day()===15&&!s.flags.year1ExamDone){
+ if(s&&isFirst()&&yearDay()===(window.HWCalendar?window.HWCalendar.YEAR_DAYS-1:54)&&!s.flags.year1ExamDone){
   modal('期末考试尚未完成',"<p class='lead'>今天的魔咒、变形、魔药与魔法史考试尚未完成。先补考，才能结束第一学年。</p><button class='choice' onclick='HWYearOneCalendar.forceExam()'>现在补做期末考试</button>");return;
  }
- if(s&&isFirst()&&day()===16&&!s.flags.year1HouseCupCeremonyDone){
+ if(s&&isFirst()&&yearDay()===(window.HWCalendar?window.HWCalendar.YEAR_DAYS:55)&&!s.flags.year1HouseCupCeremonyDone){
   modal('学院杯仪式尚未参加',"<p class='lead'>学年末宴会即将结束。先回到大礼堂见证学院杯揭晓，再乘坐返程列车。</p><button class='choice' onclick='HWYearOneCalendar.forceHouseCup()'>前往大礼堂参加学院杯</button>");return;
  }
  return oldCheckEnding.apply(this,arguments);
@@ -442,7 +442,7 @@ window.newDay=function(){
   s.flags.year1MinistryWarning=true;
   journal("钟楼危机","钟楼再次卡壳，指针停在十三下的刻度。魔法部要求校方评估拆除钟楼的可能性，你决定在周五夜间行动。");
  }
- if(d===16&&!s.flags.year1ReturnSummaryReady){
+ if(yearDay()===(window.HWCalendar?window.HWCalendar.YEAR_DAYS:55)&&!s.flags.year1ReturnSummaryReady){
   s.flags.year1ReturnSummaryReady=true;
   journal("学年总结","期末考试已经结束，学院杯即将揭晓。你开始整理成绩、学院分与伙伴羁绊，准备乘坐列车返回家中。");
  }

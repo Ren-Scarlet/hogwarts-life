@@ -229,6 +229,15 @@
 .preview-caption{font-size:11px;color:#66523b;margin-top:5px;letter-spacing:1px}
 .creator-controls{min-width:0}.creator-grid{grid-template-columns:1fr 1fr}
 @media(max-width:520px){.creator-layout{grid-template-columns:1fr}.creator-preview{max-width:210px;margin:0 auto;width:100%}.creator-grid{grid-template-columns:1fr 1fr}}
+</style><style id="hogwarts-exploration-ui">
+.exp-status{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:8px;padding:8px 12px;border:1px solid rgba(201,162,39,.28);border-radius:4px;background:rgba(14,20,36,.72);color:#d8cba8;font-size:11.5px;line-height:1.6}
+.exp-chip{padding:2px 9px;border-radius:10px;background:rgba(201,162,39,.12);border:1px solid rgba(201,162,39,.3);color:#e6d5a8}
+.exp-goals,.exp-goal,.exp-rumor{flex-basis:100%;color:#b9ae90}
+.exp-goals b{color:var(--house2);font-weight:normal;margin-right:8px}
+.exp-goals button{font-family:inherit;font-size:11px;margin:3px 5px 0 0;padding:4px 9px;border-radius:10px;cursor:pointer;color:#ead9b1;background:rgba(201,162,39,.12);border:1px solid rgba(201,162,39,.4)}
+.exp-goals button:hover{background:rgba(201,162,39,.28)}
+.exp-goal{color:#f0dfb8}
+.exp-rumor{color:#d69a86}
 </style></head>
 <body>
 
@@ -278,6 +287,7 @@
       <div><button class="btn ghost sm" onclick="openTimetable()">课表</button> <button class="btn ghost sm" onclick="openStoryBook()">主线</button> <button class="btn ghost sm" id="bondNavButton" onclick="openBondBook()">羁绊</button> <button class="btn ghost sm" id="sagaNavButton" onclick="openSagaBook()">星穹主线</button> <button class="btn ghost sm" id="integrationTestButton" style="display:none" onclick="runHogwartsIntegrationTests()">系统自检</button> <button class="btn ghost sm" onclick="openSpellbook()">咒语书</button> <button class="btn ghost sm" onclick="openInventory()">背包</button> <button class="btn ghost sm" onclick="openDiary()">日记</button> <button class="btn ghost sm" onclick="openProfile()">档案</button> <button class="btn sm" onclick="saveGame(true)">存档</button></div>
     </div>
     <div class="guide" id="guideBox"></div>
+    <div id="expStatusBar"></div>
   </div>
   <div class="main-grid">
     <div class="stage-col">
@@ -312,24 +322,25 @@
 <div class="overlay" id="miniWrap"><div class="ov-card" id="potCard"></div></div>
 <div class="overlay" id="battleWrap"><div class="ov-card" id="btCard"></div></div>
 
-<script src="./core-data.js?v=20261203-40"></script>
-<script src="./core-story.js?v=20261203-40"></script>
-<script src="./core-ui.js?v=20261203-40"></script>
-<script src="./core-gameplay.js?v=20261203-40"></script>
-<script src="./core-world.js?v=20261203-40"></script>
-<script src="./character-system.js?v=20261203-40"></script>
-<script src="./seven-year-system.js?v=20261203-40"></script>
-<script src="./bonds-and-saga.js?v=20261203-40"></script>
-<script src="./integration-tests.js?v=20261203-40"></script>
-<script src="./world-and-music.js?v=20261203-40"></script>
-<script src="./class-minigames.js?v=20261203-40"></script>
-<script src="./card-collection.js?v=20261203-40"></script>
-<script src="./quidditch-training.js?v=20261203-40"></script>
-<script src="./random-events.js?v=20261203-40"></script>
-<script src="./story-events.js?v=20261203-40"></script>
-<script src="./train-journey.js?v=20261203-40"></script>
-<script src="./year1-main-story.js?v=20261203-40"></script>
-<script src="./year1-schedule.js?v=20261203-40"></script>
-<script src="./year1-finale.js?v=20261203-40"></script>
+<script src="./core-data.js?v=20261203-50"></script>
+<script src="./core-story.js?v=20261203-50"></script>
+<script src="./core-ui.js?v=20261203-50"></script>
+<script src="./core-gameplay.js?v=20261203-50"></script>
+<script src="./core-world.js?v=20261203-50"></script>
+<script src="./character-system.js?v=20261203-50"></script>
+<script src="./seven-year-system.js?v=20261203-50"></script>
+<script src="./bonds-and-saga.js?v=20261203-50"></script>
+<script src="./integration-tests.js?v=20261203-50"></script>
+<script src="./world-and-music.js?v=20261203-50"></script>
+<script src="./class-minigames.js?v=20261203-50"></script>
+<script src="./card-collection.js?v=20261203-50"></script>
+<script src="./quidditch-training.js?v=20261203-50"></script>
+<script src="./random-events.js?v=20261203-50"></script>
+<script src="./story-events.js?v=20261203-50"></script>
+<script src="./train-journey.js?v=20261203-50"></script>
+<script src="./year1-main-story.js?v=20261203-50"></script>
+<script src="./year1-schedule.js?v=20261203-50"></script>
+<script src="./year1-finale.js?v=20261203-50"></script>
+<script src="./hogwarts-world-expansion.js?v=20261203-50"></script>
 </body>
 </html>

@@ -53,7 +53,7 @@ function runTests(){
     S.day=7;const studioSchedule=window.todaySchedule();
     S.day=9;const birdSchedule=window.todaySchedule();
     S.day=13;const dungeonSchedule=window.todaySchedule();
-    S.day=15;const examSchedule=window.todaySchedule();
+    S.day=window.HWCalendar.YEAR_DAYS-1;const examSchedule=window.todaySchedule();
     check("第七天画室联合遭遇排程",studioSchedule[4].some(a=>a.yearOneExtra==="studio"),"夜间可进入东翼废弃画室，连续挑战暴走画灵与银甲守卫");
     check("第九天铜鸟三件零件排程",birdSchedule[3].some(a=>a.yearOneEvent==="copper_bird"),"即使旧存档曾打开过旧铜鸟事件，只要尚未修复仍会出现新搜集链");
     check("第十三天钟楼终局副本排程",dungeonSchedule[4].some(a=>a.yearOneExtra==="final_dungeon"),"夜间潜入、康沃尔郡小精灵、银甲守卫与机械齿轮偶连续战斗");
@@ -89,8 +89,9 @@ function runTests(){
       S=savedState;window.showModal=oldModal;window.changeScene=oldChange;window.saveGame=oldSaveFn;window.renderHUD=oldRenderFn;window.toast=oldToast;window.startBattle=oldStartBattle;
     }
 
-    const boundaries=[[1,1],[16,1],[17,2],[32,2],[33,3],[48,3],[49,4],[64,4],[65,5],[80,5],[81,6],[96,6],[97,7],[112,7]];
-    check("七年日期边界",boundaries.every(x=>{S.day=x[0];return yearNumber()===x[1];}),"每学年16天，共112天");
+    const yd=window.HWCalendar.YEAR_DAYS;
+    const boundaries=[[1,1],[yd,1],[yd+1,2],[yd*2,2],[yd*2+1,3],[yd*3,3],[yd*3+1,4],[yd*4,4],[yd*4+1,5],[yd*5,5],[yd*5+1,6],[yd*6,6],[yd*6+1,7],[yd*7,7]];
+    check("七年日期边界",boundaries.every(x=>{S.day=x[0];return yearNumber()===x[1];}),"每学年"+yd+"天（秋季24+寒假7+春季24），共"+(yd*7)+"天");
     check("五时段保留",PERIODS.length===5&&PERIODS.map(x=>x.n).join("/")==="清晨/上午/下午/傍晚/夜晚","清晨、上午、下午、傍晚、夜晚");
     S.day=9;S.flags.roomOfRequirementUnlocked=false;const requirementLocked=!todaySchedule()[3].some(a=>a.id==="exp_room_workbench"||a.id==="exp_room_potions"||a.id==="exp_room_dummy");
     S.day=10;S.flags.roomOfRequirementUnlocked=true;const roomActions=todaySchedule()[3].map(a=>a.id);const requirementOpen=["exp_room_workbench","exp_room_potions","exp_room_dummy"].every(id=>roomActions.includes(id));
@@ -105,11 +106,11 @@ function runTests(){
         S.day=6;check("第六天莱奥档案调查",todaySchedule()[3].some(a=>a.yearOneEvent==="archive"),"图书馆确认四百年前建筑学徒莱奥·阿什福德失踪");
     S.day=8;check("万圣节晚宴事件",todaySchedule()[3].some(a=>a.yearOneEvent==="halloween"),"万圣节晚宴与皮皮鬼臭墨水弹");
         S.day=10;S.flags.roomOfRequirementUnlocked=false;check("有求必应屋真实发现事件",todaySchedule()[3].some(a=>a.yearOneEvent==="room_discovery"),"三次往返后才解锁房间，不再自动赠送");
-        S.day=15;check("期末考试入口",todaySchedule()[3].some(a=>a.yearOneEvent==="exams")&&!todaySchedule()[3].some(a=>a.id==="exp_exam"),"魔咒、变形、魔药、魔法史四科O/E/A成绩");
-        S.day=16;check("学院杯与学年告别入口",todaySchedule()[3].some(a=>a.yearOneEvent==="house_cup"),"揭晓学院杯、冠军徽章与二年级名气继承");
+        S.day=window.HWCalendar.YEAR_DAYS-1;check("期末考试入口",todaySchedule()[3].some(a=>a.yearOneEvent==="exams")&&!todaySchedule()[3].some(a=>a.id==="exp_exam"),"魔咒、变形、魔药、魔法史四科O/E/A成绩");
+        S.day=window.HWCalendar.YEAR_DAYS;check("学院杯与学年告别入口",todaySchedule()[3].some(a=>a.yearOneEvent==="house_cup"),"揭晓学院杯、冠军徽章与二年级名气继承");
         const gateShow=window.showModal;let gateTitle="";window.showModal=function(t){gateTitle=t};
-        S.day=15;S.flags.year1ExamDone=false;window.checkEnding(function(){});check("未考试不能跳过学年",gateTitle==="期末考试尚未完成","期末考试未完成时拦截进入学院杯");
-        S.day=16;S.flags.year1ExamDone=true;S.flags.year1HouseCupCeremonyDone=false;gateTitle="";window.checkEnding(function(){});check("未参加学院杯不能跳年",gateTitle==="学院杯仪式尚未参加","必须完成学院杯仪式后才可返程");
+        S.day=window.HWCalendar.YEAR_DAYS-1;S.flags.year1ExamDone=false;window.checkEnding(function(){});check("未考试不能跳过学年",gateTitle==="期末考试尚未完成","期末考试未完成时拦截进入学院杯");
+        S.day=window.HWCalendar.YEAR_DAYS;S.flags.year1ExamDone=true;S.flags.year1HouseCupCeremonyDone=false;gateTitle="";window.checkEnding(function(){});check("未参加学院杯不能跳年",gateTitle==="学院杯仪式尚未参加","必须完成学院杯仪式后才可返程");
         window.showModal=gateShow;
     S.flags.relics="旧格式";S.flags.sagaStages=[];S.relations.evelyn=150;S.clues={};
     api.stateReady();
@@ -127,7 +128,7 @@ function runTests(){
     let chainOk=true;
     S.flags.sagaStages={};S.flags.relics=[];S.flags.year1SilverInkDone=true;
     api.saga.forEach((st,i)=>{
-      S.day=(st.year-1)*16+1;
+      S.day=(st.year-1)*window.HWCalendar.YEAR_DAYS+1;
       if(i>0)S.flags.sagaStages[api.saga[i-1].id]=true;
       if(st.final)S.flags.relics=["狮心铜钥","獾纹银叶","秘道星盘残片","鹰羽棱镜","时之沙漏","蛇纹秘匙"];
       if(!api.sagaCanStart(i))chainOk=false;
@@ -146,13 +147,13 @@ function runTests(){
 
     const rankChecks=[[0,1],[10,1],[20,2],[30,3],[50,5],[80,8],[90,9],[100,9]];
     check("羁绊Rank阈值",rankChecks.every(([v,w])=>{S.relations.evelyn=v;return api.characterRank(api.characters[0])===w;}),"Rank 1–9按关系进度提升，Rank 10留给最终事件");
-    S.day=81;S.period=0;S.done=[];S.relations.evelyn=90;S.flags.bondFinals={};
+    S.day=window.HWCalendar.YEAR_DAYS*5+1;S.period=0;S.done=[];S.relations.evelyn=90;S.flags.bondFinals={};
     check("六年级最终羁绊开放",api.canFinishBond("evelyn","romance"),"六年级、好感90、时段空闲");
     check("羁绊选择校验",!api.canFinishBond("evelyn","invalid"),"拒绝非法选择");
     S.period=4;
     check("羁绊遵守夜晚时段",!api.canFinishBond("evelyn","friend"),"夜晚留给睡觉，不能再开始羁绊事件");
 
-    S.day=97;S.period=0;S.done=[];S.flags.sagaStages={y7a:true};S.flags.relics=["狮心铜钥","獾纹银叶","秘道星盘残片","鹰羽棱镜","时之沙漏","蛇纹秘匙"];S.flags.sagaEnding="";
+    S.day=window.HWCalendar.YEAR_DAYS*6+1;S.period=0;S.done=[];S.flags.sagaStages={y7a:true};S.flags.relics=["狮心铜钥","獾纹银叶","秘道星盘残片","鹰羽棱镜","时之沙漏","蛇纹秘匙"];S.flags.sagaEnding="";
     check("第七年结局条件",api.canFinishSagaEnding("restore"),"七年级、完成前章、集齐六枚信物");
     check("结局选项校验",!api.canFinishSagaEnding("rewrite"),"仅允许修复核心或封存核心");
     delete S.flags.sagaStages.y7a;
@@ -178,7 +179,7 @@ function runTests(){
     const firstYearNpcs=NPCS.filter(n=>n.id&&n.id.indexOf("bond_")===0);
     check("一年级角色NPC生成",firstYearNpcs.length===api.characters.filter(c=>c.unlock===1).length,"仅生成当前年级已解锁角色");
 
-    S.day=97;S.flags.sagaEnding="seal";S.flags.sagaStages={y1a:true,y7a:true};S.flags.relics=["狮心铜钥"];S.flags.bondFinals={evelyn:true};S.relations.evelyn=70;
+    S.day=window.HWCalendar.YEAR_DAYS*6+1;S.flags.sagaEnding="seal";S.flags.sagaStages={y1a:true,y7a:true};S.flags.relics=["狮心铜钥"];S.flags.bondFinals={evelyn:true};S.relations.evelyn=70;
     saveGame();
     const loaded=loadGame();
     check("本地存档往返",!!loaded&&loaded.flags.sagaEnding==="seal"&&loaded.relations.evelyn===70&&loaded.flags.sagaStages.y7a&&loaded.flags.relics[0]==="狮心铜钥"&&loaded.flags.bondFinals.evelyn,"主线阶段、信物、羁绊和结局均能写入并重新读取");
@@ -189,15 +190,47 @@ function runTests(){
     check("全部场景均有独立BGM",!!window.HWMusic&&sceneIds.every(id=>!!window.HWMusic.tracks[id]),"24个场景/入口各有音乐映射，切换即播放");
     check("事件音轨已接入游戏",!!window.HWMusic&&["classPrepare","classDone","battleWin","battleLose","pixies","goblin","feast","yearRecord","collection","spellbook","potion","owlPost"].every(k=>!!window.HWMusic.cues[k])&&typeof window.HWMusic.playCue==="function","课堂/战斗/界面等事件触发专属音轨，结束后回到场景音乐");
 
+    /* ===== 城堡探索、每日目标、传闻与学期节奏 ===== */
+    const exSaved=S,exModal=window.showModal,exSave=window.saveGame,exRender=window.renderHUD;
+    S=freshState("探索自检");S.house="gryffindor";S.chapter=5;S.day=1;S.period=0;S.scene="hall";
+    window.showModal=function(){};window.saveGame=function(){};window.renderHUD=function(){};
+    const exApi=window.HWWorldExpansion;
+    check("城堡探索模块完整接入",!!exApi&&exApi.test(),"15处地点各有固定互动、当日动静与隐藏发现；五条传闻按顺序解锁，寒假日程与音乐映射齐备");
+    const ex0=exApi.state();
+    check("每日目标三选一",ex0.goal.choices.length===3&&new Set(ex0.goal.choices.map(x=>x.id)).size===3,"每天给三件不同的事，选中后当天不再重复领取");
+    ex0.goal.picked=0;ex0.goal.choices[0]={id:"test_discover",kind:"discover",text:"测试发现"};
+    exApi.goalCheck({type:"discover"});
+    const goalGold=S.gold;exApi.goalCheck({type:"discover"});
+    check("今日目标只结算一次",ex0.goal.done===true&&S.gold===goalGold,"同一目标重复触发不会重复发放奖励");
+    exApi.travel("courtyard");
+    check("地图移动消耗时段并点亮地点",S.scene==="courtyard"&&S.period===1&&exApi.state().visited.courtyard>=1,"相邻地点可点击前往，移动花掉一个时段，走过的地方才显示名字");
+    const onceBefore=Object.keys(S.once||{}).filter(k=>k.indexOf("exp-fix-courtyard")>=0).length;
+    exApi.placeFixed("courtyard");exApi.placeFixed("courtyard");
+    check("地点互动每日一次",onceBefore===0&&Object.keys(S.once).filter(k=>k.indexOf("exp-fix-courtyard")>=0).length===1,"同一个地点同一天的固定收益只结算一次，不能来回点刷属性");
+    S.scene="library";S.period=1;exApi.state().visited.library=3;S.relations.ivia=20;
+    exApi.placeHidden("library");exApi.placeHidden("library");
+    check("隐藏发现一次性且有条件",exApi.state().discovered.indexOf("library")>=0&&exApi.state().discovered.filter(x=>x==="library").length===1,"去过多次且关系达标才会触发，奖励不会重复领取");
+    S.scene="staircase";exApi.investigate();
+    check("传闻线索链可推进",!!exApi.state().rumors.solved.exp_r1&&exApi.activeRumor().id==="exp_r2","调查楼梯传闻后自动听到下一条，五条传闻拼成学年长线谜题");
+    S.period=1;const iviaMorning=exApi.whereIs("ivia");S.period=4;const iviaNight=exApi.whereIs("ivia");
+    check("NPC按时间更换地点",iviaMorning==="library"&&iviaNight==="dorm","想找人得按当前时段跑一趟，而不是在任何地方都能搭话");
+    const cal=window.HWCalendar;
+    S.day=1;const autumn=exApi.term();S.day=cal.TERM_A_DAYS+1;const winter=exApi.term(),winterSched=window.todaySchedule();
+    S.day=cal.TERM_A_DAYS+cal.WINTER_DAYS+1;const spring=exApi.term();
+    check("学年三段节奏",autumn==="秋季学期"&&winter==="寒假"&&spring==="春季学期"&&winterSched[1].some(a=>a.id==="winter_skate"),"秋季24天、寒假7天、春季24天，寒假有节庆活动但不上必修课");
+    S.day=1;const exploreSched=window.todaySchedule();
+    check("探索占白天行动点",[0,1,2,3].every(p=>exploreSched[p].some(a=>a.id==="exp_explore"))&&!exploreSched[4].some(a=>a.id==="exp_explore"),"清晨到傍晚都能选探索，夜晚留给睡觉");
+    S=exSaved;window.showModal=exModal;window.saveGame=exSave;window.renderHUD=exRender;
+
     /* ===== 暑假机制与防刷 ===== */
     const hSaved=S,hModal=window.showModal,hSave=window.saveGame,hRender=window.renderHUD;
-    S=freshState("暑假自检");S.house="gryffindor";S.chapter=5;S.day=16;S.period=4;
+    S=freshState("暑假自检");S.house="gryffindor";S.chapter=5;S.day=window.HWCalendar.YEAR_DAYS;S.period=4;
     S.stats.magic=20;S.stats.knowledge=18;S.stats.courage=19;S.stats.insight=17;S.stats.charm=16;S.stats.fame=12;
     window.showModal=function(t,h){hLastTitle=t;hLastBody=h||""};window.saveGame=function(){};window.renderHUD=function(){};
     let hLastTitle="",hLastBody="";
     window.enterHoliday();
     const caps=S.flags.holidayStatCaps||{};
-    check("第一学年结束进入暑假",S.flags.holiday===true&&S.day===16&&yearNumber()===1&&caps.magic===20&&typeof window.holidaySleep==="function","结算后转入暑假，年份停在学年末不跳二年级，冻结五维快照");
+    check("第一学年结束进入暑假",S.flags.holiday===true&&S.day===window.HWCalendar.YEAR_DAYS&&yearNumber()===1&&caps.magic===20&&typeof window.holidaySleep==="function","结算后转入暑假，年份停在学年末不跳二年级，冻结五维快照");
     applyFx([["魔咒","+10"],["学识","+10"],["洞察","+10"],["胆识","+10"],["魅力","+10"],["名气","+10"]]);mod("magic",999);mod("energy",-5);
     check("暑假防止属性刷满",S.stats.magic===20&&S.stats.knowledge===18&&S.stats.courage===19&&S.stats.insight===17&&S.stats.charm===16&&S.stats.fame===12&&S.stats.energy<=80,"核心五维与名气在假期无法增长，体力仍可正常消耗恢复");
     const hSched=[].concat.apply([],todaySchedule()).map(x=>x.id||"").join(",");

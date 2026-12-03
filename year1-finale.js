@@ -51,7 +51,7 @@ window.todaySchedule=function(){
  const out=baseSchedule.apply(this,arguments),s=sEarly;if(!s||!out||!Array.isArray(out)||Number(s.year||1)!==1)return out;
  const d=day();out[4]=out[4]||[];out[3]=out[3]||[];
  if(d>=9&&!s.flags.clock_bird_repaired&&!s.flags.year1CopperBirdRepaired&&!out[3].some(x=>x.yearOneEvent==="copper_bird"))out[3].push({id:"y1_copper_bird_repair",n:"发条铜鸟 · 零件搜集与修复",i:"⚙",place:"clocktower",d:"搜集铜羽、发条弹簧与定位销，修复铜鸟",fx:[],yearOneEvent:"copper_bird"});
- if(d>=15&&!s.flags.year1ExamInteractiveDone&&!out[3].some(x=>x.yearOneEvent==="exams"))out[3].push({id:"y1_exam_interactive",n:"第一学年期末考试",i:"✎",place:"classroom",d:"完成魔咒、变形、魔药与魔法史四科考试",fx:[],yearOneEvent:"exams"});
+ if(d>=(window.HWCalendar?window.HWCalendar.YEAR_DAYS-2:53)&&!s.flags.year1ExamInteractiveDone&&!out[3].some(x=>x.yearOneEvent==="exams"))out[3].push({id:"y1_exam_interactive",n:"第一学年期末考试",i:"✎",place:"classroom",d:"完成魔咒、变形、魔药与魔法史四科考试",fx:[],yearOneEvent:"exams"});
  if(d>=2&&!s.flags.year1BasicSpellsUnlocked&&!out[3].some(x=>x.yearOneExtra==="spell_retake"))out[3].push({id:"y1_spell_retake",n:"魔咒基础理论补习",i:"✦",place:"classroom",d:"重新练习羽毛咒，掌握昏昏倒地与荧光闪烁",fx:[],subject:"charms",yearOneExtra:"spell_retake"});
  if(d>=3&&!s.flags.year1FlightLessonDone&&!out[3].some(x=>x.yearOneExtra==="flight_retake"))out[3].push({id:"y1_flight_retake",n:"飞行课补训",i:"⚡",place:"quidditch",d:"重新练习起飞、绕桩与降落",fx:[],yearOneExtra:"flight_retake"});
  if(d>=7&&s.flags.year1BrushAnalyzed&&!s.flags.year1StudioDone&&!out[4].some(x=>x.yearOneExtra==="studio"))
@@ -285,7 +285,7 @@ if(typeof oldCheckEnding==="function")window.checkEnding=function(){
  const s=st();
  /* 暑假优先级最高：直接走假期循环，绕开考试/学院杯等学年 gate。 */
  if(s&&s.flags&&s.flags.holiday){if(typeof window.holidaySleep==="function")window.holidaySleep();return}
- if(s&&Number(s.year||1)===1&&day()===15&&!s.flags.year1ExamInteractiveDone){modal("期末考试尚未完成","<p class='lead'>四科互动考试尚未完成。完成魔咒、变形、魔药与魔法史逐科考试后，才能进入学年结算。</p><button class='choice' onclick='HWYearOneCalendar.forceExam()'>现在参加期末考试</button>");return}
+ if(s&&Number(s.year||1)===1&&yearDay()===(window.HWCalendar?window.HWCalendar.YEAR_DAYS-1:54)&&!s.flags.year1ExamInteractiveDone){modal("期末考试尚未完成","<p class='lead'>四科互动考试尚未完成。完成魔咒、变形、魔药与魔法史逐科考试后，才能进入学年结算。</p><button class='choice' onclick='HWYearOneCalendar.forceExam()'>现在参加期末考试</button>");return}
  return oldCheckEnding.apply(this,arguments);
 };
 function retryDungeon(){const s=st();if(!s)return;const a=action("final_dungeon","继续钟楼终局行动","继续当前副本阶段");currentAction=a;combat={type:"dungeon",stage:Number(s.flags.year1DungeonStage)||1};if(combat.stage===1){beginBattle("year1_cornish_pixies");applyDungeonTactic()}else if(combat.stage===2)beginBattle("year1_clock_guard");else{s.flags.year1ClockworkBattle=true;beginBattle("year1_final_automaton")}}

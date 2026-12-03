@@ -7,8 +7,13 @@ if(window.__hwLifeExpansionLoaded)return;
 window.__hwLifeExpansionLoaded=true;
 
 const PERIOD_COUNT=5;
-const YEAR_DAYS=16;
-const TOTAL_DAYS=112;
+/* 一学年 55 天：秋季学期 24 天 + 寒假 7 天 + 春季学期 24 天。
+   七年共 385 天，仍沿用每天五个时段。 */
+const YEAR_DAYS=55;
+const TOTAL_DAYS=385;
+const TERM_A_DAYS=24;
+const WINTER_DAYS=7;
+window.HWCalendar={YEAR_DAYS:YEAR_DAYS,TOTAL_DAYS:TOTAL_DAYS,TERM_A_DAYS:TERM_A_DAYS,WINTER_DAYS:WINTER_DAYS};
 const YEAR_NAMES=["一年级","二年级","三年级","四年级","五年级","六年级","七年级"];
 const YEAR_THEMES=[
 "初入城堡：认识校园、课程与第一批朋友",
@@ -35,7 +40,7 @@ const oldDateText=window.dateText;
 window.dateText=function(){
   if(!S)return oldDateText();
   if(S.flags&&S.flags.holiday)return "暑假 · 第"+(Number(S.flags.holidayDays)||0)+"天 · "+oldDateText();
-  return YEAR_NAMES[yearNumber()-1]+" · 第"+yearDay()+"/16天 · "+oldDateText();
+  return YEAR_NAMES[yearNumber()-1]+" · 第"+yearDay()+"/"+YEAR_DAYS+"天 · "+oldDateText();
 };
 
 const oldStatsHtml=window.statsHtml;
@@ -145,7 +150,7 @@ function makeExtraActions(period){
     }
     if(y>=3&&isWeekend())out.push({id:"exp_hogsmeade_job",n:"霍格莫德兼职",i:"☕",place:"hogsmeade",d:"在三把扫帚、蜂蜜公爵或佐科店轮班 · 占用2个时段",fx:[["交际","+2"],["体力","-10"],["加隆","+15"]],duration:2,expansion:true,kind:"hogsmeade_job"});
   }
-  if(period===3&&yearDay()===15&&y<7){
+  if(period===3&&yearDay()===YEAR_DAYS-1&&y<7){
     out.push({id:"exp_exam",n:"学年综合考核",i:"✧",place:"classroom",d:"本学年最后一天的正式考核 · 占用2个时段，成绩取决于你的能力",fx:[],duration:2,expansion:true,kind:"exam"});
   }
   if(period===4){
@@ -422,7 +427,7 @@ window.renderTimeBar=function(){
   oldRenderTimeBar();
   if(!S||!$("dayTag"))return;
   if(S.flags&&S.flags.holiday){$("dayTag").textContent="暑假 · 第"+(Number(S.flags.holidayDays)||0)+"天 · 自由活动";return}
-  $("dayTag").textContent=YEAR_NAMES[yearNumber()-1]+" · "+(isWeekend()?"周末自由日":WEEK[weekIndex()])+" · 第"+yearDay()+"/16天";
+  $("dayTag").textContent=YEAR_NAMES[yearNumber()-1]+" · "+(isWeekend()?"周末自由日":WEEK[weekIndex()])+" · 第"+yearDay()+"/"+YEAR_DAYS+"天";
 };
 
 const oldRenderHUD=window.renderHUD;
