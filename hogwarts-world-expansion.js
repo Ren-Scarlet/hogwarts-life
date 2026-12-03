@@ -182,6 +182,8 @@ function EXP_markVisited(id){
   e.visited[id]=(Number(e.visited[id])||0)+1;
 }
 function EXP_goalCheck(ev){
+  /* 委托系统共享同一批事件：移动 / 交谈 / 上课 / 传闻 / 发现 */
+  try{if(window.HWQuests&&typeof window.HWQuests.onEvent==="function")window.HWQuests.onEvent(ev)}catch(e){}
   const e=EXP_state();if(!e||e.goal.picked<0||e.goal.done)return false;
   const g=e.goal.choices[e.goal.picked];if(!g)return false;
   let ok=false;
@@ -230,6 +232,7 @@ function EXP_renderStatus(){
   const r=EXP_activeRumor();
   if(r)h+="<div class='exp-rumor'>传闻 · "+r.name+"（在"+(SCENES[r.place]?SCENES[r.place].name:r.place)+"调查）</div>";
   h+="</div>";
+  try{if(window.HWQuests&&typeof window.HWQuests.statusChips==="function")h+=window.HWQuests.statusChips()}catch(e){}
   el.innerHTML=h;
 }
 function EXP_pickGoal(i){

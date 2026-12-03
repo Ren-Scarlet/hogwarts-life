@@ -314,6 +314,24 @@ function runTests(){
     check("按钮与关闭素材接入",skinOk,"按钮皮肤、关闭 X、返回箭头与占卜/校长/魔药教室入口均已实装");
     const pfCss=(document.getElementById("pfStyle")||{}).textContent||"";
     check("角色档案文字对比度",/#3b2b1d/.test(pfCss)&&pfCss.indexOf("#e0d3b0")<0,"档案文字改为深墨色，不再用浅色配羊皮纸背景");
+    /* ===== NPC 委托任务 ===== */
+    const q=window.HWQuests;
+    S=freshState("委托自检");
+    let questOk=false;
+    try{
+      questOk=!!q&&q.accept("ivia");
+      q.onEvent({type:"travel",place:"library"});
+      const afterFirst=q.progress("ivia");
+      q.onEvent({type:"travel",place:"library"});
+      const noDouble=q.progress("ivia")===afterFirst;
+      const goldBefore=S.gold;
+      const turned=q.turnIn("ivia");
+      questOk=questOk&&afterFirst===1&&noDouble&&turned&&
+        !S.quests.active.ivia&&S.quests.done.indexOf("ivia:i1")>=0&&S.gold>goldBefore;
+    }catch(e){questOk=false}
+    check("NPC委托接取与交付",questOk,"6位NPC共12件委托，同一天同件事只记一次，交付后发放报酬并解锁下一件");
+    check("委托入口与状态条",!!document.getElementById("questNavButton")&&!!q&&typeof q.test==="function"&&q.test(),
+      "顶部委托入口可打开任务面板，探索状态条显示进行中/已完成数量");
   }catch(e){
     check("自检执行异常",false,String(e&&e.stack||e));
   }finally{
