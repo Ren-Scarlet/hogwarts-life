@@ -394,7 +394,13 @@ function EXP_openRumorBook(){
 /* ================= NPC 行程 ================= */
 function EXP_whereIs(id){
   const row=EXP_NPC_TIME[id];if(!row)return null;
-  return row[Math.min(4,Math.max(0,Number(S&&S.period)||0))]||null;
+  let place=row[Math.min(4,Math.max(0,Number(S&&S.period)||0))]||null;
+  try{
+    if(place&&window.HWWeatherEvents&&typeof window.HWWeatherEvents.indoorAdjust==="function"){
+      place=window.HWWeatherEvents.indoorAdjust(place)||place;
+    }
+  }catch(e){}
+  return place;
 }
 function EXP_openNpcBook(){
   let h="<p class='lead'>人不会一直待在同一个地方。想找谁，就照着现在的时间去对应的地点；找到后才能交谈。</p>";
