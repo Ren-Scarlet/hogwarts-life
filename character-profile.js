@@ -22,6 +22,16 @@ const PF_STATS=[
 const PF_RESOURCE=[["energy","体力","⚡"],["mana","魔力","✧"],["points","学院分","✪"],["fame","名气","★"]];
 
 function PF_num(v){const n=Number(v);return Number.isFinite(n)?n:0}
+function PF_esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+/* 天赋悬停说明：名字 + 实际加成的五维 */
+function PF_talentHtml(raw){
+ const names=String(raw||"").split(/\s*\/\s*/).filter(Boolean);
+ if(!names.length)return "无";
+ return names.map(function(n){
+  const info=window.HWCharacter&&window.HWCharacter.talentInfo?window.HWCharacter.talentInfo(n):null;
+  return "<span class='pf-talent'"+(info?" title='"+PF_esc(info.tip)+"'":"")+">"+PF_esc(n)+(info?" <span class='pf-talent-i'>ⓘ</span>":"")+"</span>";
+ }).join(" / ");
+}
 function PF_ensure(){
   if(!S)return;
   if(!S.traits||typeof S.traits!=="object")S.traits={};
@@ -74,7 +84,7 @@ function PF_identity(){
   h+="<div><span class='pf-k'>学院</span><span class='pf-v'>"+(house?house.name+" · "+house.animal:"尚未分院")+"</span></div>";
   h+="<div><span class='pf-k'>血统</span><span class='pf-v'>"+(o.bloodline||"未记录")+"</span></div>";
   h+="<div><span class='pf-k'>家境</span><span class='pf-v'>"+(o.family||"未记录")+"</span></div>";
-  h+="<div><span class='pf-k'>天赋</span><span class='pf-v'>"+(o.talent||"无")+"</span></div>";
+  h+="<div><span class='pf-k'>天赋</span><span class='pf-v'>"+PF_talentHtml(o.talent)+"</span></div>";
   h+="<div><span class='pf-k'>魔杖</span><span class='pf-v'>"+wandName+"</span></div>";
   h+="<div><span class='pf-k'>宠物</span><span class='pf-v'>"+(petMap[S.pet]||(S.pet||"无"))+"</span></div>";
   h+="<div><span class='pf-k'>学年 / 天数</span><span class='pf-v'>第 "+(S.year||1)+" 学年 · 第 "+S.day+" 天</span></div>";
@@ -120,9 +130,7 @@ function PF_gear(){
 }
 
 function PF_spells(){
-  const cards=(Array.isArray(S.cards)?S.cards:[]).slice();
-  const base=["expelliarmus","protego","stupefy","lumos","accio"].filter(x=>cards.indexOf(x)<0);
-  const owned=base.concat(cards);
+  const owned=(Array.isArray(S.cards)?S.cards:[]).slice();
   let h="<p class='small' style='opacity:.75'>上课、推进主线、赢下决斗会解锁咒语卡，决斗时可打出。共掌握 <b>"+owned.length+"</b> 个。</p>";
   h+="<div class='pf-tags'>";
   owned.forEach(id=>{const c=CARDS[id];h+=c?"<span class='pf-tag' title='"+String(c.d||"").replace(/'/g,"")+"'>"+c.n+"</span>":""});
@@ -193,6 +201,9 @@ function PF_style(){
    ".pf-pick.on{background:linear-gradient(180deg,#b8892c,#7c5418);color:#fff4d6;border-color:#7c5418}"+
    ".pf-k{display:inline-block;min-width:64px;color:#6b5740;font-size:11px}"+
    ".pf-v{color:#3b2b1d;font-size:12px;font-weight:bold}"+
+   ".pf-talent{cursor:help;border-bottom:1px dotted #a47936;padding-bottom:1px}"+
+   ".pf-talent:hover{color:#8a4a16;background:rgba(184,137,43,.14)}"+
+   ".pf-talent-i{font-size:10px;opacity:.65}"+
    ".pf-sec{border:1px solid var(--line);border-radius:4px;margin:7px 0;background:rgba(255,255,255,.3);overflow:hidden}"+
    ".pf-sec>summary{cursor:pointer;padding:8px 11px;font-size:13px;font-weight:bold;color:#6b3f16;list-style:none;user-select:none}"+
    ".pf-sec>summary::-webkit-details-marker{display:none}"+

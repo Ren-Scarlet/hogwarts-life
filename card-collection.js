@@ -127,8 +127,7 @@ window.unlockCardForSubject=function(sub,score){
  saveGame();
 };
 function ownedPlayable(){
- const base=["expelliarmus","protego","stupefy","lumos","accio"];
- return [...new Set(base.concat(S.cards||[]))].filter(id=>CARDS[id]&&!all.some(c=>c.id===id&&["restricted","restricted_skin","lore","artifact","creature","equipment"].includes(c.kind)));
+ return [...new Set(S.cards||[])].filter(id=>CARDS[id]&&!all.some(c=>c.id===id&&["restricted","restricted_skin","lore","artifact","creature","equipment"].includes(c.kind)));
 }
 function openSpellbook(){
  const col=cardCollection();

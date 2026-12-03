@@ -119,7 +119,7 @@ function renderTimetable(){
 function renderBulletin(){
   const b=$("bulletinBox");if(!b||typeof STORY_CHAPTERS==="undefined"||typeof CLUES==="undefined")return;
   const w=weekIndex(),toWe=w>=5?0:5-w;
-  const cards=5+(S.cards||[]).length;
+  const cards=(S.cards||[]).length;
   b.innerHTML="<span>第 "+(S.year||1)+" 学年 · 第 "+S.day+" 天</span>"+
     "<span>学院分 <b>"+fmt(S.stats.points)+"</b></span>"+
     "<span>记名 <b>"+(S.warnings||0)+"</b> 次</span>"+

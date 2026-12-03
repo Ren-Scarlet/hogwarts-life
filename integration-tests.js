@@ -565,6 +565,30 @@ function runTests(){
     check("五位角色立绘接入",portraitOk,
       "伊芙琳/瑟琳娜/维奥莱特/艾琳/赛琳娜的立绘进入人物档案与对话弹窗，点击可看大图");
 
+    /* ===== 入学前不持有咒语 ===== */
+    const spellStartOk=(function(){
+      const s=freshState("入学前咒语自检");
+      const empty=Array.isArray(s.cards)&&s.cards.length===0;
+      const beforeHouse=grantBasicSpells(s)===0&&s.cards.length===0;
+      s.house="gryffindor";
+      const afterHouse=grantBasicSpells(s)===5&&s.cards.length===5;
+      const again=grantBasicSpells(s)===0&&s.cards.length===5;
+      const uiClean=String(window.renderBulletin||"").indexOf("5+(S.cards")<0;
+      return empty&&beforeHouse&&afterHouse&&again&&uiClean;
+    })();
+    check("入学前不持有咒语",spellStartOk,
+      "开局咒语书为空；分院完成后才把五个基础咒式记入，老存档自动补齐且不重复");
+
+    /* ===== 天赋悬停说明 ===== */
+    const talentTipOk=(function(){
+      const api=window.HWCharacter;if(!api||typeof api.talentInfo!=="function")return false;
+      const info=api.talentInfo("动物亲和"),html=api.talentHintHtml("动物亲和");
+      return !!info&&info.tip.indexOf("实际作用")>=0&&html.indexOf("title=")>=0&&
+        html.indexOf("交际 +1")>=0;
+    })();
+    check("天赋悬停说明",talentTipOk,
+      "档案与出身弹窗里鼠标停在天赋上，能看到描述和实际加成的五维");
+
     /* ===== 地图前往按钮直达传送 ===== */
     const tpOk=(function(){const keep=S;let ok=false;try{
       S=freshState("前往自检");S.scene="hall";S.day=3;S.period=1;

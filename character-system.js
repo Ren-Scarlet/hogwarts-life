@@ -38,6 +38,38 @@ const TALENTS = [
   { name: "家传二手魔杖",   fx: { magic: 1 },                  wand: "magic",  good: false, desc: "魔力偶尔不稳，但根基不差。", flag: "handMeDownWand" }
 ];
 
+function talentHintHtml(name){
+  const t = talentInfo(name);
+  if (!t) return String(name == null ? "" : name);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  try {
+    if (!document.getElementById("hwTalentHintStyle")) {
+      const st = document.createElement("style");
+      st.id = "hwTalentHintStyle";
+      st.textContent = ".hw-talent-hint{cursor:help;border-bottom:1px dotted #a47936}.hw-talent-hint:hover{color:#8a4a16}";
+      document.head.appendChild(st);
+    }
+  } catch (e) {}
+  return '<span class="hw-talent-hint" title="' + esc(t.tip) + '">' + esc(t.name) + ' ⓘ</span>';
+}
+
+/* 天赋说明：档案里鼠标悬停时展示，明确它改了哪几项核心五维 */
+const TALENT_FX_LABEL = {
+  charm: "交际", insight: "洞察", knowledge: "学识", courage: "胆识", magic: "魔咒",
+  physique: "体魄", intellect: "智识", energy: "体力", mana: "魔力"
+};
+function talentInfo(name) {
+  const t = TALENTS.find(x => x.name === name);
+  if (!t) return null;
+  const effects = Object.keys(t.fx || {}).map(k =>
+    (TALENT_FX_LABEL[k] || k) + " " + (t.fx[k] > 0 ? "+" : "") + t.fx[k]
+  );
+  const tip = t.name + "：" + (t.desc || "") +
+    (effects.length ? "；实际作用：" + effects.join("、") + "（直接加在核心五维上，进而影响 D20 检定调整值与魔杖匹配）" : "") +
+    (t.good === false ? "；这是缺憾类天赋，会带来一点麻烦，也让角色更真实。" : "");
+  return { name: t.name, desc: t.desc || "", effects: effects.join(" · "), tip: tip, good: t.good !== false };
+}
+
 /* ========== 魔杖木材：覆盖用户列出的原著合法木材 ========== */
 const WAND_WOODS = [
   { id: "holly",     name: "冬青木",   affinity: "courage",   desc: "偏向勇于自我牺牲、在危险前仍选择守护他人的巫师。" },
@@ -262,7 +294,7 @@ window.usePhoenixGuard=usePhoenixGuard;
 window.HWCharacter = {
   bloodlines: BLOODLINES, wealth: WEALTH, talents: TALENTS, wands: WANDS,
   woods: WAND_WOODS, cores: WAND_CORES,
-  generateOrigin, matchedWand,
+  generateOrigin, matchedWand, talentInfo, talentHintHtml,
   profile() {
     if (typeof S === "undefined" || !S || !S.origin) return null;
     const wand = matchedWand();
@@ -280,8 +312,9 @@ window.HWCharacter = {
     const okWealth = WEALTH.some(w => w.name === o.family && w.gold >= 25);
     const okStats = STAT_KEYS.every(k => Number.isFinite(o.stats[k]));
     const okTalent = o.talents.length >= 1 && o.talents.length <= 2;
+    const okTip = o.talents.every(n => { const t = talentInfo(n); return t && t.tip.indexOf("实际作用") >= 0; });
     const okWand = !!matchedWand();
-    return okBlood && okWealth && okStats && okTalent && okWand;
+    return okBlood && okWealth && okStats && okTalent && okTip && okWand;
   }
 };
 })();

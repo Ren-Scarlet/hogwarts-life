@@ -59,7 +59,10 @@ function finishSorting(h,success,attempted){
   const note=success?"你没有接受最初的推荐，而是清楚地说出了自己想成为怎样的人。分院帽沉默片刻，最终尊重了你的选择。":attempted?"你努力说服分院帽，但它仍认为"+H.name+"最适合你。它提醒你，勇气也包括接受自己的长处。":"你接受了分院帽的判断。";
   showModal("分院仪式",`<p class="lead">帽子在你头顶停了很久。“嗯……我看到了你的心地，也看到了你的锋芒。”</p><p>${note}</p><p class="center" style="font-size:22px;color:${H.color};margin-top:12px">${H.name}</p><p class="small center">${H.desc}</p><p class="small center" style="margin-top:10px;opacity:.7">从现在起，这张长桌就是你的位置。</p>`,()=>{
     S.chapter=3;S.px=620;S.py=470;
+    /* 入学完成后才真正掌握五个基础咒式；此前咒语书为空 */
+    grantBasicSpells(S);
     addJournal("开学宴","分院帽把我分到了"+H.name+"。"+note);
+    addJournal("咒语书","开学宴之后，我把入学前反复练习的五个基础咒式正式记进了咒语书：除你武器、铁甲咒、昏昏倒地、荧光闪烁、飞来咒。");
     renderHUD();saveGame();
     setTimeout(()=>showModal("级长在等你",`<p class="lead">宴席快要散了。一位胸前别着${H.name}徽章的级长朝你走来：“新来的？跟我走，我带你回塔楼。”<br><br><b>走到级长面前按 E，跟着他回公共休息室。</b></p>`),450);
   });
@@ -344,7 +347,9 @@ function unlockCardForSubject(sub){
 }
 function battleDeck(){
   if(!S.cards)S.cards=[];
-  const d=["expelliarmus","expelliarmus","protego","protego","accio"].concat(S.cards.filter(c=>CARDS[c]));
+  /* 基础咒语在分院后进入 S.cards；未入学的极端情况保留练习牌兜底 */
+  const d=S.cards.length?S.cards.slice().filter(c=>CARDS[c]):["expelliarmus","expelliarmus","protego","protego","accio"];
+  ["expelliarmus","protego"].forEach(id=>{if(d.indexOf(id)>=0)d.push(id)});
   FRIENDS.forEach(f=>{if((S.relations[f.id]||0)>=25)d.push("friend_"+f.id)});
   for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
   return d;
@@ -736,7 +741,7 @@ function readStoryChapter(i){
 }
 function openSpellbook(){
   if(!S.cards)S.cards=[];
-  const owned=["expelliarmus","protego","stupefy","lumos","accio"].concat(S.cards);
+  const owned=S.cards.slice();
   FRIENDS.forEach(f=>{if((S.relations[f.id]||0)>=25)owned.push("friend_"+f.id)});
   let h=`<p class='lead'>你的咒语书 · 决斗时可打出的卡牌。<br><span class='small'>上课、推进主线、赢下决斗都会解锁新咒语；和朋友好感度到 25 会出现伙伴卡。</span></p><div class='rule'></div>`;
   h+="<p class='small' style='color:var(--gold);letter-spacing:1px'>已掌握（"+owned.length+"）</p><div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:9px'>";
@@ -760,6 +765,6 @@ function useInventoryItem(name){const i=S.items.indexOf(name);if(i<0){toast("物
 function openDiary(){openDiaryPage(0)}
 function openDiaryPage(page){const all=(Array.isArray(S.journal)?S.journal:[]).slice().reverse(),size=25,total=Math.max(1,Math.ceil(all.length/size));page=clamp(Number(page)||0,0,total-1);const items=all.slice(page*size,(page+1)*size);const html=`<p class='small' style='margin-bottom:12px'>共记录 ${all.length} 件往事 · 按时间倒序排列 · 第 ${page+1}/${total} 页</p>`+(items.length?items.map(j=>`<div style='border-left:2px solid var(--gold);padding:3px 0 9px 13px;margin-left:5px;font-size:12px;line-height:1.7;color:var(--ink2)'><div style='color:var(--gold);font-size:11px'>第${j.year||1}学年 · ${j.date||"旧记录"} · ${j.tag}</div>${j.text}</div>`).join(""):"<p class='lead'>日记还是空白的。你的霍格沃茨生活还没留下记录。</p>")+`<div style='display:flex;justify-content:space-between;align-items:center;margin-top:12px'><button class='btn sm ghost' onclick='openDiaryPage(${Math.max(0,page-1)})' ${page===0?"disabled":""}>← 更新的记录</button><span class='small'>${page+1} / ${total}</span><button class='btn sm ghost' onclick='openDiaryPage(${Math.min(total-1,page+1)})' ${page>=total-1?"disabled":""}>更早的记录 →</button></div>`;showModal("我的魔法日记",html)}
 function openProfile(){const subj=Object.keys(S.subjects).map(k=>SUBJECTS[k].name+" ×"+S.subjects[k]).join(" · ")||"还没有上过课";
-  showModal("档案",`<p class="lead">${S.name} · ${S.house?HOUSES[S.house].name+"学院":"尚未分院"} · 入学第 ${S.day} 天</p><div class='rule'></div><p class='small'>血统：${S.origin?.bloodline||"未记录"} · 家境：${S.origin?.family||"未记录"} · 天赋：${S.origin?.talent||"未记录"}</p><p class='small'>魔杖：${((window.HWCharacter&&window.HWCharacter.wands||WANDS).find(w=>w.id===S.wand)||{}).name||"尚未匹配"}</p><p class='small'>课程：${subj}</p><p class='small' style='margin-top:8px'>随身物品：${S.items.join(" · ")||"无"}</p><p class='small' style='margin-top:8px'>学院分 ${S.stats.points} ｜ 加隆 ${S.gold}</p><div class='rule'></div><button class='btn sm ghost' onclick='if(confirm("重新开始？当前进度将清除。")){localStorage.removeItem("hw_save");location.reload()}'>重新入学</button>`)}
+  showModal("档案",`<p class="lead">${S.name} · ${S.house?HOUSES[S.house].name+"学院":"尚未分院"} · 入学第 ${S.day} 天</p><div class='rule'></div><p class='small'>血统：${S.origin?.bloodline||"未记录"} · 家境：${S.origin?.family||"未记录"} · 天赋：${S.origin?(window.HWCharacter&&window.HWCharacter.talentHintHtml?window.HWCharacter.talentHintHtml(S.origin.talent):S.origin.talent):"未记录"}</p><p class='small'>魔杖：${((window.HWCharacter&&window.HWCharacter.wands||WANDS).find(w=>w.id===S.wand)||{}).name||"尚未匹配"}</p><p class='small'>课程：${subj}</p><p class='small' style='margin-top:8px'>随身物品：${S.items.join(" · ")||"无"}</p><p class='small' style='margin-top:8px'>学院分 ${S.stats.points} ｜ 加隆 ${S.gold}</p><div class='rule'></div><button class='btn sm ghost' onclick='if(confirm("重新开始？当前进度将清除。")){localStorage.removeItem("hw_save");location.reload()}'>重新入学</button>`)}
 
 /* ===================== 绘画工具 ===================== */
