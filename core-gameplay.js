@@ -542,7 +542,10 @@ function npcTalk(id){
   if(typeof window.HWNpcMemory==="function"){
     try{const memo=window.HWNpcMemory(id,n);if(memo)line+="<br><br>"+memo}catch(e){}
   }
-  showModal(n.name,"<p class='lead'>"+line+"</p>"+(fx.length?fxHtml(fx):(fresh?"":"<p class='small center' style='margin-top:10px;opacity:.7'>（今天已经打过招呼了 · 明天再来）</p>")));
+  var dlg="<p class='lead'>"+line+"</p>"+(fx.length?fxHtml(fx):(fresh?"":"<p class='small center' style='margin-top:10px;opacity:.7'>（今天已经打过招呼了 · 明天再来）</p>"));
+  /* 长对话分段推进：一次看一段，点“继续”翻页；只有一段时退回普通弹窗 */
+  if(window.HWPages&&typeof window.HWPages.show==="function")window.HWPages.show(n.name,dlg);
+  else showModal(n.name,dlg);
   saveGame();renderHUD();
 }
 function trainWindow(){

@@ -177,7 +177,8 @@ function PF_statsHtml(){
   PF_ensure();
   let h="<div style='font-size:11px;color:#6b5740;margin-bottom:5px'>核心五维 · <span style='opacity:.7'>括号为检定名</span></div>";
   PF_STATS.forEach(d=>{
-    h+="<div class='mag-stat'><div class='lbl'><span>"+d[2]+" "+d[1]+" <span style='opacity:.5;font-size:10px'>("+d[3]+")</span></span><span>"+PF_num(S.stats[d[0]])+"</span></div><div class='mag-bar'><i style='width:"+Math.min(100,PF_num(S.stats[d[0]])*10)+"%'></i></div></div>";
+    /* 核心五维真实上限是 100（与体力/魔力一致），按数值本身作百分比，10 点不再是满条 */
+    h+="<div class='mag-stat'><div class='lbl'><span>"+d[2]+" "+d[1]+" <span style='opacity:.5;font-size:10px'>("+d[3]+")</span></span><span>"+PF_num(S.stats[d[0]])+"</span></div><div class='mag-bar'><i style='width:"+Math.min(100,PF_num(S.stats[d[0]]))+"%'></i></div></div>";
   });
   h+="<div style='font-size:11px;color:#6b5740;margin:8px 0 5px'>状态</div>";
   [["energy","体力","⚡"],["mana","魔力","✧"]].forEach(d=>{

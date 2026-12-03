@@ -157,7 +157,9 @@ function talkToCharacter(id){
   // 在弹窗出现前结算时段，避免刷新页面或关闭弹窗绕过时间成本。
   spendTime(1);
   saveGame();renderHUD();
-  showModal(c.name+(gained?" · Rank "+eventRank:""),"<p class='lead'>"+story+"</p>"+fxHtml(fx)+"<p class='small' style='margin-top:10px'>这段关系需要持续的陪伴；每天认真交流一次，才能逐步解锁更深的个人事件。</p>");
+  var dlg="<p class='lead'>"+story+"</p>"+fxHtml(fx)+"<p class='small' style='margin-top:10px'>这段关系需要持续的陪伴；每天认真交流一次，才能逐步解锁更深的个人事件。</p>";
+  if(window.HWPages&&typeof window.HWPages.show==="function")window.HWPages.show(c.name+(gained?" · Rank "+eventRank:""),dlg);
+  else showModal(c.name+(gained?" · Rank "+eventRank:""),dlg);
 }
 function openBondCharacter(id){
   stateReady();
