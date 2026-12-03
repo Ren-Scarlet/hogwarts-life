@@ -26,7 +26,7 @@ const WAND_POOL=[
 ];
 const STATION_EVENTS=[
  {id:"lost_firstyear",title:"站台边迷路的新生",text:"一个抱着猫头鹰笼子的孩子急得快哭了。他找不到九又四分之三站台的入口，列车员已经开始催促。",opts:[
-  {label:"耐心询问细节，帮他找入口",stat:"charm",dc:11,ok:"你注意到他一直盯着那面砖墙。你带他穿过屏障，他感激地塞给你一张巧克力蛙卡。",bad:"你们绕了好几圈，最后还是列车员把你们带了过去。",success:{item:"巧克力蛙卡",relation:2},fail:{energy:-2}},
+  {label:"耐心询问细节，帮他找入口",stat:"charm",dc:11,ok:"你注意到他一直盯着那面砖墙。你带他穿过屏障，他感激地塞给你一张巧克力蛙卡。",bad:"你们绕了好几圈，最后还是列车员把你们带了过去。",success:{item:"巧克力蛙卡",charm:2},fail:{energy:-2}},
   {label:"观察人群，寻找大家消失的位置",stat:"knowledge",dc:12,ok:"你很快发现了规律，带着他顺利穿过屏障。",bad:"你判断错了方向，差点撞上行李车。",success:{charm:1},fail:{energy:-3}},
   {label:"直接拉住他的行李冲向墙壁",stat:"courage",dc:13,ok:"你们成功穿过屏障，落地时都有些踉跄。",bad:"你们撞在墙边，引来一阵笑声。",success:{courage:1},fail:{charm:-1}}
  ]},
