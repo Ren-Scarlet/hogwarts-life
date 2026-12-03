@@ -15,21 +15,26 @@ function skinStyle(){
   const s=document.createElement("style");s.id="hwUiAssetSkin";
   s.textContent=[
     /* 主按钮 / 次按钮：使用仓库自带的长条按钮素材 */
+    /* 长条按钮素材左右两端有雕花，不能整张拉伸；用 border-image 固定端帽、只拉伸中间 */
     ".btn,.topbar .row1>div:last-child .btn{",
-    "  background-image:url('"+A("按钮ui2.png")+"')!important;background-color:transparent!important;",
-    "  background-repeat:no-repeat!important;background-size:100% 100%!important;background-position:center!important;",
-    "  border:0!important;border-radius:0!important;min-height:36px;padding:10px 24px!important;",
+    "  background-image:none!important;background-color:transparent!important;",
+    "  border:0 solid transparent!important;border-width:0 26px!important;border-radius:0!important;",
+    "  border-image-source:url('"+A("按钮ui2.png")+"')!important;",
+    "  border-image-slice:0 26 fill!important;border-image-width:0 26px!important;border-image-repeat:stretch!important;",
+    "  min-height:30px;padding:6px 7px!important;",
     "  color:#fff2d4!important;text-shadow:0 1px 2px rgba(0,0,0,.55)!important;",
     "  box-shadow:0 3px 10px rgba(0,0,0,.28)!important;letter-spacing:.5px}",
     ".btn.ghost,.topbar .row1>div:last-child .btn.ghost{",
-    "  background-image:url('"+A("按钮ui.png")+"')!important;",
+    "  border-image-source:url('"+A("按钮ui.png")+"')!important;",
     "  color:#4b3520!important;text-shadow:none!important;box-shadow:0 2px 6px rgba(0,0,0,.16)!important}",
-    ".btn.sm,.topbar .row1>div:last-child .btn.sm{padding:6px 15px!important;font-size:12px!important;min-height:28px}",
+    ".btn.sm,.topbar .row1>div:last-child .btn.sm{padding:4px 5px!important;font-size:12px!important;min-height:26px}",
     ".btn:hover,.btn.ghost:hover{filter:brightness(1.08);transform:translateY(-1px)}",
     /* 选项按钮：浅色羊皮纸长条 */
-    ".choice{background-image:url('"+A("按钮ui.png")+"')!important;background-color:transparent!important;",
-    "  background-repeat:no-repeat!important;background-size:100% 100%!important;background-position:center!important;",
-    "  border:0!important;border-radius:0!important;color:#3b2b1d!important;padding:10px 16px!important}",
+    ".choice{background-image:none!important;background-color:transparent!important;",
+    "  border:0 solid transparent!important;border-width:0 26px!important;border-radius:0!important;",
+    "  border-image-source:url('"+A("按钮ui.png")+"')!important;border-image-slice:0 26 fill!important;",
+    "  border-image-width:0 26px!important;border-image-repeat:stretch!important;",
+    "  color:#3b2b1d!important;padding:8px 7px!important}",
     ".choice:hover{filter:brightness(1.04);border:0!important}",
     /* 顶部探索状态条的 chips / 目标按钮 */
     ".exp-chip,.exp-goals button{background-image:url('"+A("按钮ui3.png")+"')!important;",
@@ -171,7 +176,11 @@ skinStyle();
 addPlaces();
 installClose();
 wrapModal();
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){installClose()});
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){
+  /* world-and-music.js 的皮肤在 DOMContentLoaded 里追加，必须让它先插入，再把本皮肤移到最后 */
+  const s=document.getElementById("hwUiAssetSkin");if(s)document.head.appendChild(s);
+  installClose();
+});
 
 window.HWUiAssetSkin={
   sceneIds:["divination","headmaster","potions"],

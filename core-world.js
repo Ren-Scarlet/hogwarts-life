@@ -137,20 +137,10 @@ function drawChar(x,y,color,t,moving,label,hat,opts){
   ctx.beginPath();ctx.moveTo(-6,-27);ctx.lineTo(2,-24);ctx.lineTo(4,-26);ctx.lineTo(4,-23);ctx.quadraticCurveTo(-1,-25,-6,-23);ctx.closePath();ctx.fill();
  }
 
- /* 五官：带高光的眼睛、眉毛、鼻子与微笑 */
- ctx.fillStyle="#2b2019";
- ctx.beginPath();ctx.ellipse(-2.6,-23.2,1,1.3,0,0,7);ctx.fill();
- ctx.beginPath();ctx.ellipse(2.6,-23.2,1,1.3,0,0,7);ctx.fill();
- ctx.fillStyle="#fff";ctx.fillRect(-2.9,-23.8,.7,.7);ctx.fillRect(2.3,-23.8,.7,.7);
- ctx.strokeStyle=shade(hair,-10);ctx.lineWidth=.7;
- ctx.beginPath();ctx.moveTo(-4,-25.3);ctx.lineTo(-1.6,-25);ctx.moveTo(1.6,-25);ctx.lineTo(4,-25.3);ctx.stroke();
- ctx.fillStyle=shade(skin,-24);ctx.fillRect(-.4,-21.4,1,1.6);
- ctx.strokeStyle="#9c5b55";ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-1.6,-19.2);ctx.quadraticCurveTo(0,-18.2,1.6,-19.2);ctx.stroke();
- if(gender==="女"){
-  ctx.fillStyle="rgba(196,108,102,.35)";
-  ctx.beginPath();ctx.ellipse(-4.4,-21,1.7,1.1,0,0,7);ctx.fill();
-  ctx.beginPath();ctx.ellipse(4.4,-21,1.7,1.1,0,0,7);ctx.fill();
- }
+ /* 五官：只留两颗豆豆眼，不加眉毛、鼻子、嘴巴和腮红 */
+ ctx.fillStyle="#241a14";
+ ctx.beginPath();ctx.arc(-2.6,-23.2,1.05,0,7);ctx.fill();
+ ctx.beginPath();ctx.arc(2.6,-23.2,1.05,0,7);ctx.fill();
 
  /* 尖顶巫师帽（可选）：帽檐阴影 + 帽身渐变 + 折痕 */
  if(hat!==false){
