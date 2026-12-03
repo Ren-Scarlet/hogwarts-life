@@ -68,7 +68,7 @@ function dungeonStart(a){
  if(stage===0){s.flags.year1Stealth={step:0,alarm:0,success:0};modal("钟楼外围 · 潜入","<p class='lead'>夜色压住钟楼尖顶。你和伙伴从东侧维护通道靠近，巡逻盔甲每隔一段时间便会经过。行动分为三段：绕开巡逻、穿过小精灵栖息的齿轮廊、打开核心平台的锁扣。</p><p class='small'>每段选择都会进行 D20 属性检定。失败不会直接结束副本，但会提高警戒，令后续战斗更危险。</p><button class='choice' onclick='HWYearOneCompletion.stealthChoice(0)'>开始潜入</button>");}
  else if(stage===1){beginBattle("year1_cornish_pixies");applyDungeonTactic();}
  else if(stage===2)beginBattle("year1_clock_guard");
- else if(stage===3)beginBattle("year1_final_automaton");
+ else if(stage===3){s.flags.year1ClockworkBattle=true;beginBattle("year1_final_automaton");}
  else modal("钟楼终局行动","<p class='lead'>潜入记录异常，请重新开始本阶段。</p><button class='choice' onclick='HWYearOneCompletion.retryDungeon()'>重新尝试</button>");
 }
 const stealthOptions=[
@@ -116,8 +116,9 @@ function onBattleFinished(kind,won){
  if(combat.type==="dungeon"){
   if(!won){toast("终局副本战斗失败 · 可以恢复后继续当前阶段");return}
   if(combat.stage===1){s.flags.year1DungeonStage=2;journal("钟楼终局","康沃尔郡小精灵被驱散，齿轮廊重新畅通。");combat.stage=2;beginBattle("year1_clock_guard");return}
-  if(combat.stage===2){s.flags.year1DungeonStage=3;journal("钟楼终局","银甲守卫的武器被缴械，核心平台入口打开。");combat.stage=3;beginBattle("year1_final_automaton");return}
+  if(combat.stage===2){s.flags.year1DungeonStage=3;journal("钟楼终局","银甲守卫的武器被缴械，核心平台入口打开。");combat.stage=3;s.flags.year1ClockworkBattle=true;beginBattle("year1_final_automaton");return}
   if(combat.stage===3){
+   if(window.HWYearOne&&window.HWYearOne.bossBattleResult)window.HWYearOne.bossBattleResult(true);
    s.flags.year1FinalDungeonDone=true;s.flags.year1DungeonStage=4;s.flags.year1ClocktowerFixed=true;
    s.stats.points=Number(s.stats.points||0)+20;s.stats.fame=clamp(Number(s.stats.fame||0)+4,0,100);
    s.items=s.items||[];if(!s.items.includes("钟楼修复者徽记"))s.items.push("钟楼修复者徽记");
@@ -254,6 +255,6 @@ window.doAction=function(index){
  return oldDo.apply(this,arguments);
 };
 if(window.HWYearOneCalendar)window.HWYearOneCalendar.forceExam=function(){const s=st();if(!s)return;s.done=(s.done||[]).filter(k=>k!==s.day+"-"+s.period);examStart({id:"y1_makeup_exam",n:"第一学年补考",d:"完成四科独立考试",fx:[]});};
-function retryDungeon(){const s=st();if(!s)return;const a=action("final_dungeon","继续钟楼终局行动","继续当前副本阶段");currentAction=a;combat={type:"dungeon",stage:Number(s.flags.year1DungeonStage)||1};if(combat.stage===1){beginBattle("year1_cornish_pixies");applyDungeonTactic()}else if(combat.stage===2)beginBattle("year1_clock_guard");else beginBattle("year1_final_automaton")}
-window.HWYearOneCompletion={startStudioBattle:studioBattle,stealthChoice,startNextDungeonBattle,retryDungeon,answerExam,nextExam,answerFlight,searchCopperBird,searchAgainCopperBird,repairCopperBird,progress:()=>{const s=st();return s?{studioDone:!!s.flags.year1StudioDone,dungeonDone:!!s.flags.year1FinalDungeonDone,dungeonStage:Number(s.flags.year1DungeonStage)||0,examDone:!!s.flags.year1ExamDone,grades:s.flags.year1ExamGrades||{}}:null},test:()=>!!(typeof ENEMIES!=="undefined"&&ENEMIES.year1_patrol_knight_1&&ENEMIES.year1_patrol_knight_2&&ENEMIES.year1_patrol_knight_3&&ENEMIES.year1_patrol_knight_4&&ENEMIES.year1_ink_aberration&&ENEMIES.year1_silver_sentinel&&ENEMIES.year1_cornish_pixies&&ENEMIES.year1_clock_guard&&ENEMIES.year1_final_automaton&&typeof window.todaySchedule==="function"&&typeof window.doAction==="function"&&typeof startBattle==="function"&&SCENES.portrait_studio&&SCENES.clocktower)};
+function retryDungeon(){const s=st();if(!s)return;const a=action("final_dungeon","继续钟楼终局行动","继续当前副本阶段");currentAction=a;combat={type:"dungeon",stage:Number(s.flags.year1DungeonStage)||1};if(combat.stage===1){beginBattle("year1_cornish_pixies");applyDungeonTactic()}else if(combat.stage===2)beginBattle("year1_clock_guard");else{s.flags.year1ClockworkBattle=true;beginBattle("year1_final_automaton")}}
+window.HWYearOneCompletion={startStudioBattle:studioBattle,enterFinalDungeon:()=>dungeonStart(action("final_dungeon","钟楼终局副本","潜入钟楼内环并修复核心")),stealthChoice,startNextDungeonBattle,retryDungeon,answerExam,nextExam,answerFlight,searchCopperBird,searchAgainCopperBird,repairCopperBird,progress:()=>{const s=st();return s?{studioDone:!!s.flags.year1StudioDone,dungeonDone:!!s.flags.year1FinalDungeonDone,dungeonStage:Number(s.flags.year1DungeonStage)||0,examDone:!!s.flags.year1ExamDone,grades:s.flags.year1ExamGrades||{}}:null},test:()=>!!(typeof ENEMIES!=="undefined"&&ENEMIES.year1_patrol_knight_1&&ENEMIES.year1_patrol_knight_2&&ENEMIES.year1_patrol_knight_3&&ENEMIES.year1_patrol_knight_4&&ENEMIES.year1_ink_aberration&&ENEMIES.year1_silver_sentinel&&ENEMIES.year1_cornish_pixies&&ENEMIES.year1_clock_guard&&ENEMIES.year1_final_automaton&&typeof window.todaySchedule==="function"&&typeof window.doAction==="function"&&typeof startBattle==="function"&&SCENES.portrait_studio&&SCENES.clocktower)};
 })();
