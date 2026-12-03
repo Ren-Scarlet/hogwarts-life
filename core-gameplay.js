@@ -311,6 +311,7 @@ function potionFinish(){
   /* 炸锅不是冷冰冰的扣数值：接一段禁闭剧场（防重复由剧场池负责） */
   if(q[2]===0&&window.HWCampusTheater&&typeof window.HWCampusTheater.detention==="function"){
     window.__thPotionDirect=true;
+    S.flags=S.flags||{};S.flags.potions_exploded=true;saveGame();
     setTimeout(function(){window.__thPotionDirect=false;window.HWCampusTheater.detention("魔药课把坩埚煮炸了，布莱克伍德教授点了你的名字。")},180);
   }
 }
@@ -571,6 +572,22 @@ const CLUES={
  duel:{n:"黑袍人的挑战",how:"在主线手记里接受挑战并取胜"},
  mirror:{n:"镜中的自己",how:"读完「画像里的黑袍人」"}
 };
+/* 线索显示统一走这里：优先用已登记中文名，其次用事件标题，最后用词根拼中文名，绝不把英文 key 直接给玩家看。 */
+const CLUE_LABELS={
+ goblin_railways:"妖精铁路的传闻",ancient_brush:"刻着 L.A. 的画笔残段",clock_bird:"发条铜鸟",clock_bird_to_dial:"铜鸟飞向表盘",clock_bird_final_tune:"铜鸟的最后校准",
+ clue_year2_forest:"禁林边缘异常报告",clue_snake_scale_shard:"蛇与天平暗记碎片",lion_key:"狮心铜钥",badger_leaf:"獾纹银叶",eagle_prism:"鹰羽棱镜",serpent_key:"蛇纹秘匙",time_hourglass:"时之沙漏",
+ star_chart:"双人星图",passage:"挂毯后的通道",trophy_LA:"奖杯上的 L.A. 刻痕",wandmaker:"魔杖匠的旧故事",night_patrol_evaded:"躲过夜间巡查"
+};
+const CLUE_WORDS={ancient:"古老",archive:"档案",armor:"盔甲",astronomy:"天文",awake:"醒脑剂",azkaban:"阿兹卡班",badge:"徽章",beast:"神奇生物",bell:"钟声",bird:"鸟",black:"黑",bludger:"游走球",book:"书",books:"课本",brush:"画笔",card:"卡片",catalogue:"目录",chamber:"密室",chess:"巫师棋",classroom:"教室",clock:"钟",clocktower:"钟楼",clockwork:"机械",clue:"线索",coin:"硬币",common:"公共休息室",contact:"联系人",contradictory:"矛盾",corridor:"走廊",courtyard:"庭院",creature:"生物",dealer:"书商",delayed:"延迟",dial:"表盘",divination:"占卜",dorm:"宿舍",duel:"决斗",duelroom:"决斗教室",eli:"伊莱",entrance:"入口",evaded:"躲过",exp:"探索",expensive:"昂贵",fake:"假冒",family:"家族",final:"最后",fireplace:"壁炉",footprints:"脚印",forest:"禁林",fork:"岔路",former:"昔日",frame:"画框",friend:"朋友",ginger:"姜饼人",goblet:"火焰杯",goblin:"妖精",greenhouse:"温室",gringotts:"古灵阁",gwen:"格温",hall:"礼堂",hallows:"圣器",headmaster:"校长",hidden:"隐藏",hogsmeade:"霍格莫德",house:"学院",ink:"银墨",kitchen:"厨房",knock:"敲窗",knockturn:"翻倒巷",lake:"湖",leaky:"破釜酒吧",letter:"信",library:"图书馆",lost:"遗失",luca:"卢卡",malkin:"摩金夫人",map:"地图",margin:"页边",mark:"标记",midnight:"午夜",mirror:"镜子",missing:"缺失",mooncalf:"月痴兽",moonwort:"月苔",moving:"移动",name:"名字",nb:"无名之书",new:"新",night:"夜",note:"笔记",notes:"笔记",old:"旧",order:"凤凰社",owl:"猫头鹰",parcel:"包裹",partner:"伙伴",patrol:"巡逻",peeves:"皮皮鬼",platform:"站台",portrait:"画像",potions:"魔药",prophecy:"预言",queue:"队伍",quidditch:"魁地奇",quills:"羽毛笔",railways:"铁路",reagent:"试剂",record:"记录",reference:"参考书",reserve:"备用",return:"回归",roommate:"室友",route:"路线",ruff:"皱领",rumor:"传闻",rune:"符文",scale:"鳞",scarf:"围巾",school:"学校",screaming:"尖叫",search:"搜寻",silver:"银墨",seventh:"第七",shadow:"影子",shard:"碎片",sister:"姐姐",slytherin:"斯莱特林",song:"歌声",sorting:"分院",spinning:"旋转",spirit:"幽灵",sq:"支线",stair:"楼梯",staircase:"主楼梯",star:"星",stone:"魔法石",stranger:"陌生人",student:"学生",studio:"画室",teacher:"教师",timing:"时机",tip:"提示",to:"前往",train:"列车",trophy:"奖杯",tune:"校准",vault:"金库",wand:"魔杖",wandmaker:"魔杖匠",weakness:"弱点",whisper:"低语",year2:"二年级"};
+function clueName(id){
+ const key=String(id||"");
+ if(CLUES[key]&&CLUES[key].n)return CLUES[key].n;
+ if(CLUE_LABELS[key])return CLUE_LABELS[key];
+ const titled=window.CLUE_TITLE&&window.CLUE_TITLE[key];if(titled)return titled;
+ const parts=key.split("_").map(x=>CLUE_WORDS[x]||"").filter(Boolean);
+ return parts.length?parts.join(" · "):"未命名线索";
+}
+window.clueName=clueName;
 const STORY_CHAPTERS=[
  {id:"ch1",title:"书架后的旧日记",label:"第一学年 · 第一章",need:["diary"],
   reward:[["学识","+6"],["魔力","+4"],["学院分","+5"]],
@@ -658,7 +675,7 @@ function storyReady(ch){return !!ch&&!ch.coming&&S.clues&&ch.need.every(c=>S.clu
 function addClue(id,quiet){
   if(!S.clues)S.clues=[];
   if(S.clues.indexOf(id)>=0)return false;
-  S.clues.push(id);const c=CLUES[id]||{n:id,how:""};
+  S.clues.push(id);const c=CLUES[id]||{n:clueName(id),how:""};
   addJournal("线索",c.n+(quiet?"":" —— "+c.how));
   if(!quiet)toast("✦ 发现线索 · "+c.n);
   checkStory();saveGame();renderHUD();return true;
@@ -689,7 +706,7 @@ function openStoryBook(){
     if(ready){h+="<div class='story-ch'><div class='s'>✦ 线索已齐 · "+ch.label+"</div><div class='t'>"+ch.title+"</div><div class='d'>先读完前面的章节，故事才会接着往下走。</div></div>";return}
     if(cur){
       h+="<div class='story-ch'><div class='s'>▶ 当前章节 · "+ch.label+"</div><div class='t'>"+ch.title+"</div><div class='d'>还需要线索：</div>";
-      ch.need.forEach(c=>{const got=S.clues.indexOf(c)>=0,cl=CLUES[c]||{n:c,how:""};
+      ch.need.forEach(c=>{const got=S.clues.indexOf(c)>=0,cl=CLUES[c]||{n:clueName(c),how:""};
         h+="<div style='font-size:11px;margin:3px 0;color:"+(got?"#3a7a4a":"#8a6a4a")+"'>"+(got?"✓ ":"○ ")+cl.n+" <span style='opacity:.7'>· "+cl.how+"</span></div>"});
       h+="</div>";return;
     }
@@ -699,7 +716,7 @@ function openStoryBook(){
   if(S.storyDone.indexOf("ch4")>=0&&S.clues.indexOf("duel")<0&&S.storyDone.indexOf("ch5")<0){
     h+="<div class='rule'></div><div style='background:rgba(160,50,40,.10);border:1px solid #a03228;border-radius:4px;padding:12px'><div class='small' style='color:#8a2a20'>⚔ 画像走廊尽头，那幅空画框今晚好像有了影子……</div><div style='margin-top:9px'><button class='btn sm' onclick='acceptStoryDuel()'>举起魔杖 · 接受挑战</button></div></div>";
   }
-  if(S.clues.length){h+="<div class='rule'></div><p class='small' style='letter-spacing:1px;color:var(--gold)'>已记下的线索</p><p class='small' style='margin-top:6px;line-height:1.9'>"+S.clues.map(c=>(CLUES[c]||{n:c}).n).join(" · ")+"</p>"}
+  if(S.clues.length){h+="<div class='rule'></div><p class='small' style='letter-spacing:1px;color:var(--gold)'>已记下的线索</p><p class='small' style='margin-top:6px;line-height:1.9'>"+S.clues.map(c=>clueName(c)).join(" · ")+"</p>"}
   h+="<div class='rule'></div><p class='small center' style='opacity:.7'>七年之后有终局，但没有标准答案。慢慢过你的学年，故事会一直往下写。</p>";
   showModal("主线手记",h);
 }

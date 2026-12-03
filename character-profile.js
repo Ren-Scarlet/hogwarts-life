@@ -57,7 +57,7 @@ function PF_portraitHtml(){
   if(window.HWCostume&&typeof window.HWCostume.portraitHtml==="function")return window.HWCostume.portraitHtml();
   const k=PF_avatarChoice();
   let h="<div class='pf-portrait'>";
-  h+="<img src='assets/ui/avatar_"+k+".png' alt='玩家半身立绘 "+k+"'>";
+  h+="<img src='assets/ui/avatar_"+k+".png' alt='玩家半身立绘 "+k+"' title='点击查看原图' style='cursor:zoom-in' onclick='window.open(this.src,\"_blank\")'>";
   h+="<div class='pf-portrait-pick'>";
   PF_AVATARS.forEach(x=>{h+="<button class='pf-pick"+(x===k?" on":"")+"' onclick='HWCharacterProfile.setAvatar(\""+x+"\")' title='切换形象 "+x+"'>"+x+"</button>"});
   h+="</div></div>";
@@ -145,7 +145,7 @@ function PF_relations(){
 function PF_clues(){
   const got=Array.isArray(S.clues)?S.clues:[],all=(typeof CLUES!=="undefined")?CLUES:{};
   let h="<p class='small' style='opacity:.75'>已找到 "+got.length+" / "+Object.keys(all).length+" 条线索。</p><div class='pf-tags'>";
-  got.forEach(id=>{const c=all[id];h+="<span class='pf-tag'>"+((c&&c.n)||id)+"</span>"});
+  got.forEach(id=>{const c=all[id];const nm=(c&&c.n)||(typeof window.clueName==="function"?window.clueName(id):id);h+="<span class='pf-tag'>"+nm+"</span>"});
   if(!got.length)h+="<span class='small'>还没有发现线索，去图书馆和城堡里多看看。</span>";
   h+="</div>";
   return h;
@@ -186,8 +186,8 @@ function PF_style(){
    ".pf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 14px}"+
    ".pf-top{display:flex;gap:14px;align-items:flex-start;margin-bottom:10px}"+
    ".pf-top-info{flex:1;min-width:0}"+
-   ".pf-portrait{flex:0 0 132px;text-align:center}"+
-   ".pf-portrait img{width:132px;height:200px;object-fit:cover;object-position:center 18%;border:1px solid rgba(92,62,28,.5);border-radius:4px;box-shadow:0 3px 9px rgba(40,24,10,.3);background:#241812;display:block}"+
+   ".pf-portrait{flex:0 0 220px;text-align:center}"+
+   ".pf-portrait img{width:220px;height:340px;object-fit:cover;object-position:center 10%;border:1px solid rgba(92,62,28,.5);border-radius:6px;box-shadow:0 5px 16px rgba(40,24,10,.38);background:#241812;display:block}"+
    ".pf-portrait-pick{display:flex;gap:5px;justify-content:center;margin-top:6px}"+
    ".pf-pick{width:30px;height:24px;font:bold 12px Georgia,serif;color:#6b3f16;background:rgba(255,255,255,.45);border:1px solid rgba(109,74,37,.4);border-radius:3px;cursor:pointer}"+
    ".pf-pick.on{background:linear-gradient(180deg,#b8892c,#7c5418);color:#fff4d6;border-color:#7c5418}"+
@@ -206,7 +206,7 @@ function PF_style(){
    ".pf-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}"+
    ".pf-tag{display:inline-block;padding:3px 8px;border:1px solid var(--line);border-radius:3px;background:rgba(255,255,255,.5);font-size:11.5px;color:#3b2b1d}"+
    ".opacity{opacity:.72}"+
-   "@media(max-width:560px){.pf-th,.pf-tr{grid-template-columns:1fr 1fr .5fr}.pf-th span:last-child,.pf-tr span:last-child{display:none}.pf-top{display:block}.pf-portrait{float:left;width:104px;margin:0 12px 8px 0}.pf-portrait img{width:104px;height:158px}}";
+   "@media(max-width:560px){.pf-th,.pf-tr{grid-template-columns:1fr 1fr .5fr}.pf-th span:last-child,.pf-tr span:last-child{display:none}.pf-top{display:block}.pf-portrait{float:left;width:160px;margin:0 12px 8px 0}.pf-portrait img{width:160px;height:250px}}";
   (document.head||document.body).appendChild(s);
 }
 

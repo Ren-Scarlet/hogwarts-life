@@ -19,6 +19,8 @@ function save(){if(window.saveGame)window.saveGame();if(window.renderHUD)window.
 function journal(tag,text){if(window.addJournal)window.addJournal(tag,text)}
 function notify(text){if(window.toast)window.toast(text)}
 function modal(title,html){if(window.showModal)window.showModal(title,html)}
+function grantBattleBlock(amount){if(typeof battle!=="undefined"&&battle&&battle.me){battle.me.block=(Number(battle.me.block)||0)+amount;if(typeof renderBattle==="function")renderBattle();}}
+function roll(stat,dc){const s=state(),raw=1+Math.floor(Math.random()*20),v=Number(s&&s.stats&&s.stats[stat]||0),total=raw+Math.floor(v/8);return{raw:raw,total:total,dc:dc,ok:total>=dc}}
 function firstYear(){const s=state();return !!s&&(typeof yearNumber==="function"?yearNumber()===1:Number(s.year||1)===1)}
 function firstYearDay(){const s=state();return typeof yearDay==="function"?yearDay():(s?((Number(s.day||1)-1)%16)+1:1)}
 const STAGE_EARLIEST=[3,5,6,7,13,13];
@@ -65,6 +67,7 @@ function startInkSpiritBattle(){
  if(typeof startBattle!=='function'){modal('银墨画灵',"<p class='lead'>战斗系统暂时没有响应。请稍后重新调查画像。</p>");return;}
  s.flags.year1InkSpiritBattle=true;
  startBattle('ink_spirits');
+ grantBattleBlock(Number(s.flags.y1InkBlock)||0);s.flags.y1InkBlock=0;
 }
 function inkSpiritBattleResult(won){
  const s=state(),q=ensure();if(!s||!q||!s.flags.year1InkSpiritBattle)return false;
@@ -76,7 +79,7 @@ function inkSpiritBattleResult(won){
   s.clues=Array.isArray(s.clues)?s.clues:[];
   if(!s.clues.includes('ancient_brush'))s.clues.push('ancient_brush');
   s.flags.year1BrushFound=true;
-  journal('东翼调查','两只银墨画灵从画像中扑出。击退它们后，你在画框背后的裂缝里找到半截古代画笔，木柄上刻着字母缩写“L.A.”。');
+  journal('东翼调查','托比扶着膝盖大喘气：「那两团玩意差点冻僵我的魔杖！」伊芙琳忽然指着画框背面：「快看，墙缝里卡着半截东西！」你伸手探进裂缝，摸出一支沾着干涸银墨的古老画笔，笔杆上刻着“L.A.”。维奥莱特借着光眯眼端详刻字：「古老的字体。明天去图书馆查校史档案的时候记得叫上我——别误会，我只是不想让这种东西继续留在走廊里。」');
   notify('击退银墨画灵 ×2 · 获得古代画笔残段（L.A.）');
  }else{
   journal('东翼调查','银墨画灵暂时将你逼退。画像仍在渗出冷光，你可以恢复体力后再次调查。');
@@ -141,7 +144,8 @@ function action(){
  if(q.stage===0){
   if(!requireScene("corridor"))return;
   if(!nightOnly()){modal("画像暂时沉默","<p class='lead'>白天的画像看起来与平常无异。等到夜晚宵禁后，再带着伙伴来调查。</p>");return}
-  modal("哭泣的银墨画像",`<p class='lead'>东翼走廊尽头，一幅数百年前的古画正沿着画框渗出冰冷的银色墨迹。墨水没有滴落在地上，而是沿着画布内部向上流淌。画中原本空着的石阶上，似乎站着一个模糊的人影。</p><p>伙伴们压低声音。你们决定先检查画框、观察墨迹，还是轻声呼唤画中人？</p><button class='choice' onclick='HWYearOne.resolve(0,0)'>检查画框背后的封印痕迹</button><button class='choice' onclick='HWYearOne.resolve(1,0)'>观察银墨流动的方向</button><button class='choice' onclick='HWYearOne.resolve(2,0)'>轻声询问画中人</button>`);
+  const preemptive=s.flags.saw_silver_ink_day0?`<button class='choice' onclick='HWYearOne.resolve(2,0)'>根据第一夜见过的银墨流向，提醒大家防备地面偷袭</button>`:"";
+  modal("哭泣的银墨画像",`<p class='lead'>撬开松动的封锁木板时，生锈的铁钉发出刺耳的嘎吱声。东翼走廊尽头，那幅古画的画框边缘正往下滴着幽幽发亮的银墨。站在你身边的，是喘着粗气、死死攥着袖口的伊芙琳，举着魔杖警戒四周的维奥莱特，以及牙齿打颤却硬撑着没退后的同寝好友托比。</p><p>托比压低嗓子：「你们确定里面不是三头犬或者吸血鬼吗？高年级说半夜进封锁区会被扣光学院分的……」伊芙琳嘴上逞强，左手却死死拽住你的后衣角：「我可不是怕黑，我只是怕滑倒！」维奥莱特用魔杖尖点亮微光，嫌弃地瞥了她一眼：「格兰芬多的勇气全长在嘴上了吗？……不过这股银墨味很古怪，我得确认它是不是针对地牢方向的黑魔法渗透。」</p><p>你抬手打断两人，压低声音：「别吵了，仔细听——画框后面有东西在渗出来。」</p><button class='choice' onclick='HWYearOne.resolve(0,0)'>握紧魔杖挡在最前面：维奥莱特照明，伊芙琳和托比看住两侧</button><button class='choice' onclick='HWYearOne.resolve(1,0)'>先观察银墨流动的方向，检查画框背后的封印痕迹</button>${preemptive}<button class='choice' onclick='HWYearOne.resolve(3,0)'>轻声询问画中人</button>`);
   return;
  }
  if(q.stage===1){
@@ -174,7 +178,7 @@ function resolve(choice,expectedStage){
  const s=state(),q=ensure();if(!s||!q||q.done)return;
  if(expectedStage!==undefined&&expectedStage!==q.stage){modal('这项选择已经过期',"<p class='lead'>调查进度已经变化，请根据最新线索重新选择。</p>");action();return;}
  const outcomes=[
-  ["你从画框背面找到一道古老的封印裂纹。银墨正沿着裂纹向钟楼方向流动。","你发现银墨并非向下滴落，而是在追随钟楼的逆向节拍。","画中人没有回答，只抬起手指向城堡东侧。"],
+  ["你挡在最前面，伊芙琳立刻松开衣角举起魔杖：「少看不起人！谁要光看着啊！」四人站稳阵脚。画框背后的封印裂纹里，银墨正沿着裂纹向钟楼方向流动。","你发现银墨并非向下滴落，而是在追随钟楼的逆向节拍。","你根据第一夜见过的银墨流向，提前判定了喷溅方向并提醒大家架起魔杖。","画中人没有回答，只抬起手指向城堡东侧。"],
   ["你记下了盔甲转向的间隔，发现每一次转向都发生在钟声倒退的瞬间。","石像底座刻着一行被磨损的建筑工匠铭文。","你们跟着队列穿过楼梯，找到了通往钟楼的旧门。"],
   ["主齿轮的齿槽里卡着一小片银色颜料，和画像上的墨迹完全一致。","齿轮每次逆转都与盔甲列队的脚步重合。","旧记录记载了数百年前一次未完成的钟楼修复。"],
   ["学徒的残影终于停止颤抖。他似乎第一次意识到自己已经不在那个年代。","你们把事故记录读给他听，他慢慢放下了手中的刻刀。"],
@@ -183,7 +187,13 @@ function resolve(choice,expectedStage){
  ];
  if(!Number.isInteger(choice)||!outcomes[q.stage]||!outcomes[q.stage][choice]){modal("无法处理这个选择","<p class='lead'>这个选项不属于当前调查阶段。请重新查看当前线索。</p>");action();return;}const text=outcomes[q.stage][choice];
  journal("年度调查",text);
- if(q.stage===0){q.choices.imageChoice=choice;save();startInkSpiritBattle();return;}
+ if(q.stage===0){
+  q.choices.imageChoice=choice;s.relations=s.relations||{};
+  if(choice===0){s.flags.y1InkBlock=10;s.relations.evelyn=Math.min(100,(s.relations.evelyn||0)+4);s.relations.toby=Math.min(100,(s.relations.toby||0)+4);}
+  else if(choice===2){const r=roll('knowledge',6);if(r.ok){s.flags.y1InkBlock=15;s.relations.violet=Math.min(100,(s.relations.violet||0)+6);journal('东翼调查','你准确预判了第一道银墨喷溅的方向，维奥莱特难得认可地点了点头。');}else{s.flags.y1InkBlock=0;notify('预判失败 · 画灵提前扑出');}}
+  else s.flags.y1InkBlock=0;
+  save();startInkSpiritBattle();return;
+ }
  else if(q.stage===1){q.choices.armorChoice=choice;save();startArmorBattle();return;}
  else if(q.stage===2){q.stage=3;notify("找到了建筑学徒留下的旧记录")}
  else if(q.stage===3){q.stage=4;notify("真相已经查明：现在修复钟楼")}
@@ -199,7 +209,7 @@ function resolve(choice,expectedStage){
 const HOUSE_ROOMMATES={
  gryffindor:{id:"roommate_gryffindor",name:"莉亚·贝内特",color:"#8b4b3b",hair:"#4b3028",line:"莉亚把行李往床脚一放，笑着说：“我叫莉亚。要是夜里听见我说梦话，别理我——我可能在和魁地奇对手吵架。”",close:"“我很高兴我们分到同一间寝室。遇到麻烦就叫我，别一个人硬扛。”"},
  slytherin:{id:"roommate_slytherin",name:"塞拉·诺克斯",color:"#345c4b",hair:"#302b28",line:"塞拉正把书按高度排进柜子。她抬眼打量你：“塞拉·诺克斯。我们最好互相照应——尤其是当别人开始打听不该打听的事。”",close:"“我已经把你当成可信的人了。这在斯莱特林可不是随便给出的评价。”"},
- ravenclaw:{id:"roommate_ravenclaw",name:"奥利弗·奎因",color:"#405d83",hair:"#6a523b",line:"奥利弗坐在床沿，膝上摊着一本厚书：“奥利弗·奎因。你觉得移动楼梯是按固定周期换方向，还是会回应人的目的地？”",close:"“我把最近的观察笔记抄了一份给你。我们可以一起弄明白城堡的规律。”"},
+ ravenclaw:{id:"roommate_ravenclaw",name:"奥莉薇娅·奎因",color:"#405d83",hair:"#6a523b",line:"奥莉薇娅坐在床沿，膝上摊着一本厚书：“奥莉薇娅·奎因。你觉得移动楼梯是按固定周期换方向，还是会回应人的目的地？”",close:"“我把最近的观察笔记抄了一份给你。我们可以一起弄明白城堡的规律。”"},
  hufflepuff:{id:"roommate_hufflepuff",name:"艾米·霍尔",color:"#a17a35",hair:"#7b5536",line:"艾米正帮忙把散落的衣物叠好。她抬头笑了笑：“艾米·霍尔。靠窗那张床没人选，你想要的话我可以帮你把行李搬过去。”",close:"“你不用总想着自己解决一切。寝室里的人本来就该互相照顾。”"}
 };
 function ensureRoommate(){
@@ -275,6 +285,7 @@ function addSideScenes(){
  addSpot("dungeon","core_37_fake_awake_potion","调查醒脑剂风波");
  addSpot("duelroom","core_25_duelling_practice","参加决斗练习");
  addSpot("clocktower","core_34_clock_bird","调查铜鸟零件");
+ addSpot("requirement","requirement_bird_tune","检查发条铜鸟");
 }
 function addVisuals(){
  const wrap=(id,paint)=>{

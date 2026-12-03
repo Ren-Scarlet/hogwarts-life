@@ -128,7 +128,7 @@ function renderBulletin(){
   const ch=STORY_CHAPTERS[S.storyChapter];
   const clueActions={diary:"去图书馆自习，寻找那本没有署名的旧日记",portrait:"去大礼堂和画像骑士交谈",clue1:"带着旧日记再次去图书馆自习，寻找夹页",passage:"去禁林边缘探索，留意被遮住的旧石阶",butterbeer:"周末前往霍格莫德，在三把扫帚打听传闻",potion:"魔药课上调制出一瓶高品质药剂",duel:"打开主线手记，接受画像走廊里的黑袍人挑战",mirror:"完成上一章后，继续阅读镜中的线索"};
   const missing=ch&&!ch.coming?ch.need.filter(id=>(S.clues||[]).indexOf(id)<0):[];
-  const objective=S.chapter<5?"先完成分院与宿舍安顿，主线会在入学生活开始后展开。":!ch?"继续在霍格沃茨生活。":missing.length?missing.map(id=>clueActions[id]||((CLUES[id]||{}).how)||id).join("；"): "线索已经齐全，打开顶部「主线」阅读当前章节。";
+  const objective=S.chapter<5?"先完成分院与宿舍安顿，主线会在入学生活开始后展开。":!ch?"继续在霍格沃茨生活。":missing.length?missing.map(id=>clueActions[id]||((CLUES[id]||{}).how)||(typeof window.clueName==="function"?window.clueName(id):id)).join("；"): "线索已经齐全，打开顶部「主线」阅读当前章节。";
   $("bulletinTip").innerHTML="主线《没有署名的日记》· "+(ch?ch.label+"「"+ch.title+"」":"长线更新中")+"<br><b>下一步：</b>"+objective+"<br><span class='small'>线索 "+(S.clues||[]).length+"/"+Object.keys(CLUES).length+" · 点击顶部「主线」查看章节。</span>";
 }
 function openTimetable(){

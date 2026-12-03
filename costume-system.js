@@ -72,7 +72,7 @@ function C_buy(id){
 function C_portraitHtml(){
   C_ensure();const l=C_current();
   return "<div class='cs-portrait'>"+
-    "<img src='"+A(l.src)+"' alt='玩家立绘 "+l.name+"' title='"+l.name+"'>"+
+    "<img src='"+A(l.src)+"' alt='玩家立绘 "+l.name+"' title='点击查看原图 · "+l.name+"' style='cursor:zoom-in' onclick='window.open(this.src,\"_blank\")'>"+
     "<div class='cs-portrait-cap'>"+l.name+"</div>"+
     "<div class='cs-portrait-pick'><button class='btn ghost sm' onclick='HWCostume.panel()'>换装 / 时装收藏 →</button></div>"+
     "</div>";
@@ -136,8 +136,8 @@ function C_installUnlocks(){
 function C_style(){
   if(document.getElementById("costumeStyle"))return;
   const s=document.createElement("style");s.id="costumeStyle";s.textContent=[
-   ".cs-portrait{text-align:center;flex:0 0 132px}",
-   ".cs-portrait img{width:132px;height:200px;object-fit:cover;object-position:center 12%;border:1px solid rgba(92,62,28,.5);border-radius:4px;box-shadow:0 3px 9px rgba(40,24,10,.3);background:#241812;display:block}",
+   ".cs-portrait{text-align:center;flex:0 0 220px}",
+   ".cs-portrait img{width:220px;height:340px;object-fit:cover;object-position:center 8%;border:1px solid rgba(92,62,28,.5);border-radius:6px;box-shadow:0 5px 16px rgba(40,24,10,.38);background:#241812;display:block}",
    ".cs-portrait-cap{font-size:11px;color:#6b3f16;margin-top:5px;line-height:1.4}",
    ".cs-portrait-pick{margin-top:6px}",
    ".cs-tip{padding:7px 11px;margin-bottom:9px;border:1px solid rgba(109,74,37,.25);border-radius:4px;background:rgba(184,137,43,.12);font-size:12px;color:#4b3520}",

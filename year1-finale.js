@@ -67,11 +67,18 @@ function studioStart(a){
  if(s.scene!=="portrait_studio"){const p=typeof route==="function"?route(s.scene,"portrait_studio"):["portrait_studio"];modal("前往东翼画室","<p class='lead'>联合遭遇只能在东翼废弃画室开始。请沿画像走廊东侧的门步行前往，不会自动传送。</p><p class='small'>路线："+p.map(id=>(SCENES[id]&&SCENES[id].name)||id).join(" → ")+"</p>");return}
  if(s.flags.year1StudioDone){modal("东翼画室","<p class='lead'>画室已经恢复平静。联合遭遇记录在你的调查手记中。</p>");return}
  if(!s.flags.year1BrushAnalyzed){modal("线索尚未齐备","<p class='lead'>先在图书馆分析半截古代画笔，确认 L.A. 的身份，再回来调查画室。</p>");return}
+ const mq=s.hwYearOneMain;if(!mq||Number(mq.stage)<3){modal("线索尚未齐备","<p class='lead'>先在图书馆记录与钟楼图纸里确认莱奥的执念，再来这间画室。画框上的留言现在还不会回应你。</p>");return}
  s.flags.year1StudioStage=0;combat={type:"studio",stage:0};
- modal("东翼画室 · 银墨暴走","<p class='lead'>你们循着画笔上的银墨痕迹进入废弃画室。墙上的肖像同时转向你，银墨从画布中涌出，凝成一只比先前更庞大的画灵。画架后方，一具银甲守卫正被墨线操纵。</p><p>这不是普通的画像骚动：画灵负责牵制，银甲守卫封锁退路。</p><button class='choice' onclick='HWYearOneCompletion.startStudioBattle()'>拔出魔杖，迎战暴走画灵</button>");
+ modal("东翼画室 · 银墨暴走","<p class='lead'>借着图书馆记录与钟楼图纸的线索，你们终于找进东翼最深处那间一直上锁的旧画室。正墙挂着一幅半成品油画，画中只勾勒出一个穿学徒袍的背影，静静面向远处的钟楼轮廓。少年不曾转头，也不曾开口；唯有画布下方一圈微弱呼吸般的银墨边缘，浮现出一行转瞬即逝的古老字迹——「请让钟声继续向前」。</p><p>正当你们试图走近，画灵残余的守卫力量骤然暴走；门外也响起急促而沉稳的皮鞋声。三年级级长格温·马科托举着魔杖挡在门口，看清屋里的瞬间脚步顿住了。</p><p>格温压低声音：「伊芙琳、维奥莱特、托比，还有你——东翼入夜后不许逗留，规矩我说过不止一次。可这间屋子里怎么会有……」伊芙琳挡在画框前：「画里的人不是坏人，是当年修钟楼的学徒莱奥！他在等钟声恢复正常！」维奥莱特指着地面：「学姐，看看地上吧。这不是普通的涂鸦颜料。」格温将魔杖光芒压低，看清那摊泛着冷光的银色液体后，眉头猛地锁紧：「……秘银修复墨水。高年级交接的旧笔记里只提过一次，这是四百年前用来修补城堡画框与石壁的禁封媒材，一旦连同执念封进画布，就会像这样往外渗透。退后，画里的保护残影要扑过来了！」</p><button class='choice' onclick='HWYearOneCompletion.studioChoice(0)'>联手压制守卫：请格温守住门口，我们解决残影</button><button class='choice' onclick='HWYearOneCompletion.studioChoice(1)'>先提醒同伴避开画布本体，集中击碎画框外的银墨凝结</button>");
 }
 function beginBattle(kind){if(typeof startBattle!=="function"){toast("战斗系统暂不可用");return}startBattle(kind)}
-function studioBattle(){beginBattle("year1_ink_aberration")}
+function studioChoice(i){
+ const s=st();if(!s)return;s.relations=s.relations||{};s.relations.gwen=Math.min(100,(s.relations.gwen||0)+6);
+ if(i===1){const r=roll('knowledge',7);if(r.ok){s.flags.y1StudioBlock=15;s.stats.knowledge=clamp(Number(s.stats.knowledge||0)+1,0,100);toast('点明要害 · 同伴获得掩护');}else{s.flags.y1StudioBlock=0;toast('银墨提前化作黑影扑来');}}
+ else s.flags.y1StudioBlock=10;
+ save();studioBattle();
+}
+function studioBattle(){beginBattle("year1_ink_aberration");const s=st();if(typeof battle!=="undefined"&&battle&&battle.me){battle.me.block=(Number(battle.me.block)||0)+(Number(s&&s.flags&&s.flags.y1StudioBlock)||0);if(typeof renderBattle==="function")renderBattle();}if(s)s.flags.y1StudioBlock=0;}
 function showStealthOptions(){
  const s=st(),p=s&&s.flags.year1Stealth;if(!s||!p)return;
  const opts=stealthOptions[p.step];if(!opts)return;
@@ -133,7 +140,7 @@ function onBattleFinished(kind,won){
   s.flags.year1StudioDone=true;s.flags.year1StudioStage=2;s.flags.year1StudioReward=true;
   s.stats.points=Number(s.stats.points||0)+12;s.stats.knowledge=clamp(Number(s.stats.knowledge||0)+4,0,100);
   s.items=s.items||[];if(!s.items.includes("银墨画室封印碎片"))s.items.push("银墨画室封印碎片");
-  journal("东翼画室联合遭遇","你先击退暴走画灵，再拆除银甲守卫胸口的银墨操纵符文。两者并非独立作乱，而是被同一枚旧封印牵引。你取得封印碎片，钟楼图纸上出现了新的齿轮标记。");
+  journal("东翼画室联合遭遇","你先击退暴走画灵，再拆除银甲守卫胸口的银墨操纵符文。两者并非独立作乱，而是被同一枚旧封印牵引。画框上那行「请让钟声继续向前」微微亮了一瞬，重归寂静。你取得银墨画室封印碎片。格温收起魔杖，沉默两秒后说：「既然你们已经查到学徒莱奥的名字，我这次破例不立刻上报副校长。但听清楚——一年级生解决不了几百年前失控的魔法，再敢冒失冲进危险地方，扣分没商量。钟楼机关白天合法去查，我不会给你们任何捷径。」");
   complete(currentAction,"东翼画室联合遭遇完成：暴走画灵与银甲守卫均已击败。获得银墨画室封印碎片、学识 +4、学院分 +12。",[]);
   toast("东翼联合遭遇完成");combat=null;currentAction=null;return;
  }
@@ -232,23 +239,39 @@ function repairCopperBird(choice){
 function examStart(a){
  const s=st();if(!s)return;currentAction=a;exam={step:0,scores:{},total:0};
  const subjects=[
- {name:"魔咒学",stat:"magic",dc:13,q:"一道基础咒语在空中偏转，羽毛即将落地。你应该先调整哪一项？",opts:["魔杖角度与发音节奏","提高音量连续挥杖","闭眼集中全部魔力"],ok:0},
- {name:"变形术",stat:"insight",dc:14,q:"火柴变形时针尖总是弯曲。最合理的修正方式是？",opts:["稳定结构，再逐步改变长度","一次性注入更多魔力","不断更换目标物"],ok:0},
- {name:"魔药学",stat:"knowledge",dc:14,q:"坩埚颜色突然变暗并出现沉淀。你应当？",opts:["立刻加入更多材料","检查火候与投料顺序","快速搅拌直到颜色变亮"],ok:1},
- {name:"魔法史",stat:"knowledge",dc:13,q:"档案记载妖精叛乱在1612年爆发，之后应先查找哪一年事件？",opts:["1616年叛乱平息","1614年霍格莫德战役","1601年魔杖改革"],ok:1}
+ {name:"魔咒学",stat:"magic",dc:13,q:"一道基础咒语在空中偏转，羽毛即将落地。你应该先调整哪一项？",opts:["魔杖角度与发音节奏","提高音量连续挥杖","闭眼集中全部魔力"],ok:0,proctor:"弗立维教授",scene:"矮小的弗立维教授站在一摞高高的书本上，兴冲冲地要求你让木桌上的大凤梨跳一段踢踏舞。",win:"凤梨抖了抖绿叶子，长出两只虚幻小木鞋，在桌面哒哒跳出轻快节拍。弗立维教授拍手大笑：「妙极了！手腕抖动干脆利落——你的修复咒和悬浮手势明显练过不少！」",lose:"凤梨没跳舞，反而猛地膨胀滚下桌子，一头撞翻了教授脚下的书堆。弗立维教授扶着帽子爬起来，苦笑着挥杖定住凤梨：「太用力了孩子，念咒不是在劈柴！去揉揉手腕准备下一场吧。」",fxWin:[["魔咒","+1"]],fxLose:[["体力","-10"],["学识","+1"]]},
+ {name:"变形术",stat:"insight",dc:14,q:"火柴变形时针尖总是弯曲。最合理的修正方式是？",opts:["稳定结构，再逐步改变长度","一次性注入更多魔力","不断更换目标物"],ok:0,proctor:"麦格教授",scene:"麦格教授严厉地把一只扭动白胡子的小白鼠放在你面前，要求它变成精致鼻烟盒，盒面绝不能留有鼠须。",win:"银光一闪，桌上出现一只雕着暗花的纯银小鼻烟盒。麦格教授翻来覆去看了三遍，嘴角难得上扬了一毫米：「毫无瑕疵。如果你能把这份专注全放在正课上，前途无量。」",lose:"盒子变出来了，可惜盒盖上毛茸茸的，还留着一条时不时抽搐的粉色老鼠尾巴。麦格教授捏起盒子叹了口气：「半吊子变形术比不会还危险。考完留下来把《基本变形原理》前两章抄完。」",fxWin:[["交际","+1"]],fxLose:[["体力","-10"]]},
+ {name:"魔药学",stat:"knowledge",dc:14,q:"坩埚颜色突然变暗并出现沉淀。你应当？",opts:["立刻加入更多材料","检查火候与投料顺序","快速搅拌直到颜色变亮"],ok:1,proctor:"斯内普教授",scene:"阴冷的地窖里只听见坩埚冒泡声。斯内普教授黑袍拂过地面，在你桌边停下，目光盯着你正在熬制的健忘药水。",win:"坩埚冒出均匀的淡蓝色螺旋轻烟。斯内普教授盯着看了一会儿，极其罕见地没有讽刺，只冷冰冰地留下一句：「……勉强凑合。比上次那个只会炸锅的蠢货强了那么一丁点。」",lose:"你早了一秒丢入槲寄生浆果，药水瞬间煮成冒黑烟的焦糊沥青。斯内普教授挥杖清空坩埚：「愚蠢至极。如果这是解毒剂，你现在已经躺在圣芒戈了——滚出去前，把角落那桶渣滓倒了。」",fxWin:[["学识","+1"]],fxLose:[["体力","-15"]]},
+ {name:"魔法史",stat:"knowledge",dc:13,q:"档案记载妖精叛乱在1612年爆发，之后应先查找哪一年事件？",opts:["1616年叛乱平息","1614年霍格莫德战役","1601年魔杖改革"],ok:1,proctor:"宾斯教授",scene:"羊皮纸卷子长达三英尺，窗外一只大黄蜂嗡嗡作响，整个礼堂都快被宾斯教授的催眠气场放倒了。",win:"平时积攒的知识派上了用场，你刷刷写满年份与法案条文，顺利交卷。",lose:"困得上下眼皮打架，你一不留神把《1612年妖精叛乱》的领袖写成了「皮皮鬼」。考后对答案时发现托比写了「海格的奶奶」，两人在走廊笑成一团。",fxWin:[["学识","+1"]],fxLose:[]}
  ];
  exam.subjects=subjects;showExamQuestion();
 }
 function showExamQuestion(){
  const e=exam;if(!e)return;const q=e.subjects[e.step];
- modal("期末考试 · "+q.name,"<p class='lead'>"+q.q+"</p>"+q.opts.map((x,i)=>"<button class='choice' onclick='HWYearOneCompletion.answerExam("+i+")'>"+x+"</button>").join("")+"<p class='small'>第 "+(e.step+1)+" / 4 科 · 每科独立评分</p>");
+ const pre=e.step===0?"<p class='lead'>钟楼危机刚刚平息的第54天清晨，大礼堂的长桌全被撤走，换上百张摆着防作弊羽毛笔的单人书桌。托比把头埋在《标准咒语》里念念有词，鼻尖沾着熬夜蹭上的墨水：「变形术把老鼠变成鼻烟盒，到底先顺时针画圈还是先点尾巴？我昨晚梦到一只长胡子的鼻烟盒追着我咬！」伊芙琳啪地拍了他背一下，自己手心也在冒汗：「别慌，要是挂了，咱们就一起留下来给草药教授铲大粪！」赛琳娜·弗利抱着书平静走过，丢下一句：「顺时针画半圈，收尾手腕下压——别在考场发出奇怪的叹气声。」</p><p class='small'>弗立维教授、麦格教授、斯内普教授与宾斯教授分别主持今天的四科考试。成绩奖励按原规则结算，本段不额外加分。</p>":"";
+ modal("期末考试 · "+q.name,pre+"<p class='lead'><b>"+q.proctor+"：</b>"+q.scene+"</p><p class='lead'>"+q.q+"</p>"+q.opts.map((x,i)=>"<button class='choice' onclick='HWYearOneCompletion.answerExam("+i+")'>"+x+"</button>").join("")+"<p class='small'>第 "+(e.step+1)+" / 4 科 · 每科独立评分</p>");
 }
 function answerExam(i){
  const s=st(),e=exam;if(!s||!e)return;const q=e.subjects[e.step],r=roll(q.stat,q.dc),correct=i===q.ok;
  const score=(correct?55:20)+(r.ok?35:0)+Math.min(10,Math.floor(Number(s.stats[q.stat]||0)/15));
  e.scores[q.name]=score;e.total+=score;
  const grade=score>=82?"O":score>=65?"E":"A";
- const html="<p>"+q.name+" · "+(correct?"答案正确":"答案不正确")+"；属性检定 "+r.total+"/"+r.dc+"。</p><p><b>本科学分表现："+grade+"</b>（"+score+"分）</p>";
+ const perf=r.ok?q.win:q.lose;
+ if(typeof applyFx==="function")applyFx(r.ok?q.fxWin:q.fxLose);
+ let clueHtml="";
+ if(!r.ok&&q.name==="变形术"){
+  s.clues=Array.isArray(s.clues)?s.clues:[];if(!s.clues.includes("clue_year2_forest"))s.clues.push("clue_year2_forest");
+  clueHtml="<p class='small'>你在教授办公室等批阅抄写时，无意瞥见桌上摊开的一份【禁林边缘异常报告】，悄悄记下了标题。</p>";
+ }
+ if(!r.ok&&q.name==="魔药学"){
+  s.clues=Array.isArray(s.clues)?s.clues:[];if(!s.clues.includes("clue_snake_scale_shard"))s.clues.push("clue_snake_scale_shard");
+  clueHtml="<p class='small'>清理锅底残渣时，你从废料桶缝隙里捡到一小片带着「蛇与天平」暗记的碎玻璃，顺手收进了口袋。</p>";
+ }
+ if(!r.ok&&q.name==="魔法史"){
+  s.relations=s.relations||{};s.relations.toby=Math.min(100,(s.relations.toby||0)+5);
+  clueHtml="<p class='small'>托比凑过来对答案，两人笑作一团。他记住了这次一起挂科的「光荣」。</p>";
+ }
+ const html="<p>"+q.name+" · "+(correct?"答案正确":"答案不正确")+"；属性检定 "+r.total+"/"+r.dc+"。</p><p><b>本科学分表现："+grade+"</b>（"+score+"分）</p><p class='lead'>"+perf+"</p>"+clueHtml;
  e.step++;
  if(e.step<4){modal("考试反馈",html+"<button class='choice' onclick='HWYearOneCompletion.nextExam()'>下一科 →</button>");return}
  const grades=e.scores,points=Object.values(grades).reduce((n,v)=>n+(v>=82?8:v>=65?5:3),0);
@@ -258,7 +281,7 @@ function answerExam(i){
  journal("第一学年期末考试","四科独立考试完成。"+report+"。学院分 +"+points+"。");
  complete(currentAction,"四科独立考试完成："+report+"。学院分 +"+points+"。",[]);
  currentAction=null;exam=null;save();
- modal("第一学年 · 成绩单","<div style='text-align:center;padding:12px;border:1px solid #b8892b;background:#f2e4c2'><div style='font-size:32px'>✦</div><h2>一年级成绩单</h2>"+Object.entries(s.flags.year1ExamGrades).map(([k,v])=>"<p style='padding:5px;border-bottom:1px solid #b8892b44'>"+k+" <b>"+v+"</b></p>").join("")+"<p><b>学院分奖励 +"+points+"</b></p></div>");
+ modal("第一学年 · 成绩单","<p class='lead'>傍晚走出闷热的礼堂，夕阳把草坪染成暖橘色。大家瘫在黑湖边喘气，远处钟楼整点敲响沉稳悠扬的钟声——再也没有乱转，也没有无声渗出的银墨了。明天，第55天，就是决定一年级学院杯归属的最终时刻。</p><div style='text-align:center;padding:12px;border:1px solid #b8892b;background:#f2e4c2'><div style='font-size:32px'>✦</div><h2>一年级成绩单</h2>"+Object.entries(s.flags.year1ExamGrades).map(([k,v])=>"<p style='padding:5px;border-bottom:1px solid #b8892b44'>"+k+" <b>"+v+"</b></p>").join("")+"<p><b>学院分奖励 +"+points+"</b></p></div>");
 }
 function nextExam(){if(!exam)return;showExamQuestion()}
 function runExtra(a){
@@ -289,5 +312,5 @@ if(typeof oldCheckEnding==="function")window.checkEnding=function(){
  return oldCheckEnding.apply(this,arguments);
 };
 function retryDungeon(){const s=st();if(!s)return;const a=action("final_dungeon","继续钟楼终局行动","继续当前副本阶段");currentAction=a;combat={type:"dungeon",stage:Number(s.flags.year1DungeonStage)||1};if(combat.stage===1){beginBattle("year1_cornish_pixies");applyDungeonTactic()}else if(combat.stage===2)beginBattle("year1_clock_guard");else{s.flags.year1ClockworkBattle=true;beginBattle("year1_final_automaton")}}
-window.HWYearOneCompletion={startStudioBattle:studioBattle,enterFinalDungeon:()=>dungeonStart(action("final_dungeon","钟楼终局副本","潜入钟楼内环并修复核心")),stealthChoice,startNextDungeonBattle,retryDungeon,answerExam,nextExam,answerFlight,searchCopperBird,searchAgainCopperBird,repairCopperBird,progress:()=>{const s=st();return s?{studioDone:!!s.flags.year1StudioDone,dungeonDone:!!s.flags.year1FinalDungeonDone,dungeonStage:Number(s.flags.year1DungeonStage)||0,examDone:!!s.flags.year1ExamDone,grades:s.flags.year1ExamGrades||{}}:null},test:()=>!!(typeof ENEMIES!=="undefined"&&ENEMIES.year1_patrol_knight_1&&ENEMIES.year1_patrol_knight_2&&ENEMIES.year1_patrol_knight_3&&ENEMIES.year1_patrol_knight_4&&ENEMIES.year1_ink_aberration&&ENEMIES.year1_silver_sentinel&&ENEMIES.year1_cornish_pixies&&ENEMIES.year1_clock_guard&&ENEMIES.year1_final_automaton&&typeof window.todaySchedule==="function"&&typeof window.doAction==="function"&&typeof startBattle==="function"&&typeof answerFlight==="function"&&typeof searchCopperBird==="function"&&typeof repairCopperBird==="function"&&SCENES.portrait_studio&&SCENES.clocktower)};
+window.HWYearOneCompletion={startStudioBattle:studioBattle,studioChoice:studioChoice,enterFinalDungeon:()=>dungeonStart(action("final_dungeon","钟楼终局副本","潜入钟楼内环并修复核心")),stealthChoice,startNextDungeonBattle,retryDungeon,answerExam,nextExam,answerFlight,searchCopperBird,searchAgainCopperBird,repairCopperBird,progress:()=>{const s=st();return s?{studioDone:!!s.flags.year1StudioDone,dungeonDone:!!s.flags.year1FinalDungeonDone,dungeonStage:Number(s.flags.year1DungeonStage)||0,examDone:!!s.flags.year1ExamDone,grades:s.flags.year1ExamGrades||{}}:null},test:()=>!!(typeof ENEMIES!=="undefined"&&ENEMIES.year1_patrol_knight_1&&ENEMIES.year1_patrol_knight_2&&ENEMIES.year1_patrol_knight_3&&ENEMIES.year1_patrol_knight_4&&ENEMIES.year1_ink_aberration&&ENEMIES.year1_silver_sentinel&&ENEMIES.year1_cornish_pixies&&ENEMIES.year1_clock_guard&&ENEMIES.year1_final_automaton&&typeof window.todaySchedule==="function"&&typeof window.doAction==="function"&&typeof startBattle==="function"&&typeof answerFlight==="function"&&typeof searchCopperBird==="function"&&typeof repairCopperBird==="function"&&SCENES.portrait_studio&&SCENES.clocktower)};
 })();
