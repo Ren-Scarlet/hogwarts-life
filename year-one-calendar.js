@@ -250,7 +250,6 @@ function run(a){
    window.HWStorylets.open("clocktower");
    const seen=!!(s.storylets&&s.storylets.seen&&s.storylets.seen.core_34_clock_bird);
    if(seen){s.flags.year1CopperBirdVisited=true;save();}
-   else toast("先完成午夜镜子的线索，再回来寻找铜鸟零件");
   }else modal("铜鸟零件","<p class='lead'>钟楼塔梯间的石缝里露出一片刻有狮子纹章的铜羽。你把位置记进日记。</p>");
  }
  else if(id==="christmas")openChoices(a,"圣诞节 · 雪夜聚会","壁炉旁堆着来自家里的礼物。窗外下起今年第一场大雪，伙伴们正讨论要如何度过这个夜晚。",[
