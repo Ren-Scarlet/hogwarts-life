@@ -22,112 +22,146 @@ function drawChar(x,y,color,t,moving,label,hat,opts){
  ctx.save();
  ctx.translate(Math.round(x),Math.round(y+bob));
 
- // 阴影、腿和鞋：保留上一版已修好的腿部比例
- ctx.fillStyle="rgba(0,0,0,.30)";
- ctx.beginPath();ctx.ellipse(0,14,12,4,0,0,7);ctx.fill();
- ctx.fillStyle=uniform?"#171a20":"#292521";
- ctx.fillRect(-5+stride*.35,4,4,9);
- ctx.fillRect(2-stride*.35,4,4,9);
- rr(-7+stride*.35,11,6,4,1,"#171615");
- rr(1-stride*.35,11,6,4,1,"#171615");
+ /* 地面投影：柔和双层，让角色"落"在地上 */
+ ctx.fillStyle="rgba(0,0,0,.22)";
+ ctx.beginPath();ctx.ellipse(0,14,13,4.4,0,0,7);ctx.fill();
+ ctx.fillStyle="rgba(0,0,0,.16)";
+ ctx.beginPath();ctx.ellipse(0,13.2,9,2.6,0,0,7);ctx.fill();
 
- // 身体从肩部直接展开：肩宽明显大于头宽，腰部收窄
+ /* 腿与鞋：细微渐变 + 轮廓，走路时交替 */
+ const legGrad=ctx.createLinearGradient(0,4,0,13);
+ legGrad.addColorStop(0,uniform?"#202632":"#332c26");legGrad.addColorStop(1,uniform?"#0d1016":"#1b1713");
+ ctx.fillStyle=legGrad;
+ rr(-5+stride*.35,4,4.2,9.5,1.4,legGrad,"rgba(0,0,0,.5)",.6);
+ rr(2-stride*.35,4,4.2,9.5,1.4,legGrad,"rgba(0,0,0,.5)",.6);
+ rr(-7+stride*.35,11.5,6.4,4.2,1.8,"#141210","rgba(0,0,0,.6)",.6);
+ rr(1-stride*.35,11.5,6.4,4.2,1.8,"#141210","rgba(0,0,0,.6)",.6);
+ ctx.fillStyle="rgba(255,255,255,.10)";ctx.fillRect(-6+stride*.35,11.5,4,1);
+
+ /* 躯干：圆角 + 上下渐变 + 侧边防光，肩宽于头、腰略收 */
+ const bodyTop=uniform?"#12161e":(gender==="女"?"#6e7d76":"#586977");
+ const bodyBot=uniform?"#070a0f":(gender==="女"?"#4b5751":"#3d4a54");
+ const bodyGrad=ctx.createLinearGradient(0,-15,0,7);
+ bodyGrad.addColorStop(0,bodyTop);bodyGrad.addColorStop(1,bodyBot);
+ ctx.beginPath();
+ if(gender==="女"&&!uniform){ctx.moveTo(-8,-15);ctx.lineTo(8,-15);ctx.lineTo(11,6);ctx.quadraticCurveTo(0,8,-11,6)}
+ else if(uniform){ctx.moveTo(-8,-15);ctx.lineTo(-12,-11);ctx.lineTo(-13,-5);ctx.lineTo(-10,6);ctx.quadraticCurveTo(0,8,10,6);ctx.lineTo(13,-5);ctx.lineTo(12,-11);ctx.lineTo(8,-15)}
+ else{ctx.moveTo(-9,-15);ctx.lineTo(9,-15);ctx.lineTo(10,7);ctx.lineTo(-10,7)}
+ ctx.closePath();ctx.fillStyle=bodyGrad;ctx.fill();
+ ctx.strokeStyle="rgba(0,0,0,.5)";ctx.lineWidth=.8;ctx.stroke();
+ /* 内侧衣襟高光 */
+ ctx.strokeStyle="rgba(255,255,255,.12)";ctx.lineWidth=.9;
+ ctx.beginPath();ctx.moveTo(-7,-12);ctx.lineTo(-5,4);ctx.moveTo(7,-12);ctx.lineTo(5,4);ctx.stroke();
+
  if(uniform){
-  ctx.fillStyle="#080b10";
-  ctx.beginPath();
-  ctx.moveTo(-8,-15);ctx.lineTo(-12,-11);ctx.lineTo(-13,-5);
-  ctx.lineTo(-10,6);ctx.lineTo(-6,7);ctx.lineTo(0,5);
-  ctx.lineTo(6,7);ctx.lineTo(10,6);ctx.lineTo(13,-5);
-  ctx.lineTo(12,-11);ctx.lineTo(8,-15);ctx.closePath();ctx.fill();
-  ctx.fillStyle="#242a32";
-  ctx.beginPath();ctx.moveTo(-7,-13);ctx.lineTo(-3,-9);ctx.lineTo(0,-3);
-  ctx.lineTo(3,-9);ctx.lineTo(7,-13);ctx.lineTo(6,5);ctx.lineTo(0,4);
-  ctx.lineTo(-6,5);ctx.closePath();ctx.fill();
-  ctx.fillStyle="#f0eadb";ctx.beginPath();
-  ctx.moveTo(-4,-15);ctx.lineTo(0,-9);ctx.lineTo(4,-15);ctx.closePath();ctx.fill();
-  ctx.fillStyle=tie;ctx.beginPath();
-  ctx.moveTo(-1.5,-14);ctx.lineTo(1.5,-14);ctx.lineTo(2.5,-10);
-  ctx.lineTo(0,0);ctx.lineTo(-2.5,-10);ctx.closePath();ctx.fill();
-  ctx.fillStyle="#c9a85e";ctx.fillRect(7,-5,2,3);
-  ctx.strokeStyle="rgba(220,220,220,.28)";ctx.lineWidth=1;
-  ctx.beginPath();ctx.moveTo(-8,-11);ctx.lineTo(-11,5);
-  ctx.moveTo(8,-11);ctx.lineTo(11,5);ctx.stroke();
+  /* 长袍 V 领与衬衫 */
+  ctx.fillStyle="#eef0ea";ctx.beginPath();ctx.moveTo(-5,-15);ctx.lineTo(0,-8);ctx.lineTo(5,-15);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#1c222c";ctx.beginPath();ctx.moveTo(-7,-14);ctx.lineTo(-3,-8);ctx.lineTo(0,-3);ctx.lineTo(3,-8);ctx.lineTo(7,-14);ctx.lineTo(6,5);ctx.lineTo(0,4);ctx.lineTo(-6,5);ctx.closePath();ctx.fill();
+  /* 学院领带：带高光的一条 */
+  ctx.fillStyle=tie;ctx.beginPath();ctx.moveTo(-2,-13);ctx.lineTo(2,-13);ctx.lineTo(3,-9);ctx.lineTo(0,1);ctx.lineTo(-3,-9);ctx.closePath();ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.22)";ctx.fillRect(-1.2,-12,1,8);
+  /* 袖口金色纽扣 */
+  ctx.fillStyle="#d9b45e";ctx.beginPath();ctx.arc(8,-4,1,0,7);ctx.fill();ctx.beginPath();ctx.arc(8,0,1,0,7);ctx.fill();
  }else{
-  ctx.fillStyle=gender==="女"?"#65746e":"#596975";
-  ctx.beginPath();
-  if(gender==="女"){
-   ctx.moveTo(-8,-15);ctx.lineTo(8,-15);ctx.lineTo(11,6);
-   ctx.lineTo(0,7);ctx.lineTo(-11,6);
-  }else{
-   ctx.moveTo(-9,-15);ctx.lineTo(9,-15);ctx.lineTo(10,7);ctx.lineTo(-10,7);
-  }
-  ctx.closePath();ctx.fill();
-  ctx.fillStyle="#e8dfcf";ctx.beginPath();
-  ctx.moveTo(-4,-15);ctx.lineTo(0,-9);ctx.lineTo(4,-15);ctx.closePath();ctx.fill();
+  /* 日常便服的领口与衣袋 */
+  ctx.fillStyle="#efe7d6";ctx.beginPath();ctx.moveTo(-4,-15);ctx.lineTo(0,-9);ctx.lineTo(4,-15);ctx.closePath();ctx.fill();
+  ctx.fillStyle="rgba(0,0,0,.18)";ctx.fillRect(-6,-2,4,1);ctx.fillRect(2,-2,4,1);
  }
 
- // 手臂从肩部两侧自然伸出
- ctx.fillStyle=uniform?"#111720":(gender==="女"?"#718079":"#5c6c75");
- ctx.fillRect(-12+stride*.35,-10,4,11);
- ctx.fillRect(8-stride*.35,-10,4,11);
+ /* 手臂：圆角，与身体同色系 */
+ const armCol=uniform?"#141a24":(gender==="女"?"#75847c":"#5f6f79");
+ rr(-12.5+stride*.35,-10,4.4,11.5,1.8,armCol,"rgba(0,0,0,.45)",.6);
+ rr(8-stride*.35,-10,4.4,11.5,1.8,armCol,"rgba(0,0,0,.45)",.6);
+ /*  hand */
  ctx.fillStyle=skin;
- ctx.fillRect(-12+stride*.35,1,4,4);
- ctx.fillRect(8-stride*.35,1,4,4);
+ ctx.beginPath();ctx.arc(-10.3+stride*.35,1.4,2.2,0,7);ctx.fill();
+ ctx.beginPath();ctx.arc(10.2-stride*.35,1.4,2.2,0,7);ctx.fill();
 
- // 围巾覆盖肩颈连接处，不留一截细长脖子
+ /* 学院围巾：叠在肩颈，带一条高光与垂下的穗 */
  if(scarf){
-  ctx.fillStyle=scarf;ctx.fillRect(-8,-16,16,3);ctx.fillRect(5,-13,3,8);
+  ctx.fillStyle=scarf;
+  ctx.beginPath();ctx.moveTo(-8,-16);ctx.lineTo(8,-16);ctx.lineTo(7,-12.5);ctx.lineTo(-7,-12.5);ctx.closePath();ctx.fill();
+  rr(4.5,-13,3.4,8.5,1.2,scarf,"rgba(0,0,0,.35)",.5);
+  ctx.fillStyle="rgba(255,255,255,.22)";ctx.fillRect(-7,-15.6,14,1);
+  ctx.fillStyle=shade(scarf,-30);ctx.fillRect(4.8,-5,3,1.6);
  }
 
- // 头直接坐在肩线上：脖子仅露出约 2px，并与头和衣领重叠
- ctx.fillStyle=skin;ctx.fillRect(-2,-18,4,4);
- // 头部缩小，宽度约 12px；不再与躯干同宽
- ctx.beginPath();ctx.ellipse(0,-24,6.1,6.9,0,0,7);ctx.fill();
- ctx.fillRect(-7,-26,1.5,3);ctx.fillRect(5.5,-26,1.5,3);
+ /* 脖子 */
+ ctx.fillStyle=shade(skin,-14);ctx.fillRect(-2.2,-18.5,4.4,4.5);
+ ctx.fillStyle="rgba(0,0,0,.18)";ctx.fillRect(-2.2,-16.5,4.4,1.2);
 
- // 发型围绕缩小后的头部重绘
+ /* 头部：椭圆 + 柔和渐变 + 轮廓 */
+ const faceGrad=ctx.createLinearGradient(-6,-30,6,-18);
+ faceGrad.addColorStop(0,shade(skin,10));faceGrad.addColorStop(1,shade(skin,-10));
+ ctx.beginPath();ctx.ellipse(0,-24,6.2,7,0,0,7);ctx.fillStyle=faceGrad;ctx.fill();
+ ctx.strokeStyle="rgba(60,40,25,.35)";ctx.lineWidth=.6;ctx.stroke();
+ /* 耳朵 */
+ ctx.fillStyle=shade(skin,-6);
+ ctx.beginPath();ctx.ellipse(-6.3,-23,1.5,2,0,0,7);ctx.fill();
+ ctx.beginPath();ctx.ellipse(6.3,-23,1.5,2,0,0,7);ctx.fill();
+
+ /* 发型：分层的发块 + 高光，轮廓随发型变化 */
  ctx.fillStyle=hair;
+ const hairHi="rgba(255,255,255,.14)";
  if(style==="long"){
-  ctx.fillRect(-8,-30,3,20);ctx.fillRect(5,-30,3,20);
-  ctx.fillRect(-7,-31,14,4);ctx.fillRect(-6,-28,12,3);
+  rr(-8,-30,3.4,21,1.5,hair,"rgba(0,0,0,.4)",.5);rr(4.6,-30,3.4,21,1.5,hair,"rgba(0,0,0,.4)",.5);
+  ctx.beginPath();ctx.moveTo(-7,-29);ctx.quadraticCurveTo(0,-33,7,-29);ctx.lineTo(7,-26);ctx.quadraticCurveTo(0,-30,-7,-26);ctx.closePath();ctx.fill();
+  ctx.fillStyle=hairHi;ctx.fillRect(-7.2,-29,1.2,16);
  }else if(style==="bob"){
-  ctx.fillRect(-8,-30,3,15);ctx.fillRect(5,-30,3,15);
-  ctx.fillRect(-8,-31,16,6);ctx.fillRect(-7,-22,14,4);
+  rr(-8,-30,3.6,16,1.6,hair,"rgba(0,0,0,.35)",.5);rr(4.4,-30,3.6,16,1.6,hair,"rgba(0,0,0,.35)",.5);
+  ctx.beginPath();ctx.moveTo(-8,-29);ctx.quadraticCurveTo(0,-32,8,-29);ctx.lineTo(8,-25);ctx.quadraticCurveTo(0,-28,-8,-25);ctx.closePath();ctx.fill();
+  ctx.fillStyle=hairHi;ctx.fillRect(-7.4,-28.5,1.3,12);
  }else if(style==="ponytail"){
-  ctx.fillRect(6,-29,4,14);ctx.fillRect(8,-17,3,4);
-  ctx.fillRect(-7,-30,14,6);ctx.fillRect(-6,-26,7,3);
+  ctx.beginPath();ctx.moveTo(6,-28);ctx.quadraticCurveTo(10,-26,9,-16);ctx.lineTo(6,-16);ctx.closePath();ctx.fill();
+  rr(7.4,-18,2.6,3,1.2,shade(hair,-18));
+  ctx.fillStyle=hair;ctx.beginPath();ctx.moveTo(-7,-29);ctx.quadraticCurveTo(0,-32,7,-29);ctx.lineTo(7,-25);ctx.quadraticCurveTo(0,-28,-7,-25);ctx.closePath();ctx.fill();
  }else if(style==="braid"){
-  ctx.fillRect(6,-29,3,12);ctx.fillRect(8,-18,3,4);
-  ctx.fillRect(7,-14,4,3);ctx.fillRect(8,-11,3,3);
-  ctx.fillRect(-7,-30,14,6);
+  for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(7.2,-27+i*3.2,1.8,0,7);ctx.fill()}
+  ctx.fillStyle=shade(hair,-22);ctx.fillRect(6.6,-15,2.4,3.4);
+  ctx.fillStyle=hair;ctx.beginPath();ctx.moveTo(-7,-29);ctx.quadraticCurveTo(0,-32,7,-29);ctx.lineTo(7,-25);ctx.quadraticCurveTo(0,-28,-7,-25);ctx.closePath();ctx.fill();
  }else if(style==="curly"){
-  for(let i=0;i<6;i++){ctx.beginPath();ctx.arc(-6+i*2.4,-30+(i%2)*-1.5,2.7,0,7);ctx.fill()}
-  ctx.fillRect(-8,-27,3,8);ctx.fillRect(5,-27,3,8);
+  for(let i=0;i<7;i++){ctx.beginPath();ctx.arc(-6+i*2,-30+(i%2)*-1.3,2.6,0,7);ctx.fill()}
+  ctx.fillStyle=hairHi;for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(-5+i*3,-32,1,0,7);ctx.fill()}
  }else{
-  ctx.fillRect(-7,-30,14,5);ctx.fillRect(-6,-26,7,3);ctx.fillRect(2,-27,5,3);
+  ctx.beginPath();ctx.moveTo(-7,-28);ctx.quadraticCurveTo(-4,-32,0,-31);ctx.quadraticCurveTo(5,-32,7,-28);ctx.lineTo(7,-25);ctx.quadraticCurveTo(0,-28,-7,-25);ctx.closePath();ctx.fill();
+  ctx.fillStyle=hairHi;ctx.beginPath();ctx.moveTo(-5,-29);ctx.quadraticCurveTo(0,-31,4,-29);ctx.lineTo(3,-28);ctx.quadraticCurveTo(0,-29.5,-5,-28);ctx.closePath();ctx.fill();
  }
 
- // 刘海和五官按新头部位置重排
+ /* 刘海 */
  ctx.fillStyle=hair;
  if(style==="long"||style==="bob"||style==="braid"){
-  ctx.fillRect(-6,-27,6,3);ctx.fillRect(0,-27,6,2.5);
+  ctx.beginPath();ctx.moveTo(-6,-27);ctx.lineTo(0,-24.5);ctx.lineTo(6,-27);ctx.lineTo(6,-24);ctx.quadraticCurveTo(0,-26,-6,-24);ctx.closePath();ctx.fill();
  }else if(style==="curly"){
-  ctx.fillRect(-5,-27,5,2.5);ctx.fillRect(1,-27,5,2.5);
+  ctx.fillRect(-5,-27,5,2);ctx.fillRect(1,-27,5,2);
  }else{
-  ctx.fillRect(-6,-27,8,3);ctx.fillRect(2,-26,4,2);
+  ctx.beginPath();ctx.moveTo(-6,-27);ctx.lineTo(2,-24);ctx.lineTo(4,-26);ctx.lineTo(4,-23);ctx.quadraticCurveTo(-1,-25,-6,-23);ctx.closePath();ctx.fill();
  }
- ctx.fillStyle="#342820";
- ctx.fillRect(-2.5,-24,1.2,1.2);ctx.fillRect(1.5,-24,1.2,1.2);
- ctx.fillStyle=shade(skin,-28);ctx.fillRect(0,-22,1,1.5);
- ctx.fillStyle="#a86f67";ctx.fillRect(-1.5,-19.5,3,1);
+
+ /* 五官：带高光的眼睛、眉毛、鼻子与微笑 */
+ ctx.fillStyle="#2b2019";
+ ctx.beginPath();ctx.ellipse(-2.6,-23.2,1,1.3,0,0,7);ctx.fill();
+ ctx.beginPath();ctx.ellipse(2.6,-23.2,1,1.3,0,0,7);ctx.fill();
+ ctx.fillStyle="#fff";ctx.fillRect(-2.9,-23.8,.7,.7);ctx.fillRect(2.3,-23.8,.7,.7);
+ ctx.strokeStyle=shade(hair,-10);ctx.lineWidth=.7;
+ ctx.beginPath();ctx.moveTo(-4,-25.3);ctx.lineTo(-1.6,-25);ctx.moveTo(1.6,-25);ctx.lineTo(4,-25.3);ctx.stroke();
+ ctx.fillStyle=shade(skin,-24);ctx.fillRect(-.4,-21.4,1,1.6);
+ ctx.strokeStyle="#9c5b55";ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-1.6,-19.2);ctx.quadraticCurveTo(0,-18.2,1.6,-19.2);ctx.stroke();
  if(gender==="女"){
-  ctx.fillStyle="rgba(190,105,100,.38)";
-  ctx.fillRect(-5,-22,2,2);ctx.fillRect(3,-22,2,2);
+  ctx.fillStyle="rgba(196,108,102,.35)";
+  ctx.beginPath();ctx.ellipse(-4.4,-21,1.7,1.1,0,0,7);ctx.fill();
+  ctx.beginPath();ctx.ellipse(4.4,-21,1.7,1.1,0,0,7);ctx.fill();
  }
+
+ /* 尖顶巫师帽（可选）：帽檐阴影 + 帽身渐变 + 折痕 */
  if(hat!==false){
-  ctx.fillStyle=shade(color,-28);ctx.beginPath();
-  ctx.moveTo(-9,-31);ctx.lineTo(-5,-40);ctx.lineTo(5,-40);ctx.lineTo(9,-31);
-  ctx.closePath();ctx.fill();rr(-12,-32,24,3,1,shade(color,-42));
+  const hatGrad=ctx.createLinearGradient(0,-40,0,-31);
+  hatGrad.addColorStop(0,shade(color,-16));hatGrad.addColorStop(1,shade(color,-36));
+  ctx.fillStyle=hatGrad;ctx.beginPath();
+  ctx.moveTo(-9,-31);ctx.quadraticCurveTo(-6,-38,-3,-41);ctx.lineTo(2,-42);ctx.quadraticCurveTo(6,-38,9,-31);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="rgba(0,0,0,.4)";ctx.lineWidth=.7;ctx.stroke();
+  ctx.fillStyle=shade(color,-30);ctx.beginPath();ctx.ellipse(0,-31,12,2.6,0,0,7);ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.16)";ctx.fillRect(-2,-39,1.2,6);
+  ctx.fillStyle="#d9b45e";ctx.fillRect(-8,-32.5,16,1.2);
  }
  if(label){
   const top=hat===false?-44:-55;ctx.font="12px Georgia,serif";

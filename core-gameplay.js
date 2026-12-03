@@ -85,6 +85,13 @@ function spendOrBlock(){
 
 /* ===== 日程行动：先按真实路线抵达地点，再做这件事，然后推进时段 ===== */
 function doAction(i){
+  /* 自愈：状态标记与视觉遮罩不一致时（过场/弹窗已不在但标记残留），自动清理，
+     避免"所有日程按钮都点不动"却没有任何提示。正常过场/弹窗仍会被下面的守卫拦截。 */
+  try{
+    const cutWrap=$("cutWrap"),modalBg=$("modalBg");
+    if(cut&&cutWrap&&!cutWrap.classList.contains("on")){cut=null;if(typeof clearInterval==="function")clearInterval(cutTimer)}
+    if(modalOpen&&modalBg&&!modalBg.classList.contains("on")){modalOpen=false;modalLocked=false;modalCb=null}
+  }catch(e){}
   if(modalOpen||cut)return;
   const a=todaySchedule()[S.period][i];if(!a)return;
   if(periodDone()&&a.id!=="sleep"){showModal("这个时段已经过去了",`<p class="lead">${periodName()}已经做过了。选择下方下一件日程吧。</p>`);return}
@@ -487,7 +494,7 @@ function study(){if(!spendOrBlock())return;mod("knowledge",7);mod("mana",3);cons
   if(foundDiary)addClue("diary");else if(foundPage)addClue("clue1");
   const storyNote=foundDiary?"你在最里排书架的夹缝里摸到一本没有署名的旧日记，封皮已经磨软。":foundPage?"旧日记的夹页里滑出一张手绘楼梯图，背面写着「第七间教室」。":"你把今天的阅读笔记整理好，夹回书页。";
   addJournal("图书馆",storyNote+" "+t);showModal("图书馆",`<p class="lead">${storyNote}</p><p>${t}</p>${fxHtml(fx)}`);spendTime()}
-function attendClass(){const keys=Object.keys(SUBJECTS);let html="<p class='lead'>今天想认真听哪一堂课？</p>";keys.forEach(k=>{const s=SUBJECTS[k];html+=`<button class='choice' onclick='takeClass("${k}")'>${s.icon} ${s.name}</button>`});showModal("课程表",html,null,true)}
+function attendClass(){const keys=Object.keys(SUBJECTS);let html="<p class='lead'>今天想认真听哪一堂课？</p>";keys.forEach(k=>{const s=SUBJECTS[k];html+=`<button class='choice' onclick='takeClass("${k}")'>${s.icon} ${s.name}</button>`});html+="<div style='margin-top:12px'><button class='btn ghost sm' onclick='closeModal()'>先不上课 · 返回</button></div>";showModal("课程表",html)}
 function takeClass(k){if(!spendOrBlock())return;const s=SUBJECTS[k],fx=[];for(const key in s.gain){mod(key,s.gain[key]);fx.push([({energy:"体力",mana:"魔力",knowledge:"学识",charm:"魅力",courage:"勇气"})[key],(s.gain[key]>0?"+":"")+s.gain[key]])}
   S.subjects[k]=(S.subjects[k]||0)+1;const t=pick(["教授在黑板上写下一长串公式，你跟着念了三遍才勉强记住。","你举手回答了一个问题，教授点了点头——那感觉还不赖。","同桌的坩埚差点炸了，教授叹了口气，把你的笔记当成了范例。"]);
   addJournal("课堂",t);showModal(s.name+"课",`<p class="lead">${t}</p>${fxHtml(fx)}`);spendTime()}

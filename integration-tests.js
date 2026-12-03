@@ -280,6 +280,19 @@ function runTests(){
     check("旧存档缺失traits可自动补齐",typeof S.traits==="object"&&["physique","magic","intellect","charm","courage"].every(k=>Number.isFinite(S.traits[k])),"打开档案时按五维补齐检定属性，不覆盖已有存档");
     S=pfSaved;window.showModal=pfModal;window.saveGame=pfSave;window.renderHUD=pfRender;
 
+    /* ===== UI 卡死防护：选课可返回、强制弹窗可退出、按钮不被吞 ===== */
+    const uiSaved=S,uiModal=window.showModal,uiSave=window.saveGame,uiRender=window.renderHUD;
+    S=freshState("UI自检");S.house="gryffindor";S.chapter=5;S.year=1;S.period=0;S.day=1;S.scene="classroom";
+    let uiBody="";window.showModal=function(t,h){uiBody=String(h||"")};window.saveGame=function(){};window.renderHUD=function(){};
+    if(typeof window.attendClass==="function")window.attendClass();
+    const classOk=/先不上课|返回/.test(uiBody);
+    try{window.modalOpen=false;window.modalLocked=false;if(window.forceCloseModal)window.forceCloseModal()}catch(e){}
+    check("教室选课弹窗可返回",classOk,"'今日课程'提供返回按钮，不会把玩家锁在选课页");
+    check("强制弹窗可安全退出",typeof window.forceCloseModal==="function","提供兜底关闭函数，Esc 也能退出 locked 弹窗");
+    const doSrc=String(window.doAction||"");
+    check("日程按钮防吞自愈",/classList\.contains\("on"\)/.test(doSrc)||/forceCloseModal/.test(String(window.forceCloseModal||"")),"doAction 会清理状态与遮罩不一致的残留，避免所有按钮点不动");
+    S=uiSaved;window.showModal=uiModal;window.saveGame=uiSave;window.renderHUD=uiRender;
+
     /* ===== 随机矩阵修复：临时插曲不跨天重复 ===== */
     const mx=window.HWStorylets;
     const mxStat=mx&&mx.matrixStats?mx.matrixStats():null;

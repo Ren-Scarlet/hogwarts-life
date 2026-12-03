@@ -19,3 +19,6 @@ __shot*.html
 node_modules/
 dist/
 build/
+
+# 待定场景插画（尚未接入，暂不上线）
+assets/scene-art/

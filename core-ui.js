@@ -15,8 +15,19 @@ function closeModal(){
   const cb=modalCb;modalCb=null;modalLocked=false;
   renderHUD();saveGame();if(cb)cb();
 }
+/* 兜底：卡住的强制弹窗也能安全退出，绝不让玩家困在某页面 */
+function forceCloseModal(){
+  modalLocked=false;modalCb=null;modalOpen=false;
+  $("modalBg").classList.remove("on");
+  try{renderHUD();saveGame()}catch(e){}
+}
 $("modalBg").addEventListener("click",e=>{if(e.target===$("modalBg"))closeModal()});
-window.addEventListener("keydown",e=>{if(e.key==="Escape"&&modalOpen)closeModal()});
+window.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&modalOpen){
+    if(modalLocked){forceCloseModal();return}
+    closeModal();
+  }
+});
 
 function renderHUD(){
   syncDormGender();
