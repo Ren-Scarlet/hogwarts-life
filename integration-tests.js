@@ -305,11 +305,22 @@ function runTests(){
     check("随机矩阵配置与防跨天修复",!!mxStat&&mxStat.validCombinations>=1000&&mxStat.places===13&&mxStat.incidents===32&&mxStat.roles===6&&remBefore>=0,
       "13地点×32情境×6角色组合正常，生成的临时插曲只在当天有效、不会隔天重复抽取");
     if(!S)S=freshState("地图自检");
+    if(!S.exploration||typeof S.exploration!=="object")S.exploration={};
+    if(!S.exploration.visited||typeof S.exploration.visited!=="object")S.exploration.visited={};
+    S.exploration.visited.hall=1;S.exploration.visited.library=1;
     const mapSavedModal=window.showModal;let mapBody="";
     try{window.showModal=function(t,h){mapBody=h||""};window.HWWorldExpansion.openMap()}catch(e){}
     window.showModal=mapSavedModal;
     check("城堡平面地图",/exArt/.test(mapBody)&&/assets\/ui\//.test(mapBody)&&/data-p=/.test(mapBody),"地图以城堡插画为底图，节点浮于其上且保留可点击地点");
     check("地图地点入口素材",/map_title_08ec46e/.test(mapBody)&&/map-entry/.test(mapBody)&&/地图中大礼堂|%E5%A4%A7%E7%A4%BC%E5%A0%82/.test(mapBody),"地图标题飘带与地点入口按钮取自 assets/ui");
+    check("地图入口分区折叠",/map-legend-group/.test(mapBody)&&/map-unknown/.test(mapBody)&&/map-entry mini/.test(mapBody),"地点入口按区域分组、已去过的显示图标短名、未探索的折叠收纳");
+    const rogue=window.HWRogue;
+    check("禁林远征模块",!!rogue&&rogue.stages.length===7&&rogue.test&&!!document.getElementById("rogueNavButton"),"七层禁林远征按学年解锁，敌人/事件/奖励均绑定对应学年主题");
+    if(rogue){
+      const lv1=rogue.stages[0],lv7=rogue.stages[6];
+      const noForbidden=rogue.stages.every(s=>s.spells.every(id=>!["sectum"].includes(id)));
+      check("远征奖励不越级",noForbidden&&lv1.spells.indexOf("thunderstorm")<0&&lv7.spells.indexOf("lumos")<0&&lv1.boss.hp<lv7.boss.hp,"一年级拿不到高阶咒语、七年级不放基础咒、守关强度随学年上升");
+    }
     const skinOk=!!window.HWUiAssetSkin&&typeof window.HWUiAssetSkin.test==="function"&&window.HWUiAssetSkin.test();
     check("按钮与关闭素材接入",skinOk,"按钮皮肤、关闭 X、返回箭头与占卜/校长/魔药教室入口均已实装");
     const pfCss=(document.getElementById("pfStyle")||{}).textContent||"";

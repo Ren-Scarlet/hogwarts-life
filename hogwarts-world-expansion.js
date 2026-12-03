@@ -319,18 +319,36 @@ function EXP_openMap(){
   if(!S){showModal("城堡地图","<p>先开始学年，地图才会点亮。</p>");return}
   const e=EXP_state();
   let h="<div class='map-banner'><img src='assets/ui/"+encodeURIComponent("map_title_08ec46e.png")+"' alt='城堡地图'><img src='assets/ui/"+encodeURIComponent("map_tips_28b0f59.png")+"' alt='点击探索魔法世界'></div>";
-  h+="<p class='small'>点击地点入口或下方按钮前往相邻地点；路远的要先走到下一站。灰掉的入口表示还没去过，走近后会点亮。移动会花掉一个时段。</p>";
+  h+="<p class='small'>点地图上的地点，或用下方图标前往；路远的要先走到下一站。移动会花掉一个时段。</p>";
   h+=EXP_mapSvg();
-  h+="<div class='map-entries'>";
-  EXP_PLACES.forEach(p=>{
+  /* 入口按区域分组，去过的显示图标+短名；未探索的收进折叠区，不再堆满整屏 */
+  const GROUPS=[
+    {t:"城堡核心",ids:["hall","staircase","corridor","common","dorm"]},
+    {t:"教学与图书",ids:["library","classroom","potions","divination","greenhouse"]},
+    {t:"户外与村庄",ids:["courtyard","quidditch","hogsmeade","clocktower","portrait_studio"]},
+    {t:"深处与隐秘",ids:["duelroom","headmaster","forest"]}
+  ];
+  const chip=p=>{
+    if(!p)return"";
     const known=!!e.visited[p.id],art=EXP_artUrl(p.id);
-    if(art){
-      h+="<button class='map-entry"+(known?"":" unknown")+"' style=\"background-image:url('"+art+"')\" onclick='HWWorldExpansion.travel(\""+p.id+"\")' title='"+p.name+"'>"+(known?"":"<span>？</span>")+"</button>";
-    }else{
-      h+="<button class='map-entry plain' onclick='HWWorldExpansion.travel(\""+p.id+"\")'><span>"+(known?"":"？ ")+p.icon+" "+p.name+"</span></button>";
-    }
+    const mark=art?"<img class='mi-art' src='"+art+"' alt=''>":"<span class='mi'>"+(known?p.icon:"?")+"</span>";
+    return "<button class='map-entry mini"+(known?"":" unknown")+"' onclick='HWWorldExpansion.travel(\""+p.id+"\")' title='"+(known?p.name:"尚未探索")+"'>"+
+      mark+"<span class='mn'>"+(known?p.name:"？")+"</span></button>";
+  };
+  const unknown=[];
+  h+="<div class='map-legend'>";
+  GROUPS.forEach(g=>{
+    const ids=g.ids.filter(id=>!!e.visited[id]&&EXP_place(id));
+    g.ids.forEach(id=>{if(!e.visited[id]&&EXP_place(id))unknown.push(id)});
+    if(!ids.length)return;
+    h+="<div class='map-legend-group'><div class='map-legend-title'>"+g.t+"</div><div class='map-legend-row'>"+
+      ids.map(id=>chip(EXP_place(id))).join("")+"</div></div>";
   });
   h+="</div>";
+  if(unknown.length){
+    h+="<details class='map-unknown'><summary>◇ 未探索的地点（"+unknown.length+"）· 走过就会点亮</summary><div class='map-legend-row'>"+
+      unknown.map(id=>chip(EXP_place(id))).join("")+"</div></details>";
+  }
   const rooms=[["格兰芬多","map_room1_d47caa0.png"],["拉文克劳","map_room2_2f8afdf.png"],["赫奇帕奇","map_room3_6b9b5e3.png"],["斯莱特林","map_room4_b4fc393.png"]];
   h+="<div class='common-rooms'><div class='common-title'>四大学院休息室 · 点击进入公共休息室</div><div class='common-grid'>"+
     rooms.map(r=>"<button onclick='HWWorldExpansion.travel(\"common\")' title='前往"+r[0]+"公共休息室'><img src='assets/ui/"+encodeURIComponent(r[1])+"' alt='"+r[0]+"'></button>").join("")+
