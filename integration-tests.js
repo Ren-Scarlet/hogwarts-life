@@ -40,7 +40,7 @@ function runTests(){
     check("第一学年补完模块加载",!!window.HWYearOneCompletion&&window.HWYearOneCompletion.test(),"四副独立盔甲、画室联合战、铜鸟修复、飞行课与钟楼终局模块均已注册");
     const schedSnap={day:S.day,period:S.period,year:S.year,flags:JSON.parse(JSON.stringify(S.flags||{}))},schedSave=window.saveGame,schedRender=window.renderHUD;
     window.saveGame=function(){};window.renderHUD=function(){};
-    S.year=1;S.flags.year1BrushAnalyzed=true;S.flags.year1StudioDone=false;S.flags.year1CopperBirdVisited=false;S.flags.year1FinalDungeonDone=false;S.flags.year1BasicSpellsUnlocked=true;S.flags.year1FlightLessonDone=true;
+    S.year=1;S.flags.year1BrushAnalyzed=true;S.flags.year1StudioDone=false;S.flags.year1CopperBirdVisited=false;S.flags.year1FinalDungeonDone=false;S.flags.year1BasicSpellsUnlocked=true;S.flags.year1FlightLessonDone=true;S.hwYearOneMain={stage:4,gearAligned:true};
     S.day=7;const studioSchedule=window.todaySchedule();
     S.day=9;const birdSchedule=window.todaySchedule();
     S.day=13;const dungeonSchedule=window.todaySchedule();
