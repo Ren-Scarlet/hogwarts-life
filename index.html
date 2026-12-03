@@ -80,7 +80,7 @@
   .cut-tip{font-size:11px;color:#9c8f72;margin-top:12px;letter-spacing:1px}
 
   /* ===== 魔法游戏界面风格（参考魔法觉醒 / 霍格沃茨之遗） ===== */
-  .game-shell{max-width:1180px;margin:0 auto}
+  .game-shell{width:min(97vw,1680px);max-width:none;margin:0 auto}
   .topbar{background:linear-gradient(180deg,rgba(10,15,28,.97),rgba(16,22,40,.94));border:1px solid rgba(201,162,39,.45);border-bottom:none;border-radius:8px 8px 0 0;padding:11px 20px;box-shadow:0 0 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,235,180,.08)}
   .topbar .row1{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
   .brand{font-size:13px;letter-spacing:3px;color:#d9c79a}.brand b{color:var(--house2);font-weight:normal}
@@ -93,7 +93,8 @@
   .guide{margin-top:10px;background:linear-gradient(90deg,rgba(201,162,39,.16),rgba(201,162,39,.02));border:1px solid rgba(201,162,39,.3);border-left:3px solid var(--house2);border-radius:3px;padding:9px 14px;color:#ecdcb4;font-size:12.5px;line-height:1.7}
   .guide .lab{color:var(--house2);letter-spacing:2px;font-size:10px;margin-right:10px}
   .guide .route{color:#b9d0e8}
-  .main-grid{display:grid;grid-template-columns:1fr 292px;gap:0}
+  .main-grid{display:grid;grid-template-columns:1fr 300px;gap:0}
+  @media(max-width:1200px){.main-grid{grid-template-columns:1fr 268px}}
   @media(max-width:900px){.main-grid{grid-template-columns:1fr}}
   .stage-col{background:#0b1020;border:1px solid rgba(201,162,39,.35)}
   .side-col{background:linear-gradient(180deg,rgba(16,22,40,.96),rgba(10,14,26,.96));border:1px solid rgba(201,162,39,.35);border-left:none;padding:14px;color:#d8cba8}
@@ -322,51 +323,51 @@
 <div class="overlay" id="miniWrap"><div class="ov-card" id="potCard"></div></div>
 <div class="overlay" id="battleWrap"><div class="ov-card" id="btCard"></div></div>
 
-<script src="./core-data.js?v=20261203-73"></script>
-<script src="./core-story.js?v=20261203-73"></script>
-<script src="./core-ui.js?v=20261203-73"></script>
-<script src="./core-gameplay.js?v=20261203-73"></script>
-<script src="./core-world.js?v=20261203-73"></script>
-<script src="./character-system.js?v=20261203-73"></script>
-<script src="./seven-year-system.js?v=20261203-73"></script>
-<script src="./bonds-and-saga.js?v=20261203-73"></script>
-<script src="./integration-tests.js?v=20261203-73"></script>
-<script src="./world-and-music.js?v=20261203-73"></script>
-<script src="./class-minigames.js?v=20261203-73"></script>
-<script src="./card-collection.js?v=20261203-73"></script>
-<script src="./quidditch-training.js?v=20261203-73"></script>
-<script src="./random-events.js?v=20261203-73"></script>
-<script src="./story-events.js?v=20261203-73"></script>
-<script src="./train-journey.js?v=20261203-73"></script>
-<script src="./year1-main-story.js?v=20261203-73"></script>
-<script src="./year1-schedule.js?v=20261203-73"></script>
-<script src="./year1-finale.js?v=20261203-73"></script>
-<script src="./hogwarts-world-expansion.js?v=20261203-73"></script>
-<script src="./visual-atmosphere.js?v=20261203-73"></script>
-<script src="./weather-events.js?v=20261203-73"></script>
-<script src="./character-profile.js?v=20261203-73"></script>
-<script src="./ui-asset-skin.js?v=20261203-73"></script>
-<script src="./quest-system.js?v=20261203-73"></script>
-<script src="./rogue-expedition.js?v=20261203-73"></script>
-<script src="./place-cards.js?v=20261203-73"></script>
-<script src="./hud-asset-icons.js?v=20261203-73"></script>
-<script src="./potion-ui-skin.js?v=20261203-73"></script>
-<script src="./gem-system.js?v=20261203-73"></script>
-<script src="./costume-system.js?v=20261203-73"></script>
-<script src="./lore-places.js?v=20261203-73"></script>
-<script src="./nameless-book.js?v=20261203-73"></script>
-<script src="./feature-unlock.js?v=20261203-73"></script>
-<script src="./side-quest-world.js?v=20261203-73"></script>
-<script src="./side-quests.js?v=20261203-73"></script>
-<script src="./region-map.js?v=20261203-73"></script>
-<script src="./button-polish.js?v=20261203-73"></script>
-<script src="./hogwarts-ui-refresh.js?v=20261203-73"></script>
-<script src="./scene-entry.js?v=20261203-73"></script>
-<script src="./hogwarts-original-map.js?v=20261203-73"></script>
-<script src="./wand-appearance.js?v=20261203-73"></script>
-<script src="./npc-identity.js?v=20261203-73"></script>
-<script src="./campus-people.js?v=20261203-73"></script>
-<script src="./campus-theater.js?v=20261203-73"></script>
-<script src="./campus-flavor.js?v=20261203-73"></script>
+<script src="./core-data.js?v=20261203-74"></script>
+<script src="./core-story.js?v=20261203-74"></script>
+<script src="./core-ui.js?v=20261203-74"></script>
+<script src="./core-gameplay.js?v=20261203-74"></script>
+<script src="./core-world.js?v=20261203-74"></script>
+<script src="./character-system.js?v=20261203-74"></script>
+<script src="./seven-year-system.js?v=20261203-74"></script>
+<script src="./bonds-and-saga.js?v=20261203-74"></script>
+<script src="./integration-tests.js?v=20261203-74"></script>
+<script src="./world-and-music.js?v=20261203-74"></script>
+<script src="./class-minigames.js?v=20261203-74"></script>
+<script src="./card-collection.js?v=20261203-74"></script>
+<script src="./quidditch-training.js?v=20261203-74"></script>
+<script src="./random-events.js?v=20261203-74"></script>
+<script src="./story-events.js?v=20261203-74"></script>
+<script src="./train-journey.js?v=20261203-74"></script>
+<script src="./year1-main-story.js?v=20261203-74"></script>
+<script src="./year1-schedule.js?v=20261203-74"></script>
+<script src="./year1-finale.js?v=20261203-74"></script>
+<script src="./hogwarts-world-expansion.js?v=20261203-74"></script>
+<script src="./visual-atmosphere.js?v=20261203-74"></script>
+<script src="./weather-events.js?v=20261203-74"></script>
+<script src="./character-profile.js?v=20261203-74"></script>
+<script src="./ui-asset-skin.js?v=20261203-74"></script>
+<script src="./quest-system.js?v=20261203-74"></script>
+<script src="./rogue-expedition.js?v=20261203-74"></script>
+<script src="./place-cards.js?v=20261203-74"></script>
+<script src="./hud-asset-icons.js?v=20261203-74"></script>
+<script src="./potion-ui-skin.js?v=20261203-74"></script>
+<script src="./gem-system.js?v=20261203-74"></script>
+<script src="./costume-system.js?v=20261203-74"></script>
+<script src="./lore-places.js?v=20261203-74"></script>
+<script src="./nameless-book.js?v=20261203-74"></script>
+<script src="./feature-unlock.js?v=20261203-74"></script>
+<script src="./side-quest-world.js?v=20261203-74"></script>
+<script src="./side-quests.js?v=20261203-74"></script>
+<script src="./region-map.js?v=20261203-74"></script>
+<script src="./button-polish.js?v=20261203-74"></script>
+<script src="./hogwarts-ui-refresh.js?v=20261203-74"></script>
+<script src="./scene-entry.js?v=20261203-74"></script>
+<script src="./hogwarts-original-map.js?v=20261203-74"></script>
+<script src="./wand-appearance.js?v=20261203-74"></script>
+<script src="./npc-identity.js?v=20261203-74"></script>
+<script src="./campus-people.js?v=20261203-74"></script>
+<script src="./campus-theater.js?v=20261203-74"></script>
+<script src="./campus-flavor.js?v=20261203-74"></script>
 </body>
 </html>
