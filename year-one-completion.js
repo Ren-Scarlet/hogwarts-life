@@ -64,7 +64,7 @@ function showStealthOptions(){
  const s=st(),p=s&&s.flags.year1Stealth;if(!s||!p)return;
  const opts=stealthOptions[p.step];if(!opts)return;
  const intro=p.step===0?"夜色压住钟楼尖顶。你和伙伴从东侧维护通道靠近，巡逻盔甲每隔一段时间便会经过。先选择绕开巡逻的方式。":"你们继续深入钟楼，前方的通道出现新的障碍。";
- modal("钟楼外围 · 潜入 "+(p.step+1)+"/3,"<p class='lead'>"+intro+"</p><p class='small'>每段进行一次 D20 属性检定。失败会提高警戒并损失体力，但仍能继续。</p>"+opts.map((o,i)=>"<button class='choice' onclick='HWYearOneCompletion.stealthChoice("+i+")'>"+o.label+"<span class='small'>"+o.hint+"</span></button>").join(""));
+ modal("钟楼外围 · 潜入 "+(p.step+1)+"/3","<p class='lead'>"+intro+"</p><p class='small'>每段进行一次 D20 属性检定。失败会提高警戒并损失体力，但仍能继续。</p>"+opts.map((o,i)=>"<button class='choice' onclick='HWYearOneCompletion.stealthChoice("+i+")'>"+o.label+"<span class='small'>"+o.hint+"</span></button>").join(""));
 }
 function dungeonStart(a){
  const s=st();if(!s)return;currentAction=a;
