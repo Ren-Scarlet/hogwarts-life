@@ -33,7 +33,10 @@ function renderHUD(){
     $("sideBox").innerHTML="<h3 style='color:var(--house2)'>入学清单</h3>"+ck.map(c=>"<div style='display:flex;justify-content:space-between;font-size:11px;padding:4px 0;border-bottom:1px dashed rgba(201,162,39,.15)'><span>"+c[0]+"</span><span style='color:"+(c[1]?"#8fc08a":"#c07a6a")+"'>"+(c[1]?"✓ 已备好":"未购买")+"</span></div>").join("")+
       "<div style='height:10px'></div><h3 style='color:var(--house2)'>随身物品</h3><div style='font-size:11px;color:#a89d80'>"+(S.items.length?S.items.join(" · "):"空空如也")+"</div>"+statsHtml();
   }else{
-    $("sideBox").innerHTML="<h3 style='color:var(--house2)'>我的状态</h3>"+statsHtml()+"<div style='height:10px'></div><h3 style='color:var(--house2)'>朋友</h3>"+FRIENDS.map(f=>{const v=S.relations[f.id];return"<div style='display:flex;align-items:center;gap:8px;margin:7px 0;font-size:11px'><div style='width:24px;height:24px;border-radius:50%;background:var(--house);color:#f4e6c8;display:flex;align-items:center;justify-content:center;flex:none'>"+f.init+"</div><div style='flex:1'><div style='color:#e0d3b0'>"+f.name+" <span style='color:#9c9277'>"+fmt(v)+"</span></div><div class='mag-bar'><i style='width:"+v+"%'></i></div></div></div>"}).join("");
+    $("sideBox").innerHTML="<h3 style='color:var(--house2)'>我的状态</h3>"+statsHtml()+
+      "<div style='margin:8px 0 2px'><button class='btn ghost sm' style='width:100%' onclick='openProfile()'>完整角色档案 · C 键</button></div>"+
+      "<details style='margin-top:8px'><summary style='cursor:pointer;color:var(--house2);font-size:12px;padding:4px 0'>朋友（"+FRIENDS.length+"）· 点击展开</summary>"+
+      FRIENDS.map(f=>{const v=S.relations[f.id];return"<div style='display:flex;align-items:center;gap:8px;margin:7px 0;font-size:11px'><div style='width:24px;height:24px;border-radius:50%;background:var(--house);color:#f4e6c8;display:flex;align-items:center;justify-content:center;flex:none'>"+f.init+"</div><div style='flex:1'><div style='color:#e0d3b0'>"+f.name+" <span style='color:#9c9277'>"+fmt(v)+"</span></div><div class='mag-bar'><i style='width:"+v+"%'></i></div></div></div>"}).join("")+"</details>";
   }
 }
 function periodDoneAt(i){return !!(S.done&&S.done.indexOf(S.day+"-"+i)>=0)}

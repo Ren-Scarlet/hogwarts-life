@@ -264,6 +264,22 @@ function runTests(){
     check("天气影响提示已显示",/天气影响/.test(wxApi.tip()),"状态条提示今天的天气会影响遇到的人和事");
     S=wxSaved;window.showModal=wxModal;window.saveGame=wxSave;window.renderHUD=wxRender;
 
+    /* ===== 角色档案与属性对照 ===== */
+    const pfApi=window.HWCharacterProfile;
+    check("角色档案模块已接入",!!pfApi&&pfApi.test(),"档案含身份/五维/检定对照/装备/咒语/好友/线索分区，快捷键可打开");
+    const pfSaved=S,pfModal=window.showModal,pfSave=window.saveGame,pfRender=window.renderHUD;
+    S=freshState("档案自检");S.house="gryffindor";S.chapter=5;S.day=1;S.wand="test";
+    ["magic","knowledge","insight","charm","courage"].forEach(k=>S.stats[k]=12);
+    if(S.traits)delete S.traits;/* 模拟旧存档缺 traits */
+    let pfBody="";window.showModal=function(t,h){pfBody=String(h||"")};window.saveGame=function(){};window.renderHUD=function(){};
+    try{window.openProfile()}catch(e){pfBody="ERR:"+e.message}
+    const mapOk=["体魄","魔力亲和","智识","魅力","勇气"].every(n=>pfBody.indexOf(n)>=0)&&pfBody.indexOf("交际")>=0;
+    check("检定属性与五维一一对照",mapOk&&pfApi.test(),"检定用的体魄/魔力亲和/智识/魅力/勇气，在档案里标出对应的核心五维与数值");
+    const sideHtml=pfApi.statsHtml();
+    check("侧栏显示完整五维与检定别名",/交际/.test(sideHtml)&&/魅力/.test(sideHtml)&&/洞察/.test(sideHtml)&&/魔咒/.test(sideHtml),"侧栏不再遗漏洞察等环节，括号标注检定名，玩家能对上号");
+    check("旧存档缺失traits可自动补齐",typeof S.traits==="object"&&["physique","magic","intellect","charm","courage"].every(k=>Number.isFinite(S.traits[k])),"打开档案时按五维补齐检定属性，不覆盖已有存档");
+    S=pfSaved;window.showModal=pfModal;window.saveGame=pfSave;window.renderHUD=pfRender;
+
     /* ===== 随机矩阵修复：临时插曲不跨天重复 ===== */
     const mx=window.HWStorylets;
     const mxStat=mx&&mx.matrixStats?mx.matrixStats():null;
