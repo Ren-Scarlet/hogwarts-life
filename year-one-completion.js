@@ -25,6 +25,10 @@ installScenes();
 
 /* 画室联合遭遇与终局副本使用独立敌人类型，避免污染A线原有Boss结果回调。 */
 if(typeof ENEMIES!=="undefined"){
+ ENEMIES.year1_patrol_knight_1={n:"第一副活化白银盔甲",hp:25,moves:[{t:"attack",v:6},{t:"defend",v:5},{t:"attack",v:7}]};
+ ENEMIES.year1_patrol_knight_2={n:"第二副活化白银盔甲",hp:29,moves:[{t:"attack",v:7},{t:"charge"},{t:"attack",v:8}]};
+ ENEMIES.year1_patrol_knight_3={n:"第三副活化白银盔甲",hp:32,moves:[{t:"defend",v:8},{t:"attack",v:9},{t:"charge"}]};
+ ENEMIES.year1_patrol_knight_4={n:"队长级白银盔甲",hp:38,moves:[{t:"attack",v:10},{t:"charge"},{t:"attack",v:12}]};
  ENEMIES.year1_ink_aberration={n:"暴走银墨画灵",hp:66,moves:[{t:"attack",v:9},{t:"charge"},{t:"attack",v:13},{t:"defend",v:7}]};
  ENEMIES.year1_silver_sentinel={n:"银甲守卫",hp:78,moves:[{t:"attack",v:10},{t:"defend",v:10},{t:"charge"},{t:"attack",v:14}]};
  ENEMIES.year1_cornish_pixies={n:"康沃尔郡小精灵群",hp:58,moves:[{t:"attack",v:8},{t:"attack",v:11},{t:"charge"},{t:"defend",v:5}]};
@@ -37,7 +41,7 @@ const baseSchedule=window.todaySchedule;
 window.todaySchedule=function(){
  const out=baseSchedule.apply(this,arguments),s=st();if(!s||!out||!Array.isArray(out)||Number(s.year||1)!==1)return out;
  const d=day();out[4]=out[4]||[];
- if(d>=7&&s.flags.year1BrushFound&&!s.flags.year1StudioDone&&!out[4].some(x=>x.yearOneExtra==="studio"))
+ if(d>=7&&s.flags.year1BrushAnalyzed&&!s.flags.year1StudioDone&&!out[4].some(x=>x.yearOneExtra==="studio"))
   out[4].push(action("studio","东翼画室 · 暴走画灵与银甲守卫","追查银墨画笔的来源，面对画灵与守卫的联合袭击"));
  if(d>=13&&!s.flags.year1FinalDungeonDone&&!out[4].some(x=>x.yearOneExtra==="final_dungeon"))
   out[4].push(action("final_dungeon",s.flags.year1DungeonStage?"继续钟楼终局行动":"钟楼终局副本 · 夜间潜入","潜行穿过钟楼外围、击退小精灵与银甲守卫，进入核心平台"));
@@ -170,5 +174,5 @@ window.doAction=function(index){
  return oldDo.apply(this,arguments);
 };
 function retryDungeon(){const s=st();if(!s)return;const a=action("final_dungeon","继续钟楼终局行动","继续当前副本阶段");currentAction=a;combat={type:"dungeon",stage:Number(s.flags.year1DungeonStage)||1};if(combat.stage===1)beginBattle("year1_cornish_pixies");else if(combat.stage===2)beginBattle("year1_clock_guard");else beginBattle("year1_final_automaton")}
-window.HWYearOneCompletion={startStudioBattle:studioBattle,stealthChoice,startNextDungeonBattle,retryDungeon,answerExam,nextExam,progress:()=>{const s=st();return s?{studioDone:!!s.flags.year1StudioDone,dungeonDone:!!s.flags.year1FinalDungeonDone,dungeonStage:Number(s.flags.year1DungeonStage)||0,examDone:!!s.flags.year1ExamDone,grades:s.flags.year1ExamGrades||{}}:null},test:()=>!!(typeof ENEMIES!=="undefined"&&ENEMIES.year1_ink_aberration&&ENEMIES.year1_silver_sentinel&&ENEMIES.year1_cornish_pixies&&ENEMIES.year1_clock_guard&&ENEMIES.year1_final_automaton&&typeof window.todaySchedule==="function"&&typeof window.doAction==="function"&&typeof startBattle==="function"&&SCENES.portrait_studio&&SCENES.clocktower)};
+window.HWYearOneCompletion={startStudioBattle:studioBattle,stealthChoice,startNextDungeonBattle,retryDungeon,answerExam,nextExam,progress:()=>{const s=st();return s?{studioDone:!!s.flags.year1StudioDone,dungeonDone:!!s.flags.year1FinalDungeonDone,dungeonStage:Number(s.flags.year1DungeonStage)||0,examDone:!!s.flags.year1ExamDone,grades:s.flags.year1ExamGrades||{}}:null},test:()=>!!(typeof ENEMIES!=="undefined"&&ENEMIES.year1_patrol_knight_1&&ENEMIES.year1_patrol_knight_2&&ENEMIES.year1_patrol_knight_3&&ENEMIES.year1_patrol_knight_4&&ENEMIES.year1_ink_aberration&&ENEMIES.year1_silver_sentinel&&ENEMIES.year1_cornish_pixies&&ENEMIES.year1_clock_guard&&ENEMIES.year1_final_automaton&&typeof window.todaySchedule==="function"&&typeof window.doAction==="function"&&typeof startBattle==="function"&&SCENES.portrait_studio&&SCENES.clocktower)};
 })();
