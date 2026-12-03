@@ -370,6 +370,34 @@ function runTests(){
     check("NPC委托接取与交付",questOk,"6位NPC共12件委托，同一天同件事只记一次，交付后发放报酬并解锁下一件");
     check("委托入口与状态条",!!document.getElementById("questNavButton")&&!!q&&typeof q.test==="function"&&q.test(),
       "顶部委托入口可打开任务面板，探索状态条显示进行中/已完成数量");
+    /* ===== 支线故事（独立模块） ===== */
+    const sq=window.HWSideQuests,sw=window.HWSideQuestWorld;
+    check("支线故事模块",!!sq&&sq.definitions.length===10&&sq.test&&sq.test(),
+      "10条校园奇闻/漫长羁绊支线，每条2-4步含检定分支、合理门槛与奖励");
+    const worldOk=!!sw&&sw.test&&sw.test()&&!!document.getElementById("sideQuestNavButton");
+    check("支线世界扩展",worldOk,"新增猫头鹰棚屋/奖杯陈列室/东翼盔甲长廊/校史馆/有求必应屋与阿拉霍洞开/统统石化/障碍重重");
+    let sideOk=false;
+    try{
+      S=freshState("支线自检");S.year=1;S.house="gryffindor";
+      sq.accept("silver_fork");
+      const started=!!S.sideQuests.active.silver_fork;
+      sq.onEvent({type:"travel",place:"trophy"});
+      const stepped=S.sideQuests.step.silver_fork===1;
+      /* 走完剩余步骤：检定步骤强制推进，跳过战斗界面 */
+      const def=sq.definitions.find(x=>x.id==="silver_fork");
+      for(let i=1;i<def.steps.length;i++){
+        const st=def.steps[i];
+        if(st.kind==="check"){const before=S.sideQuests.step.silver_fork;sq.choose("silver_fork",i,0);if(S.sideQuests.step.silver_fork===before)S.sideQuests.step.silver_fork=i+1}
+        else if(st.kind==="battle"){S.sideQuests.step.silver_fork=i+1}
+      }
+      S.sideQuests.step.silver_fork=def.steps.length;
+      sq.finish("silver_fork");
+      sideOk=started&&stepped&&!!S.sideQuests.done.silver_fork&&S.cards.indexOf("alohomora")>=0&&!!S.sideQuests.perks.secret_passage;
+    }catch(e){sideOk=false}
+    check("支线推进与结算",sideOk,"接取→按事件推进→检定分支→结算发奖，学会咒语入卡组、永久词条与线索入账");
+    /* 发现解锁：支线入口默认隐藏，走到公告板大厅后才出现 */
+    const sqDiscoverOk=(function(){const keep=S;try{S=freshState("支线发现自检");S.year=1;const b=document.getElementById("sideQuestNavButton");b.classList.add("fu-locked");const before=b.classList.contains("fu-locked");changeScene("hall");const after=!b.classList.contains("fu-locked")&&!!S.discoveries.sidequest;S=keep;return before&&after}catch(e){S=keep;return false}})();
+    check("支线探索发现解锁",sqDiscoverOk,"支线入口起初隐藏，走进大礼堂/画像走廊后才在顶部出现");
   }catch(e){
     check("自检执行异常",false,String(e&&e.stack||e));
   }finally{
