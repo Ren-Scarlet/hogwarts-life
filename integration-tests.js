@@ -20,6 +20,10 @@ function runTests(){
     S.house="gryffindor";S.chapter=5;S.day=1;S.period=0;
     api.stateReady();
     check("第一学年年度主线模块",!!window.HWYearOne&&window.HWYearOne.test(),"银墨画像、主楼梯与钟楼场景均已接入");
+    const goSceneBefore=S.scene,goModalBefore=window.showModal;window.showModal=function(){};window.HWYearOne.go();const noInstantTravel=S.scene===goSceneBefore;window.showModal=goModalBefore;check("年度主线入口不再瞬移",noInstantTravel,"打开调查手记与路线提示只显示目标地点，不自动切换场景");
+    const mirrorRuleWorks=SG.transfiguration.p.every(p=>{const mirror=p.src.slice(6,9).concat(p.src.slice(3,6),p.src.slice(0,3));return JSON.stringify(mirror)===JSON.stringify(p.o[p.ok])});check("变形术九宫格规则与答案一致",mirrorRuleWorks,"每题均按上排与下排交换、中排不动的镜像规则");
+    const oldSchoolGame=schoolGame;schoolGame={sub:"transfiguration",round:0,score:0,feedback:"",mistakes:0};const wrongChoice=SG.transfiguration.p[0].o.findIndex((o,i)=>i!==SG.transfiguration.p[0].ok);sgTrans(wrongChoice);const wrongCanRetry=schoolGame.round===0&&schoolGame.mistakes===1;schoolGame=oldSchoolGame;check("变形课答错可重试",wrongCanRetry,"错误答案不会消耗当前题目或卡死进度");
+    check("课堂有退出并结算入口",typeof sgAbandon==="function","玩家可主动结束当前课堂并结算时段，不会被小游戏锁住");
         const originProbe=freshState("随机出身自检"),savedProbe=S;S=originProbe;const wandProbe=matchedWand();S=savedProbe;
         check("随机血统、家境、五维与天赋",!!originProbe.origin&&["纯血巫师","混血巫师","麻瓜出身"].includes(originProbe.origin.bloodline)&&originProbe.origin.bankBalance>=75&&originProbe.origin.bankBalance<=150&&["magic","knowledge","insight","charm","courage"].every(k=>Number.isFinite(originProbe.stats[k]))&&!!originProbe.origin.talent,"新角色生成血统、家庭存款、五项核心能力与天赋");
         check("奥利凡德唯一魔杖匹配",!!wandProbe&&wandProbe.affinity===originProbe.origin.wandAffinity,"根据角色天赋与能力匹配唯一魔杖，不再提供通用三选一");
