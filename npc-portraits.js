@@ -11,21 +11,33 @@ if(window.__hwPortraitsLoaded)return;
 window.__hwPortraitsLoaded=true;
 
 const A=n=>"assets/ui/"+encodeURIComponent(n);
-/* pixel:true 表示玩家提供的 1024x1024 全身透明像素小人，用 contain 完整显示 */
+/* 立绘数据统一从 HWIdentity 注册表取，不再在本文件重复维护一份角色名单 */
 const MAP={
  evelyn:{file:"npc_evelyn_pixel.png",name:"伊芙琳·雷德",pixel:true},
  serina:{file:"npc_serina.webp",name:"瑟琳娜·沙菲克"},
  violet:{file:"npc_violet_pixel.png",name:"维奥莱特·卡文迪许",pixel:true},
  erin:{file:"npc_erin_pixel.png",name:"艾琳·韦斯特",pixel:true},
  selena:{file:"npc_selena.webp",name:"赛琳娜·弗利"},
- phoebe:{file:"npc_phoebe_pixel.png",name:"菲比",pixel:true}
+ phoebe:{file:"npc_phoebe_pixel.png",name:"菲比·克洛弗",pixel:true}
 };
+/* 若注册表已加载，以注册表为唯一数据源补齐/覆盖，确保两边永不脱节 */
+(function syncFromRegistry(){
+ const R=window.HWIdentity;if(!R||!R.chars)return;
+ Object.keys(R.chars).forEach(function(k){
+  const c=R.chars[k];
+  if(c.portrait)MAP[k]={file:c.portrait,name:c.name,pixel:!!c.pixel};
+ });
+})();
 
-function norm(id){return String(id==null?"":id).replace(/^(enc_|bond_)/,"")}
+/* id 归一化统一委托注册表 */
+function norm(id){
+ const R=window.HWIdentity;
+ return R&&typeof R.canon==="function"?R.canon(id):String(id==null?"":id).replace(/^(enc_|bond_|friend_)/,"");
+}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function url(id){const m=MAP[id];return m?A(m.file):""}
-function name(id){const m=MAP[id];return m?m.name:""}
-function isPixel(id){const m=MAP[id];return !!(m&&m.pixel)}
+function url(id){const m=MAP[norm(id)];return m?A(m.file):""}
+function name(id){const m=MAP[norm(id)];return m?m.name:""}
+function isPixel(id){const m=MAP[norm(id)];return !!(m&&m.pixel)}
 /* 像素小人类：contain 不裁切 + 最近邻放大保持像素锐利 + 柔和底色 */
 function pxClass(id){return isPixel(id)?" px":""}
 

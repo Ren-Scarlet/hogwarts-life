@@ -632,6 +632,9 @@ function update(dt){
 function render(t){
   if(!$("s-game").classList.contains("on"))return;
   const sc=SCENES[S.scene];if(!sc)return;
+  /* 防御：某些浏览器从后台恢复/缩放时 canvas 变换会丢失，导致场景以错误比例绘制、看起来像画了两遍。
+     每帧重置回既定的 2 倍坐标系，保证 clearRect 与绘制始终对齐，不影响任何坐标与玩法。 */
+  if(typeof ctx.setTransform==="function"&&cv.width===W*2&&cv.height===H*2)ctx.setTransform(2,0,0,2,0,0);
   ctx.clearRect(0,0,W,H);sc.draw(ctx,t);
   (sc.exits||[]).forEach(doorMark);
   activeSpots(sc).forEach(s=>spotMark(s,t,Math.hypot(s.x-S.px,s.y-S.py)<(s.r||30)+14));
@@ -640,7 +643,12 @@ function render(t){
     const look=NPC_look(n);
     ctx.save();ctx.strokeStyle=near?"rgba(255,225,140,.95)":"rgba(235,200,120,.32)";ctx.lineWidth=near?2:1;ctx.setLineDash([3,4]);
     ctx.beginPath();ctx.ellipse(n.x,n.y+9,near?23:19,near?8:7,0,0,7);ctx.stroke();ctx.restore();
-    drawChar(n.x,n.y,look.robe,t,false,n.name,look.hat,{
+    /* 像素小人：有可用立绘的角色改用图片绘制，其余仍是原来的手绘小人 */
+    let drawnBySprite=false;
+    if(window.HWNpcSprite&&typeof window.HWNpcSprite.draw==="function"){
+      try{drawnBySprite=window.HWNpcSprite.draw(ctx,n,t,near)}catch(e){drawnBySprite=false}
+    }
+    if(!drawnBySprite)drawChar(n.x,n.y,look.robe,t,false,n.name,look.hat,{
       hairColor:look.hairColor,hairStyle:look.hairStyle,skin:look.skin,gender:n.gender||"其他/不透露",
       uniform:!!n.friend,tie:(HOUSES[S.house]||{}).color,
       labelColor:look.tone,labelBg:"rgba(10,10,16,.82)"

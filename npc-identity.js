@@ -31,13 +31,21 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return
 /* id 归一化：同一角色在三套系统里用了不同前缀。
    古灵阁 enc_evelyn / 球场 bond_evelyn / 人物志 evelyn 都要落到裸 id，
    否则档案只在 NPCS 里按 id 精确查找时会落空，误报「找不到这位人物的资料」。 */
-const LORE_IDS=["evelyn","erin","selena","phoebe","vera","hannah","nora","violet","serina","chloe","gwen","ophelia"];
-function normId(id){return id==null?null:String(id).replace(/^(enc_|bond_)/,"")}
-function findNpc(id){return (typeof NPCS!=="undefined"?NPCS:[]).find(function(x){return x.id===id})||null}
+/* id 归一化统一委托给 HWIdentity 注册表；若注册表未加载则本地兜底，绝不各自为政 */
+function normId(id){
+ if(window.HWIdentity&&typeof window.HWIdentity.canon==="function")return window.HWIdentity.canon(id)||null;
+ return id==null?null:String(id).replace(/^(enc_|bond_|friend_)/,"");
+}
+function findNpc(id){
+ if(typeof NPCS==="undefined")return null;
+ const bare=normId(id);
+ return NPCS.find(function(x){return x.id===id||(bare&&x.id===bare)||(x.profileId&&x.profileId===bare)})||null;
+}
 function isLoreChar(bare){
  if(!bare)return false;
+ if(window.HWIdentity&&typeof window.HWIdentity.isMain==="function")return window.HWIdentity.isMain(bare);
  const lore=window.HWCharacterLore;
- return !!(lore&&lore.data&&lore.data[bare])||LORE_IDS.indexOf(bare)>=0;
+ return !!(lore&&lore.data&&lore.data[bare]);
 }
 function profileHtml(id){
  const bare=normId(id);
@@ -73,24 +81,22 @@ function profileHtml(id){
  h+="</div>";
  return h;
 }
-function openProfile(id){
+/* 普通 NPC / 兜底档案渲染：保留原有逻辑，作为注册表的 openRaw 入口 */
+function openRaw(id){
  if(typeof showModal!=="function")return;
  const bare=normId(id);
- /* 可攻略角色：走羁绊档案（Rank/好感/见面入口 + 人物志 + 立绘 + 回响 + 修罗场），
-    而不是只在 NPCS 里找裸 id——那样会误报「找不到这位人物的资料」。 */
- if(isLoreChar(bare)){
-  const c=(window.__hwSocialSagaTestAPI&&window.__hwSocialSagaTestAPI.characters||[])
-    .find(function(x){return x.id===bare});
-  if(c&&typeof window.openBondCharacter==="function"){
-   window.openBondCharacter(bare);
-   const bbox=document.querySelector("#modalBg .modal");if(bbox)bbox.classList.add("nci-modal");
-   return;
-  }
- }
  const n=findNpc(id)||findNpc(bare);
- const label=(n&&n.name)||(window.HWCharacterLore&&window.HWCharacterLore.charName?window.HWCharacterLore.charName(bare):"人物");
+ const label=(n&&n.name)||(window.HWIdentity&&window.HWIdentity.name?window.HWIdentity.name(bare):"")||
+   (window.HWCharacterLore&&window.HWCharacterLore.charName?window.HWCharacterLore.charName(bare):"人物");
  showModal("人物档案 · "+label,profileHtml(id));
  const box=document.querySelector("#modalBg .modal");if(box)box.classList.add("nci-modal");
+}
+/* 统一档案入口：全部委托给 HWIdentity，由它决定走羁绊档案还是普通档案 */
+function openProfile(id){
+ if(window.HWIdentity&&typeof window.HWIdentity.openProfile==="function"){
+   if(window.HWIdentity.openProfile(id))return;
+ }
+ openRaw(id);
 }
 
 function style(){
@@ -166,6 +172,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
 window.HWNPCIdentity={
  open:openProfile,
+ openRaw:openRaw,
  portraitHtml:profileHtml,
  normId:normId,
  isLoreChar:isLoreChar,

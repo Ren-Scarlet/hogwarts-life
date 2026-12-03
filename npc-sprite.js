@@ -1,0 +1,105 @@
+/* npc-sprite.js —— 12 位角色的地图像素小人
+ * 参考 player-sprite.js：角色立绘用透明 PNG，整数倍最近邻缩放，
+ * 保持像素锐利；待机轻微浮动、走路摆动；名牌沿用原来的羊皮纸小标。
+ * 只替换地图上的绘制，NPC 对话、好感、剧情、碰撞、存档完全不动。
+ * 图片缺失或未加载时自动回退到原来的手绘小人（由 core-world.js 负责）。
+ */
+(function(){
+"use strict";
+if(window.HWNpcSprite&&window.HWNpcSprite.__installed)return;
+
+/* 统一身份注册表里的 portrait / isPixel 是唯一数据源；这里只放配置的默认值作兜底 */
+const FALLBACK={
+ evelyn:{src:"assets/ui/npc_evelyn_pixel.png",source:1024,divisor:16},
+ erin:{src:"assets/ui/npc_erin_pixel.png",source:1024,divisor:16},
+ violet:{src:"assets/ui/npc_violet_pixel.png",source:1024,divisor:16},
+ phoebe:{src:"assets/ui/npc_phoebe_pixel.png",source:1024,divisor:16}
+};
+
+const cache={};
+function getImg(src){
+ if(!src)return null;
+ if(!(src in cache)){
+  let im=null;
+  try{im=new Image();im.src=src}catch(e){im=null}
+  cache[src]=im;
+ }
+ return cache[src];
+}
+function cfgFor(n){
+ const R=window.HWIdentity;
+ const id=R&&typeof R.canon==="function"?R.canon(n&&n.id):"";
+ if(!id)return null;
+ /* 必须是像素小人才替换；webp 半身立绘不适合当地图小人 */
+ const pixel=R.isPixel&&R.isPixel(id);
+ if(!pixel)return null;
+ const file=R.portrait&&R.portrait(id);
+ if(!file)return null;
+ const f=FALLBACK[id];
+ return {src:"assets/ui/"+file,source:(f&&f.source)||1024,divisor:(f&&f.divisor)||16,name:(R.shortName&&R.shortName(id))||n.name,id:id};
+}
+
+/* 由 NPC 的 id 算出稳定朝向/动画相位，避免所有角色同步摆动 */
+function seedOf(id){let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))|0;return Math.abs(h)%1000/1000}
+
+function draw(c,n,t,near){
+ if(!c||!n)return false;
+ const cfg=cfgFor(n);
+ if(!cfg)return false;
+ const img=getImg(cfg.src);
+ if(!img||!img.complete||!img.naturalWidth)return false; /* 回退给手绘 */
+
+ const x=n.x,y=n.y;
+ const sz=cfg.source/cfg.divisor;
+ const foot=14;
+ const sx=Math.round(x),sy=Math.round(y+foot);
+ const seed=seedOf(cfg.id);
+ const moving=!!n.__spriteMoving;
+ const phase=t*9+seed*6.283;
+ const bob=Math.sin(phase)*0.9;
+ const lean=Math.sin(phase)*0.02;
+
+ c.save();
+ c.imageSmoothingEnabled=false;
+
+ /* 地面投影 */
+ c.fillStyle="rgba(0,0,0,.22)";
+ c.beginPath();c.ellipse(sx,sy+2,13,4.4,0,0,7);c.fill();
+ c.fillStyle="rgba(0,0,0,.16)";
+ c.beginPath();c.ellipse(sx,sy+1.4,9,2.6,0,0,7);c.fill();
+
+ /* 主体：整体呼吸/倾斜，内部像素不重绘 */
+ c.translate(sx,Math.round(sy+bob));
+ c.rotate(lean);
+ c.drawImage(img,-sz/2,-sz,sz,sz);
+ c.restore();
+
+ /* 名牌：沿用原来的羊皮纸小标 */
+ const label=cfg.name||n.name;
+ if(label){
+  c.save();
+  c.font="12px Georgia,serif";
+  const w=c.measureText(label).width;
+  const top=sy-sz-16;
+  if(typeof rr==="function"&&typeof txt==="function"){
+   rr(sx-w/2-6,top,w+12,16,8,"rgba(10,10,16,.78)");
+   txt(label,sx,top+8,12,"#f2e4c4");
+  }
+  c.restore();
+ }
+ return true;
+}
+
+window.HWNpcSprite={
+ __installed:true,
+ draw:draw,
+ configFor:cfgFor,
+ test:function(){
+  const R=window.HWIdentity;
+  if(!R||!R.chars)return false;
+  return ["evelyn","erin","violet","phoebe"].every(function(id){
+   return R.isPixel(id)&&!!R.portrait(id)&&!!FALLBACK[id];
+  })&&typeof draw==="function";
+ }
+};
+})();
