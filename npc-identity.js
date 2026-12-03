@@ -28,13 +28,33 @@ function look(n){
 }
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 
+/* id 归一化：同一角色在三套系统里用了不同前缀。
+   古灵阁 enc_evelyn / 球场 bond_evelyn / 人物志 evelyn 都要落到裸 id，
+   否则档案只在 NPCS 里按 id 精确查找时会落空，误报「找不到这位人物的资料」。 */
+const LORE_IDS=["evelyn","erin","selena","phoebe","vera","hannah","nora","violet","serina","chloe","gwen","ophelia"];
+function normId(id){return id==null?null:String(id).replace(/^(enc_|bond_)/,"")}
+function findNpc(id){return (typeof NPCS!=="undefined"?NPCS:[]).find(function(x){return x.id===id})||null}
+function isLoreChar(bare){
+ if(!bare)return false;
+ const lore=window.HWCharacterLore;
+ return !!(lore&&lore.data&&lore.data[bare])||LORE_IDS.indexOf(bare)>=0;
+}
 function profileHtml(id){
- const n=(typeof NPCS!=="undefined"?NPCS:[]).find(function(x){return x.id===id});
+ const bare=normId(id);
+ /* 12 位可攻略角色委托给人物志档案：已含立绘、外貌背景、回响与修罗场说明 */
+ if(isLoreChar(bare)&&window.HWCharacterLore&&typeof window.HWCharacterLore.profileHtml==="function"){
+   return window.HWCharacterLore.profileHtml(bare);
+ }
+ const n=findNpc(id)||findNpc(bare);
  if(!n)return "<p class='lead'>找不到这位人物的资料。</p>";
  const lk=look(n);
  const store=ensureStore();
- const portrait=store&&store[id];
- const rel=(S&&S.relations&&S.relations[id]!==undefined)?S.relations[id]:null;
+ const portrait=store&&(store[id]||store[bare]);
+ let rel=null;
+ if(S&&S.relations){
+   if(bare&&S.relations[bare]!==undefined)rel=S.relations[bare];
+   else if(S.relations[id]!==undefined)rel=S.relations[id];
+ }
  const met=(S&&S.flags&&S.flags["met_"+id])||rel!==null;
  const sceneName=(SCENES[n.scene]&&SCENES[n.scene].name)||n.scene;
  let h="<div class='nci-card'>";
@@ -55,8 +75,21 @@ function profileHtml(id){
 }
 function openProfile(id){
  if(typeof showModal!=="function")return;
- const n=(typeof NPCS!=="undefined"?NPCS:[]).find(function(x){return x.id===id});
- showModal("人物档案 · "+((n&&n.name)||"人物"),profileHtml(id));
+ const bare=normId(id);
+ /* 可攻略角色：走羁绊档案（Rank/好感/见面入口 + 人物志 + 立绘 + 回响 + 修罗场），
+    而不是只在 NPCS 里找裸 id——那样会误报「找不到这位人物的资料」。 */
+ if(isLoreChar(bare)){
+  const c=(window.__hwSocialSagaTestAPI&&window.__hwSocialSagaTestAPI.characters||[])
+    .find(function(x){return x.id===bare});
+  if(c&&typeof window.openBondCharacter==="function"){
+   window.openBondCharacter(bare);
+   const bbox=document.querySelector("#modalBg .modal");if(bbox)bbox.classList.add("nci-modal");
+   return;
+  }
+ }
+ const n=findNpc(id)||findNpc(bare);
+ const label=(n&&n.name)||(window.HWCharacterLore&&window.HWCharacterLore.charName?window.HWCharacterLore.charName(bare):"人物");
+ showModal("人物档案 · "+label,profileHtml(id));
  const box=document.querySelector("#modalBg .modal");if(box)box.classList.add("nci-modal");
 }
 
@@ -98,7 +131,10 @@ function wrapNpcTalk(){
    const b=document.createElement("button");
    b.id="nciTalkBtn";b.className="btn ghost sm nci-btn";
    b.textContent="查看人物档案 →";
-   b.onclick=function(){const n=(typeof NPCS!=="undefined"?NPCS:[]).find(function(x){return x.id===id});openProfile((n&&n.profileId)||id)};
+   b.onclick=function(){
+    const n=findNpc(id);
+    openProfile((n&&n.profileId)||normId(id));
+   };
    mc.appendChild(b);
   },0);
   return r;
@@ -131,6 +167,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.HWNPCIdentity={
  open:openProfile,
  portraitHtml:profileHtml,
+ normId:normId,
+ isLoreChar:isLoreChar,
  /* 立绘接口：单张设置。url 可以是 'xxx.png'（自动补 assets/ui/）或完整路径 */
  setPortrait:function(id,url){
   const st=ensureStore();if(!st||!id||!url)return false;
