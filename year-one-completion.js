@@ -14,7 +14,14 @@ const roll=(stat,dc)=>{const s=st(),v=Number(s&&s.stats&&s.stats[stat]||0),die=1
 const names={magic:"魔咒",insight:"洞察",courage:"胆识",knowledge:"学识",charm:"交际"};
 function checkHtml(r){return "<p><b>"+names[r.key]+"检定：</b>D20 "+r.die+" + 属性修正 "+Math.floor(r.stat/8)+" = <b>"+r.total+"</b> / DC "+r.dc+" · "+(r.ok?"成功":"失败")+"</p>"}
 function complete(a,text,fx){if(typeof completeAction==="function")completeAction(a,{text,fx:fx||[],silent:true});else{journal("第一学年",text);if(window.spendTime)window.spendTime(1);save()}}
-function action(id,n,desc){return {id:"y1_extra_"+id,n:n,i:"✦",place:id==="studio"?"clocktower":id==="final_dungeon"?"clocktower":"classroom",d:desc,fx:[],yearOneExtra:id};}
+function action(id,n,desc){return {id:"y1_extra_"+id,n:n,i:"✦",place:id==="studio"?"portrait_studio":id==="final_dungeon"?"clocktower":"classroom",d:desc,fx:[],yearOneExtra:id};}
+function installScenes(){
+ if(typeof SCENES==="undefined")return;
+ if(!SCENES.portrait_studio)SCENES.portrait_studio={name:"东翼废弃画室",spawn:{x:480,y:470},hint:"画架上残留银墨 · 夜间进入画室调查",text:"画室里堆满蒙尘的画框。墙面上的银墨像活物一样缓缓移动，几幅未完成的肖像都朝着同一个方向。",bounds:{x0:35,y0:90,x1:925,y1:550},walls:[],lights:[{x:480,y:280,r:190}],draw:function(c,t){c.fillStyle="#211f2a";c.fillRect(0,90,960,460);for(let i=0;i<5;i++){const x=110+i*185;c.fillStyle="#604b38";c.fillRect(x,150,115,190);c.strokeStyle="#b8892b";c.lineWidth=5;c.strokeRect(x,150,115,190);c.fillStyle="rgba(180,210,225,.18)";c.fillRect(x+8,158,99,174);c.strokeStyle="rgba(190,220,235,"+(.25+.25*Math.sin(t*2+i)+")";c.lineWidth=2;c.beginPath();c.moveTo(x+24,220);c.bezierCurveTo(x+70,180,x+50,280,x+90,245);c.stroke()}c.fillStyle="#d8c79f";c.font="18px Georgia";c.textAlign="center";c.fillText("东翼 · 旧画室",480,125)},spots:[],exits:[{x:405,y:514,w:150,h:28,label:"返回画像走廊",to:"corridor"}]};
+ const corridor=SCENES.corridor;if(corridor){corridor.exits=corridor.exits||[];if(!corridor.exits.some(e=>e.to==="portrait_studio"))corridor.exits.push({x:835,y:190,w:80,h:80,label:"东翼废弃画室",to:"portrait_studio"});}
+ if(typeof ROUTES!=="undefined"){ROUTES.portrait_studio=ROUTES.portrait_studio||["corridor"];ROUTES.corridor=ROUTES.corridor||[];if(!ROUTES.corridor.includes("portrait_studio"))ROUTES.corridor.push("portrait_studio");}
+}
+installScenes();
 
 /* 画室联合遭遇与终局副本使用独立敌人类型，避免污染A线原有Boss结果回调。 */
 if(typeof ENEMIES!=="undefined"){
@@ -163,5 +170,5 @@ window.doAction=function(index){
  return oldDo.apply(this,arguments);
 };
 function retryDungeon(){const s=st();if(!s)return;const a=action("final_dungeon","继续钟楼终局行动","继续当前副本阶段");currentAction=a;combat={type:"dungeon",stage:Number(s.flags.year1DungeonStage)||1};if(combat.stage===1)beginBattle("year1_cornish_pixies");else if(combat.stage===2)beginBattle("year1_clock_guard");else beginBattle("year1_final_automaton")}
-window.HWYearOneCompletion={startStudioBattle:studioBattle,stealthChoice,startNextDungeonBattle,retryDungeon,answerExam,nextExam,progress:()=>{const s=st();return s?{studioDone:!!s.flags.year1StudioDone,dungeonDone:!!s.flags.year1FinalDungeonDone,dungeonStage:Number(s.flags.year1DungeonStage)||0,examDone:!!s.flags.year1ExamDone,grades:s.flags.year1ExamGrades||{}}:null}};
+window.HWYearOneCompletion={startStudioBattle:studioBattle,stealthChoice,startNextDungeonBattle,retryDungeon,answerExam,nextExam,progress:()=>{const s=st();return s?{studioDone:!!s.flags.year1StudioDone,dungeonDone:!!s.flags.year1FinalDungeonDone,dungeonStage:Number(s.flags.year1DungeonStage)||0,examDone:!!s.flags.year1ExamDone,grades:s.flags.year1ExamGrades||{}}:null},test:()=>!!(typeof ENEMIES!=="undefined"&&ENEMIES.year1_ink_aberration&&ENEMIES.year1_silver_sentinel&&ENEMIES.year1_cornish_pixies&&ENEMIES.year1_clock_guard&&ENEMIES.year1_final_automaton&&typeof window.todaySchedule==="function"&&typeof window.doAction==="function"&&typeof startBattle==="function"&&SCENES.portrait_studio&&SCENES.clocktower)};
 })();
