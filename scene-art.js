@@ -51,6 +51,74 @@
       spots: { "看窗外的风景": [[150, 330], [430, 330]] },
       spawn: [480, 430],
       exit: { "到站 · 进入城堡": 410 }
+    },
+
+    /* ===== 六家对角巷店铺室内（玩家新画）：柜台、货架、桌椅不可走，入口留在画面底部门洞 ===== */
+    gringotts_interior: {
+      src: "assets/maps/gringotts.png", labelNear: true,
+      /* 大厅中央空地可走；妖精柜台在上半部 y<300，两侧长椅不可走 */
+      bounds: { x0: 40, y0: 300, x1: 920, y1: 558 },
+      walls: [{ x: 0, y: 310, w: 130, h: 200 }, { x: 830, y: 310, w: 130, h: 200 }],
+      spots: { "与店主交谈": [480, 322] },
+      npcs: { "enc_evelyn": [720, 328] },
+      exit: { "返回对角巷": { x: 410, y: 522, w: 140, h: 28 } }
+    },
+    ollivanders_interior: {
+      src: "assets/maps/ollivanders.png", labelNear: true,
+      /* 柜台在中央上方，四周是高书架；站在柜台前的地毯区域互动 */
+      bounds: { x0: 60, y0: 180, x1: 900, y1: 558 },
+      walls: [{ x: 300, y: 240, w: 340, h: 90 }],
+      spots: { "与店主交谈": [480, 366] },
+      exit: { "返回对角巷": { x: 410, y: 522, w: 140, h: 28 } }
+    },
+    malkin_interior: {
+      src: "assets/maps/malkin.png", labelNear: true,
+      /* 工作台在左上、试衣台在右上，地毯中央可走 */
+      bounds: { x0: 50, y0: 210, x1: 910, y1: 558 },
+      walls: [{ x: 200, y: 235, w: 220, h: 100 }, { x: 545, y: 205, w: 200, h: 150 }],
+      spots: { "与店主交谈": [330, 360] },
+      npcs: { "enc_violet": [250, 335] },
+      exit: { "返回对角巷": { x: 410, y: 522, w: 140, h: 28 } }
+    },
+    flourish_interior: {
+      src: "assets/maps/flourish.png", labelNear: true,
+      /* 两张长桌与两边书架不可走，站在桌前过道互动 */
+      bounds: { x0: 50, y0: 220, x1: 910, y1: 558 },
+      walls: [{ x: 390, y: 215, w: 250, h: 75 }, { x: 390, y: 320, w: 250, h: 90 },
+              { x: 250, y: 260, w: 95, h: 145 }, { x: 640, y: 260, w: 95, h: 145 }],
+      spots: { "与店主交谈": [480, 440] },
+      exit: { "返回对角巷": { x: 410, y: 522, w: 140, h: 28 } }
+    },
+    petshop_interior: {
+      src: "assets/maps/petshop.png", labelNear: true,
+      /* 中央柜台、两侧货架与壁炉不可走 */
+      bounds: { x0: 50, y0: 260, x1: 910, y1: 558 },
+      walls: [{ x: 420, y: 225, w: 190, h: 95 }, { x: 150, y: 300, w: 205, h: 80 },
+              { x: 690, y: 300, w: 185, h: 85 }, { x: 700, y: 135, w: 180, h: 120 }],
+      spots: { "与店主交谈": [505, 362] },
+      exit: { "返回对角巷": { x: 410, y: 522, w: 140, h: 28 } }
+    },
+    leaky_interior: {
+      src: "assets/maps/leaky.png", labelNear: true,
+      /* 吧台、壁炉和圆桌不可走，站在地毯前的空地互动 */
+      bounds: { x0: 40, y0: 280, x1: 920, y1: 558 },
+      walls: [{ x: 280, y: 155, w: 300, h: 115 }, { x: 775, y: 245, w: 160, h: 155 },
+              { x: 250, y: 330, w: 120, h: 100 }, { x: 600, y: 330, w: 130, h: 100 }],
+      spots: { "与店主交谈": [480, 300] },
+      exit: { "返回对角巷": { x: 410, y: 522, w: 140, h: 28 } }
+    },
+
+    /* ===== 主楼梯：出口贴到画出来的拱门/平台，楼梯与栏杆仍可走（本场景就是要爬楼梯探索） ===== */
+    staircase: {
+      src: "assets/maps/staircase.png",
+      bounds: { x0: 40, y0: 100, x1: 920, y1: 548 },
+      exit: {
+        "门厅 · 下楼": { x: 430, y: 100, w: 100, h: 40 },
+        "图书馆": { x: 40, y: 250, w: 80, h: 80 },
+        "教室": { x: 840, y: 250, w: 80, h: 80 },
+        "决斗俱乐部": { x: 120, y: 390, w: 100, h: 70 },
+        "画像走廊": { x: 430, y: 510, w: 100, h: 38 }
+      }
     }
   };
 
@@ -192,6 +260,14 @@
     });
     /* 含后加的任务标记（如「留意街上的动静」），招牌统一贴回标记下沿 */
     if (cfg.labelNear) (sc.spots || []).forEach(function (s) { s.labelNear = true; });
+    /* NPC 初遇位置跟着底图走：按 id 找到角色再改坐标（不复制新对象，保留剧情绑定） */
+    if (cfg.npcs && typeof NPCS !== "undefined") {
+      Object.keys(cfg.npcs).forEach(function (id) {
+        var n = (NPCS || []).filter(function (x) { return x.id === id; })[0];
+        var p = cfg.npcs[id];
+        if (n && Array.isArray(p)) { n.x = p[0]; n.y = p[1]; }
+      });
+    }
     Object.keys(cfg.exit || {}).forEach(function (label) {
       (sc.exits || []).forEach(function (e) {
         if (e.label !== label) return;

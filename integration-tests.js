@@ -898,8 +898,28 @@ function runTests(){
       const artKeep=S;
       const art=window.HWSceneArt;
       const ids=art?art.ids:[];
-      const okArt=!!art&&art.test()&&ids.join(",")==="diagon,platform,train"&&
+      const ALL_ART_IDS=["diagon","platform","train","gringotts_interior","ollivanders_interior",
+        "malkin_interior","flourish_interior","petshop_interior","leaky_interior","staircase"];
+      const okArt=!!art&&art.test()&&ids.join(",")===ALL_ART_IDS.join(",")&&
         ids.every(id=>/assets\/maps\//.test(art.src(id))&&!!SCENES[id].__sceneArtBase);
+      /* 七个新场景：互动点/出口都落在可走范围内，NPC 站到画出来的柜台旁 */
+      const newArt={
+        gringotts_interior:{spot:[480,322],exit:522},
+        ollivanders_interior:{spot:[480,366],exit:522},
+        malkin_interior:{spot:[330,360],exit:522},
+        flourish_interior:{spot:[480,440],exit:522},
+        petshop_interior:{spot:[505,362],exit:522},
+        leaky_interior:{spot:[480,300],exit:522}
+      };
+      const interiorsOk=Object.keys(newArt).every(id=>{
+        const sc=SCENES[id],v=newArt[id],b=sc.bounds;
+        return sc.spots.some(s=>s.label==="与店主交谈"&&s.x===v.spot[0]&&s.y===v.spot[1])&&
+          sc.exits.some(e=>e.label==="返回对角巷"&&e.y===v.exit)&&
+          v.spot[0]>b.x0&&v.spot[0]<b.x1&&v.spot[1]>b.y0&&v.spot[1]<b.y1;
+      })&&SCENES.staircase.exits.some(e=>e.label==="画像走廊"&&e.x===430)&&
+        (typeof NPCS==="undefined"||(
+          NPCS.some(n=>n.id==="enc_evelyn"&&n.x===720)&&
+          NPCS.some(n=>n.id==="enc_violet"&&n.x===250&&n.y===335)));
       /* 店铺互动点必须贴着手绘地图里画出来的门：门在 y≈145~155，互动点落在门前台阶 */
       const doors={"古灵阁":[130,190],"奥利凡德魔杖":[397,190],"摩金夫人长袍":[633,180],
         "丽痕书店":[840,180],"神奇动物商店":[143,545],"破釜酒吧":[847,545]};
@@ -967,8 +987,8 @@ function runTests(){
         okEntry=!!se&&["diagon","platform","train"].every(id=>!se.mapFor(id));
         okDoor=typeof DOOR_SIGN!=="undefined"&&Object.keys(DOOR_SIGN).every(k=>!DOOR_SIGN[k].img);
       }catch(e){}
-      check("手绘场景底图",okArt&&okMap&&okEntry&&okDoor,
-        "三张手绘地图：招牌贴门、碰撞挡住栏杆屋顶火车座椅、站台栏杆前景遮挡；互动点/碰撞区/可走范围可用 layout-editor.html 拖动保存，一键发布到 layout-config.json 后所有玩家生效；入口门不带截图背景");
+      check("手绘场景底图",okArt&&okMap&&interiorsOk&&okEntry&&okDoor,
+        "十张手绘地图：对角巷外街/站台/列车 + 六家店铺室内 + 主楼梯；招牌贴门、柜台货架不可走、NPC 站在画出的柜台旁、站台栏杆前景遮挡；互动点/碰撞区/可走范围可用 layout-editor.html 拖动保存并一键发布；入口门不带截图背景");
       S=artKeep;
     }catch(e){check("手绘场景底图",false,String(e&&e.stack||e))}
   }catch(e){

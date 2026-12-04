@@ -82,6 +82,7 @@
 "use strict";
 const KEY = "hw_layout_v1", LIVE = "hw_layout_current", TOKEN_KEY = "hw_gh_token";
 const REPO = "Ren-Scarlet/hogwarts-life", CONFIG_PATH = "layout-config.json", BRANCH = "main";
+const REMOTE_CONFIG = "https://ren-scarlet.github.io/hogwarts-life/layout-config.json";
 const DEFAULT = {
   diagon: { src:"assets/maps/diagon.png", labelNear:true,
     spots:[{label:"古灵阁",x:130,y:190,r:34},{label:"奥利凡德魔杖",x:397,y:190,r:34},
@@ -100,9 +101,51 @@ const DEFAULT = {
   train: { src:"assets/maps/train.png",
     spots:[{label:"看窗外的风景",x:150,y:330,r:34},{label:"看窗外的风景",x:430,y:330,r:34}],
     exits:[{label:"到站 · 进入城堡",x:406,y:410,w:148,h:26}],
-    walls:[], bounds:{x0:60,y0:300,x1:900,y1:460}, fronts:[] }
+    walls:[], bounds:{x0:60,y0:300,x1:900,y1:460}, fronts:[] },
+  gringotts_interior: { src:"assets/maps/gringotts.png", labelNear:true,
+    spots:[{label:"与店主交谈",x:480,y:322,r:44}],
+    exits:[{label:"返回对角巷",x:410,y:522,w:140,h:28}],
+    walls:[{x:0,y:310,w:130,h:200},{x:830,y:310,w:130,h:200}],
+    bounds:{x0:40,y0:300,x1:920,y1:558}, fronts:[] },
+  ollivanders_interior: { src:"assets/maps/ollivanders.png", labelNear:true,
+    spots:[{label:"与店主交谈",x:480,y:366,r:44}],
+    exits:[{label:"返回对角巷",x:410,y:522,w:140,h:28}],
+    walls:[{x:300,y:240,w:340,h:90}],
+    bounds:{x0:60,y0:180,x1:900,y1:558}, fronts:[] },
+  malkin_interior: { src:"assets/maps/malkin.png", labelNear:true,
+    spots:[{label:"与店主交谈",x:330,y:360,r:44}],
+    exits:[{label:"返回对角巷",x:410,y:522,w:140,h:28}],
+    walls:[{x:200,y:235,w:220,h:100},{x:545,y:205,w:200,h:150}],
+    bounds:{x0:50,y0:210,x1:910,y1:558}, fronts:[] },
+  flourish_interior: { src:"assets/maps/flourish.png", labelNear:true,
+    spots:[{label:"与店主交谈",x:480,y:440,r:44}],
+    exits:[{label:"返回对角巷",x:410,y:522,w:140,h:28}],
+    walls:[{x:390,y:215,w:250,h:75},{x:390,y:320,w:250,h:90},
+           {x:250,y:260,w:95,h:145},{x:640,y:260,w:95,h:145}],
+    bounds:{x0:50,y0:220,x1:910,y1:558}, fronts:[] },
+  petshop_interior: { src:"assets/maps/petshop.png", labelNear:true,
+    spots:[{label:"与店主交谈",x:505,y:362,r:44}],
+    exits:[{label:"返回对角巷",x:410,y:522,w:140,h:28}],
+    walls:[{x:420,y:225,w:190,h:95},{x:150,y:300,w:205,h:80},
+           {x:690,y:300,w:185,h:85},{x:700,y:135,w:180,h:120}],
+    bounds:{x0:50,y0:260,x1:910,y1:558}, fronts:[] },
+  leaky_interior: { src:"assets/maps/leaky.png", labelNear:true,
+    spots:[{label:"与店主交谈",x:480,y:300,r:44}],
+    exits:[{label:"返回对角巷",x:410,y:522,w:140,h:28}],
+    walls:[{x:280,y:155,w:300,h:115},{x:775,y:245,w:160,h:155},
+           {x:250,y:330,w:120,h:100},{x:600,y:330,w:130,h:100}],
+    bounds:{x0:40,y0:280,x1:920,y1:558}, fronts:[] },
+  staircase: { src:"assets/maps/staircase.png",
+    spots:[],
+    exits:[{label:"门厅 · 下楼",x:430,y:100,w:100,h:40},{label:"图书馆",x:40,y:250,w:80,h:80},
+           {label:"教室",x:840,y:250,w:80,h:80},{label:"决斗俱乐部",x:120,y:390,w:100,h:70},
+           {label:"画像走廊",x:430,y:510,w:100,h:38}],
+    walls:[], bounds:{x0:40,y0:100,x1:920,y1:548}, fronts:[] }
 };
-const SCENE_NAME={diagon:"对角巷",platform:"九又四分之三站台",train:"霍格沃茨特快"};
+const SCENE_NAME={diagon:"对角巷外街",platform:"九又四分之三站台",train:"霍格沃茨特快",
+  gringotts_interior:"古灵阁 · 银行大厅",ollivanders_interior:"奥利凡德魔杖店",
+  malkin_interior:"摩金夫人长袍店",flourish_interior:"丽痕书店",
+  petshop_interior:"神奇动物商店",leaky_interior:"破釜酒吧",staircase:"霍格沃茨主楼梯"};
 const $=id=>document.getElementById(id);
 const cv=$("cv"),g=cv.getContext("2d");
 let data=JSON.parse(JSON.stringify(DEFAULT)), cur="diagon", sel=null, drag=null, img=null;
@@ -162,10 +205,10 @@ async function initScene(){
   data=clone(DEFAULT);
   const hasLocal=!!localStorage.getItem(KEY);
   applySaved();
-  /* 本机没保存过就先显示线上已发布的配置，所见即玩家看到的样子 */
+  /* 本机没保存过就读线上已发布的配置；用线上绝对地址，本地打开也能看到玩家实际版本 */
   if(!hasLocal){
     try{
-      const r=await fetch(CONFIG_PATH+"?t="+Date.now(),{cache:"no-store"});
+      const r=await fetch(REMOTE_CONFIG+"?t="+Date.now(),{cache:"no-store"});
       if(r.ok){const o=await r.json();if(o&&typeof o==="object"&&!Array.isArray(o))applyConfig(o)}
     }catch(e){}
   }
@@ -344,8 +387,7 @@ async function publish(){
       const j=await put.json().catch(()=>({}));
       throw new Error("上传失败 HTTP "+put.status+(j.message?" · "+j.message:""));
     }
-    try{localStorage.removeItem(KEY)}catch(e){}
-    pub("已发布！约 30 秒后线上更新；本机临时配置已清除，游戏统一读线上配置。");
+    pub("已发布！约 30 秒后线上更新；本机布局已保留，下次打开直接显示这份。");
   }catch(e){pub("发布失败："+e.message,true)}
   finally{btn.disabled=false}
 }
