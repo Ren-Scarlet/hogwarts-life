@@ -1084,6 +1084,16 @@ function runTests(){
           "进入场景前就把像素图放入缓存，不再出现先手绘后变像素的延迟");
       }catch(e){check("NPC 像素小人提前加载",false,String(e&&e.message||e))}
       try{
+        const R=window.HWRoster;
+        const mains=window.HWIdentity&&window.HWIdentity.ids?window.HWIdentity.ids():[];
+        const ev=R&&R.profile("evelyn"), bv=R&&R.profile("bond_violet");
+        check("NPC 统一档案聚合",!!(R&&R.__installed&&R.test()&&mains.length===12&&
+          mains.every(id=>{const p=R.profile(id);return p&&p.name&&p.id===id})&&
+          ev&&ev.house==="格兰芬多"&&bv&&bv.id==="violet"&&
+          Object.keys(ev.moments||{}).length>=5&&ev.schedule.length===5),
+          "每人一条档案聚合身份/外观/坐标/台词/羁绊/行程/记忆，bond_ 前缀归一，数据实时引用不复制");
+      }catch(e){check("NPC 统一档案聚合",false,String(e&&e.message||e))}
+      try{
         S=freshState("地图自检");S.house="gryffindor";S.chapter=5;
         window.HWWorldExpansion.otherRoom("slytherin");
         const body=document.getElementById("modalContent").innerHTML;

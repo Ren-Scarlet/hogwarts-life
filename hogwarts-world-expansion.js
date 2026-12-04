@@ -608,6 +608,9 @@ window.HWWorldExpansion={
   noteVisit:EXP_noteVisit,markVisited:EXP_markVisited,
   placeFixed:EXP_placeFixed,placeEvent:EXP_placeEvent,placeHidden:EXP_placeHidden,otherRoom:EXP_otherRoom,
   investigate:EXP_investigate,findPerson:EXP_findPerson,openNpcBook:EXP_openNpcBook,
+  /* 只读：把 NPC 的五个时段地点暴露给统一档案层 HWRoster（数据仍是本文件的 EXP_NPC_TIME） */
+  npcSchedule:function(id){const row=EXP_NPC_TIME[id];return row?row.slice():null},
+  npcName:function(id){return EXP_NPC_NAME[id]||""},
   openRumorBook:EXP_openRumorBook,renderStatus:EXP_renderStatus,
   test:function(){
     const placesOk=EXP_PLACES.length>=12&&EXP_PLACES.every(p=>p.id&&p.name&&p.fix&&p.events.length>=2&&p.hidden&&p.hidden.name&&typeof SCENES[p.id]!=="undefined");
