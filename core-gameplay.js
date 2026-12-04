@@ -637,17 +637,24 @@ function chat(fid){const f=FRIENDS.find(x=>x.id===fid);
   else showModal(f.name,`<p class="lead">${f.name}朝你点点头。今天已经聊得够久了——有些话，留到明天说也不迟。</p><p class='small center' style='margin-top:10px;opacity:.7'>（今天的交谈已经记进日记，明天再来会有新的话题）</p>`);
   saveGame();renderHUD()}
 function npcTalk(id){
-  const n=NPCS.find(x=>x.id===id);if(!n)return;
+  /* 统一从 NPC 档案层取人：老 NPCS + 档案里 define 的新 NPC。
+     档案层未定义任何内容时，这里拿到的就是原来的 NPCS，行为零变化。 */
+  const R=window.HWRoster;
+  const pool=(R&&typeof R.allNpcs==="function")?R.allNpcs():NPCS;
+  const n=pool.find(x=>x.id===id);if(!n)return;
+  /* 台词走档案台词池：老台词 + extend 追加的台词（未扩展时等于老台词） */
+  const talkLines=(R&&typeof R.linesFor==="function")?R.linesFor(n,"lines"):n.lines;
+  const talkClose=(R&&typeof R.linesFor==="function")?R.linesFor(n,"close"):n.close;
   const fresh=dailyOnce("talk-"+id);
   let line,fx=[];
   if(n.friend&&S.relations[id]!==undefined){
     const v=S.relations[id];
     if(fresh){const inc=1;S.relations[id]=clamp(v+inc,0,100);
-      fx=[[n.name,"+"+inc]];line=pick(v>=25?n.close:n.lines);
+      fx=[[n.name,"+"+inc]];line=pick(v>=25?talkClose:talkLines);
       addJournal("朋友",n.name+"："+line.replace(/[“”]/g,""))}
     else line=pick([`「今天先这样吧，」${n.name}把书合上，「明天见。」`,`${n.name}冲你扬了扬下巴。你们已经打过招呼了，此刻只是安静地各做各的。`,`你又走到${n.name}身边，但一时想不到新的话题。`]);
   }else{
-    line=fresh?pick(n.lines):"你又见到了"+n.name+"。对方朝你点了点头，没有多说什么。";
+    line=fresh?pick(talkLines):"你又见到了"+n.name+"。对方朝你点了点头，没有多说什么。";
     if(id==="trolley"&&fresh&&!S.flags.chocFrog){
       if(S.gold>=2){S.gold-=2;S.flags.chocFrog=true;S.items.push("巧克力蛙");line+=`<br><br>「承惠两枚加隆，拿稳啦！」女巫利索地把青蛙盒塞进你掌心。你刚抠开蓝金盒盖，一只黑亮亮的巧克力青蛙差点“噌”地弹进你衣领里！你手忙脚乱按住它啃掉半截腿，低头翻开底下那张金边画片——卡片上的老女巫正端着茶杯，歪过头极俏皮地朝你眨了眨眼，随即提着裙摆笑嘻嘻地溜出了画框边角。`;addJournal("列车上","买了一只巧克力蛙。")}
       else line+="<br><br>你摸了摸口袋，加隆不够。女巫把车推走了。";

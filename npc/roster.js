@@ -163,6 +163,47 @@ function define(rec){
   return true;
 }
 
+/* ---------- 运行时读取接口：让档案里 extend/define 的内容真正被游戏读到 ---------- */
+
+/* 全部可用于场景/对话的 NPC：老 NPCS + 自定义 NPC。
+   DEFINED 为空时返回的就是 NPCS 本身（同样顺序、同样对象），游戏行为零变化。
+   自定义 NPC 按 NPCS 记录结构补齐默认字段，缺字段也不会让绘制/对话报错。 */
+function allNpcs(){
+  const base=sceneNpcs();
+  const existing={};
+  for(let i=0;i<base.length;i++){const b=idOf(base[i]&&base[i].id);if(b)existing[b]=1}
+  const custom=[];
+  Object.keys(DEFINED).forEach(function(k){
+    if(existing[k])return;                       /* 老表里已有同 id，不重复出场 */
+    const d=DEFINED[k];
+    custom.push({
+      id:k,
+      name:d.name||k,
+      scene:d.scene||"hall",
+      x:(d.x!==undefined?d.x:480),
+      y:(d.y!==undefined?d.y:320),
+      color:d.color||"",
+      hair:d.hair||"",
+      hairStyle:d.hairStyle||"",
+      friend:!!d.friend,
+      lines:arr(d.lines),
+      close:arr(d.close),
+      show:d.show,
+      __hwDefined:true
+    });
+  });
+  return base.concat(custom);
+}
+
+/* 台词池：老台词(base) + 档案里 extend 追加的台词。
+   EXTENDS 为空时返回的就是 base 原数组内容，pick 结果和原来完全一致。 */
+function linesFor(n,kind){
+  const base=arr(n&&n[kind]);
+  const ext=obj(EXTENDS[idOf(n&&n.id)]);
+  const extra=arr(ext[kind]);
+  return extra.length?base.concat(extra):base;
+}
+
 /* 档案视图文本（给调试/编辑器看，不是玩家界面文本） */
 function dump(){
   return all().map(p=>
@@ -178,6 +219,8 @@ window.HWRoster={
   ids:allIds,
   extend:extend,
   define:define,
+  allNpcs:allNpcs,
+  linesFor:linesFor,
   dump:dump,
   extends:function(){return EXTENDS},
   defined:function(){return DEFINED},
@@ -185,7 +228,8 @@ window.HWRoster={
     const ids=allIds();
     const mains=(identity()&&typeof identity().isMain==="function")?identity().ids():[];
     const mainsProfiled=mains.every(id=>{const p=profile(id);return p&&p.name&&p.id===id});
-    return ids.length>0&&mainsProfiled&&typeof extend==="function"&&typeof define==="function";
+    return ids.length>0&&mainsProfiled&&typeof extend==="function"&&typeof define==="function"&&
+      typeof allNpcs==="function"&&typeof linesFor==="function"&&allNpcs().length>0;
   }
 };
 })();

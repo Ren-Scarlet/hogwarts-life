@@ -660,7 +660,12 @@ function npcWhere(id,fallback){
   }catch(e){HWSoft.warn("npcSpots",e)}
   return fallback;
 }
-function npcSpots(){return NPCS.filter(n=>npcWhere(n.id,n.scene)===S.scene&&(!n.show||n.show())).map(n=>({
+/* NPC 来源统一走档案层：老 NPCS + 档案里 define 的新 NPC（未定义时等于 NPCS） */
+function npcPool(){
+  const R=window.HWRoster;
+  return (R&&typeof R.allNpcs==="function")?R.allNpcs():NPCS;
+}
+function npcSpots(){return npcPool().filter(n=>npcWhere(n.id,n.scene)===S.scene&&(!n.show||n.show())).map(n=>({
   x:n.x,y:n.y,r:30,label:"和"+n.name+"说话",icon:"❀",npc:n.id,fn:()=>npcTalk(n.id)
 }))}
 function findSpot(x,y){const sc=SCENES[S.scene];const near=activeSpots(sc).concat(npcSpots()).map(s=>({s,d:Math.hypot(s.x-x,s.y-y)})).filter(o=>o.d<(o.s.r||30)+12).sort((a,b)=>a.d-b.d);if(near.length)return near[0].s;for(const e of sc.exits||[]){if(e.__hwHidden)continue;if(x>=e.x-10&&x<=e.x+e.w+10&&y>=e.y-10&&y<=e.y+e.h+10)return e}return null}
@@ -684,7 +689,7 @@ function render(t){
   ctx.clearRect(0,0,W,H);sc.draw(ctx,t);
   (sc.exits||[]).forEach(doorMark);
   activeSpots(sc).forEach(s=>spotMark(s,t,Math.hypot(s.x-S.px,s.y-S.py)<(s.r||30)+14));
-  NPCS.filter(n=>n.scene===S.scene&&(!n.show||n.show())).forEach(n=>{
+  npcPool().filter(n=>n.scene===S.scene&&(!n.show||n.show())).forEach(n=>{
     const near=Math.hypot(n.x-S.px,n.y-S.py)<44;
     const look=NPC_look(n);
     ctx.save();ctx.strokeStyle=near?"rgba(255,225,140,.95)":"rgba(235,200,120,.32)";ctx.lineWidth=near?2:1;ctx.setLineDash([3,4]);
