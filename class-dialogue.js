@@ -68,16 +68,20 @@
   var GRADES={perfect:"完美",great:"优秀",pass:"及格",fail:"失手",abandoned:"未完成"};
 
   function miniIntro(sub){var m=MINI[sub];return m?fill(m.intro):null}
+  /* 台词里承诺的学院分必须真的到账：弗立维完美 +10，斯普劳特完美 +5。 */
+  var RESULT_POINTS={charms:{perfect:10},herbology:{perfect:5}};
   function miniResult(sub,score,abandoned){
     var key=abandoned?"abandoned":score>=90?"perfect":score>=75?"great":score>=60?"pass":"fail";
     var m=MINI[sub];
-    return {key:key,label:GRADES[key],text:(m&&m.results[key])?fill(m.results[key]):null};
+    return {key:key,label:GRADES[key],text:(m&&m.results[key])?fill(m.results[key]):null,
+      points:abandoned?0:((RESULT_POINTS[sub]||{})[key]||0)};
   }
   function quickText(sub){return QUICK[sub]?fill(QUICK[sub]):null}
   function test(){
     var ok=Object.keys(MINI).length===4&&["charms","defense","herbology","history"].every(function(k){return Object.keys(MINI[k].results).length===4&&!!MINI[k].intro});
     ok=ok&&Object.keys(QUICK).length===7&&!!QUICK.flight&&!!QUICK.potions;
     ok=ok&&miniResult("charms",95).key==="perfect"&&miniResult("defense",80).key==="great"&&miniResult("herbology",65).key==="pass"&&miniResult("history",30).key==="fail";
+    ok=ok&&miniResult("charms",95).points===10&&miniResult("herbology",95).points===5&&miniResult("history",95).points===0;
     return ok;
   }
   window.HWClassDialogue={intro:miniIntro,result:miniResult,quick:quickText,fill:fill,test:test};

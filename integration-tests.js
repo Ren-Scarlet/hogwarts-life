@@ -705,8 +705,10 @@ function runTests(){
         String(typeof finishSchoolGame==="function"?finishSchoolGame:"").indexOf("HWClassDialogue.result")>=0;
       check("课堂教授台词补齐",!!(cd&&cd.test()&&wired&&ci&&ci.indexOf("踮脚踩在一摞")>=0&&
         cr1&&cr1.key==="perfect"&&cr1.text.indexOf("惊、惊人的反应")>=0&&cr2&&cr2.key==="pass"&&
-        cr3&&cr3.key==="fail"&&cd.quick("potions").indexOf("豪猪刺")>=0&&cd.quick("flight").indexOf("霍琦夫人")>=0),
-        "四位教授开场与四档结算已接入课堂小游戏，七科快捷上课各有独立短演出");
+        cr3&&cr3.key==="fail"&&cd.quick("potions").indexOf("豪猪刺")>=0&&cd.quick("flight").indexOf("霍琦夫人")>=0&&
+        cd.result("charms",95).points===10&&cd.result("herbology",95).points===5&&cd.result("history",95).points===0&&
+        String(typeof finishSchoolGame==="function"?finishSchoolGame:"").indexOf("dlg.points")>=0),
+        "四位教授开场与四档结算已接入课堂小游戏，七科快捷上课各有独立短演出；台词承诺的学院分真实到账");
     }catch(e){check("课堂教授台词补齐",false,String(e&&e.stack||e))}
     try{
       const rsrc=String(window.HWYearOne&&window.HWYearOne.resolve||"");
@@ -718,6 +720,60 @@ function runTests(){
         sortSrc.indexOf("帽檐那道打满补丁的大裂口")>=0,
         "六组关键选项回报扩写、宠物三选一独立文案与分院直接接受推荐高光已落地");
     }catch(e){check("主线回报与过场文本",false,String(e&&e.stack||e))}
+
+    /* ===== 好感度实战特长：不是只解锁剧情，而是真能挡刀、接力、报点 ===== */
+    const bondOk=(function(){const keep=S,oldBattle=battle;let ok=false;try{
+      S=freshState("伙伴特长自检");
+      S.relations={evelyn:40,erin:40,selena:40,phoebe:30,hannah:30,nora:40,violet:50};
+      const bp=window.HWBondPerks;
+      ok=!!bp&&bp.test()&&bp.flightFactor()===0.5&&bp.active("violet")&&bp.active("hannah");
+      startBattle("club");
+      const b=battle;
+      ok=ok&&!!b&&!!b.bondHint&&b.bondHint.indexOf("意图")>=0;
+      b.me.hp=1;
+      ok=ok&&bp.tryGuard(b)===true&&Number(b.me.hp)>1;
+      b.__bondUsed={};b.__bondBlockBefore=8;b.enemy.block=0;
+      const hp=b.enemy.hp;
+      bp.afterPlay(b,"expelliarmus",{});
+      ok=ok&&b.enemy.hp===hp-4;
+      ok=ok&&bp.claim("phoebe")===true&&bp.claim("phoebe")===false;
+      battle=oldBattle;S=keep;
+    }catch(e){battle=oldBattle;S=keep;HWSoft.warn("伙伴特长自检",e)}return ok})();
+    check("好感度实战特长",bondOk,
+      "七位伙伴按好感等级解锁真实效果：挡致命伤、缴械追击、弱点提示、每日道具、低血急救、飞行眩晕减半");
+
+    /* ===== 沉浸式事件：反直觉课堂与夜游拦截博弈 ===== */
+    const immOk=(function(){let ok=false;try{
+      const ie=window.HWImmersiveEvents;
+      ok=!!ie&&ie.test()&&ie.counts().added>=3;
+      const snare=ie&&ie.snare[0];
+      const struggle=snare&&snare.opts.find(o=>o.label.indexOf("拼命挣扎")>=0);
+      const relax=snare&&snare.opts.find(o=>o.label.indexOf("停手放松")>=0);
+      ok=ok&&struggle&&struggle.dc>=16&&relax&&relax.fx&&relax.fx.clue==="devils_snare";
+      const lantern=window.HWStorylets&&window.HWStorylets.getEvent("core_29_red_lantern");
+      const ghost=lantern&&lantern.opts.find(o=>o.when&&o.when.perk==="ghost_warning");
+      const gwen=window.HWStorylets&&window.HWStorylets.getEvent("core_30_gwen_patrol");
+      const highGwen=gwen&&gwen.opts.find(o=>o.when&&o.when.relation&&o.when.relation.id==="gwen");
+      ok=ok&&ghost&&ghost.useFlag==="ghostWarnUsed"&&highGwen&&highGwen.when.relation.min===31;
+      ok=ok&&ie.future.length===3&&ie.future.every(f=>f.year>=2);
+    }catch(e){HWSoft.warn("沉浸式事件自检",e)}return ok})();
+    check("反直觉课堂与夜游博弈",immOk,
+      "魔鬼网越挣扎越紧、停手强光才弹开；巡夜事件追加幽灵报信/道具引开/名头威慑，二三年级名场面只登记不误触发");
+
+    /* ===== 有求必应屋乱炖作坊与早餐流言 ===== */
+    const lifeOk=(function(){const keep=S;let ok=false;try{
+      const cs=window.HWImmersiveSystems;
+      ok=!!cs&&cs.test()&&cs.rumor().length>5;
+      S=freshState("乱炖自检");
+      cs.pick("a","dittany");cs.pick("b","moonwort");cs.pick("method","gentle");cs.brew();
+      ok=ok&&S.items.indexOf("白鲜香精")>=0&&Number(S.flags.brewDay)===Number(S.day);
+      S.flags.gwen_knows_silver_ink=true;
+      ok=ok&&cs.rumor().indexOf("东翼")>=0;
+      try{closeModal()}catch(e){}
+      S=keep;
+    }catch(e){S=keep;HWSoft.warn("校园生活自检",e)}return ok})();
+    check("乱炖作坊与早餐流言",lifeOk,
+      "有求必应屋可按配方熬出白鲜香精/提神药剂，乱炖出怪药水；礼堂流言按主线进度、支线特长与违纪记录动态变化");
 
     /* ===== 地图前往按钮直达传送 ===== */
     const tpOk=(function(){const keep=S;let ok=false;try{

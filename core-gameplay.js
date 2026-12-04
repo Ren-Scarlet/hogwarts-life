@@ -410,8 +410,10 @@ function startBattle(kind,a){
     turn:1,boost:1,intent:null,log:[],plays:0,over:false,win:false};
   /* 按对手 ID 取台词：只演出，不改敌人数值 */
   battle.dialogue=window.HWDuelDialogue?window.HWDuelDialogue.resolve(battle,S.house):null;
+  if(window.HWBondPerks)window.HWBondPerks.onBattleStart(battle);
   if(window.HWDuelEchoes)window.HWDuelEchoes.onBattleStart(battle);
   pickIntent();drawCards(5);
+  if(window.HWBondPerks)window.HWBondPerks.afterIntent(battle);
   blog("决斗开始。对手是「"+e.n+"」。",true);
   if(battle.dialogue)blog(battle.dialogue.start,true);
   $("battleWrap").classList.add("on");renderBattle();
@@ -479,6 +481,7 @@ function battlePlay(i){
   battle.me.mana-=cost;battle.plays++;
   if(window.HWDuelEchoes)window.HWDuelEchoes.onPlay(battle,id,c);
   const E=battle.enemy,M=battle.me;
+  if(window.HWBondPerks)window.HWBondPerks.beforePlay(battle);
   if(c.dmg){let dmg=c.dmg;if((battle.kind==="armor_patrol"||battle.kind.indexOf("year1_patrol_knight_")===0||battle.kind==="year1_silver_sentinel"||battle.kind==="year1_clock_guard")&&!battle.armorDisarmed&&id!=="expelliarmus"){dmg=0;blog("白银盔甲的护板挡住了攻击。必须先用除你武器解除它们的武装。",true)}if((battle.kind==="armor_patrol"||battle.kind.indexOf("year1_patrol_knight_")===0||battle.kind==="year1_silver_sentinel"||battle.kind==="year1_clock_guard")&&id==="expelliarmus"){battle.armorDisarmed=true;E.block=0;blog("除你武器击飞盔甲的武器！队列失去防御阵形。",true)}if((battle.kind==="clockwork"||battle.kind==="year1_final_automaton")&&id==="bombarda"){if(battle.clockCoreExposed){dmg+=18;battle.clockCoreExposed=false;blog("霹雳爆炸击中暴露的齿轮核心，造成额外 18 点伤害！",true)}else{blog("核心仍被齿轮护板遮挡。先用昏昏倒地打断蓄力，再攻击核心。")}}dmg=hitDamage(M,E,dmg);if(window.HWDuelEchoes)dmg=window.HWDuelEchoes.adjustDamage(battle,"me",c,dmg);if(E.block>0){const ab=Math.min(E.block,dmg);E.block-=ab;dmg-=ab}E.hp-=dmg;blog("「"+c.n+"」命中，造成 "+dmg+" 点伤害。")}
   if(c.block){M.block+=c.block;blog("「"+c.n+"」撑起护盾 +"+c.block+"。")}
   if(c.heal){M.hp=Math.min(M.maxhp,M.hp+c.heal);blog("「"+c.n+"」让你恢复了 "+c.heal+" 点体力。")}
@@ -491,6 +494,7 @@ function battlePlay(i){
   if(c.exhaust)blog("「"+c.n+"」本场决斗已用尽，之后不会再抽到。");
   else battle.discard.push(id);
   if(c.draw){drawCards(c.draw);blog("抽了 "+c.draw+" 张牌。")}
+  if(window.HWBondPerks)window.HWBondPerks.afterPlay(battle,id,c);
   if(E.hp<=0){E.hp=0;battle.over=true;battle.win=true;renderBattleResult();return}
   renderBattle();
 }
@@ -507,8 +511,12 @@ function battleEndTurn(){
   if(i.status&&grantStatus(M,i.status)){const b=[];for(const k of ["poison","weak","vulnerable"])if(i.status[k]>0)b.push(STATUS_INFO[k].n+" "+i.status[k]);blog("敌人让你陷入"+b.join("、")+"。",true)}
   tickStatus(M,"你");tickStatus(E,E.n);
   if(window.HWDuelEchoes)window.HWDuelEchoes.onEndTurn(battle);
+  if(window.HWBondPerks)window.HWBondPerks.onEndTurn(battle);
   M.block=0;
   if(M.hp<=0){
+   if(window.HWBondPerks&&window.HWBondPerks.tryGuard(battle)){
+     renderBattle();return;
+   }
    if(window.usePhoenixGuard&&window.usePhoenixGuard()){
      M.hp=Math.max(1,Math.round(M.maxhp*0.2));
      blog("凤凰尾羽在危急关头自主护主：杖尖爆开一圈金红火焰，把你从致命一击里拉了回来。（每学年一次）",true);

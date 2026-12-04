@@ -293,7 +293,7 @@
       if (b.y < 70 || b.y > H - 50) b.vy *= -1;
       b.x = clamp(b.x, 50, W - 50); b.y = clamp(b.y, 70, H - 50);
       if (p.stun <= 0 && dist(p.x, p.y, b.x, b.y) < p.r + b.r) {
-        p.stun = .65; p.vx = -b.vx * 1.2; p.vy = -b.vy * 1.2;
+        p.stun = .65 * (window.HWBondPerks ? window.HWBondPerks.flightFactor() : 1); p.vx = -b.vx * 1.2; p.vy = -b.vy * 1.2;
         G.talk.hits++; G.talk.hitAt = G.time;
         floater(p.x, p.y - 28, "被撞飞！", "#ff9c8c", 20);
         burst(p.x, p.y, 16, "#c98a5a", 3.4);
