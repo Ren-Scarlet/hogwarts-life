@@ -203,8 +203,8 @@ if(action==="buy"){if(kind==="leaky"){window.showModal("破釜酒吧","<p class=
 if(action==="meal"){if(S.gold<2){window.showModal("破釜酒吧","<p class='lead'>你的加隆不够了。老板娘笑着指了指门口。</p>");return}S.gold-=2;S.stats.energy=Math.min(100,(S.stats.energy||0)+10);window.showModal("炉火旁的片刻","<p class='lead'>南瓜汁暖暖的，疲惫也消散了一些。</p>");window.saveGame();window.renderHUD();return}
 const lore={
 gringotts:"妖精用指尖敲了敲账册：「古灵阁的金库比你想象的更深。每一笔取存都有记录，钥匙比承诺可靠。」",
-ollivanders:"奥利凡德先生轻轻抚过一排魔杖盒：「木材、杖芯、长度与弹性都很重要。但最重要的是，魔杖会选择巫师。」",
-malkin:"摩金夫人展开一块深红色布料：「合身的长袍不该妨碍你施法。学院颜色等分院之后再缝上。」",
+ollivanders:"奥利凡德：（眼睛亮起来，轻轻鼓了两下掌）妙极了，真是妙极了！我卖出的每一根魔杖我都记得清清楚楚——拿着它吧，你们俩往后一定能干出些了不起的大事。",
+malkin:"摩金夫人替你别住肩膀布料后钻进里屋：“站脚凳上别动哦，亲爱的，我去拿新送来的暗扣。”",
 flourish:"店员指向高处的书架：「一年级的基础读物在前排。禁书区不对学生开放——至少不应该开放。」",
 pet:"店员压低声音：「动物不是行李。选了伙伴，就要照顾它、理解它，也要给它足够的空间。」",
 leaky:"酒吧老板擦着杯子：「伦敦有两种人会来这里：知道门在哪儿的人，以及正在寻找门的人。」"
@@ -215,7 +215,11 @@ window.showModal(cfg.name+" · 传闻","<p class='lead'>"+rumors[kind]+"</p><but
 }
 const storyPlace=({gringotts:"bank",ollivanders:"wand",malkin:"robe",flourish:"book",pet:"pet",leaky:"pub"})[kind];
 const noticeBtn=storyPlace&&window.HWStorylets?"<button class='choice' onclick='window.HWStorylets.open(\""+storyPlace+"\")'>留意店内的动静</button>":"";
-window.showModal(cfg.name+" · 闲谈","<p class='lead'>"+lore[kind]+"</p><button class='choice' onclick='window.HWWorld.shopAction(\""+kind+"\",\"buy\")'>继续办理 / 选购</button><button class='choice' onclick='window.HWWorld.shopAction(\""+kind+"\",\"rumor\")'>打听最近的传闻</button>"+noticeBtn);
+/* 用户原稿里的对角巷对话：柜台闲谈直接接进带选项的剧情卡，不另造剧情。 */
+const scriptMap={gringotts:["diagon_gringotts_evelyn","和排队的红发女孩说话"],malkin:["diagon_malkin_violet","看看镜前那位新生"],ollivanders:["prologue_ollivanders_box","请奥利凡德先生讲讲那只木盒"]};
+const sc=scriptMap[kind];
+const scriptBtn=sc&&window.HWStorylets&&typeof window.HWStorylets.openById==="function"?"<button class='choice' onclick='window.HWStorylets.openById(\""+sc[0]+"\")'>"+sc[1]+"</button>":"";
+window.showModal(cfg.name+" · 闲谈","<p class='lead'>"+lore[kind]+"</p><button class='choice' onclick='window.HWWorld.shopAction(\""+kind+"\",\"buy\")'>继续办理 / 选购</button><button class='choice' onclick='window.HWWorld.shopAction(\""+kind+"\",\"rumor\")'>打听最近的传闻</button>"+scriptBtn+noticeBtn);
 }
 let shopReturnPoint=null;
 function enterShop(kind){const cfg=shops[kind];if(!cfg||!window.changeScene)return;if(S)shopReturnPoint={x:S.px,y:S.py};window.changeScene(cfg.scene)}

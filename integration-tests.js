@@ -597,8 +597,9 @@ function runTests(){
     const bp=window.HWButtonPolish;
     check("按钮改为学院烫金风",!!bp&&bp.test&&bp.test(),"按钮不再拉伸前往素材图，改用深红+烫金的 CSS 学院风");
     const se=window.HWSceneEntry;
-    const seOk=!!se&&se.test&&se.test()&&typeof se.show==="function"&&se.words&&se.words.diagon==="DIAGON ALLEY";
-    check("游戏内地点入场画面",seOk,"进入场景时在画面上呈现门框标题与中英文地名，不弹窗不拦路");
+    const seOk=!!se&&se.test&&se.test()&&typeof se.show==="function"&&se.words&&se.words.diagon==="DIAGON ALLEY"&&
+      String(se.show).indexOf("se-go")<0;
+    check("游戏内地点入场画面",seOk,"进入场景时只呈现门框标题与地名，点画面或稍等自动消失，不再多一个“进入”按钮");
     const ui=window.HWUIRefresh;
     check("整体界面氛围重制",!!ui&&ui.test&&ui.test(),"顶部导航、行动卡、侧栏与弹窗改为夜色城堡+烫金羊皮纸风格");
 
@@ -816,6 +817,21 @@ function runTests(){
         window.HWHooks.marks("startBattle").indexOf("duelPrelude")>=0),
         "完成 T-06 才真实写入开放进度；此前只提示未开放，不演对手登场也不弹战斗");
     }catch(e){check("决斗俱乐部剧情门禁",false,String(e&&e.stack||e))}
+    try{
+      const dg=window.HWDiagonDialogue;
+      let shopLines="";
+      try{
+        if(window.HWWorld&&typeof window.HWWorld.shopAction==="function"){
+          window.HWWorld.shopAction("ollivanders","talk");shopLines+=document.body.innerHTML;
+          window.HWWorld.shopAction("malkin","talk");shopLines+=document.body.innerHTML;
+          if(typeof closeModal==="function")closeModal();
+        }
+      }catch(e){}
+      check("对角巷原文对话补实装",!!(dg&&dg.test()&&dg.added()===3&&
+        dg.ids().indexOf("diagon_gringotts_evelyn")>=0&&dg.ids().indexOf("diagon_malkin_violet")>=0&&
+        shopLines.indexOf("妙极了，真是妙极了")>=0&&shopLines.indexOf("站脚凳上别动哦")>=0),
+        "街口、古灵阁擦光剂、摩金夫人木脚凳三张原稿卡带选项实装；奥利凡德与摩金柜台台词按原文");
+    }catch(e){check("对角巷原文对话补实装",false,String(e&&e.stack||e))}
     try{
       const rsrc=String(window.HWYearOne&&window.HWYearOne.resolve||"");
       const petText=typeof PET_PICK_TEXT!=="undefined"?PET_PICK_TEXT:null;

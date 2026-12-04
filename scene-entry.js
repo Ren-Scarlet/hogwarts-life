@@ -41,13 +41,11 @@ function SE_style(){
     ".se-door:after{content:'';position:absolute;inset:9px;pointer-events:none;background:",
     "  linear-gradient(90deg,transparent 31%,rgba(58,38,22,.62) 32%,rgba(58,38,22,.62) 34%,transparent 35%,",
     "  transparent 65%,rgba(58,38,22,.62) 66%,rgba(58,38,22,.62) 68%,transparent 69%)}",
-    ".se-en,.se-cn,.se-sub,.se-go{position:relative;z-index:1}",
+    ".se-en,.se-cn,.se-sub{position:relative;z-index:1}",
     ".se-en{font-size:11px;letter-spacing:.48em;color:#f1dfb4;text-shadow:0 0 16px rgba(255,220,140,.6);white-space:nowrap}",
     ".se-cn{margin:9px 0 4px;font-family:'Songti SC','SimSun',Georgia,serif;font-size:44px;letter-spacing:.16em;",
     "  font-weight:bold;color:#ffd76b;text-shadow:0 2px 0 #6b4610,0 4px 12px rgba(0,0,0,.7),0 0 28px rgba(255,205,90,.5);white-space:nowrap}",
     ".se-sub{font-size:11.5px;letter-spacing:1.5px;color:#d4c19a;line-height:1.7;max-width:440px;margin:0 auto}",
-    ".se-go{display:inline-block;margin-top:14px;padding:5px 22px;font-size:12px;letter-spacing:4px;color:#fff0c8;",
-    "  border:1px solid rgba(201,162,39,.72);border-radius:2px;background:rgba(24,17,12,.72);pointer-events:auto;cursor:pointer}",
     "@media(max-width:620px){.se-door{width:90%;padding:22px 12px 18px}.se-cn{font-size:30px}.se-en{font-size:9px;letter-spacing:.3em}}"
   ].join("\n");
   document.head.appendChild(s);
@@ -73,8 +71,7 @@ function SE_show(id){
   const name=String(sc.name||"霍格沃茨");
   const en=EN[id]||"HOGWARTS";
   wrap.innerHTML="<div class='se-door'><div class='se-en'>"+en+"</div>"+
-    "<div class='se-cn'>"+name+"</div><div class='se-sub'>"+SE_hint(sc)+"</div>"+
-    "<button class='se-go' type='button'>进入</button></div>";
+    "<div class='se-cn'>"+name+"</div><div class='se-sub'>"+SE_hint(sc)+"</div></div>";
   wrap.classList.add("on");
   wrap.onclick=function(){wrap.classList.remove("on")};
   if(closeTimer)clearTimeout(closeTimer);
