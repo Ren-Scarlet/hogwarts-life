@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>霍格沃茨生活 · 场景布局可视化调整</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#15171d;color:#f0e4c8;font-family:"Microsoft YaHei",system-ui,sans-serif;padding:18px}
+  h1{margin:0 0 6px;font-size:20px;color:#ffd76b;letter-spacing:2px}
+  .tip{font-size:12px;color:#a9a396;line-height:1.8;margin-bottom:14px}
+  .row{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+  .left{flex:1 1 620px;min-width:340px}
+  .right{width:300px;flex:0 0 300px;background:#1e212a;border:1px solid #453d2d;border-radius:10px;padding:14px}
+  .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+  button,select,input{font-family:inherit;font-size:12px;background:#2b2f3b;color:#f4e9cf;border:1px solid #6b5b3d;border-radius:5px;padding:6px 10px;cursor:pointer}
+  button:hover{background:#3a3f4e;border-color:#c9a45a}
+  button.primary{background:#5a431f;border-color:#d8b25c;color:#fff2cc}
+  .stage{position:relative;width:100%;max-width:960px;aspect-ratio:960/600;border:2px solid #6b5b3d;border-radius:8px;overflow:hidden;background:#0b0c10}
+  canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+  canvas.drag{cursor:grabbing}
+  .panel h3{margin:12px 0 8px;font-size:13px;color:#d8b25c;border-bottom:1px solid #453d2d;padding-bottom:5px}
+  .panel h3:first-child{margin-top:0}
+  .item{padding:5px 7px;margin:3px 0;border:1px solid transparent;border-radius:5px;font-size:12px;cursor:pointer}
+  .item:hover{background:#292e3a}
+  .item.sel{border-color:#d8b25c;background:#30291c}
+  .item.wall{color:#ffb4a8}
+  .item.front{color:#9ad9ff}
+  .item.bounds{color:#ffe08a}
+  .coords{display:grid;grid-template-columns:34px 1fr;gap:5px;align-items:center;font-size:12px;margin:6px 0}
+  .coords input{width:100%;padding:4px 6px}
+  .hint{font-size:11px;color:#8c887d;line-height:1.6;padding:4px 0}
+  .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .saved{color:#8fd18c;font-size:12px;min-height:18px;margin-top:8px}
+  textarea{width:100%;height:120px;background:#11141a;color:#c9d8c3;border:1px solid #453d2d;border-radius:5px;font-size:11px;padding:7px;margin-top:8px;display:none}
+</style>
+</head>
+<body>
+<h1>场景布局可视化调整</h1>
+<div class="tip">拖青圈=互动点，金牌=出口，红块=碰撞区（不可走），蓝块=遮挡区（盖在玩家前面，让栏杆挡住小人），金色虚线=可走范围。选中方块后拖右下角白块可拉大小，也能在右侧输精确数字；上方按钮可增删。<br>改完点「保存布局」，回游戏刷新即可。本页要和游戏同源打开：<code>layout-editor.html</code>。</div>
+<div class="row">
+  <div class="left">
+    <div class="bar">
+      <select id="scene"></select>
+      <label><input type="checkbox" id="grid" checked> 网格</label>
+      <label><input type="checkbox" id="walls" checked> 显示碰撞墙</label>
+      <label><input type="checkbox" id="fronts" checked> 显示遮挡区</label>
+      <button id="addWall">＋ 碰撞区</button>
+      <button id="addFront">＋ 遮挡区</button>
+      <button id="del">删除所选</button>
+      <button id="sync">从游戏同步</button>
+    </div>
+    <div class="stage"><canvas id="cv" width="960" height="600"></canvas></div>
+  </div>
+  <div class="right panel">
+    <h3>元素列表</h3>
+    <div id="list"></div>
+    <h3>精确坐标</h3>
+    <div id="edit"></div>
+    <div class="btns">
+      <button class="primary" id="save">保存布局</button>
+      <button id="export">导出配置</button>
+      <button id="reset">恢复默认</button>
+      <button id="back">回游戏</button>
+    </div>
+    <div class="saved" id="msg"></div>
+    <textarea id="out" readonly></textarea>
+  </div>
+</div>
+<script>
+"use strict";
+const KEY = "hw_layout_v1", LIVE = "hw_layout_current";
+const DEFAULT = {
+  diagon: { src:"assets/maps/diagon.png", labelNear:true,
+    spots:[{label:"古灵阁",x:130,y:190,r:34},{label:"奥利凡德魔杖",x:397,y:190,r:34},
+      {label:"摩金夫人长袍",x:633,y:180,r:34},{label:"丽痕书店",x:840,y:180,r:34},
+      {label:"神奇动物商店",x:143,y:545,r:32},{label:"破釜酒吧",x:847,y:545,r:32}],
+    exits:[{label:"前往车站",x:878,y:250,w:48,h:92}],
+    walls:[{x:0,y:330,w:225,h:185},{x:225,y:360,w:195,h:150},
+      {x:580,y:360,w:130,h:150},{x:710,y:330,w:250,h:200}],
+    bounds:{x0:28,y0:195,x1:932,y1:590}, fronts:[] },
+  platform: { src:"assets/maps/platform.png",
+    spots:[{label:"登上火车",x:578,y:227,r:40}],
+    exits:[{label:"回对角巷",x:30,y:250,w:60,h:130}],
+    walls:[{x:230,y:0,w:730,h:225}],
+    bounds:{x0:30,y0:225,x1:930,y1:560},
+    fronts:[{x:0,y:310,w:960,h:30},{x:0,y:550,w:960,h:50}] },
+  train: { src:"assets/maps/train.png",
+    spots:[{label:"看窗外的风景",x:150,y:330,r:34},{label:"看窗外的风景",x:430,y:330,r:34}],
+    exits:[{label:"到站 · 进入城堡",x:406,y:410,w:148,h:26}],
+    walls:[], bounds:{x0:60,y0:300,x1:900,y1:460}, fronts:[] }
+};
+const SCENE_NAME={diagon:"对角巷",platform:"九又四分之三站台",train:"霍格沃茨特快"};
+const $=id=>document.getElementById(id);
+const cv=$("cv"),g=cv.getContext("2d");
+let data=JSON.parse(JSON.stringify(DEFAULT)), cur="diagon", sel=null, drag=null, img=null;
+
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function num(n){return Math.round(n)}
+function getObj(s){
+  if(!s)return null;
+  if(s.kind==="spot")return data[cur].spots[s.i];
+  if(s.kind==="exit")return data[cur].exits[s.i];
+  if(s.kind==="wall")return data[cur].walls[s.i];
+  if(s.kind==="front")return data[cur].fronts[s.i];
+  if(s.kind==="bounds")return data[cur].bounds;
+  return null;
+}
+function applyWalls(o,id){
+  if(!data[id])return;
+  if(Array.isArray(o.walls))data[id].walls=o.walls.map(w=>({x:+w.x,y:+w.y,w:+w.w,h:+w.h}));
+  if(o.bounds)data[id].bounds={x0:+o.bounds.x0,y0:+o.bounds.y0,x1:+o.bounds.x1,y1:+o.bounds.y1};
+  if(Array.isArray(o.fronts))data[id].fronts=o.fronts.map(f=>({x:+f.x,y:+f.y,w:+f.w,h:+f.h}));
+}
+/* 同名标签（如两个「看窗外的风景」）按出现顺序对应 */
+function applySaved(){
+  try{
+    const o=JSON.parse(localStorage.getItem(KEY)||"null");if(!o)return;
+    Object.keys(o).forEach(id=>{
+      if(!data[id])return;
+      const sCount={};
+      (o[id].spots||[]).forEach(s=>{
+        const n=sCount[s.label]||0;sCount[s.label]=n+1;
+        const f=data[id].spots.filter(x=>x.label===s.label)[n];
+        if(f){f.x=+s.x;f.y=+s.y;if(s.r)f.r=+s.r}
+      });
+      (o[id].exits||[]).forEach(e=>{
+        const f=data[id].exits.find(x=>x.label===e.label);
+        if(f)Object.keys(e).forEach(k=>{if(k!=="label")f[k]=+e[k]||e[k]});
+      });
+      applyWalls(o[id],id);
+    });
+  }catch(e){console.warn(e)}
+}
+function syncFromGame(){
+  try{
+    const o=JSON.parse(localStorage.getItem(LIVE)||"null");if(!o){msg("游戏还没同步过布局，先进一次游戏");return}
+    Object.keys(o).forEach(id=>{
+      if(!data[id])return;
+      if(o[id].spots)data[id].spots=o[id].spots;
+      if(o[id].exits)data[id].exits=o[id].exits;
+      applyWalls(o[id],id);
+    });
+    sel=null;renderList();renderInputs();draw();msg("已从游戏同步（含剧情新加的互动点与碰撞区）");
+  }catch(e){msg("同步失败："+e.message)}
+}
+function msg(t){$("msg").textContent=t;clearTimeout(msg._t);msg._t=setTimeout(()=>$("msg").textContent="",4000)}
+function initScene(){
+  data=JSON.parse(JSON.stringify(DEFAULT));applySaved();
+  const s=$("scene");s.innerHTML=Object.keys(data).map(id=>`<option value="${id}">${SCENE_NAME[id]||id}</option>`).join("");
+  if([...s.options].some(o=>o.value===cur))s.value=cur;
+  loadImage();renderList();renderInputs();draw();
+  s.onchange=()=>{cur=s.value;sel=null;loadImage();renderList();renderInputs()};
+}
+function loadImage(){img=new Image();img.src=data[cur].src;img.onload=draw}
+function paintBg(){
+  const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
+  if(!iw||!ih){g.fillStyle="#20242c";g.fillRect(0,0,960,600);return}
+  const k=Math.max(960/iw,600/ih),sw=Math.min(iw,960/k),sh=Math.min(ih,600/k);
+  g.drawImage(img,(iw-sw)/2,(ih-sh)/2,sw,sh,0,0,960,600);
+}
+function draw(){
+  g.clearRect(0,0,960,600);paintBg();
+  if($("grid").checked){g.strokeStyle="rgba(255,70,70,.35)";g.lineWidth=1;g.font="10px Arial";g.fillStyle="rgba(255,90,90,.8)";
+    for(let x=0;x<=960;x+=100){g.beginPath();g.moveTo(x,0);g.lineTo(x,600);g.stroke();g.fillText(x,x+2,12)}
+    for(let y=0;y<=600;y+=100){g.beginPath();g.moveTo(0,y);g.lineTo(960,y);g.stroke();g.fillText(y,2,y+12)}}
+  const b=data[cur].bounds;
+  if(b){
+    const on=sel&&sel.kind==="bounds";
+    g.setLineDash([8,5]);g.strokeStyle=on?"#fff":"rgba(255,215,110,.9)";g.lineWidth=on?3:2;
+    g.strokeRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);g.setLineDash([]);
+    g.fillStyle=on?"#fff":"rgba(255,215,110,.9)";g.font="11px 'Microsoft YaHei'";
+    g.fillText("可走范围",b.x0+4,b.y0+14);
+  }
+  if($("walls").checked)(data[cur].walls||[]).forEach((w,i)=>{
+    const on=sel&&sel.kind==="wall"&&sel.i===i;
+    g.fillStyle=on?"rgba(255,90,90,.28)":"rgba(220,40,40,.16)";
+    g.fillRect(w.x,w.y,w.w,w.h);
+    g.strokeStyle=on?"#fff":"rgba(255,80,80,.6)";g.lineWidth=on?2:1;g.strokeRect(w.x,w.y,w.w,w.h);
+    if(on){g.fillStyle="#fff";g.fillRect(w.x+w.w-6,w.y+w.h-6,12,12)}
+  });
+  if($("fronts").checked)(data[cur].fronts||[]).forEach((f,i)=>{
+    const on=sel&&sel.kind==="front"&&sel.i===i;
+    g.fillStyle=on?"rgba(90,200,255,.30)":"rgba(60,170,255,.16)";
+    g.fillRect(f.x,f.y,f.w,f.h);
+    g.setLineDash([6,3]);g.strokeStyle=on?"#fff":"rgba(120,210,255,.9)";g.lineWidth=on?2:1;
+    g.strokeRect(f.x,f.y,f.w,f.h);g.setLineDash([]);
+    if(on){g.fillStyle="#fff";g.fillRect(f.x+f.w-6,f.y+f.h-6,12,12)}
+    g.fillStyle="#bfe9ff";g.font="11px 'Microsoft YaHei'";g.fillText("遮挡 "+i,f.x+3,f.y+13);
+  });
+  (data[cur].exits||[]).forEach((e,i)=>{
+    g.fillStyle="rgba(20,16,10,.72)";g.fillRect(e.x,e.y,e.w,e.h);
+    g.strokeStyle=(sel&&sel.kind==="exit"&&sel.i===i)?"#fff":"rgba(226,187,92,.95)";
+    g.lineWidth=2;g.strokeRect(e.x,e.y,e.w,e.h);
+    g.fillStyle="#ffe9b0";g.font="12px 'Microsoft YaHei'";g.textAlign="center";
+    g.fillText(e.label,e.x+e.w/2,e.y+e.h/2+4);g.textAlign="left";
+  });
+  (data[cur].spots||[]).forEach((s,i)=>{
+    const on=sel&&sel.kind==="spot"&&sel.i===i;
+    g.beginPath();g.arc(s.x,s.y,s.r||32,0,7);g.fillStyle="rgba(220,180,90,.12)";g.fill();
+    g.setLineDash([5,4]);g.strokeStyle=on?"#fff":"rgba(0,230,255,.95)";g.lineWidth=on?3:2;g.stroke();g.setLineDash([]);
+    const w=Math.max(52,s.label.length*13+12),ly=s.y+(s.r||32)+(data[cur].labelNear?-10:15);
+    g.fillStyle="rgba(10,12,20,.78)";g.fillRect(s.x-w/2,ly-10,w,20);
+    g.fillStyle="#ffe6a8";g.font="12px 'Microsoft YaHei'";g.textAlign="center";g.fillText(s.label,s.x,ly+4);g.textAlign="left";
+  });
+}
+function renderList(){
+  const box=$("list");let html="";
+  const mark=(kind,i,text,cls)=>`<div class="item ${cls||""} ${sel&&sel.kind===kind&&sel.i===i?'sel':''}" data-k="${kind}" ${i===undefined?"":`data-i="${i}"`}>${text}</div>`;
+  (data[cur].spots||[]).forEach((s,i)=>{html+=mark("spot",i,`◉ ${s.label} · ${num(s.x)},${num(s.y)}`)});
+  (data[cur].exits||[]).forEach((e,i)=>{html+=mark("exit",i,`▣ ${e.label} · ${num(e.x)},${num(e.y)}`)});
+  (data[cur].walls||[]).forEach((w,i)=>{html+=mark("wall",i,`▨ 碰撞区 ${i+1} · ${num(w.w)}×${num(w.h)}`,"wall")});
+  (data[cur].fronts||[]).forEach((f,i)=>{html+=mark("front",i,`▤ 遮挡区 ${i+1} · ${num(f.x)},${num(f.y)}`,"front")});
+  html+=mark("bounds",undefined,"◇ 可走范围","bounds");
+  box.innerHTML=html;
+  [...box.children].forEach(el=>el.onclick=()=>{
+    sel={kind:el.dataset.k,i:el.hasAttribute("data-i")?+el.dataset.i:undefined};
+    renderList();renderInputs();draw();
+  });
+}
+function renderInputs(){
+  const box=$("edit"),o=getObj(sel);
+  if(!o){box.innerHTML='<div class="hint">点画面上的图形，或点左侧列表选择元素。</div>';return}
+  let fields;
+  if(sel.kind==="bounds")fields=[["左","x0"],["上","y0"],["右","x1"],["下","y1"]];
+  else if(sel.kind==="spot")fields=[["X","x"],["Y","y"],["半径","r"]];
+  else fields=[["X","x"],["Y","y"],["宽","w"],["高","h"]];
+  box.innerHTML=fields.map(([lab,k])=>`<div class="coords"><span>${lab}</span><input type="number" data-f="${k}" value="${num(o[k]||0)}"></div>`).join("");
+  [...box.querySelectorAll("input")].forEach(inp=>inp.addEventListener("change",()=>{
+    const v=+inp.value;if(isFinite(v))getObj(sel)[inp.dataset.f]=v;
+    renderList();draw();
+  }));
+}
+function hit(x,y){
+  /* 先让选中矩形的右下角手柄优先，方便拉伸 */
+  if(sel&&(sel.kind==="wall"||sel.kind==="front")){
+    const arr=sel.kind==="wall"?(data[cur].walls||[]):(data[cur].fronts||[]),w=arr[sel.i];
+    if(w&&Math.abs(x-(w.x+w.w))<=12&&Math.abs(y-(w.y+w.h))<=12)return{kind:sel.kind,i:sel.i,resize:true};
+  }
+  const sp=data[cur].spots||[];
+  for(let i=sp.length-1;i>=0;i--){const s=sp[i];if(Math.hypot(s.x-x,s.y-y)<(s.r||32)+14)return{kind:"spot",i}}
+  const ex=data[cur].exits||[];
+  for(let i=ex.length-1;i>=0;i--){const e=ex[i];if(x>=e.x-8&&x<=e.x+e.w+8&&y>=e.y-8&&y<=e.y+e.h+8)return{kind:"exit",i}}
+  const fr=data[cur].fronts||[];
+  for(let i=fr.length-1;i>=0;i--){const w=fr[i];if(x>=w.x&&x<=w.x+w.w&&y>=w.y&&y<=w.y+w.h)return{kind:"front",i}}
+  const wl=data[cur].walls||[];
+  for(let i=wl.length-1;i>=0;i--){const w=wl[i];if(x>=w.x&&x<=w.x+w.w&&y>=w.y&&y<=w.y+w.h)return{kind:"wall",i}}
+  const b=data[cur].bounds;
+  if(b){const d=10,x0=b.x0,y0=b.y0,x1=b.x1,y1=b.y1;
+    const near=(x>=x0-d&&x<=x1+d&&Math.abs(y-y0)<=d)||(x>=x0-d&&x<=x1+d&&Math.abs(y-y1)<=d)||
+      (y>=y0-d&&y<=y1+d&&Math.abs(x-x0)<=d)||(y>=y0-d&&y<=y1+d&&Math.abs(x-x1)<=d);
+    if(near)return{kind:"bounds"};
+  }
+  return null;
+}
+function canvasPos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*960/r.width,y:(e.clientY-r.top)*600/r.height}}
+const limit=(v,a,b)=>Math.max(a,Math.min(b,v));
+cv.addEventListener("pointerdown",e=>{
+  const p=canvasPos(e);sel=hit(p.x,p.y);
+  if(sel){
+    const o=getObj(sel),bx=sel.kind==="bounds"?o.x0:(o.x||0),by=sel.kind==="bounds"?o.y0:(o.y||0);
+    drag={resize:!!sel.resize,dx:p.x-bx,dy:p.y-by};
+    cv.classList.add("drag");cv.setPointerCapture(e.pointerId);
+    renderList();renderInputs();draw();
+  }
+});
+cv.addEventListener("pointermove",e=>{
+  if(!drag||!sel)return;
+  const p=canvasPos(e),o=getObj(sel);
+  if(sel.kind==="bounds"){
+    const w=o.x1-o.x0,h=o.y1-o.y0;
+    const nx=limit(p.x-drag.dx,0,960-w),ny=limit(p.y-drag.dy,0,600-h);
+    o.x0=nx;o.x1=nx+w;o.y0=ny;o.y1=ny+h;
+  }else if(drag.resize){
+    o.w=Math.max(8,num(p.x-o.x));o.h=Math.max(8,num(p.y-o.y));
+  }else{
+    o.x=limit(num(p.x-drag.dx),0,960);o.y=limit(num(p.y-drag.dy),0,600);
+  }
+  renderList();renderInputs();draw();
+});
+cv.addEventListener("pointerup",()=>{drag=null;cv.classList.remove("drag")});
+$("addWall").onclick=()=>{
+  data[cur].walls=data[cur].walls||[];
+  data[cur].walls.push({x:380,y:360,w:120,h:120});
+  sel={kind:"wall",i:data[cur].walls.length-1};
+  renderList();renderInputs();draw();msg("已新增碰撞区，拖到要挡住的位置，右下角白块可拉大小");
+};
+$("addFront").onclick=()=>{
+  data[cur].fronts=data[cur].fronts||[];
+  data[cur].fronts.push({x:340,y:310,w:280,h:26});
+  sel={kind:"front",i:data[cur].fronts.length-1};
+  renderList();renderInputs();draw();msg("已新增遮挡区，拖到栏杆/横梁上盖住玩家；右下角白块可拉大小");
+};
+$("del").onclick=()=>{
+  if(!sel||!["wall","front","exit"].includes(sel.kind)){msg("只能删除碰撞区、遮挡区或出口牌");return}
+  const key=sel.kind==="wall"?"walls":sel.kind==="front"?"fronts":"exits";
+  data[cur][key].splice(sel.i,1);
+  sel=null;renderList();renderInputs();draw();msg("已删除，记得点保存布局");
+};
+$("save").onclick=()=>{
+  try{localStorage.setItem(KEY,JSON.stringify(data));msg("已保存！回游戏刷新即可生效（含碰撞区）")}
+  catch(e){msg("保存失败："+e.message)}
+};
+$("export").onclick=()=>{
+  const out=$("out");out.style.display="block";
+  out.value="// 复制下面内容给助手，写进 scene-art.js 的 ART 表：\n"+JSON.stringify(data,null,2);
+  out.select();msg("已生成配置，可复制发给助手");
+};
+$("reset").onclick=()=>{localStorage.removeItem(KEY);data=clone(DEFAULT);sel=null;renderList();renderInputs();draw();msg("已恢复默认布局")};
+$("back").onclick=()=>{location.href="index.html?debug=1"};
+$("sync").onclick=syncFromGame;
+$("grid").onchange=draw;$("walls").onchange=draw;$("fronts").onchange=draw;
+initScene();
+</script>
+</body>
+</html>

@@ -212,7 +212,8 @@ function npcBubble(x,y,t){
 }
 function spotMark(s,t,active){const pulse=1+Math.sin(t*3+s.x)*.07,label=spotLabel(s);ctx.save();ctx.beginPath();ctx.arc(s.x,s.y,(s.r||30)*pulse,0,7);ctx.fillStyle="rgba(220,180,90,.10)";ctx.fill();ctx.setLineDash([5,5]);ctx.lineWidth=1.6;ctx.strokeStyle=active?"rgba(255,225,140,.95)":"rgba(220,180,90,.5)";ctx.stroke();ctx.setLineDash([]);
   txt(s.icon||"✦",s.x,s.y-1,20,"#ffe6a8");
-  if(label){ctx.font="12px Georgia,serif";const w=ctx.measureText(label).width+18;rr(s.x-w/2,s.y+(s.r||30)+5,w,20,10,"rgba(10,12,20,.72)");txt(label,s.x,s.y+(s.r||30)+15,12,"#f2e2bd")}
+  /* 手绘地图场景可设 labelNear:true，让招牌紧贴标记下沿，不悬在门外的街面上 */
+  if(label){ctx.font="12px Georgia,serif";const w=ctx.measureText(label).width+18,ly=s.labelNear?s.y+(s.r||30)-10:s.y+(s.r||30)+15;rr(s.x-w/2,ly-10,w,20,10,"rgba(10,12,20,.72)");txt(label,s.x,ly,12,"#f2e2bd")}
   ctx.restore()}
 /* 地点入口招牌：场景截图做底 + 烫金英文小标 + 中文招牌字（参考对角巷店铺招牌质感）。 */
 var DOOR_SIGN={

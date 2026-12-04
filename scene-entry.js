@@ -18,6 +18,8 @@ const EN={
   chess:"WIZARD'S CHESS",trophy:"TROPHY ROOM",armory:"ARMORY",archive:"ARCHIVE",
   owlery:"OWLERY",roomreq:"ROOM OF REQUIREMENT"
 };
+/* 入口门不套地图截图：地图只作场景底图，门牌保持干净的深木+金边，
+   否则整张街景被裁成一条横幅盖在门口，和画出来的店门完全对不上。 */
 let closeTimer=null;
 
 function SE_style(){
@@ -95,6 +97,8 @@ else SE_install();
 
 window.HWSceneEntry={
   show:SE_show,words:EN,
+  /* 保留接口，恒为 null：入口门不再套任何地图背景图 */
+  mapFor:function(id){return null},
   test:function(){
     const s=document.getElementById("seStyle");
     return !!s&&s.textContent.indexOf("se-cn")>=0&&s.textContent.indexOf("se-door")>=0&&

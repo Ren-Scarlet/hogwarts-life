@@ -1,0 +1,274 @@
+/* Hogwarts Life · 手绘场景底图（功能测试版）
+ * 用玩家提供的三张手绘地图替换「对角巷 / 九又四分之三站台 / 列车内部」的场景底层绘制。
+ * 只替换 sc.draw 里画背景的部分：出口、互动点、NPC、玩家小人、时段光照、氛围层全部照旧叠加。
+ * 所有映射坐标集中在本文件，方便试玩后微调；图片加载失败会自动回退到原来的矢量场景。
+ */
+"use strict";
+(function () {
+  if (typeof window.HWSceneArt !== "undefined") return;
+
+  var ART = {
+    /* 坐标按游戏画布 960x600 量取；原图 1344x756 按高度铺满后左右各裁约 67px。
+       互动点放在画出来的门前一两级台阶上，不在门正中，玩家走到街上就能按 E。 */
+    diagon: {
+      src: "assets/maps/diagon.png",
+      /* 招牌贴近标记下沿，不再悬在门外的街面上 */
+      labelNear: true,
+      spots: {
+        "古灵阁": [130, 190],          /* 银行正门 + 台阶 */
+        "奥利凡德魔杖": [397, 190],    /* 圆筒店中央玻璃门 */
+        "摩金夫人长袍": [633, 180],    /* 紫色店面中间门 */
+        "丽痕书店": [840, 180],        /* 绿色书店中央门 */
+        "神奇动物商店": [143, 545],    /* 左下木屋门 */
+        "破釜酒吧": [847, 545]         /* 右下半木屋门 */
+      },
+      /* 手绘地图的可走范围：上排店面 y<195 不可进；下排屋子、栏杆与花坛加墙；
+         中央楼梯 x≈420..580 是上下街唯一通道，底部街道放宽到 y=590 便于绕到两家店门口。 */
+      bounds: { x0: 28, y0: 195, x1: 932, y1: 590 },
+      walls: [
+        { x: 0,   y: 330, w: 225, h: 185 },  /* 左下木屋（门前 y>515 可走） */
+        { x: 225, y: 360, w: 195, h: 150 },  /* 左栏杆 + 花坛 */
+        { x: 580, y: 360, w: 130, h: 150 },  /* 右栏杆 + 花坛 */
+        { x: 710, y: 330, w: 250, h: 200 }   /* 右下木屋（门前 y>530 可走） */
+      ],
+      /* 车站门牌从屋顶挪到右侧街口，玩家走得到 */
+      exit: { "前往车站": { x: 878, y: 250, w: 48, h: 92 } }
+    },
+    platform: {
+      src: "assets/maps/platform.png",
+      /* 火车与轨道不可站，站台地面才是可走区域；登车点对准画出来的黄色箭头 */
+      bounds: { x0: 30, y0: 225, x1: 930, y1: 560 },
+      walls: [ { x: 230, y: 0, w: 730, h: 225 } ],
+      spots: { "登上火车": [578, 227] },
+      /* 铁栏杆要在玩家之后重画一遍：中间横贯那条（玩家截图里踩的）和底部那条。
+         rects 用画布坐标，绘制时按 cover 映射回原图采样，玩家可在 layout-editor.html 里自己拖。 */
+      foreground: { src: "assets/maps/platform.png", rects: [[0, 310, 960, 30], [0, 550, 960, 50]] }
+    },
+    train: {
+      src: "assets/maps/train.png",
+      /* 座椅/车门区域不可站，只能走在过道地板上；观景点放在窗下过道边 */
+      bounds: { x0: 60, y0: 300, x1: 900, y1: 460 },
+      spots: { "看窗外的风景": [[150, 330], [430, 330]] },
+      spawn: [480, 430],
+      exit: { "到站 · 进入城堡": 410 }
+    }
+  };
+
+  var cache = {}, installed = false, imageErrors = [];
+  var USER_KEY = "hw_layout_v1", LIVE_KEY = "hw_layout_current";
+  var userFronts = {};   /* 玩家在调整工具里拖出来的前景遮挡矩形 */
+
+  function spotLabelSafe(s) {
+    try { return typeof s.label === "function" ? s.label() : (s.label || ""); } catch (e) { return ""; }
+  }
+
+  /* 用户在 layout-editor.html 里拖好的坐标，直接覆盖到场景对象（含剧情后加的互动点） */
+  function applyUserLayout() {
+    var o = null;
+    try { var raw = localStorage.getItem(USER_KEY); o = raw ? JSON.parse(raw) : null; } catch (e) { return false; }
+    userFronts = {};   /* 存档清空时也要跟着清掉，避免测试或删档后残留旧遮挡区 */
+    if (!o) return false;
+    Object.keys(o).forEach(function (id) {
+      var sc = SCENES[id]; if (!sc) return;
+      var counts = {};
+      (o[id].spots || []).forEach(function (s) {
+        var n = counts[s.label] || 0; counts[s.label] = n + 1;
+        var matches = (sc.spots || []).filter(function (x) { return spotLabelSafe(x) === s.label; });
+        var f = matches[n];
+        if (f && typeof s.x === "number" && typeof s.y === "number") { f.x = s.x; f.y = s.y; }
+      });
+      (o[id].exits || []).forEach(function (e) {
+        var f = (sc.exits || []).filter(function (x) { return x.label === e.label; })[0];
+        if (f) ["x", "y", "w", "h"].forEach(function (k) { if (typeof e[k] === "number") f[k] = e[k]; });
+      });
+      /* 玩家在 layout-editor.html 里拖出来的碰撞区和可走范围，游戏直接照用 */
+      if (Array.isArray(o[id].walls)) {
+        sc.walls = o[id].walls.map(function (w) {
+          return { x: +w.x, y: +w.y, w: +w.w, h: +w.h };
+        }).filter(function (w) {
+          return [w.x, w.y, w.w, w.h].every(function (n) { return isFinite(n); }) && w.w > 0 && w.h > 0;
+        });
+      }
+      if (o[id].bounds) {
+        var b = o[id].bounds;
+        if (["x0", "y0", "x1", "y1"].every(function (k) { return isFinite(+b[k]); })) {
+          sc.bounds = { x0: +b.x0, y0: +b.y0, x1: +b.x1, y1: +b.y1 };
+        }
+      }
+      if (Array.isArray(o[id].fronts)) {
+        userFronts[id] = o[id].fronts.map(function (r) {
+          return { x: +r.x, y: +r.y, w: +r.w, h: +r.h };
+        }).filter(function (r) {
+          return [r.x, r.y, r.w, r.h].every(function (n) { return isFinite(n); }) && r.w > 0 && r.h > 0;
+        });
+      }
+    });
+    return true;
+  }
+
+  /* 把当前场景所有互动点/出口写进本地，供调整工具一次同步（含动态新增的点） */
+  function publishLiveLayout() {
+    try {
+      var out = {};
+      Object.keys(ART).forEach(function (id) {
+        var sc = SCENES[id]; if (!sc) return;
+        out[id] = {
+          spots: (sc.spots || []).map(function (s) { return { label: spotLabelSafe(s), x: s.x, y: s.y, r: s.r || 32 }; }),
+          exits: (sc.exits || []).map(function (e) { return { label: e.label, x: e.x, y: e.y, w: e.w, h: e.h }; }),
+          walls: (sc.walls || []).map(function (w) { return { x: w.x, y: w.y, w: w.w, h: w.h }; }),
+          bounds: sc.bounds ? { x0: sc.bounds.x0, y0: sc.bounds.y0, x1: sc.bounds.x1, y1: sc.bounds.y1 } : null,
+          fronts: (userFronts[id] || (ART[id].foreground ? (ART[id].foreground.rects || []).map(function (r) {
+            return { x: r[0], y: r[1], w: r[2], h: r[3] };
+          }) : [])).map(function (r) { return { x: r.x, y: r.y, w: r.w, h: r.h }; })
+        };
+      });
+      localStorage.setItem(LIVE_KEY, JSON.stringify(out));
+      return out;
+    } catch (e) { warn("publishLiveLayout", e); return null; }
+  }
+
+  function warn(msg, e) {
+    try { if (window.HWSoft && HWSoft.warn) HWSoft.warn("scene-art " + msg, e); } catch (_) {}
+  }
+
+  function getImage(src) {
+    if (Object.prototype.hasOwnProperty.call(cache, src)) return cache[src];
+    var im = null;
+    try { im = new Image(); im.src = src; } catch (e) { warn("new Image", e); im = null; }
+    cache[src] = im;
+    return im;
+  }
+
+  /* 等比铺满画布：1344x756 的素材按高度缩放到 960x600，左右各裁掉约 5%，不变形 */
+  function paint(g, img) {
+    var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    if (!iw || !ih) return false;
+    var LW = (typeof W !== "undefined" ? W : 960), LH = (typeof H !== "undefined" ? H : 600);
+    var scale = Math.max(LW / iw, LH / ih);
+    var sw = Math.min(iw, LW / scale), sh = Math.min(ih, LH / scale);
+    var sx = (iw - sw) / 2, sy = (ih - sh) / 2;
+    g.drawImage(img, sx, sy, sw, sh, 0, 0, LW, LH);
+    return true;
+  }
+
+  function ready(img) {
+    return !!(img && img.complete && (img.naturalWidth || img.width) > 0);
+  }
+
+  function relocate(sceneId, cfg) {
+    var sc = SCENES[sceneId];
+    if (cfg.spawn && sc.spawn) sc.spawn = { x: cfg.spawn[0], y: cfg.spawn[1] };
+    if (cfg.bounds) sc.bounds = cfg.bounds;
+    if (cfg.walls) sc.walls = cfg.walls;
+    Object.keys(cfg.spots || {}).forEach(function (label) {
+      var val = cfg.spots[label];
+      var found = (sc.spots || []).filter(function (s) { return s.label === label; });
+      if (!found.length) return;
+      if (Array.isArray(val) && typeof val[0] === "number") {
+        found[0].x = val[0]; found[0].y = val[1];
+      } else if (Array.isArray(val)) {
+        val.forEach(function (p, i) { if (found[i]) { found[i].x = p[0]; found[i].y = p[1]; } });
+      }
+    });
+    /* 含后加的任务标记（如「留意街上的动静」），招牌统一贴回标记下沿 */
+    if (cfg.labelNear) (sc.spots || []).forEach(function (s) { s.labelNear = true; });
+    Object.keys(cfg.exit || {}).forEach(function (label) {
+      (sc.exits || []).forEach(function (e) {
+        if (e.label !== label) return;
+        var val = cfg.exit[label];
+        if (typeof val === "number") e.y = val;
+        else if (val && typeof val === "object") {
+          if (typeof val.x === "number") e.x = val.x;
+          if (typeof val.y === "number") e.y = val.y;
+          if (typeof val.w === "number") e.w = val.w;
+          if (typeof val.h === "number") e.h = val.h;
+        }
+      });
+    });
+  }
+
+  /* 存档里若还站着旧坐标（栏杆、屋顶等新墙内），送回中央楼梯口，避免卡在墙里 */
+  function unstick() {
+    try {
+      if (typeof S === "undefined" || !S || S.scene !== "diagon" || typeof S.px !== "number") return;
+      var sc = SCENES.diagon, b = sc.bounds, r = 12, bad = false;
+      (sc.walls || []).forEach(function (w) {
+        if (S.px + r > w.x && S.px - r < w.x + w.w && S.py + r > w.y && S.py - r < w.y + w.h) bad = true;
+      });
+      if (S.px < b.x0 + r || S.px > b.x1 - r || S.py < b.y0 + r || S.py > b.y1 - r) bad = true;
+      if (bad) { S.px = 480; S.py = 470; }
+    } catch (e) { warn("unstick", e); }
+  }
+
+  function install() {
+    if (installed) return;
+    installed = true;
+    /* 出口小门牌不再套旧截图背景：只保留羊皮金边与文字，和手绘地图不打架 */
+    try {
+      if (typeof DOOR_SIGN !== "undefined") {
+        Object.keys(DOOR_SIGN).forEach(function (k) {
+          if (DOOR_SIGN[k] && DOOR_SIGN[k].img) delete DOOR_SIGN[k].img;
+        });
+      }
+    } catch (e) { warn("door sign", e); }
+    Object.keys(ART).forEach(function (id) {
+      var sc = SCENES[id];
+      if (!sc || typeof sc.draw !== "function" || sc.__sceneArt) return;
+      var orig = sc.draw;
+      var cfg = ART[id];
+      var oldBounds = sc.bounds, oldWalls = sc.walls;
+      var img = getImage(cfg.src);
+      if (img) {
+        img.onerror = function () {
+          imageErrors.push(cfg.src); warn("图片加载失败 " + cfg.src);
+          /* 素材挂了就退回原矢量场景，碰撞也要跟着退回去，不然按新墙会挡路 */
+          if (oldBounds) sc.bounds = oldBounds;
+          if (oldWalls) sc.walls = oldWalls;
+        };
+      }
+      relocate(id, cfg);
+      applyUserLayout();
+      sc.__sceneArtBase = orig;
+      sc.draw = function (g, t) {
+        var drawn = false;
+        if (ready(img)) {
+          try { drawn = paint(g, img); } catch (e) { warn("paint " + id, e); }
+        }
+        if (!drawn) { try { orig.call(this, g, t); } catch (e) { warn("原场景绘制失败 " + id, e); } }
+        /* 列车原来在场景绘制末尾额外补画一次玩家，保留这层保险（内部按帧去重，不会画两遍） */
+        if (id === "train" && window.HWPlayerSprite && typeof window.HWPlayerSprite.draw === "function") {
+          try { window.HWPlayerSprite.draw(g, (typeof S !== "undefined" ? S : null), t); } catch (e) { warn("train player", e); }
+        }
+      };
+      sc.__sceneArt = true;
+    });
+    unstick();
+    /* 剧情模块可能在后面才加互动点，延迟同步两轮让调整工具能一次拿到全部 */
+    setTimeout(publishLiveLayout, 300);
+    setTimeout(publishLiveLayout, 1500);
+  }
+
+  window.HWSceneArt = {
+    ids: Object.keys(ART),
+    src: function (id) { return ART[id] && ART[id].src; },
+    errors: function () { return imageErrors.slice(); },
+    applyUserLayout: applyUserLayout,
+    publish: publishLiveLayout,
+    editorUrl: "layout-editor.html",
+    foreground: function (id) {
+      var cfg = ART[id] && ART[id].foreground;
+      if (!cfg) return null;
+      var rects = userFronts[id] || (cfg.rects || []).map(function (r) {
+        return { x: r[0], y: r[1], w: r[2], h: r[3] };
+      });
+      return { src: cfg.src, rects: rects.map(function (r) { return { x: r.x, y: r.y, w: r.w, h: r.h }; }) };
+    },
+    test: function () {
+      return installed && Object.keys(ART).every(function (id) {
+        return !!SCENES[id] && !!SCENES[id].__sceneArt && typeof SCENES[id].__sceneArtBase === "function";
+      });
+    }
+  };
+
+  install();
+})();

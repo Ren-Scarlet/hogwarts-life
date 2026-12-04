@@ -870,6 +870,97 @@ function runTests(){
       }catch(e){check("右上角 HUD 四项生效",false,String(e&&e.message||e))}
       S=keep;
     }catch(e){check("六项修复回归",false,String(e&&e.stack||e))}
+    /* ===== 引导功能测试版回归（内容待讨论，这里只验功能骨架） ===== */
+    try{
+      const guideKeep=S;
+      try{
+        const api=window.HWGuide;
+        const okInstall=!!api&&api.test()&&!!document.getElementById("hwGuidePanel")&&!!document.getElementById("hwGuideMap");
+        S=freshState("引导自检");S.house="gryffindor";S.chapter=5;S.scene="library";
+        const tasks=api?api.tasks():[];
+        const okTasks=tasks.length>=1&&tasks.some(t=>t.id==="objective");
+        let okBanner=false,okTrail=false;
+        if(api&&okTasks){
+          api.choose("objective");
+          const st=api.state(),bn=document.getElementById("hwGuideBanner");
+          okBanner=st.open&&st.active==="objective"&&!!bn&&bn.classList.contains("on")&&bn.innerHTML.indexOf("hwg-bar")>=0;
+          api.stepAct(1);
+          okTrail=!!api.state().target;
+          api.close();
+        }
+        check("引导功能骨架",okInstall&&okTasks&&okBanner&&okTrail,
+          "小地图/任务列表/教学横幅/地面光点均已安装，点任务可分步指引并把光点指向目标");
+      }catch(e){check("引导功能骨架",false,String(e&&e.stack||e))}
+      S=guideKeep;
+    }catch(e){check("引导功能骨架回归",false,String(e&&e.stack||e))}
+    /* ===== 手绘场景底图（测试版） ===== */
+    try{
+      const artKeep=S;
+      const art=window.HWSceneArt;
+      const ids=art?art.ids:[];
+      const okArt=!!art&&art.test()&&ids.join(",")==="diagon,platform,train"&&
+        ids.every(id=>/assets\/maps\//.test(art.src(id))&&!!SCENES[id].__sceneArtBase);
+      /* 店铺互动点必须贴着手绘地图里画出来的门：门在 y≈145~155，互动点落在门前台阶 */
+      const doors={"古灵阁":[130,190],"奥利凡德魔杖":[397,190],"摩金夫人长袍":[633,180],
+        "丽痕书店":[840,180],"神奇动物商店":[143,545],"破釜酒吧":[847,545]};
+      /* 招牌贴回门口、栏杆/花坛/屋顶加墙、楼梯可通行、车站门牌挪到街口 */
+      const sceneKeep=S.scene;
+      S.scene="diagon";
+      const walkOk=typeof blocked==="function"&&
+        blocked(300,390)===true&&   /* 栏杆上不能站 */
+        blocked(100,150)===true&&   /* 上排店面里不能走 */
+        blocked(480,470)===false&&  /* 中央楼梯可走 */
+        blocked(130,530)===false&&  /* 左下店门前可走 */
+        blocked(847,545)===false;   /* 右下店门前可走 */
+      S.scene="platform";
+      const trainOk=typeof blocked==="function"&&
+        blocked(600,100)===true&&   /* 车顶/车身上不能站 */
+        blocked(600,350)===false;   /* 站台地面可走 */
+      S.scene="train";
+      const coachOk=typeof blocked==="function"&&
+        blocked(300,200)===true&&   /* 座椅上不能站 */
+        blocked(480,430)===false;   /* 过道可走 */
+      S.scene=sceneKeep;
+      /* 玩家在 layout-editor.html 保存的碰撞区/可走范围/遮挡区，游戏必须照用；测完恢复现场 */
+      let okUserWall=false;
+      try{
+        const lk="hw_layout_v1",prev=localStorage.getItem(lk);
+        const keepWalls=SCENES.diagon.walls,keepBounds=SCENES.diagon.bounds;
+        localStorage.setItem(lk,JSON.stringify({
+          diagon:{walls:[{x:1,y:2,w:3,h:4}],bounds:{x0:0,y0:0,x1:960,y1:600}},
+          platform:{fronts:[{x:5,y:6,w:7,h:8}]}
+        }));
+        art.applyUserLayout();
+        okUserWall=SCENES.diagon.walls.length===1&&SCENES.diagon.walls[0].x===1&&
+          SCENES.diagon.bounds.y1===600&&
+          art.foreground("platform").rects.length===1&&art.foreground("platform").rects[0].x===5;
+        SCENES.diagon.walls=keepWalls;SCENES.diagon.bounds=keepBounds;
+        if(prev===null)localStorage.removeItem(lk);else localStorage.setItem(lk,prev);
+        art.applyUserLayout();
+      }catch(e){}
+      const okMap=Object.keys(doors).every(label=>SCENES.diagon.spots.some(s=>
+        s.label===label&&Math.abs(s.x-doors[label][0])<=2&&Math.abs(s.y-doors[label][1])<=2))&&
+        SCENES.diagon.spots.every(s=>s.labelNear===true)&&
+        (SCENES.diagon.walls||[]).length===4&&
+        SCENES.diagon.bounds.y0===195&&SCENES.diagon.bounds.y1===590&&
+        SCENES.diagon.exits.some(e=>e.label==="前往车站"&&e.x===878&&e.y===250)&&walkOk&&
+        SCENES.platform.spots.some(s=>s.label==="登上火车"&&s.y===227)&&trainOk&&
+        SCENES.train.exits.some(e=>e.label==="到站 · 进入城堡"&&e.y===410)&&coachOk&&
+        !!window.HWSceneFront&&window.HWSceneFront.test()&&
+        typeof art.applyUserLayout==="function"&&art.editorUrl==="layout-editor.html"&&
+        !!art.foreground("platform")&&okUserWall&&
+        art.foreground("platform").rects.length===2&&
+        art.foreground("platform").rects.some(r=>r.y===310&&r.w===960);
+      let okEntry=false,okDoor=false;
+      try{
+        const se=window.HWSceneEntry;
+        okEntry=!!se&&["diagon","platform","train"].every(id=>!se.mapFor(id));
+        okDoor=typeof DOOR_SIGN!=="undefined"&&Object.keys(DOOR_SIGN).every(k=>!DOOR_SIGN[k].img);
+      }catch(e){}
+      check("手绘场景底图",okArt&&okMap&&okEntry&&okDoor,
+        "三张手绘地图：招牌贴门、碰撞挡住栏杆屋顶火车座椅、站台栏杆前景遮挡；互动点/碰撞区/可走范围可用 layout-editor.html 自行拖动保存并由游戏读取；入口门不带截图背景");
+      S=artKeep;
+    }catch(e){check("手绘场景底图",false,String(e&&e.stack||e))}
   }catch(e){
     check("自检执行异常",false,String(e&&e.stack||e));
   }finally{
