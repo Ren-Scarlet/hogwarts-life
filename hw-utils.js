@@ -29,16 +29,17 @@ window.HWHooks={
   chain:function(name,fn,tag){return this.chainOn(window,name,fn,tag)},
   chainOn:function(obj,name,fn,tag){
     if(typeof fn!=="function")return fn;
-    var old=obj&&obj[name];
+    var old=obj&&obj[name],tags=[];
     try{
+      if(old&&Array.isArray(old.__hwTags))tags=old.__hwTags.slice();
       Object.keys(old||{}).forEach(function(k){
         if(k!=="__hwTags"&&!(k in fn))fn[k]=old[k];
       });
     }catch(e){HWSoft.warn("继承标记 "+name,e)}
-    var tags=(fn.__hwTags||[]).slice();
+    if(Array.isArray(fn.__hwTags))fn.__hwTags.forEach(function(t){if(tags.indexOf(t)<0)tags.push(t)});
     if(tag&&tags.indexOf(tag)<0)tags.push(tag);
     fn.__hwTags=tags;
-    if(tag)fn["__"+tag]=true;
+    tags.forEach(function(t){fn["__"+t]=true});
     if(obj)obj[name]=fn;
     return fn;
   },

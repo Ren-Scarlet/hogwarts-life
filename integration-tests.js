@@ -1190,9 +1190,9 @@ function runTests(){
       const tq=window.HWSideTextPack,cq=window.HWCommissionTextPack;
       const longDefs=window.HWSideQuests&&window.HWSideQuests.definitions;
       const comDefs=window.HWQuests&&window.HWQuests.definitions;
-      const marks={silver_fork:"银音叉",owlery_parcel:"奥利弗・雷德",gingerbread:"姜饼士兵",
+      const marks={silver_fork:"银音叉",owlery_parcel:"奥利弗·雷德",gingerbread:"姜饼士兵",
         bludger_strike:"游走球",nameless_reagent:"蛇与天平",ghost_ruff:"褶皱领",
-        runaway_quills:"羽毛笔",star_scroll:"星象护符",duel_circle:"格温・马科托",mooncalf:"月痴兽"};
+        runaway_quills:"羽毛笔",star_scroll:"星象护符",duel_circle:"格温·马科托",mooncalf:"月痴兽"};
       const storyOk=!!tq&&tq.test()&&!!longDefs&&Object.keys(marks).every(id=>{
         const q=longDefs.find(x=>x.id===id);
         return q&&JSON.stringify(q).indexOf(marks[id])>=0&&q.steps.some(s=>s.q&&s.q.length>30);
@@ -1210,6 +1210,71 @@ function runTests(){
       check("支线剧情卡上下篇实装",storyOk&&comOk&&enemiesOk&&mechOk&&winFix,
         "长支线10条+委托链12条的现场描写/两种做法/奖励交付已落地；DC、敌人、奖励数值未改；支线战斗胜负改读真实战斗状态");
     }catch(e){check("支线剧情卡上下篇实装",false,String(e&&e.stack||e))}
+
+    /* 本轮修复的回归断言：学院分上限、洞察奖励、支线即时加分、钩子标记继承 */
+    try{
+      const savedState=S,savedModal=window.showModal,savedSave=window.saveGame,savedRender=window.renderHUD;
+      let html="";
+      try{
+        S=freshState("学院分上限自检");S.year=1;S.chapter=5;S.day=20;S.period=3;S.scene="common";S.stats.points=110;
+        S.storylets={seen:{},cooldowns:{},flags:{},encounters:{day:20,places:{},count:0}};
+        window.showModal=function(t,h){html=h||t||""};window.saveGame=function(){};window.renderHUD=function(){};
+        window.HWStorylets.choose("common_missing_scarf",1);
+        check("事件结算不再把学院分夹到100",S.stats.points===111&&html.indexOf("学院分 +1")>=0,
+          "110 分时承诺 +1 应变为 111，结果面板同步显示真实变化");
+      }catch(e){check("事件结算不再把学院分夹到100",false,String(e&&e.stack||e))}
+      try{
+        S=freshState("洞察奖励自检");S.year=1;S.chapter=5;S.day=1;S.period=4;S.scene="corridor";S.stats.insight=10;
+        S.storylets={seen:{},cooldowns:{},flags:{},encounters:{day:1,places:{},count:0}};
+        html="";
+        window.showModal=function(t,h){html=h||t||""};
+        window.HWStorylets.choose("prologue_silver_ink_seep",0);
+        check("剧情承诺的洞察奖励真实发放",S.stats.insight===11&&html.indexOf("洞察 +1")>=0,
+          "fx.insight 走统一数值通道，结果面板不再误报无奖励");
+      }catch(e){check("剧情承诺的洞察奖励真实发放",false,String(e&&e.stack||e))}
+      S=savedState;window.showModal=savedModal;window.saveGame=savedSave;window.renderHUD=savedRender;
+    }catch(e){check("事件数值回归自检",false,String(e&&e.stack||e))}
+    try{
+      const savedState=S,savedModal=window.showModal,savedSave=window.saveGame,savedRender=window.renderHUD,savedRandom=Math.random;
+      let html="";
+      try{
+        S=freshState("支线加分自检");S.year=1;S.chapter=5;S.day=20;S.period=3;S.scene="potions";S.stats.points=30;
+        S.sideQuests={active:{nameless_reagent:true},step:{nameless_reagent:3},done:{},perks:{},pendingBattle:{}};
+        window.showModal=function(t,h){html=h||t||""};window.saveGame=function(){};window.renderHUD=function(){};Math.random=function(){return .99};
+        window.HWSideQuests.choose("nameless_reagent",3,0);
+        check("支线成功选项按文本实发学院分",S.stats.points===45&&html.indexOf("学院分 +15")>=0,
+          "「交给教授，按规矩办」成功后 +15；失败分支不补发");
+        try{
+          S=freshState("支线失败自检");S.year=1;S.chapter=5;S.day=20;S.period=3;S.scene="potions";S.stats.points=30;
+          S.sideQuests={active:{nameless_reagent:true},step:{nameless_reagent:3},done:{},perks:{},pendingBattle:{}};
+          html="";Math.random=function(){return 0};
+          window.HWSideQuests.choose("nameless_reagent",3,0);
+          check("支线失败分支不会误发学院分",S.stats.points===30&&html.indexOf("学院分 +15")<0,
+            "检定失败只走原失败文本，不预支成功奖励");
+        }catch(e){check("支线失败分支不会误发学院分",false,String(e&&e.stack||e))}
+      }catch(e){check("支线成功选项按文本实发学院分",false,String(e&&e.stack||e))}
+      S=savedState;window.showModal=savedModal;window.saveGame=savedSave;window.renderHUD=savedRender;Math.random=savedRandom;
+    }catch(e){check("支线加分回归自检",false,String(e&&e.stack||e))}
+    try{
+      const srcOf=f=>{try{const x=new XMLHttpRequest();x.open("GET","./"+f,false);x.send();return x.responseText||""}catch(e){return ""}};
+      const pack=srcOf("side-quest-textpack.js"),events=srcOf("story-events.js");
+      const all=["side-quest-textpack.js","commission-textpack.js","year1-main-story.js","integration-tests.js"].map(srcOf).join("\n");
+      const textOk=pack.indexOf("防失误羽毛笔")>=0&&pack.indexOf("防墨水漏墨羽毛笔")<0&&
+        events.indexOf("汉娜·阿博特好感+8")>=0&&events.indexOf("洞察+1。\",bad")>=0&&all.indexOf(String.fromCharCode(0x30FB))<0;
+      check("奖励文案与姓名写法一致",textOk,
+        "羽毛笔名称对齐实际道具，汉娜指明阿博特，洞察文案与 fx.insight 对应，姓名统一用间隔号 ·");
+    }catch(e){check("奖励文案与姓名写法一致",false,String(e&&e.stack||e))}
+    try{
+      const probe={},base=function(){};
+      base.__oldTag=true;base.__hwTags=["oldTag"];probe.probe=base;
+      const wrapped=window.HWHooks.chainOn(probe,"probe",function(){},"newTag");
+      const synthetic=probe.probe===wrapped&&wrapped.__oldTag===true&&wrapped.__newTag===true&&
+        Array.isArray(wrapped.__hwTags)&&wrapped.__hwTags.indexOf("oldTag")>=0&&wrapped.__hwTags.indexOf("newTag")>=0;
+      const realMarks=window.HWHooks.marks("startBattle");
+      const real=realMarks.indexOf("wandWrapped")>=0&&realMarks.indexOf("bsWrapped")>=0&&realMarks.indexOf("hwCueWrapped")>=0;
+      check("钩子包装标记继承完整",synthetic&&real,
+        "chain() 合并旧标记，startBattle 可追溯 wand/bs/hwCue 三层包装");
+    }catch(e){check("钩子包装标记继承完整",false,String(e&&e.stack||e))}
   }catch(e){
     check("自检执行异常",false,String(e&&e.stack||e));
   }finally{

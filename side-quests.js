@@ -79,7 +79,7 @@ const QUESTS=[
      opts:[{label:"先用障碍重重挡住去路，再逐个处置",ok:"你挡住它们的去路，把它们逼回地窖深处。药水没被打翻。",bad:"红帽子抢走一瓶就跑。你记下它的去向，决定明天再追。"}],
      battle:{enemy:"redcap",win:"闯入者被赶跑，剩下的药水安然无恙。",lose:"药水撒了一地，紫光散尽。你灰溜溜地回去。"}},
    {kind:"check",stat:"charm",dc:10,q:"这批违禁药怎么处置？",
-     opts:[{label:"交给教授，按规矩办",ok:"魔药教授赞许地点头，学院分 +15。但高年级看你的眼神冷了几分。",bad:"你犹豫太久，维奥莱特伸手接过箱子：交给我处理。"},
+     opts:[{label:"交给教授，按规矩办",points:15,ok:"魔药教授赞许地点头，学院分 +15。但高年级看你的眼神冷了几分。",bad:"你犹豫太久，维奥莱特伸手接过箱子：交给我处理。"},
            {label:"私下交给维奥莱特，用学院内部手段销毁",ok:"她把箱子收走，一枚「蛇与天平」暗记塞进你手里：以后也许用得上。",bad:"她皱眉收下箱子，什么也没说。你隐约觉得欠了她一个人情。"}]}
   ],
   reward:{gem:2,stats:{insight:2},item:"蛇与天平暗记",clue:"sq_reagent",note:"暗记是三年级霍格莫德黑市线的伏笔道具"}},
@@ -252,6 +252,9 @@ function QE_choose(id,i,oi){
   const r=QE_roll(step.stat,dc);
   const resultText=r.ok?opt.ok:opt.bad;
   if(opt.unlock&&r.ok)QE_grantCard(opt.unlock);
+  /* 文本承诺的即时奖励必须同步发放：只有检定成功才给，失败不补发。 */
+  const earned=[];
+  if(r.ok&&opt.points&&typeof mod==="function"){mod("points",opt.points);earned.push("学院分 +"+opt.points)}
   const next=i+1;
   st.step[id]=next;
   if(step.battle){
@@ -259,7 +262,7 @@ function QE_choose(id,i,oi){
     st.pendingBattle[id]={win:step.battle.win,lose:step.battle.lose};
   }
   const h="<div class='sq-result "+(r.ok?"ok":"bad")+"'><div class='sq-roll'>检定 "+SN[step.stat]+"：d20 "+r.roll+" + "+r.bonus+" = <b>"+r.total+"</b> vs DC "+dc+" → "+(r.ok?"成功":"失败")+"</div>"+
-    "<p class='sq-scene'>"+resultText+"</p></div>";
+    "<p class='sq-scene'>"+resultText+"</p>"+(earned.length?"<p class='small'>本次奖励："+earned.join(" · ")+"</p>":"")+"</div>";
   if(step.battle&&typeof startBattle==="function"){
     const winText=r.ok?step.battle.win:step.battle.lose;
     showModal(q.name+" · 交手",h+"<p class='lead'>"+winText+"</p><button class='btn' onclick='HWSideQuests.beginBattle(\""+id+"\",\""+step.battle.enemy+"\")'>⚔ 进入战斗</button>");

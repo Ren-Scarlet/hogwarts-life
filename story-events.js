@@ -431,7 +431,7 @@ const EVENTS=[
 ]},
 {id:"core_09_every_flavor_beans",core:true,place:"train",title:"餐车与比比多味豆的陷阱",when:{yearMax:1,chapterMin:1,after:"core_08_train_luggage"},text:"餐车推过车厢。汉娜·阿博特把一盒比比多味豆递给你，笑着说里面有草莓、柠檬，也可能有耳垢、泥土和臭袜子味。",opts:[
 {label:"闭上眼睛，勇敢地直接吃一颗",stat:null,dc:0,ok:"你咬到一颗意外好吃的水果味豆子。汉娜好感+12。",bad:"一股臭袜子味直冲鼻腔，你差点把豆子吐出来。",fx:{relation:{id:"hannah_abbott",delta:12},courage:1},fail:{energy:-2}},
-{label:"先观察颜色与气味，挑一颗草莓味",stat:"insight",dc:9,ok:"你挑中了草莓味。汉娜好感+8，洞察+1。",bad:"你判断失误，咬到一颗辣椒味豆子。",fx:{relation:{id:"hannah_abbott",delta:8},knowledge:1},fail:{energy:-2}},
+{label:"先观察颜色与气味，挑一颗草莓味",stat:"insight",dc:9,ok:"你挑中了草莓味。汉娜·阿博特好感+8，洞察+1。",bad:"你判断失误，咬到一颗辣椒味豆子。",fx:{relation:{id:"hannah_abbott",delta:8},insight:1},fail:{energy:-2}},
 {label:"拿出自己准备的三明治分享",stat:null,dc:0,ok:"你们交换了食物，汉娜称赞你的准备很周到。",fx:{relation:{id:"nora",delta:6},energy:3}}
 ]},
 {id:"core_10_frost_potion",core:true,place:"train",title:"车厢冷气与意外泄露的冰霜药剂",when:{yearMax:1,chapterMin:1,after:"core_09_every_flavor_beans"},text:"隔壁车厢突然冷得像冬夜。一个药剂瓶从行李袋里滚出，瓶口裂开，蓝白色冰霜沿着地板蔓延。格温和艾琳·韦斯特正试图让其他新生远离。",opts:[
@@ -527,7 +527,7 @@ const EVENTS=[
 ]},
 {id:"core_29_red_lantern",core:true,place:"staircase",title:"转角处的红灯笼与绿眼睛",when:{yearMax:1,chapterMin:5,period:4,after:"core_14_midnight_sigh"},text:"夜游时，拐角处忽然亮起一盏红色巡夜灯。盔甲缝隙里映出两点绿色反光——洛丽丝夫人正从另一侧走来。",opts:[
 {label:"胆识过关后躲进空盔甲",stat:"courage",dc:8,ok:"你屏住呼吸躲过巡查，没被扣分，还能继续夜游。",bad:"盔甲发出刺耳声响，你被抓到，学院分-10，本晚调查结束。",fx:{clue:"night_patrol_evaded"},fail:{points:-10,flag:"night_patrol_caught",scene:"dorm"}},
-{label:"拿出蜂蜜馅饼或安抚小动物的办法引开猫",stat:"insight",dc:12,ok:"洛丽丝夫人被香味引向另一条走廊。洞察+1。",bad:"猫没有上当，你只好退回阴影。",fx:{knowledge:1}},
+{label:"拿出蜂蜜馅饼或安抚小动物的办法引开猫",stat:"insight",dc:12,ok:"洛丽丝夫人被香味引向另一条走廊。洞察+1。",bad:"猫没有上当，你只好退回阴影。",fx:{insight:1}},
 {label:"不动声色地退回公共休息室",stat:null,dc:0,ok:"你安全回到休息室，没有冒险。",fx:{energy:2}}
 ]},
 {id:"core_30_gwen_patrol",core:true,place:"corridor",title:"撞上巡夜的高冷学姐",when:{yearMax:1,chapterMin:5,period:4,after:"core_29_red_lantern"},text:"四楼走廊尽头，格温·马科托举着巡夜灯拦住你。她注意到你鞋边沾着一点银色墨迹，语气严厉地问你为什么违反宵禁。",opts:[
@@ -566,7 +566,7 @@ const EVENTS=[
 {label:"请管理员安排公平借阅顺序",stat:"charm",dc:11,ok:"管理员登记了借阅时间，你们都能在考试前用到书。",bad:"管理员要求你们按原队列等待。",fx:{charm:1}}
 ]},
 {id:"core_37_fake_awake_potion",core:true,place:"dungeon",title:"考前地窖传出的“醒脑剂风波”",when:{yearMax:1,chapterMin:4,dayMin:14},text:"考试前夕，地窖里有高年级学生兜售每瓶5银西可的“巴费醒脑剂”。瓶身标签看起来正规，但药液颜色和气味都有些不对。",opts:[
-{label:"用魔药嗅觉和学识检查药液",stat:"intellect",dc:7,ok:"你识破了假冒醒脑剂，提醒同伴不要购买。对方好感+8，洞察+1。",bad:"你没能确定成分，决定不冒险饮用。",fx:{relation:{id:"nora",delta:8},knowledge:1,clue:"fake_awake_potion"}},
+{label:"用魔药嗅觉和学识检查药液",stat:"intellect",dc:7,ok:"你识破了假冒醒脑剂，提醒同伴不要购买。对方好感+8，洞察+1。",bad:"你没能确定成分，决定不冒险饮用。",fx:{relation:{id:"nora",delta:8},insight:1,clue:"fake_awake_potion"}},
 {label:"询问卖家药剂来源和制作批次",stat:"charm",dc:12,ok:"对方说漏了配方来源，你确认这是劣质仿制品。",bad:"卖家避而不答，趁乱离开。",fx:{clue:"fake_awake_potion"}},
 {label:"花5银西可买下并饮用",stat:null,dc:0,ok:"药剂入口有刺鼻甜味。你很快开始腹痛，半夜都在地窖附近找盥洗室。",fx:{sickles:-5,energy:-20,flag:"awake_potion_sick"},fail:{sickles:-5,energy:-20,flag:"awake_potion_sick"}}
 ]},
@@ -612,17 +612,20 @@ function eligible(e,s){if(s.storylets.seen[e.id])return false;if(e.id&&e.id.inde
 function candidates(place){const s=state();if(!s)return[];ensure();return EVENTS.filter(e=>e.place===place&&eligible(e,s))}
 function modifier(s,stat){if(!stat)return 0;const v=(s.traits&&s.traits[stat])||10;return Math.floor((v-10)/2)}
 function roll(stat,dc){const s=state(),raw=rand(20)+1,d=(window.spellRoll?window.spellRoll(stat,raw):raw),m=modifier(s,stat)+(window.potionBonus&&stat==="knowledge"?window.potionBonus():0),total=d+m;return{d,m,total,dc,ok:!stat||d===20||(d!==1&&total>=dc),crit:d===20||d===1}}
-function effect(fx){const s=state();if(!s||!fx)return;s.flags=s.flags||{};s.relations=s.relations||{};for(const k of ["physique","magic","intellect","charm","courage"]){if(fx[k]&&s.traits)s.traits[k]=Math.max(3,Math.min(18,(s.traits[k]||10)+fx[k]))}for(const k of ["energy","mana","knowledge","points"]){if(fx[k]&&s.stats)s.stats[k]=Math.max(0,Math.min(100,(s.stats[k]||0)+fx[k]))}if(fx.gold)s.gold=Math.max(0,(s.gold||0)+fx.gold);if(fx.sickles)s.sickles=Math.max(0,(s.sickles||0)+fx.sickles);if(fx.scene&&window.changeScene)window.changeScene(fx.scene);if(fx.item){s.items=s.items||[];if(!s.items.includes(fx.item))s.items.push(fx.item)}if(fx.consumeItem&&Array.isArray(s.items)){const ci=s.items.indexOf(fx.consumeItem);if(ci>=0)s.items.splice(ci,1)}if(fx.clue){s.clues=s.clues||[];if(!s.clues.includes(fx.clue))s.clues.push(fx.clue)}if(fx.flag)s.flags[fx.flag]=true;if(fx.relation){s.relations=s.relations||{};const q=fx.relation;s.relations[q.id]=Math.max(0,Math.min(100,(s.relations[q.id]||0)+q.delta));s.flags["met_"+q.id]=true}if(fx.relation2){s.relations=s.relations||{};for(const q of (Array.isArray(fx.relation2)?fx.relation2:[fx.relation2]))s.relations[q.id]=Math.max(0,Math.min(100,(s.relations[q.id]||0)+q.delta))}if(fx.bestRelation){const api=window.__hwSocialSagaTestAPI,chars=api&&api.characters?api.characters:[];const yr=typeof yearNumber==="function"?yearNumber():(s.year||1);let pool=chars.filter(x=>x.unlock<=yr&&(!x.house||x.house===s.house));if(!pool.length)pool=chars.filter(x=>x.unlock<=yr);if(pool.length){const top=Math.max(...pool.map(x=>s.relations&&s.relations[x.id]||0));const choices=pool.filter(x=>(s.relations&&s.relations[x.id]||0)===top);const who=choices[rand(choices.length)];s.relations=s.relations||{};s.relations[who.id]=Math.min(100,(s.relations[who.id]||0)+fx.bestRelation);s.flags["met_"+who.id]=true;s.flags.lastNightCompanion=who.id;s.flags.lastNightCompanionName=who.name;}}}
+function effect(fx){const s=state();if(!s||!fx)return;s.flags=s.flags||{};s.relations=s.relations||{};for(const k of ["physique","magic","intellect","charm","courage"]){if(fx[k]&&s.traits)s.traits[k]=Math.max(3,Math.min(18,(s.traits[k]||10)+fx[k]))}for(const k of ["energy","mana","knowledge"]){if(fx[k]&&s.stats)s.stats[k]=Math.max(0,Math.min(100,(s.stats[k]||0)+fx[k]))}for(const k of ["points","insight"]){if(fx[k]&&s.stats){if(typeof mod==="function")mod(k,fx[k]);else{const lo=k==="points"?-30:0,hi=k==="points"?999:100;s.stats[k]=Math.max(lo,Math.min(hi,(s.stats[k]||0)+fx[k]))}}}if(fx.gold)s.gold=Math.max(0,(s.gold||0)+fx.gold);if(fx.sickles)s.sickles=Math.max(0,(s.sickles||0)+fx.sickles);if(fx.scene&&window.changeScene)window.changeScene(fx.scene);if(fx.item){s.items=s.items||[];if(!s.items.includes(fx.item))s.items.push(fx.item)}if(fx.consumeItem&&Array.isArray(s.items)){const ci=s.items.indexOf(fx.consumeItem);if(ci>=0)s.items.splice(ci,1)}if(fx.clue){s.clues=s.clues||[];if(!s.clues.includes(fx.clue))s.clues.push(fx.clue)}if(fx.flag)s.flags[fx.flag]=true;if(fx.relation){s.relations=s.relations||{};const q=fx.relation;s.relations[q.id]=Math.max(0,Math.min(100,(s.relations[q.id]||0)+q.delta));s.flags["met_"+q.id]=true}if(fx.relation2){s.relations=s.relations||{};for(const q of (Array.isArray(fx.relation2)?fx.relation2:[fx.relation2]))s.relations[q.id]=Math.max(0,Math.min(100,(s.relations[q.id]||0)+q.delta))}if(fx.bestRelation){const api=window.__hwSocialSagaTestAPI,chars=api&&api.characters?api.characters:[];const yr=typeof yearNumber==="function"?yearNumber():(s.year||1);let pool=chars.filter(x=>x.unlock<=yr&&(!x.house||x.house===s.house));if(!pool.length)pool=chars.filter(x=>x.unlock<=yr);if(pool.length){const top=Math.max(...pool.map(x=>s.relations&&s.relations[x.id]||0));const choices=pool.filter(x=>(s.relations&&s.relations[x.id]||0)===top);const who=choices[rand(choices.length)];s.relations=s.relations||{};s.relations[who.id]=Math.min(100,(s.relations[who.id]||0)+fx.bestRelation);s.flags["met_"+who.id]=true;s.flags.lastNightCompanion=who.id;s.flags.lastNightCompanionName=who.name;}}}
 function relName(id){
  const inList=function(list){return list&&list.find?list.find(n=>n.id===id):null};
  const who=inList(YEAR_ONE_NPCS)||(typeof FRIENDS!=="undefined"?inList(FRIENDS):null)||(typeof NPCS!=="undefined"?inList(NPCS):null)||(function(){const a=window.__hwSocialSagaTestAPI;return a&&a.characters?inList(a.characters):null})();
  return who?who.name:id;
 }
-function effectSummary(fx,s){
+function effectSummary(fx,s,before){
  if(!fx)return "<p class='small'>本次没有额外属性奖励；事件结果已写入日记。</p>";
- const labels={physique:"体魄",magic:"魔力亲和",intellect:"智识",charm:"魅力",courage:"勇气",energy:"体力",mana:"魔力",knowledge:"学识",points:"学院分",gold:"加隆",sickles:"银西可"};
+ const labels={physique:"体魄",magic:"魔力亲和",intellect:"智识",charm:"魅力",courage:"勇气",energy:"体力",mana:"魔力",knowledge:"学识",insight:"洞察",points:"学院分",gold:"加隆",sickles:"银西可"};
  const rows=[];
- Object.keys(labels).forEach(k=>{if(typeof fx[k]==="number"&&fx[k]!==0)rows.push(labels[k]+" "+(fx[k]>0?"+":"")+fx[k])});
+ const current=k=>(k==="gold"||k==="sickles")?Number(s[k]||0):Number((s.stats||{})[k]||0);
+ const baseline=k=>!before?undefined:(k==="gold"||k==="sickles")?before[k]:before.stats&&before.stats[k];
+ const delta=k=>{const base=baseline(k);if(base!==undefined&&base!==null&&Number.isFinite(Number(base)))return current(k)-Number(base);return typeof fx[k]==="number"?fx[k]:0};
+ Object.keys(labels).forEach(k=>{const v=delta(k);if(v)rows.push(labels[k]+" "+(v>0?"+":"")+v)});
  if(fx.item)rows.push("获得物品："+fx.item);
  if(fx.clue){rows.push("获得线索："+(typeof window.clueName==="function"?window.clueName(fx.clue):fx.clue))}
  if(fx.relation){const q=fx.relation;rows.push(relName(q.id)+" 好感 "+(q.delta>0?"+":"")+q.delta)}
@@ -650,6 +653,7 @@ function choose(id,index){
  st.processing[id]=true;
  try{
   const r=roll(o.stat,o.dc),fx=r.ok?o.fx:o.fail;
+  const fxBefore=fx?{stats:Object.assign({},s.stats||{}),gold:s.gold,sickles:s.sickles}:null;
   s.flags=s.flags||{};s.relations=s.relations||{};
   effect(fx);
   if(o.useFlag)s.flags[o.useFlag]=s.day;
@@ -661,7 +665,7 @@ function choose(id,index){
   if(window.addJournal)window.addJournal("校园遭遇",e.title+"："+result);
   if(window.saveGame)window.saveGame();
   if(window.renderHUD)window.renderHUD();
-  let html="<p class='lead'>"+result+"</p>"+(!r.ok&&window.HWCampusFlavor?"<p class='fl-fail'>"+window.HWCampusFlavor.failFlavor(result,e.title)+"</p>":"")+"<div class='rule'></div><p><b>"+modText+"</b></p><p style='font-weight:bold;color:"+(r.ok?"#39734a":"#9b3b31")+"'>"+(r.ok?(r.crit?"大成功":"成功"):(r.crit?"大失败":"失败"))+"</p>"+effectSummary(fx,s);
+  let html="<p class='lead'>"+result+"</p>"+(!r.ok&&window.HWCampusFlavor?"<p class='fl-fail'>"+window.HWCampusFlavor.failFlavor(result,e.title)+"</p>":"")+"<div class='rule'></div><p><b>"+modText+"</b></p><p style='font-weight:bold;color:"+(r.ok?"#39734a":"#9b3b31")+"'>"+(r.ok?(r.crit?"大成功":"成功"):(r.crit?"大失败":"失败"))+"</p>"+effectSummary(fx,s,fxBefore);
   if(id==="core_34_clock_bird"&&!r.ok)html+="<p class='small'>铜鸟仍未修复，这条关键调查不会因失败而关闭。你可以稍后重新尝试。</p><button class='choice' onclick='window.HWStorylets.reopen(\"core_34_clock_bird\")'>重新检查铜鸟零件</button>";
   st.processing[id]=false;
   window.showModal(e.title+" · 结果",html);
