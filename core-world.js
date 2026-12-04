@@ -154,7 +154,7 @@ function drawChar(x,y,color,t,moving,label,hat,opts){
   ctx.fillStyle="#d9b45e";ctx.fillRect(-8,-32.5,16,1.2);
  }
  if(label){
-  const top=hat===false?-44:-55;ctx.font="12px Georgia,serif";
+  const top=(hat===false?-44:-55)+(opts.labelDy||0);ctx.font="12px Georgia,serif";
   const w=ctx.measureText(label).width;
   rr(-w/2-6,top,w+12,16,8,opts.labelBg||"rgba(10,10,16,.78)");
   txt(label,0,top+8,12,opts.labelColor||"#f2e4c4");
@@ -201,6 +201,47 @@ function NPC_look(n){
   hat:(h%9===0)
  };
 }
+/* ===== 统一标签避让：同一帧所有交互点/NPC 的招牌先算一次布局，重叠的自动上下错开 =====
+ * 以后无论新增多少点或人物，都自动受这套约束，不用再逐个挪坐标。
+ * 结果缓存到 _labelSlots，绘制时按 key 取 y 偏移；每帧 render 开头重建一次。 */
+var _labelSlots={};
+function labelSlotKey(kind,x,y,label){return kind+"|"+Math.round(x)+"|"+Math.round(y)+"|"+String(label).slice(0,8)}
+function layoutLabels(spots,npcs){
+ const slots={};
+ const boxes=[];
+ const meas=typeof ctx!=="undefined"&&ctx&&typeof ctx.measureText==="function"
+   ?(s)=>{try{ctx.font="12px Georgia,serif";return ctx.measureText(String(s)).width+18}catch(e){return String(s).length*12+18}}
+   :(s)=>String(s).length*12+18;
+ /* 先收集所有标签的初始框：点招牌在点下方，NPC 名牌在头顶上方 */
+ spots.forEach(s=>{
+   const label=spotLabel(s);if(!label)return;
+   const cy=s.labelNear?s.y+(s.r||30)-10:s.y+(s.r||30)+15;
+   boxes.push({key:labelSlotKey("spot",s.x,s.y,label),cx:s.x,cy:cy,w:meas(label),h:20,pri:0});
+ });
+ npcs.forEach(n=>{
+   const look=NPC_look(n),label=n.name;if(!label)return;
+   const hat=look.hat;const top=(hat===false?-44:-55)+8;
+   const main=(typeof window.HWIdentity==="object"&&window.HWIdentity.isMain&&window.HWIdentity.isMain(n.id));
+   boxes.push({key:labelSlotKey("npc",n.x,n.y,label),cx:n.x,cy:n.y+top,w:meas(label)+6,h:18,pri:main?2:1});
+ });
+ /* 贪心避让：按优先级（主线人物>普通NPC>交互点）再按 y 排序，逐个找不与已放框相交的位置 */
+ boxes.sort((a,b)=>(b.pri-a.pri)||(a.cy-b.cy));
+ const placed=[];
+ boxes.forEach(b=>{
+   let dy=0,tryY=b.cy;
+   for(let step=0;step<8;step++){
+     const conflict=placed.some(p=>Math.abs(p.cx-b.cx)<(p.w+b.w)/2+4&&Math.abs(p.cy-tryY)<(p.h+b.h)/2+3);
+     if(!conflict)break;
+     /* 依次尝试：上移、下移，步长递增 */
+     const mag=18+step*6;
+     dy=(step%2===0)?-mag:mag;tryY=b.cy+dy;
+   }
+   placed.push({cx:b.cx,cy:tryY,w:b.w,h:b.h});
+   slots[b.key]=dy;
+ });
+ _labelSlots=slots;
+}
+function labelDy(kind,x,y,label){return _labelSlots[labelSlotKey(kind,x,y,label)]||0}
 var _npcBubbleImg=null;
 function npcBubble(x,y,t){
  if(!_npcBubbleImg){_npcBubbleImg=new Image();_npcBubbleImg.src="assets/ui/npc_bubble.png"}
@@ -213,7 +254,7 @@ function npcBubble(x,y,t){
 function spotMark(s,t,active){const pulse=1+Math.sin(t*3+s.x)*.07,label=spotLabel(s);ctx.save();ctx.beginPath();ctx.arc(s.x,s.y,(s.r||30)*pulse,0,7);ctx.fillStyle="rgba(220,180,90,.10)";ctx.fill();ctx.setLineDash([5,5]);ctx.lineWidth=1.6;ctx.strokeStyle=active?"rgba(255,225,140,.95)":"rgba(220,180,90,.5)";ctx.stroke();ctx.setLineDash([]);
   txt(s.icon||"✦",s.x,s.y-1,20,"#ffe6a8");
   /* 手绘地图场景可设 labelNear:true，让招牌紧贴标记下沿，不悬在门外的街面上 */
-  if(label){ctx.font="12px Georgia,serif";const w=ctx.measureText(label).width+18,ly=s.labelNear?s.y+(s.r||30)-10:s.y+(s.r||30)+15;rr(s.x-w/2,ly-10,w,20,10,"rgba(10,12,20,.72)");txt(label,s.x,ly,12,"#f2e2bd")}
+  if(label){ctx.font="12px Georgia,serif";const w=ctx.measureText(label).width+18,ly=(s.labelNear?s.y+(s.r||30)-10:s.y+(s.r||30)+15)+labelDy("spot",s.x,s.y,label);rr(s.x-w/2,ly-10,w,20,10,"rgba(10,12,20,.72)");txt(label,s.x,ly,12,"#f2e2bd")}
   ctx.restore()}
 /* 地点入口招牌：场景截图做底 + 烫金英文小标 + 中文招牌字（参考对角巷店铺招牌质感）。 */
 var DOOR_SIGN={
@@ -679,6 +720,14 @@ function visibleNpcs(){
   });
   return Object.keys(best).map(k=>best[k].n);
 }
+/* 对外唯一 NPC 视图：主画面、迷你地图、指引、底图坐标覆盖都走这里。
+   任何模块都不该再自己按 n.scene 过滤 NPCS —— 那正是「画出来的人和点到的人不是同一个」的根因。 */
+window.HWNpcView={
+  visible:function(){return typeof S!=="undefined"&&S?visibleNpcs():[]},
+  pool:function(){return npcPool()},
+  where:function(id,fallback){return npcWhere(id,fallback)},
+  canon:function(id){var R=window.HWIdentity;return R&&typeof R.canon==="function"?R.canon(id):String(id||"").replace(/^(enc_|bond_|friend_)/,"")}
+};
 function npcSpots(){return visibleNpcs().map(n=>{
   /* 店主只有一个入口：点本人即打开柜台对话，不再额外生成「和XX说话」与柜台光点重叠。 */
   if(n.shopKind&&window.HWWorld&&typeof window.HWWorld.shopAction==="function"){
@@ -706,8 +755,10 @@ function render(t){
   if(typeof ctx.setTransform==="function"&&cv.width===W*2&&cv.height===H*2)ctx.setTransform(2,0,0,2,0,0);
   ctx.clearRect(0,0,W,H);sc.draw(ctx,t);
   (sc.exits||[]).forEach(doorMark);
-  activeSpots(sc).forEach(s=>spotMark(s,t,Math.hypot(s.x-S.px,s.y-S.py)<(s.r||30)+14));
-  visibleNpcs().forEach(n=>{
+  const _spots=activeSpots(sc),_npcs=visibleNpcs();
+  try{layoutLabels(_spots,_npcs)}catch(e){HWSoft.warn("labelLayout",e)}
+  _spots.forEach(s=>spotMark(s,t,Math.hypot(s.x-S.px,s.y-S.py)<(s.r||30)+14));
+  _npcs.forEach(n=>{
     const near=Math.hypot(n.x-S.px,n.y-S.py)<44;
     const look=NPC_look(n);
     ctx.save();ctx.strokeStyle=near?"rgba(255,225,140,.95)":"rgba(235,200,120,.32)";ctx.lineWidth=near?2:1;ctx.setLineDash([3,4]);
@@ -715,11 +766,11 @@ function render(t){
     /* 像素小人：有可用立绘的角色改用图片绘制，其余仍是原来的手绘小人 */
     let drawnBySprite=false;
     if(window.HWNpcSprite&&typeof window.HWNpcSprite.draw==="function"){
-      try{drawnBySprite=window.HWNpcSprite.draw(ctx,n,t,near)}catch(e){drawnBySprite=false}
+      try{drawnBySprite=window.HWNpcSprite.draw(ctx,n,t,near,labelDy("npc",n.x,n.y,n.name))}catch(e){drawnBySprite=false}
     }
     if(!drawnBySprite)drawChar(n.x,n.y,look.robe,t,false,n.name,look.hat,{
       hairColor:look.hairColor,hairStyle:look.hairStyle,skin:look.skin,gender:n.gender||"其他/不透露",
-      uniform:!!n.friend,tie:(HOUSES[S.house]||{}).color,
+      uniform:!!n.friend,tie:(HOUSES[S.house]||{}).color,labelDy:labelDy("npc",n.x,n.y,n.name),
       labelColor:look.tone,labelBg:"rgba(10,10,16,.82)"
     });
     if(near)npcBubble(n.x,n.y,t);

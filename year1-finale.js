@@ -83,7 +83,7 @@ function showStealthOptions(){
  const s=st(),p=s&&s.flags.year1Stealth;if(!s||!p)return;
  const opts=stealthOptions[p.step];if(!opts)return;
  const intro=p.step===0?"第13天的夜风刮得窗户格格作响。你和伊芙琳、维奥莱特、托比趁夜色溜到钟楼厚重的橡木门前，利用一路摸清的密道躲开外围封锁。门缝里不断溢出失控的冷风和银白光屑。伊芙琳拔出魔杖深吸一口气：「别让它们吵醒外面的教授和工程队！」维奥莱特压低声音：「跟紧我，注意巡逻盔甲的换岗间隔。」先选择绕开巡逻的方式。":p.step===1?"你们沿窄梯向上，头顶铜钟突然发出一声闷响。维奥莱特贴紧冰冷石壁：「就知道没这么容易上去。托比殿后，用照明咒晃它们的眼睛！」前方的通道出现新的障碍。":"顶层机房像一座活过来的黄铜森林，几十个一人多高的齿轮逆时针疯狂空转。托比紧紧攥着衣袋里备好的魔药，大声压过风声：「小心脚下！掉进齿轮缝里可不是进校医院能解决的！」你们继续深入，前方出现最后的障碍。";
- modal("钟楼外围 · 潜入 "+(p.step+1)+"/3","<p class='lead'>"+intro+"</p><p class='small'>每段进行一次 D20 属性检定。失败会提高警戒并损失体力，但仍能继续。</p>"+opts.map((o,i)=>"<button class='choice' onclick='HWYearOneCompletion.stealthChoice("+i+")'>"+o.label+"<span class='small'>"+o.hint+"</span></button>").join(""));
+ modal("钟楼外围 · 潜入 "+(p.step+1)+"/3","<p class='lead'>"+intro+"</p><p class='small'>每一步都要屏息拿捏分寸，稍有差错便会惊动巡逻的人，但仍能重整旗鼓再来。</p>"+opts.map((o,i)=>"<button class='choice' onclick='HWYearOneCompletion.stealthChoice("+i+")'>"+o.label+"<span class='small'>"+o.hint+"</span></button>").join(""));
 }
 function dungeonStart(a){
  const s=st();if(!s)return;currentAction=a;

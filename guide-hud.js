@@ -166,8 +166,10 @@ function guideTasks(){
   /* 找人聊天：优先当前房间里可见的主要角色，否则用身份注册表给出的常驻地点 */
   var npc=null;
   try{
-    if(typeof NPCS!=="undefined"&&typeof HWIdentity!=="undefined"&&HWIdentity.isMain){
-      npc=(NPCS||[]).filter(function(n){return n.scene===s.scene&&(!n.show||n.show())&&HWIdentity.isMain(n.id)})[0]||null;
+    var pool=window.HWNpcView&&typeof HWNpcView.visible==="function"?HWNpcView.visible()
+      :(typeof NPCS!=="undefined"?NPCS.filter(function(n){return n.scene===s.scene&&(!n.show||n.show())}):[]);
+    if(typeof HWIdentity!=="undefined"&&HWIdentity.isMain){
+      npc=pool.filter(function(n){return HWIdentity.isMain(n.id)})[0]||null;
     }
   }catch(e){}
   var npId=npc?npc.scene:null;
@@ -303,7 +305,7 @@ function drawMap(){
     g.fillStyle="#ffd98a";g.beginPath();g.arc(px(sp.x),py(sp.y),2.6,0,Math.PI*2);g.fill();
   });
   try{
-    if(typeof NPCS!=="undefined")(NPCS||[]).filter(function(n){return n.scene===s.scene&&(!n.show||n.show())}).forEach(function(n){
+    if(window.HWNpcView&&typeof HWNpcView.visible==="function")HWNpcView.visible().forEach(function(n){
       g.fillStyle="#b9d8ff";g.beginPath();g.arc(px(n.x),py(n.y),1.8,0,Math.PI*2);g.fill();
     });
   }catch(e){}

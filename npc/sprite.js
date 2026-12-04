@@ -71,7 +71,7 @@ function cfgFor(n){
 /* 由 NPC 的 id 算出稳定朝向/动画相位，避免所有角色同步摆动 */
 function seedOf(id){let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))|0;return Math.abs(h)%1000/1000}
 
-function draw(c,n,t,near){
+function draw(c,n,t,near,labelDy){
  if(!c||!n)return false;
  const cfg=cfgFor(n);
  if(!cfg)return false;
@@ -109,7 +109,7 @@ function draw(c,n,t,near){
   c.save();
   c.font="12px Georgia,serif";
   const w=c.measureText(label).width;
-  const top=sy-sz-16;
+  const top=sy-sz-16+(Number(labelDy)||0);
   if(typeof rr==="function"&&typeof txt==="function"){
    rr(sx-w/2-6,top,w+12,16,8,"rgba(10,10,16,.78)");
    txt(label,sx,top+8,12,"#f2e4c4");
