@@ -1054,6 +1054,26 @@ function runTests(){
       check("一年级前三天剧情卡与名字统一",okTable&&okReg&&namesOk,
         "序章至第3天11张增量剧情卡以数据表注册，不包装全局函数；奥利弗统一为雷德、奥菲莉娅统一为林奇");
     }catch(e){check("一年级前三天剧情卡与名字统一",false,String(e&&e.stack||e))}
+
+    /* 一年级下篇剧情卡（第 4 ～ 55 天） */
+    try{
+      const srcOf=f=>{try{const x=new XMLHttpRequest();x.open("GET","./"+f,false);x.send();return x.responseText||""}catch(e){return ""}};
+      const a=srcOf("year1-schedule.js"),b=srcOf("year1-finale.js"),c=srcOf("year1-main-story.js");
+      const marks={
+        schedule:["Leo Ashford","赛琳娜·弗利抱着几本星象书","伊芙琳一颗雪球砸偏","拿炭笔在密道图上画出三条避开护卫的折线","打瞌睡就敲指节羽毛笔","这股冷铁混松节油的味儿","奥利弗·雷德夹着战术手册"],
+        finale:["从耳后取下银色金属发夹","别蛮力压，发条和定位销顺序反了会直接卡死的"],
+        main:["画笔显出 Leo Ashford 之后"]
+      };
+      const textOk=Object.keys(marks).every(k=>{
+        const src=k==="schedule"?a:k==="finale"?b:c;
+        return marks[k].every(m=>src.indexOf(m)>=0);
+      });
+      const frameOk=!!window.HWYearOne&&typeof window.HWYearOne.test==="function"&&window.HWYearOne.test()&&
+        !!window.HWYearOneCompletion&&typeof window.HWYearOneCompletion.test==="function"&&window.HWYearOneCompletion.test()&&
+        !!window.HWYearOneCalendar&&typeof window.HWYearOneCalendar.progress==="function";
+      check("一年级下篇剧情文本（第4～55天）",textOk&&frameOk,
+        "18 张卡的场景文本已落在原事件上：万圣节/画笔/高布石/有求必应屋/圣诞/筹备/复习/告别；主线骨架与终局副本保持完整");
+    }catch(e){check("一年级下篇剧情文本（第4～55天）",false,String(e&&e.stack||e))}
   }catch(e){
     check("自检执行异常",false,String(e&&e.stack||e));
   }finally{

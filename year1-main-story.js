@@ -151,7 +151,7 @@ function action(){
  if(q.stage===1){
   if(!requireScene("staircase"))return;
   if(!nightOnly()){modal("巡逻尚未开始","<p class='lead'>白天的石像静止不动。宵禁后再来，才能看清它们的行动规律。</p>");return}
-  modal("无声的列队",`<p class='lead'>宵禁后的大理石楼梯安静得让人发慌。楼下转角传来一阵沉重而有节奏的"哐当、哐当"——不是脚步声，而是几十磅重的铁甲擦过石阶的金属摩擦声。火把昏黄的光影里，四副本该乖乖站在壁龛里的古代骑士盔甲正举着长剑，迈着僵硬整齐的步伐朝东翼行进。它们的关节缝隙里，隐约粘着一层发光的银色干粉。</p><p>托比贴着墙根死死屏住呼吸，差点被突然转动半寸的台阶绊倒：「见鬼……它们昨晚还老老实实站岗呢，今晚怎么连楼梯一起巡逻了？！」伊芙琳横着魔杖压低声音：「别看地面了！它们堵在通往钟楼的必经之路上！」维奥莱特眯眼扫过盔甲胸口的银色痕迹：「不是普通的防盗咒……它们像是顺着某种固定路线在'巡街'，脚步节奏跟钟表节拍完全一致。」</p><button class='choice' onclick='HWYearOne.resolve(0,1)'>记录盔甲转向的时间</button><button class='choice' onclick='HWYearOne.resolve(1,1)'>观察石像底座上的旧刻痕</button><button class='choice' onclick='HWYearOne.resolve(2,1)'>跟随队列前往钟楼</button>`);
+  modal("无声的列队",`<p class='lead'>画笔显出 Leo Ashford 之后，银墨流向依然死死指往城堡东侧钟楼。宵禁后的大理石楼梯安静得让人发慌。楼下转角传来一阵沉重而有节奏的"哐当、哐当"——不是脚步声，而是几十磅重的铁甲擦过石阶的金属摩擦声。火把昏黄的光影里，四副本该乖乖站在壁龛里的古代骑士盔甲正举着长剑，迈着僵硬整齐的步伐朝东翼行进。它们的关节缝隙里，隐约粘着一层发光的银色干粉。</p><p>托比贴着墙根死死屏住呼吸，差点被突然转动半寸的台阶绊倒：「见鬼……它们昨晚还老老实实站岗呢，今晚怎么连楼梯一起巡逻了？！」伊芙琳横着魔杖压低声音：「别看地面了！它们堵在通往钟楼的必经之路上！」维奥莱特眯眼扫过盔甲胸口的银色痕迹：「不是普通的防盗咒……它们像是顺着某种固定路线在'巡街'，脚步节奏跟钟表节拍完全一致。」</p><button class='choice' onclick='HWYearOne.resolve(0,1)'>记录盔甲转向的时间</button><button class='choice' onclick='HWYearOne.resolve(1,1)'>观察石像底座上的旧刻痕</button><button class='choice' onclick='HWYearOne.resolve(2,1)'>跟随队列前往钟楼</button>`);
   return;
  }
  if(q.stage===2||q.stage===3||q.stage===4||q.stage===5){

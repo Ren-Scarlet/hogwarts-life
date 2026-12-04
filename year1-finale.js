@@ -140,7 +140,7 @@ function onBattleFinished(kind,won){
   s.flags.year1StudioDone=true;s.flags.year1StudioStage=2;s.flags.year1StudioReward=true;
   s.stats.points=Number(s.stats.points||0)+12;s.stats.knowledge=clamp(Number(s.stats.knowledge||0)+4,0,100);
   s.items=s.items||[];if(!s.items.includes("银墨画室封印碎片"))s.items.push("银墨画室封印碎片");
-  journal("东翼画室联合遭遇","你先击退暴走画灵，再拆除银甲守卫胸口的银墨操纵符文。两者并非独立作乱，而是被同一枚旧封印牵引。画框上那行「请让钟声继续向前」微微亮了一瞬，重归寂静。你取得银墨画室封印碎片。格温收起魔杖，沉默两秒后说：「既然你们已经查到学徒莱奥的名字，我这次破例不立刻上报副校长。但听清楚——一年级生解决不了几百年前失控的魔法，再敢冒失冲进危险地方，扣分没商量。钟楼机关白天合法去查，我不会给你们任何捷径。」");
+  journal("东翼画室联合遭遇","你先击退暴走画灵，再拆除银甲守卫胸口的银墨操纵符文。两者并非独立作乱，而是被同一枚旧封印牵引。画框上那行「请让钟声继续向前」微微亮了一瞬，重归寂静。你取得银墨画室封印碎片。格温收起魔杖，从耳后取下银色金属发夹轻轻揉了揉紧绷发酸的后颈，沉默两秒后把发夹重新一丝不苟卡回耳后，恢复冷硬语气：「既然你们已经查到学徒莱奥的名字，我这次破例不立刻上报副校长。但听清楚——一年级生解决不了几百年前失控的魔法，再敢冒失冲进危险地方，扣分没商量。钟楼机关白天合法去查，我不会给你们任何捷径。」");
   complete(currentAction,"东翼画室联合遭遇完成：暴走画灵与银甲守卫均已击败。获得银墨画室封印碎片、学识 +4、学院分 +12。",[]);
   toast("东翼联合遭遇完成");combat=null;currentAction=null;return;
  }
@@ -220,7 +220,7 @@ function searchCopperBird(i){
  if(!r.ok){s.stats.energy=clamp(Number(s.stats.energy||0)-4,0,100);save();modal("零件暂时取不出来",checkHtml(r)+"<p class='lead'>齿轮突然逆转，你被迫松手，体力 -4。零件还在原处，可以重新尝试。</p><button class='choice' onclick='HWYearOneCompletion.searchAgainCopperBird()'>重新检查零件</button>");return}
  s.flags.year1CopperParts.push(next.id);s.items=s.items||[];if(!s.items.includes(next.name))s.items.push(next.name);
  journal("发条铜鸟", "找到零件："+next.name+"。");save();
- if(s.flags.year1CopperParts.length===3){modal("三件零件集齐",checkHtml(r)+"<p class='lead'>铜羽、发条弹簧与定位销都已找到。现在可以修复铜鸟。</p><button class='choice' onclick='HWYearOneCompletion.repairCopperBird(0)'>开始修复</button>");return}
+ if(s.flags.year1CopperParts.length===3){modal("三件零件集齐",checkHtml(r)+"<p class='lead'>铜羽、发条弹簧与定位销都已找到。正好在旁研究齿轮的菲比凑过脑袋帮你递工具：「小心点啊，别蛮力压，发条和定位销顺序反了会直接卡死的！」</p><button class='choice' onclick='HWYearOneCompletion.repairCopperBird(0)'>开始修复</button>");return}
  modal("找到零件："+next.name,checkHtml(r)+"<p class='lead'>还需要找到另外两件零件。</p><button class='choice' onclick='HWYearOneCompletion.searchAgainCopperBird()'>继续搜索</button>");
 }
 function searchAgainCopperBird(){copperBirdStart(currentAction)}
