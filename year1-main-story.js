@@ -302,7 +302,16 @@ function addSideScenes(){
  const addSpot=(scene,id,label)=>{
   const sc=SCENES[scene];if(!sc||!Array.isArray(sc.spots)||sc.spots.some(x=>x.label===label))return;
   const p=scene==="clocktower"?[730,455]:scene==="duelroom"?[760,455]:[480,330];
-  sc.spots.push({x:p[0],y:p[1],r:38,label,icon:"✦",show:()=>{const s=state();return !!s&&!(s.storylets&&s.storylets.seen&&s.storylets.seen[id])},fn:()=>{if(window.HWStorylets)window.HWStorylets.open(scene)}});
+  const storyShow=()=>{const s=state();return !!s&&!(s.storylets&&s.storylets.seen&&s.storylets.seen[id])};
+  /* 通用房间自带「XX · 查看」点，和主线调查点几乎同坐标。调查未完成时隐藏通用点，
+     完成后自动恢复，避免同一格上叠两个可点标签。 */
+  (sc.spots||[]).forEach(old=>{
+   if(typeof old.label!=="string"||old.label.indexOf(" · 查看")<0)return;
+   if(Math.hypot((old.x||0)-p[0],(old.y||0)-p[1])>=12)return;
+   const oldShow=old.show;
+   old.show=function(){return (!oldShow||oldShow.call(this))&&!storyShow()};
+  });
+  sc.spots.push({x:p[0],y:p[1],r:38,label,icon:"✦",show:storyShow,fn:()=>{if(window.HWStorylets)window.HWStorylets.open(scene)}});
  };
  addSpot("kitchen","core_24_kitchen_fruit_portrait","调查厨房果盘画像");
  addSpot("astronomy","core_27_astronomy_prophecy","调查天文塔星图");

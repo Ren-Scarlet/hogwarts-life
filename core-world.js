@@ -665,9 +665,13 @@ function npcPool(){
   const R=window.HWRoster;
   return (R&&typeof R.allNpcs==="function")?R.allNpcs():NPCS;
 }
-function npcSpots(){return npcPool().filter(n=>npcWhere(n.id,n.scene)===S.scene&&(!n.show||n.show())).map(n=>({
-  x:n.x,y:n.y,r:30,label:"和"+n.name+"说话",icon:"❀",npc:n.id,fn:()=>npcTalk(n.id)
-}))}
+function npcSpots(){return npcPool().filter(n=>npcWhere(n.id,n.scene)===S.scene&&(!n.show||n.show())).map(n=>{
+  /* 店主只有一个入口：点本人即打开柜台对话，不再额外生成「和XX说话」与柜台光点重叠。 */
+  if(n.shopKind&&window.HWWorld&&typeof window.HWWorld.shopAction==="function"){
+    return {x:n.x,y:n.y,r:34,label:"与店主交谈",icon:"✦",npc:n.id,fn:()=>window.HWWorld.shopAction(n.shopKind,"talk")};
+  }
+  return {x:n.x,y:n.y,r:30,label:"和"+n.name+"说话",icon:"❀",npc:n.id,fn:()=>npcTalk(n.id)};
+})}
 function findSpot(x,y){const sc=SCENES[S.scene];const near=activeSpots(sc).concat(npcSpots()).map(s=>({s,d:Math.hypot(s.x-x,s.y-y)})).filter(o=>o.d<(o.s.r||30)+12).sort((a,b)=>a.d-b.d);if(near.length)return near[0].s;for(const e of sc.exits||[]){if(e.__hwHidden)continue;if(x>=e.x-10&&x<=e.x+e.w+10&&y>=e.y-10&&y<=e.y+e.h+10)return e}return null}
 function interact(s){if(!s||interactCd>0)return;interactCd=.4;if(s.fn){s.fn();renderHUD()}else if(s.to){if(s.require&&!s.require())return;changeScene(s.to)}}
 function update(dt){

@@ -205,6 +205,7 @@ const file=KEEPER_FILE[kind];if(!file)return "";
 const name=({gringotts:"古灵阁妖精",ollivanders:"奥利凡德先生",malkin:"摩金夫人",flourish:"丽痕书店店员"})[kind]||"店主";
 return "<div class='hw-portrait-strip'><img class='hw-portrait-thumb px' src='assets/ui/"+file+"' alt='"+name+"' title='点击查看大图' onclick='window.open(this.src,\"_blank\")'><span class='hw-portrait-tag'>"+name+"</span></div>";
 }
+window.HWKeeperStrip=keeperStrip;
 function shopAction(kind,action){
 const cfg=shops[kind];if(!cfg)return;
 if(action==="buy"){if(kind==="leaky"){window.showModal("破釜酒吧","<p class='lead'>老板娘端来一杯南瓜汁。你在炉火旁坐了一会儿，听着巫师们谈论伦敦的天气。</p><button class='choice' onclick='window.HWWorld.shopAction(\"leaky\",\"meal\")'>喝一杯南瓜汁（2加隆）</button>");return}if(typeof window.buyShop==="function")window.buyShop(cfg.shop);return}
@@ -224,26 +225,37 @@ let dbg=false;try{dbg=/debug=1/.test(location.search)}catch(_){}
 if(!dbg&&S&&(Number(S.year)||1)===1&&(Number(S.chapter)||0)<=4&&!(S.flags&&S.flags.violet_diagon_met)){
 window.showModal(cfg.name,keeperStrip(kind)+"<p class='lead'>"+lore.malkin+"</p>",function(){window.HWDiagonDialogue.playRobe()});return;
 }}
+/* 关键物品不在柜台用「加个选项」发放：与店主交谈本身就是剧情入口。
+   古灵阁取钱、奥利凡德魔杖、摩金夫人长袍、丽痕书店课本都从对话走进原剧情/原购买叙事。 */
+if(action==="talk"&&S){
+if(kind==="gringotts"&&!S.flags.bank&&typeof window.buyShop==="function"){window.buyShop("gringotts");return}
+if(kind==="ollivanders"&&!S.wand&&window.HWDiagonDialogue&&typeof window.HWDiagonDialogue.playWand==="function"){
+window.HWDiagonDialogue.playWand();return;
+}
+if(kind==="malkin"&&!S.robe&&typeof window.buyShop==="function"&&S.flags.violet_diagon_met){window.buyShop("malkin");return}
+if(kind==="flourish"&&!S.books&&typeof window.buyShop==="function"){window.buyShop("flourish");return}
+}
 if(action==="rumor"){
 const rumors={gringotts:"「最近有几个金库的门锁自己响了起来。妖精们不喜欢谈这件事。」",ollivanders:"「有位客人说，某根旧魔杖在夜里发出过星光。也许只是月光。」",malkin:"「最近不少学生订做了旅行斗篷。听说学校周边的天气不太安稳。」",flourish:"「一本旧校史被人借走后再也没还。借阅记录上没有名字。」",pet:"「猫头鹰最近总绕着禁林飞，像是在躲避什么。」",leaky:"「有人在谈论一间会移动的房间，还有夜里从城堡地下传来的敲击声。」"};
 window.showModal(cfg.name+" · 传闻","<p class='lead'>"+rumors[kind]+"</p><button class='choice' onclick='window.HWWorld.shopAction(\""+kind+"\",\"talk\")'>回到柜台</button>");return;
 }
 const storyPlace=({gringotts:"bank",ollivanders:"wand",malkin:"robe",flourish:"book",pet:"pet",leaky:"pub"})[kind];
 const noticeBtn=storyPlace&&window.HWStorylets?"<button class='choice' onclick='window.HWStorylets.open(\""+storyPlace+"\")'>留意店内的动静</button>":"";
-/* 奥利凡德木盒是独立剧情，柜台保留入口；
-   古灵阁伊芙琳、摩金夫人维奥莱特已改为走到本人面前按 E 触发带选项对话，
-   柜台不再重复放同一个剧情的按钮。 */
-const scriptMap={ollivanders:["prologue_ollivanders_box","请奥利凡德先生讲讲那只木盒"]};
-const sc=scriptMap[kind];
-const scriptBtn=sc&&window.HWStorylets&&typeof window.HWStorylets.openById==="function"?"<button class='choice' onclick='window.HWStorylets.openById(\""+sc[0]+"\")'>"+sc[1]+"</button>":"";
-window.showModal(cfg.name+" · 闲谈",keeperStrip(kind)+"<p class='lead'>"+lore[kind]+"</p><button class='choice' onclick='window.HWWorld.shopAction(\""+kind+"\",\"buy\")'>继续办理 / 选购</button><button class='choice' onclick='window.HWWorld.shopAction(\""+kind+"\",\"rumor\")'>打听最近的传闻</button>"+scriptBtn+noticeBtn);
+/* 剧情道具已改为「交谈即剧情」：不再放“继续办理/选购”“请他讲讲木盒”这类
+   让玩家自己挑功能的中转按钮；宠物店/酒吧没有剧情化入口，仍保留普通选购按钮。 */
+const keepsBuy={gringotts:1,ollivanders:1,malkin:1,flourish:1};
+const buyBtn=keepsBuy[kind]?"":"<button class='choice' onclick='window.HWWorld.shopAction(\""+kind+"\",\"buy\")'>办理 / 选购</button>";
+window.showModal(cfg.name+" · 闲谈",keeperStrip(kind)+"<p class='lead'>"+lore[kind]+"</p>"+buyBtn+"<button class='choice' onclick='window.HWWorld.shopAction(\""+kind+"\",\"rumor\")'>打听最近的传闻</button>"+noticeBtn);
 }
 let shopReturnPoint=null;
 function enterShop(kind){const cfg=shops[kind];if(!cfg||!window.changeScene)return;if(S)shopReturnPoint={x:S.px,y:S.py};window.changeScene(cfg.scene)}
 function leaveShop(){if(!window.changeScene)return;window.changeScene("diagon",true);if(S&&shopReturnPoint){S.px=shopReturnPoint.x;S.py=shopReturnPoint.y;shopReturnPoint=null;if(typeof window.saveGame==="function")window.saveGame()}}
 function addInterior(kind){
 const cfg=shops[kind];if(!cfg||SCENES[cfg.scene])return;
-SCENES[cfg.scene]={name:cfg.name,spawn:{x:480,y:455},hint:"靠近柜台与店主交谈，或从入口返回对角巷",text:cfg.subtitle,bounds:{x0:36,y0:100,x1:924,y1:548},walls:[],lights:[{x:480,y:270,r:260}],draw:(ctx,t)=>drawRoom(ctx,t,cfg),spots:[{x:480,y:340,r:44,label:"与店主交谈",icon:"✦",fn:()=>shopAction(kind,"talk")}],exits:[{x:406,y:514,w:148,h:26,label:"返回对角巷",fn:leaveShop}]};
+/* 有店主像素小人的店铺，交谈入口由店主本人提供，不再在柜台另放一个重复光点。 */
+const keeperShops={gringotts:1,ollivanders:1,malkin:1,flourish:1};
+const spots=keeperShops[kind]?[]:[{x:480,y:340,r:44,label:"与店主交谈",icon:"✦",fn:()=>shopAction(kind,"talk")}];
+SCENES[cfg.scene]={name:cfg.name,spawn:{x:480,y:455},hint:"靠近柜台与店主交谈，或从入口返回对角巷",text:cfg.subtitle,bounds:{x0:36,y0:100,x1:924,y1:548},walls:[],lights:[{x:480,y:270,r:260}],draw:(ctx,t)=>drawRoom(ctx,t,cfg),spots:spots,exits:[{x:406,y:514,w:148,h:26,label:"返回对角巷",fn:leaveShop}]};
 }
 Object.keys(shops).forEach(addInterior);
 if(SCENES.diagon&&Array.isArray(SCENES.diagon.spots)){

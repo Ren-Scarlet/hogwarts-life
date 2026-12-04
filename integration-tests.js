@@ -827,10 +827,14 @@ function runTests(){
           if(typeof closeModal==="function")closeModal();
         }
       }catch(e){}
+      const wandCard=window.HWStorylets&&typeof window.HWStorylets.getEvent==="function"
+        ?window.HWStorylets.getEvent("prologue_ollivanders_box"):null;
       check("对角巷原文对话补实装",!!(dg&&dg.test()&&dg.added()===3&&
         dg.ids().indexOf("diagon_gringotts_evelyn")>=0&&dg.ids().indexOf("diagon_malkin_violet")>=0&&
-        shopLines.indexOf("妙极了，真是妙极了")>=0&&shopLines.indexOf("站脚凳上别动哦")>=0),
-        "街口、古灵阁擦光剂、摩金夫人木脚凳三张原稿卡带选项实装；奥利凡德与摩金柜台台词按原文");
+        typeof dg.playWand==="function"&&
+        wandCard&&wandCard.opts.every(o=>o.fx&&o.fx.wand)&&
+        shopLines.indexOf("站脚凳上别动哦")>=0),
+        "街口、古灵阁擦光剂、摩金夫人木脚凳三张原稿卡带选项实装；奥利凡德剧情直接发魔杖；摩金柜台台词按原文");
     }catch(e){check("对角巷原文对话补实装",false,String(e&&e.stack||e))}
     /* 文本审计修复回归：真实日历进度 + 初遇单一入口（纯文本批注/旧名由 verify-text-audit.js 读源文件核对） */
     check("学年进度条按真实学年天数",String(window.HWCalendar&&window.HWCalendar.YEAR_DAYS)==="55",
@@ -1195,9 +1199,20 @@ function runTests(){
         petshop_interior:{spot:[505,362],exit:522},
         leaky_interior:{spot:[480,300],exit:522}
       };
+      /* 四位店主由本人提供唯一「与店主交谈」入口，柜台不再重复放光点；宠物店/酒吧仍用柜台光点 */
+      const keeperSpots={
+        gringotts_interior:{id:"keeper_gringotts",x:430,y:322},
+        ollivanders_interior:{id:"keeper_ollivanders",x:430,y:366},
+        malkin_interior:{id:"keeper_malkin",x:390,y:360},
+        flourish_interior:{id:"keeper_flourish",x:430,y:440}
+      };
+      const keeperPool=window.HWRoster&&typeof window.HWRoster.allNpcs==="function"?window.HWRoster.allNpcs():[];
       const interiorsOk=Object.keys(newArt).every(id=>{
-        const sc=SCENES[id],v=newArt[id],b=sc.bounds;
-        return sc.spots.some(s=>s.label==="与店主交谈"&&s.x===v.spot[0]&&s.y===v.spot[1])&&
+        const sc=SCENES[id],v=newArt[id],b=sc.bounds,k=keeperSpots[id];
+        const spotOk=k
+          ? sc.spots.length===0&&keeperPool.some(n=>n.id===k.id&&n.scene===id&&n.x===k.x&&n.y===k.y&&n.shopKind)
+          : sc.spots.some(s=>s.label==="与店主交谈"&&s.x===v.spot[0]&&s.y===v.spot[1]);
+        return spotOk&&
           sc.exits.some(e=>e.label==="返回对角巷"&&e.y===v.exit)&&
           v.spot[0]>b.x0&&v.spot[0]<b.x1&&v.spot[1]>b.y0&&v.spot[1]<b.y1;
       })&&SCENES.staircase.exits.some(e=>e.label==="画像走廊"&&e.x===430)&&

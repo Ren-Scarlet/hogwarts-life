@@ -143,7 +143,7 @@ function rollCheck(stat,dc){
  return {d,mod,total,dc,success:d===20|| (d!==1&&total>=dc),critical:d===20||d===1};
 }
 function renderEvent(ev,source){
- let html="<p class='lead'>"+ev.text+"</p><p class='small'>选择你的应对方式。检定采用 D20 + 属性调整值，对抗难度 DC。自然 20 大成功，自然 1 大失败。</p>";
+ let html="<p class='lead'>"+ev.text+"</p>";
  ev.opts.forEach((o,i)=>{if(o.when&&o.when.origin&&o.when.origin!==S.origin)return;html+="<button class='choice' onclick='window.HWLife.resolve("+JSON.stringify(source)+","+JSON.stringify(ev.id)+","+i+")'>"+o.label+"<span class='small' style='display:block;opacity:.7'>"+statName(o.stat)+" 检定 · DC "+o.dc+"</span></button>"});
  window.showModal(ev.title,html,null,true);
 }

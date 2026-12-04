@@ -67,7 +67,7 @@ const added=window.HWStorylets&&typeof window.HWStorylets.addEvents==="function"
  * 古灵阁：进入店内，伊芙琳从远处走到玩家身边，随后自动播放她的初遇卡。
  * 长袍店：先听摩金夫人量尺寸那句话，关闭后自动接维奥莱特卡；
  *         选项结算完，摩金夫人回来并开放购买。 */
-const GUARD={street:"hwDiagonStreetAutoShown",bank:"hwDiagonBankAutoShown",robe:"hwDiagonRobeAutoShown"};
+const GUARD={street:"hwDiagonStreetAutoShown",bank:"hwDiagonBankAutoShown",robe:"hwDiagonRobeAutoShown",wand:"hwDiagonWandAutoShown"};
 function api(){return window.HWStorylets}
 function isDebug(){try{return /debug=1/.test(window.location.search)}catch(e){return false}}
 function firstYearDiagon(){
@@ -89,6 +89,20 @@ function npcById(id){
  const pool=window.HWRoster&&typeof window.HWRoster.allNpcs==="function"?window.HWRoster.allNpcs():(typeof NPCS!=="undefined"?NPCS:[]);
  return pool.find(n=>n&&n.id===id)||null;
 }
+/* NPC 走近后不再整张长卡直接砸脸：先给一句短台词，玩家确认后才展开原稿卡。 */
+function portraitStrip(file,name){
+ return "<div class='hw-portrait-strip'><img class='hw-portrait-thumb px' src='assets/ui/"+file+"' alt='"+name+"' title='点击查看大图' onclick='window.open(this.src,\"_blank\")'><span class='hw-portrait-tag'>"+name+"</span></div>";
+}
+function leadModal(title,file,name,line,continueFn){
+ if(typeof window.showModal!=="function"){continueFn();return}
+ const btn="<button class='choice' onclick='window.closeModal();"+continueFn+"'>继续</button>";
+ window.showModal(title,portraitStrip(file,name)+"<p class='lead'>"+line+"</p>"+btn,null,true);
+}
+function continueBank(){return openCard(BANK.id)}
+function afterBankWalk(){
+ const line="伊芙琳抱着快破底的牛皮纸袋快步走到你身边，压低声音：「那老先生到底要数多少铜纳特啊……站得脚后跟都酸了。」";
+ leadModal("古灵阁 · 队伍里的女孩","npc_evelyn_pixel.png","伊芙琳·雷德",line,"window.HWDiagonDialogue.continueBank()");
+}
 function playBank(){
  const s=state();if(!s||!firstYearDiagon()||done(BANK.id,"evelyn_diagon_met"))return false;
  markGuard("bank");
@@ -96,7 +110,7 @@ function playBank(){
  if(window.saveGame)window.saveGame();
  const npc=npcById("enc_evelyn");
  if(!npc||typeof window.requestAnimationFrame!=="function"){
-  npc.x=560;npc.y=405;return openCard(BANK.id);
+  npc.x=560;npc.y=405;afterBankWalk();return true;
  }
  const from={x:npc.x,y:npc.y},to={x:560,y:405},t0=Date.now(),dur=650;
  function step(){
@@ -104,7 +118,7 @@ function playBank(){
   const p=Math.min(1,(Date.now()-t0)/dur);
   npc.x=from.x+(to.x-from.x)*p;npc.y=from.y+(to.y-from.y)*p;
   if(p<1)window.requestAnimationFrame(step);
-  else{npc.x=to.x;npc.y=to.y;openCard(BANK.id)}
+  else{npc.x=to.x;npc.y=to.y;afterBankWalk()}
  }
  window.requestAnimationFrame(step);
  return true;
@@ -115,6 +129,18 @@ function playRobe(){
  s.flags.metVioletAtMalkin=true;s.flags.met_violet=true;
  if(window.saveGame)window.saveGame();
  return openCard(ROBE.id);
+}
+/* 奥利凡德：进店后由对话给出唯一木盒，选择即获得魔杖；柜台不再另设购买按钮。 */
+const WAND_ID="prologue_ollivanders_box";
+function continueWand(){return openCard(WAND_ID)}
+function playWand(){
+ const s=state();if(!s||!firstYearDiagon()||s.wand)return false;
+ if(s.flags&&s.flags[GUARD.wand])return false;
+ markGuard("wand");
+ leadModal("奥利凡德魔杖店 · 柜台后的眼睛","npc_keeper_ollivanders_pixel.png","奥利凡德先生",
+  "奥利凡德先生无声无息出现在柜台后，银白色的眼睛打量着你：“我卖出的每一根魔杖我都记得清清楚楚……让我看看，哪一只盒子一直在等你。”",
+  "window.HWDiagonDialogue.continueWand()");
+ return true;
 }
 /* 维奥莱特卡结算后，摩金夫人抱着暗扣回来，玩家此时才真正进入选购。 */
 function installRobeFollowUp(){
@@ -133,19 +159,25 @@ function installRobeFollowUp(){
  };
  wrapped.__hwRobeFollowUp=true;a.choose=wrapped;
 }
-function installSceneAuto(){
- const old=window.changeScene;
- if(isDebug()||typeof old!=="function"||!window.HWHooks)return;
- HWHooks.chain("changeScene",function(id){
-  const r=old.apply(this,arguments);
+/* 场景进入自动触发不再挂在 changeScene 上：项目里多个后加载脚本会直接赋值
+   window.changeScene，把钩子整条覆盖掉。改为盯真实 S.scene，谁包装都不影响。 */
+function installSceneWatch(){
+ if(isDebug())return;
+ let last=null;
+ function tick(){
   try{
-   if(id==="diagon")playStreet();
-   else if(id==="gringotts_interior")playBank();
-  }catch(e){HWSoft.warn("diagonAuto",e)}
-  return r;
- },"diagonAuto");
+   const s=state(),cur=s&&s.scene;
+   if(cur&&cur!==last){
+    last=cur;
+    if(cur==="diagon")playStreet();
+    else if(cur==="gringotts_interior")playBank();
+    else if(cur==="ollivanders_interior")playWand();
+   }
+  }catch(e){if(window.HWSoft)HWSoft.warn("diagonWatch",e)}
+ }
+ if(typeof window.setInterval==="function")window.setInterval(tick,120);
 }
-installSceneAuto();
+installSceneWatch();
 installRobeFollowUp();
 
 function visible(e){
@@ -181,6 +213,9 @@ window.HWDiagonDialogue={
  playStreet:playStreet,
  playBank:playBank,
  playRobe:playRobe,
+ playWand:playWand,
+ continueBank:continueBank,
+ continueWand:continueWand,
  guards:()=>GUARD,
  test:()=>CARDS.length===3&&CARDS.every(c=>c.id&&c.text&&c.opts.length>=2&&c.opts.every(o=>o.label&&o.ok&&o.fx))&&
    CARDS.every(c=>!/凭印象|作者|玩家能选什么/.test(c.text))

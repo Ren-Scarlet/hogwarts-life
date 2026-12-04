@@ -1,33 +1,34 @@
 /* Hogwarts Life · core-gameplay.js */
 "use strict";
 function buyShop(shop){
+  const keeper=(kind)=>typeof window.HWKeeperStrip==="function"?window.HWKeeperStrip(kind):"";
   if(shop==="gringotts"){
-    if(S.flags.bank){showModal("古灵阁",`<p class="lead">“${escHtml(S.name)} ${S.gender==="女"?"小姐":S.gender==="男"?"先生":"同学"}，你的金库已经取空了，要省着点花啊。”</p>`);return}
+    if(S.flags.bank){showModal("古灵阁",keeper("gringotts")+`<p class="lead">“${escHtml(S.name)} ${S.gender==="女"?"小姐":S.gender==="男"?"先生":"同学"}，你的金库已经取空了，要省着点花啊。”</p>`);return}
     const homeGold=Math.max(1,Number(S.origin&&S.origin.bankBalance)||75);
     /* 入学最低保障：魔杖10+长袍15+课本20=45。家境再拮据也保证买得起这三样，
        差额由霍格沃茨入学基金垫付；富余家庭仍按原存款发放，家境差异保留在余钱上。 */
     const SETUP_MIN=45,aid=Math.max(0,SETUP_MIN-homeGold),deposit=homeGold+aid;
     S.flags.bank=true;S.gold+=deposit;S.items.push("家中小金库");
     const aidLine=aid>0?`<p class="small">你家境拮据，家中只存了 ${homeGold} 加隆。妖精核对账册后补了一句：“霍格沃茨有入学基金，垫上差额 <em style='color:var(--gold)'>${aid} 加隆</em>，正好够魔杖、长袍和课本——后面的日子就得靠你自己省着过了。”</p>`:"";
-    showModal("古灵阁巫师银行",`<p class="lead">妖精职员推来一箱金币。“这是你家中为入学准备的储蓄——<em style='color:var(--gold)'>${homeGold} 加隆</em>。”</p>${aidLine}<p class="small">合计到手 ${deposit} 加隆，记得精打细算。</p>${fxHtml([["加隆","+"+deposit]])}`);
+    showModal("古灵阁巫师银行",keeper("gringotts")+`<p class="lead">妖精职员推来一箱金币。“这是你家中为入学准备的储蓄——<em style='color:var(--gold)'>${homeGold} 加隆</em>。”</p>${aidLine}<p class="small">合计到手 ${deposit} 加隆，记得精打细算。</p>${fxHtml([["加隆","+"+deposit]])}`);
     addJournal("对角巷","在古灵阁取出家庭存款 "+homeGold+" 加隆"+(aid>0?"，另由入学基金垫付 "+aid+" 加隆":"")+"。");renderHUD();saveGame();return;
   }
   if(shop==="ollivander"){
-    if(S.wand){showModal("奥利凡德魔杖店",`<p class="lead">“你的魔杖已经选定了你，${escHtml(S.name)}。好好待它。”</p>`);return}
-    if(!S.flags.bank){showModal("奥利凡德魔杖店",`<p class="lead">“哦，你还没有钱吗？先去街那头的古灵阁取些加隆吧。”</p>`);return}
+    if(S.wand){showModal("奥利凡德魔杖店",keeper("ollivanders")+`<p class="lead">“你的魔杖已经选定了你，${escHtml(S.name)}。好好待它。”</p>`);return}
+    if(!S.flags.bank){showModal("奥利凡德魔杖店",keeper("ollivanders")+`<p class="lead">“哦，你还没有钱吗？先去街那头的古灵阁取些加隆吧。”</p>`);return}
     const w=matchedWand();
     let html=`<p class="lead">“魔杖会选择它的主人。”奥利凡德先生看过你的手掌与施法反应，又听你谈起自己的天赋。</p><p>他从架上取下一根魔杖，轻轻递给你：<b>${w.name}</b>。</p><p class="small">${w.desc}</p><p class="small">这不是供你挑选的一排商品，而是与你的出身、天赋和五项能力相呼应的唯一匹配。</p><button class="choice" onclick='chooseWand("${w.id}")'>接受这根魔杖（10 加隆）</button>`;
     showModal("奥利凡德 · 魔杖匹配",html,null,true);return;
   }
   if(shop==="malkin"){
-    if(S.robe){showModal("摩金夫人长袍店",`<p class="lead">“你的长袍已经做好了，穿着合身吗？”</p>`);return}
-    if(!S.flags.bank){showModal("摩金夫人长袍店",`<p class="lead">“先去取钱吧，孩子，这里可不赊账。”</p>`);return}
-    showModal("摩金夫人长袍店",`<p class="lead">摩金夫人拿软尺绕着你量了一圈。“霍格沃茨的礼服长袍，镶边按你未来的学院配色——不过那要等分院之后啦。”</p><p class='small'>一套长袍 · 15 加隆</p><button class='choice' onclick='buyRobe()'>买下长袍（15 加隆）</button>`);return;
+    if(S.robe){showModal("摩金夫人长袍店",keeper("malkin")+`<p class="lead">“你的长袍已经做好了，穿着合身吗？”</p>`);return}
+    if(!S.flags.bank){showModal("摩金夫人长袍店",keeper("malkin")+`<p class="lead">“先去取钱吧，孩子，这里可不赊账。”</p>`);return}
+    showModal("摩金夫人长袍店",keeper("malkin")+`<p class="lead">摩金夫人拿软尺绕着你量了一圈。“霍格沃茨的礼服长袍，镶边按你未来的学院配色——不过那要等分院之后啦。”</p><p class='small'>一套长袍 · 15 加隆</p><button class='choice' onclick='buyRobe()'>买下长袍（15 加隆）</button>`);return;
   }
   if(shop==="flourish"){
-    if(S.books){showModal("丽痕书店",`<p class="lead">“课本都在这儿了，别忘了一年级的《魔法药剂与药水》。”</p>`);return}
-    if(!S.flags.bank){showModal("丽痕书店",`<p class="lead">“没钱可买不走这些书，孩子。”</p>`);return}
-    showModal("丽痕书店",`<p class="lead">书架高得快要碰到天花板。店员抱来一摞书：《魔法史》《变形术指南》《魔法药剂与药水》……空气中全是油墨和旧纸的味道。</p><p class='small'>一年级课本套装 · 20 加隆</p><button class='choice' onclick='buyBooks()'>买下课本套装（20 加隆）</button>`);return;
+    if(S.books){showModal("丽痕书店",keeper("flourish")+`<p class="lead">“课本都在这儿了，别忘了一年级的《魔法药剂与药水》。”</p>`);return}
+    if(!S.flags.bank){showModal("丽痕书店",keeper("flourish")+`<p class="lead">“没钱可买不走这些书，孩子。”</p>`);return}
+    showModal("丽痕书店",keeper("flourish")+`<p class="lead">书架高得快要碰到天花板。店员抱来一摞书：《魔法史》《变形术指南》《魔法药剂与药水》……空气中全是油墨和旧纸的味道。</p><p class='small'>一年级课本套装 · 20 加隆</p><button class='choice' onclick='buyBooks()'>买下课本套装（20 加隆）</button>`);return;
   }
   if(shop==="pet"){
     if(S.pet){showModal("神奇动物商店",`<p class="lead">“你的${S.pet==="owl"?"雪枭":S.pet==="cat"?"姜黄猫":"蟾蜍"}已经等在笼子里了。”</p>`);return}
@@ -41,6 +42,20 @@ function buyBooks(){if(S.gold<20){toast("加隆不够");return}S.gold-=20;S.book
 function chooseWand(id){if(S.gold<10){toast("加隆不够");return}S.gold-=10;S.wand=id;const w=(window.HWCharacter?window.HWCharacter.wands:WANDS).find(x=>x.id===id);S.wandCore=w&&w.coreId;for(const k in w.fx)mod(k,w.fx[k]);S.items.push(w.name);
   showModal("魔杖选择了你",`<p class="lead">你握住${w.name}的一瞬，指尖涌起一阵温暖的刺痛。奥利凡德先生笑了：“果然如此。这根魔杖会跟着你很久，${escHtml(S.name)}。”</p>${fxHtml(Object.keys(w.fx).map(k=>[({energy:"体力",mana:"魔力",magic:"魔咒",knowledge:"学识",insight:"洞察",charm:"魅力",courage:"勇气"})[k],"+"+w.fx[k]]))}`);
   addJournal("对角巷","奥利凡德的魔杖选择了我："+w.name+"。");renderHUD();saveGame()}
+/* 剧情卡专用：在剧情选择结算里真实发魔杖，不再靠柜台额外按钮。
+   返回匹配到的魔杖；已持有则直接返回 null，避免重复扣钱/重复入包。 */
+function grantWandForStory(){
+  if(S&&S.wand)return null;
+  const w=matchedWand();if(!w)return null;
+  if(S.gold>=10)S.gold-=10;
+  S.wand=w.id;S.wandCore=w.coreId;
+  for(const k in w.fx)mod(k,w.fx[k]);
+  S.items=S.items||[];S.items.push(w.name);
+  S.flags=S.flags||{};S.flags.lastWandName=w.name;
+  addJournal("对角巷","奥利凡德的魔杖选择了我："+w.name+"。");
+  return w;
+}
+window.HWGrantWand=grantWandForStory;
 const PET_PICK_TEXT={
   owl:`你停在店角最高那只镀银笼子前——里面一只通体雪白、黑亮眼珠正警觉歪头审视你的雪枭立刻“呼”地抖开蓬松白羽，用钩爪轻轻敲了敲铁栏杆，拿喙极轻地叼了叼你伸过去的食指指尖，温顺却又透着一股高傲的机灵劲儿。店老板笑着帮着提下笼子：“好眼光，这小家伙可挑剔着呢，刚才好几个高年级伸手都被它啄了，偏偏认准你——拿去吧，往后送信绝对快人一步！”`,
   cat:`一只蜷在柜台软垫上打盹的毛茸茸小猫猛地睁开一对亮晶晶的大眼睛，一跃跳上桌面，“喵呜”一声用温热的毛脑袋一个劲往你袖口里钻，大尾巴竖得直直的，踩着猫步就爬上了你的胳膊肘。店主乐呵呵替你装进软垫藤篮：“这小东西最粘人，夜里还会替主人暖被窝、抓在寝室乱窜的小蜘蛛呢——小心别让它在魔法课上跳上讲台捣乱！”`,
