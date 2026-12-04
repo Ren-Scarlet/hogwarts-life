@@ -1123,7 +1123,8 @@ function runTests(){
       }
       const ids=art?art.ids:[];
       const ALL_ART_IDS=["diagon","platform","train","gringotts_interior","ollivanders_interior",
-        "malkin_interior","flourish_interior","petshop_interior","leaky_interior","staircase"];
+        "malkin_interior","flourish_interior","petshop_interior","leaky_interior","staircase",
+        "common","dorm"];
       const okArt=!!art&&art.test()&&ids.join(",")===ALL_ART_IDS.join(",")&&
         ids.every(id=>/assets\/maps\//.test(art.src(id))&&!!SCENES[id].__sceneArtBase);
       /* 七个新场景：互动点/出口都落在可走范围内，NPC 站到画出来的柜台旁 */
@@ -1211,9 +1212,16 @@ function runTests(){
         okEntry=!!se&&["diagon","platform","train"].every(id=>!se.mapFor(id));
         okDoor=typeof DOOR_SIGN!=="undefined"&&Object.keys(DOOR_SIGN).every(k=>!DOOR_SIGN[k].img);
       }catch(e){}
+      /* 公共休息室/宿舍也是独立可编辑场景：编辑器里换的四院底图、互动点、出口在游戏里都在 */
+      const roomsOk=!!SCENES.common&&!!SCENES.dorm&&
+        /assets\/maps\//.test(art.src("common"))&&/assets\/maps\//.test(art.src("dorm"))&&
+        SCENES.common.spots.some(s=>s.label==="在壁炉边休息")&&
+        SCENES.common.exits.some(e=>e.label==="宿舍 · 睡觉"&&e.to==="dorm")&&
+        SCENES.dorm.spots.some(s=>s.label==="床 · 睡觉")&&
+        SCENES.dorm.exits.some(e=>e.label==="回公共休息室"&&e.to==="common");
       if(Object.keys(layoutSnap).length&&art)art.applyLayout(layoutSnap);
-      check("手绘场景底图",okArt&&okMap&&interiorsOk&&okEntry&&okDoor,
-        "十张手绘地图：对角巷外街/站台/列车 + 六家店铺室内 + 主楼梯；招牌贴门、柜台货架不可走、NPC 站在画出的柜台旁、站台栏杆前景遮挡；互动点/碰撞区/可走范围可用 layout-editor.html 拖动保存并一键发布；入口门不带截图背景");
+      check("手绘场景底图",okArt&&okMap&&interiorsOk&&okEntry&&okDoor&&roomsOk,
+        "十二张手绘地图：对角巷外街/站台/列车 + 六家店铺室内 + 主楼梯 + 公共休息室/宿舍；招牌贴门、柜台货架不可走、NPC 站在画出的柜台旁、站台栏杆前景遮挡；互动点/碰撞区/可走范围可用 layout-editor.html 拖动保存并一键发布；入口门不带截图背景");
       S=artKeep;
     }catch(e){check("手绘场景底图",false,String(e&&e.stack||e))}
 
@@ -1584,6 +1592,40 @@ function runTests(){
       check("关系网像素头像",webOk,"关系网用像素小人加全名；没有小人的角色放学院色占位");
       S=keepS;
     }catch(e){check("本轮回归自检",false,String(e&&e.stack||e))}
+
+    /* 编辑器专用：自建场景注册、对话绑定、选项真发奖 */
+    try{
+      const studio=window.HWStoryStudio;
+      const okStudio=!!studio&&studio.__installed&&typeof studio.apply==="function"&&typeof studio.pick==="function";
+      const stKey="hw_story_v1",oldStory=localStorage.getItem(stKey);
+      let regOk=false,bindOk=false,fxOk=false;
+      try{
+        localStorage.setItem(stKey,JSON.stringify({
+          testroom:{custom:true,name:"测试房间",src:"assets/maps/diagon.png",
+            spots:[{label:"仔细看看",x:480,y:400,r:34}],
+            exits:[{label:"回去",to:"corridor",x:406,y:514,w:148,h:26}],
+            bounds:{x0:40,y0:100,x1:920,y1:548},walls:[]},
+          "common|在壁炉边休息":{title:"测试NPC",body:"<p>第一段。</p><p>第二段。</p>",
+            choices:[{label:"要学院分",reply:"给你五分",fx:"学院分+5",fxPairs:[["points",5]]}]}
+        }));
+        const r=studio.reload();
+        regOk=!!SCENES.testroom&&SCENES.testroom.name==="测试房间"&&
+          SCENES.testroom.exits.some(e=>e.to==="corridor")&&!!r&&r.scenes>=1;
+        const sp=(SCENES.common.spots||[]).filter(s=>s.label==="在壁炉边休息")[0];
+        bindOk=!!sp&&!!sp.fn&&sp.fn.__hwStoryStudio===true;
+        const oldPts=S.stats.points;
+        studio.apply({});
+        localStorage.setItem(stKey,JSON.stringify({"common|在壁炉边休息":{
+          title:"测试",body:"话",choices:[{label:"选",reply:"好",fxPairs:[["points",5]]}]}}));
+        studio.reload();
+        window.__hwStoryCurrent={title:"测试",body:"话",choices:[{label:"选",reply:"好",fxPairs:[["points",5]]}]};
+        studio.pick(0);
+        fxOk=S.stats.points===oldPts+5;
+      }catch(e){HWSoft.warn("剧情编辑器自检",e)}
+      if(oldStory===null)localStorage.removeItem(stKey);else localStorage.setItem(stKey,oldStory);
+      check("剧情编辑器运行时",okStudio&&regOk&&bindOk&&fxOk,
+        "自建场景注册进游戏、可设出口；互动点写对话/选项；选项按文本真的发学院分");
+    }catch(e){check("剧情编辑器运行时",false,String(e&&e.stack||e))}
   }catch(e){
     check("自检执行异常",false,String(e&&e.stack||e));
   }finally{

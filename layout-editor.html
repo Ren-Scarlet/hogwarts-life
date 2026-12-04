@@ -36,6 +36,12 @@
   #token{width:100%;margin:4px 0 2px}
   button:disabled{opacity:.5;cursor:wait}
   textarea{width:100%;height:120px;background:#11141a;color:#c9d8c3;border:1px solid #453d2d;border-radius:5px;font-size:11px;padding:7px;margin-top:8px;display:none}
+  .tabs{display:flex;gap:6px;margin-bottom:12px}
+  .tabs button{flex:1}
+  textarea.storyTa{display:block;height:96px;margin-top:0;resize:vertical}
+  .choiceBox{border:1px solid #453d2d;border-radius:6px;padding:8px;margin:8px 0;background:#191c24}
+  .choiceBox .coords{grid-template-columns:52px 1fr}
+  .choiceBox .delch{float:right;color:#ff9b9b;background:none;border:none;padding:0 4px}
 </style>
 </head>
 <body>
@@ -54,12 +60,15 @@
       <button id="addWall">＋ 碰撞区</button>
       <button id="addDiag">＋ 斜线墙</button>
       <button id="addFront">＋ 遮挡区</button>
+      <button id="newScene" class="primary">＋ 新场景</button>
       <button id="del">删除所选</button>
       <button id="sync">从游戏同步</button>
     </div>
     <div class="stage"><canvas id="cv" width="960" height="600"></canvas></div>
   </div>
   <div class="right panel">
+    <div class="tabs"><button id="tabLayout" class="primary">地图布局</button><button id="tabStory">剧情对话</button></div>
+    <div id="paneLayout">
     <h3>元素列表</h3>
     <div id="list"></div>
     <h3>精确坐标</h3>
@@ -72,6 +81,21 @@
     </div>
     <div class="saved" id="msg"></div>
     <textarea id="out" readonly></textarea>
+    </div>
+    <div id="paneStory" style="display:none">
+    <div class="hint">给互动点写对话与选项。先选中一个互动点，再在下面填；走到这里按 E 就会照你写的演。留空就用游戏原来的对话。</div>
+    <h3>选择互动点</h3>
+    <select id="storySpot" style="width:100%"></select>
+    <h3>对话内容</h3>
+    <div class="coords"><span>说话人</span><input type="text" id="stTitle" placeholder="如：皮皮鬼"></div>
+    <div class="coords"><span>第一段</span><textarea id="stBody" class="storyTa" placeholder="按 E 后显示的第一段话，可用 <p> 分段"></textarea></div>
+    <div class="hint">多段对话：用 &lt;p&gt;第一段&lt;/p&gt;&lt;p&gt;第二段&lt;/p&gt; 分开，玩家逐段点下去。</div>
+    <h3>选项分支（最多 4 个）</h3>
+    <div id="stChoices"></div>
+    <button id="addChoice">＋ 加一个选项</button>
+    <div class="btns"><button class="primary" id="saveStory">保存这段剧情</button><button id="clearStory">清除这段</button></div>
+    <div class="saved" id="storyMsg"></div>
+    </div>
     <h3>一键发布到线上</h3>
     <div class="hint">首次使用：去 GitHub → 头像 → Settings → Developer settings → Personal access tokens → Fine-grained tokens，生成一个只选本仓库、只勾 <code>Contents</code> 读写权限的令牌，粘贴到下面。令牌只保存在这台电脑的浏览器里，别在公用电脑使用。</div>
     <input type="password" id="token" placeholder="GitHub 令牌（仅存本机）">
@@ -85,6 +109,7 @@
 <script>
 "use strict";
 const KEY = "hw_layout_v1", LIVE = "hw_layout_current", TOKEN_KEY = "hw_gh_token";
+const STORY_KEY = "hw_story_v1", STORY_PATH = "story-config.json";
 const REPO = "Ren-Scarlet/hogwarts-life", CONFIG_PATH = "layout-config.json", BRANCH = "main";
 const REMOTE_CONFIG = "https://ren-scarlet.github.io/hogwarts-life/layout-config.json";
 const DEFAULT = {
@@ -144,34 +169,66 @@ const DEFAULT = {
     exits:[{label:"门厅 · 下楼",x:430,y:100,w:100,h:40},{label:"图书馆",x:40,y:250,w:80,h:80},
            {label:"教室",x:840,y:250,w:80,h:80},{label:"决斗俱乐部",x:120,y:390,w:100,h:70},
            {label:"画像走廊",x:430,y:510,w:100,h:38}],
-    walls:[], bounds:{x0:40,y0:100,x1:920,y1:548}, fronts:[] }
+    walls:[], bounds:{x0:40,y0:100,x1:920,y1:548}, fronts:[] },
+  common: { src:"assets/maps/格兰芬多公共休息室.png",
+    spots:[{label:"在壁炉边休息",x:480,y:330,r:40}],
+    exits:[{label:"画像洞口 · 去画像走廊",x:432,y:100,w:96,h:26,to:"corridor"},
+           {label:"宿舍 · 睡觉",x:406,y:514,w:148,h:26,to:"dorm"}],
+    walls:[], bounds:{x0:50,y0:100,x1:910,y1:540}, fronts:[] },
+  dorm: { src:"assets/maps/格兰芬多寝室.png",
+    spots:[{label:"床 · 睡觉",x:200,y:320,r:38},{label:"床 · 睡觉",x:760,y:320,r:38}],
+    exits:[{label:"回公共休息室",x:406,y:514,w:148,h:26,to:"common"}],
+    walls:[], bounds:{x0:70,y0:120,x1:890,y1:540}, fronts:[] }
 };
 const SCENE_NAME={diagon:"对角巷外街",platform:"九又四分之三站台",train:"霍格沃茨特快",
   gringotts_interior:"古灵阁 · 银行大厅",ollivanders_interior:"奥利凡德魔杖店",
   malkin_interior:"摩金夫人长袍店",flourish_interior:"丽痕书店",
-  petshop_interior:"神奇动物商店",leaky_interior:"破釜酒吧",staircase:"霍格沃茨主楼梯"};
-/* 可切换的底图：assets/maps 里已有的 + 你新放进来的素材 */
-const BG_ASSETS=[
- ["assets/maps/diagon.png","对角巷（原图）"],["assets/maps/platform.png","九又四分之三站台"],
- ["assets/maps/train.png","霍格沃茨特快"],["assets/maps/staircase.png","主楼梯（原图）"],
- ["assets/maps/gringotts.png","古灵阁"],["assets/maps/ollivanders.png","奥利凡德魔杖店"],
- ["assets/maps/malkin.png","摩金夫人长袍店"],["assets/maps/flourish.png","丽痕书店"],
- ["assets/maps/petshop.png","神奇动物商店"],["assets/maps/leaky.png","破釜酒吧"],
- ["assets/maps/会动的楼梯.png","会动的楼梯（新）"],
- ["assets/maps/1e9a4da1-ed8d-4500-990a-bf3f555cc3ea.png","楼梯俯瞰 A（新）"],
- ["assets/maps/f0643804-0d93-42a4-b7a8-87522b19ae9f.png","楼梯俯瞰 B（新）"],
- ["assets/maps/格兰芬多公共休息室.png","格兰芬多公共休息室（新）"],
- ["assets/maps/拉文克劳公共休息室.png","拉文克劳公共休息室（新）"],
- ["assets/maps/斯莱特林公共休息室.png","斯莱特林公共休息室（新）"],
- ["assets/maps/赫奇帕奇公共休息室.png","赫奇帕奇公共休息室（新）"],
- ["assets/maps/格兰芬多寝室.png","格兰芬多寝室（新）"],
- ["assets/maps/拉文克劳寝室.png","拉文克劳寝室（新）"],
- ["assets/maps/斯莱特林寝室.png","斯莱特林寝室（新）"],
- ["assets/maps/赫奇帕奇寝室.png","赫奇帕奇寝室（新）"]
-];
+  petshop_interior:"神奇动物商店",leaky_interior:"破釜酒吧",staircase:"霍格沃茨主楼梯",
+  common:"公共休息室",dorm:"宿舍"};
+/* 底图：按场景分组，选场景时下拉只列这个场景能用的图，避免套错图。
+   名字就是画面内容，不再写「原图 /（新）」这种没用的字样。 */
+const BG_GROUPS={
+ diagon:[["assets/maps/diagon.png","对角巷外街"]],
+ platform:[["assets/maps/platform.png","九又四分之三站台"]],
+ train:[["assets/maps/train.png","霍格沃茨特快车厢"]],
+ gringotts_interior:[["assets/maps/gringotts.png","古灵阁大厅"]],
+ ollivanders_interior:[["assets/maps/ollivanders.png","奥利凡德魔杖店"]],
+ malkin_interior:[["assets/maps/malkin.png","摩金夫人长袍店"]],
+ flourish_interior:[["assets/maps/flourish.png","丽痕书店"]],
+ petshop_interior:[["assets/maps/petshop.png","神奇动物商店"]],
+ leaky_interior:[["assets/maps/leaky.png","破釜酒吧"]],
+ staircase:[["assets/maps/staircase.png","会动的楼梯"],
+   ["assets/maps/会动的楼梯.png","会动的楼梯 · 另一版"],
+   ["assets/maps/1e9a4da1-ed8d-4500-990a-bf3f555cc3ea.png","楼梯俯瞰 A"],
+   ["assets/maps/f0643804-0d93-42a4-b7a8-87522b19ae9f.png","楼梯俯瞰 B"]],
+ common:[["assets/maps/格兰芬多公共休息室.png","格兰芬多公共休息室"],
+   ["assets/maps/拉文克劳公共休息室.png","拉文克劳公共休息室"],
+   ["assets/maps/斯莱特林公共休息室.png","斯莱特林公共休息室"],
+   ["assets/maps/赫奇帕奇公共休息室.png","赫奇帕奇公共休息室"]],
+ dorm:[["assets/maps/格兰芬多寝室.png","格兰芬多寝室"],
+   ["assets/maps/拉文克劳寝室.png","拉文克劳寝室"],
+   ["assets/maps/斯莱特林寝室.png","斯莱特林寝室"],
+   ["assets/maps/赫奇帕奇寝室.png","赫奇帕奇寝室"]]
+};
+const ALL_BG=[].concat.apply([],Object.keys(BG_GROUPS).map(k=>BG_GROUPS[k]));
+/* 自定义场景没有专属分组，就给全部素材让它挑 */
+function bgOptionsFor(id){return BG_GROUPS[id]||ALL_BG}
 const $=id=>document.getElementById(id);
 const cv=$("cv"),g=cv.getContext("2d");
 let data=JSON.parse(JSON.stringify(DEFAULT)), cur="diagon", sel=null, drag=null, img=null;
+/* 剧情配置：按「场景 id|互动点标签」索引，一条 = 说话人 + 正文 + 若干选项 */
+let story={};
+function storyKey(sceneId,label){return sceneId+"|"+label}
+function loadStory(){
+  try{story=JSON.parse(localStorage.getItem(STORY_KEY)||"{}")||{}}catch(e){story={}}
+}
+function saveStoryLocal(){try{localStorage.setItem(STORY_KEY,JSON.stringify(story));return true}catch(e){return false}}
+function fetchStoryRemote(){
+  if(localStorage.getItem(STORY_KEY))return;
+  fetch(REMOTE_CONFIG.replace("layout-config.json",STORY_PATH)+"?t="+Date.now(),{cache:"no-store"})
+    .then(r=>r.ok?r.json():null).then(o=>{if(o&&typeof o==="object"&&!Array.isArray(o)){story=o;saveStoryLocal();if(!$("paneStory").hidden)editStory()}})
+    .catch(()=>{});
+}
 
 function clone(o){return JSON.parse(JSON.stringify(o))}
 function num(n){return Math.round(n)}
@@ -228,15 +285,73 @@ async function initScene(){
       if(r.ok){const o=await r.json();if(o&&typeof o==="object"&&!Array.isArray(o))applyConfig(o)}
     }catch(e){}
   }
-  const s=$("scene");s.innerHTML=Object.keys(data).map(id=>`<option value="${id}">${SCENE_NAME[id]||id}</option>`).join("");
+  const s=$("scene");refreshSceneList(s);
+  const bg=$("bgSel");refreshBgList();
+  bg.onchange=()=>{data[cur].src=bg.value;loadImage();msg("底图已换成："+bg.options[bg.selectedIndex].text+"（记得保存）")};
+  loadImage();renderList();renderInputs();draw();refreshStorySpotList();
+  s.onchange=()=>{cur=s.value;sel=null;refreshBgList();
+    loadImage();renderList();renderInputs();refreshStorySpotList()};
+}
+function refreshSceneList(s){
+  s.innerHTML=Object.keys(data).map(id=>`<option value="${id}">${SCENE_NAME[id]||data[id].name||id}</option>`).join("");
   if([...s.options].some(o=>o.value===cur))s.value=cur;
-  const bg=$("bgSel");bg.innerHTML=BG_ASSETS.map(([v,n])=>`<option value="${v}">${n}</option>`).join("");
+}
+function refreshBgList(){
+  const bg=$("bgSel"),opts=bgOptionsFor(cur);
+  bg.innerHTML=opts.map(([v,n])=>`<option value="${v}">${n}</option>`).join("");
   if([...bg.options].some(o=>o.value===data[cur].src))bg.value=data[cur].src;
-  bg.onchange=()=>{data[cur].src=bg.value;loadImage();msg("底图已换："+bg.options[bg.selectedIndex].text+"（记得保存）")};
-  loadImage();renderList();renderInputs();draw();
-  s.onchange=()=>{cur=s.value;sel=null;
-    if([...bg.options].some(o=>o.value===data[cur].src))bg.value=data[cur].src;
-    loadImage();renderList();renderInputs()};
+  else if(opts.length)data[cur].src=opts[0][0];
+}
+/* ===== 剧情对话编辑 ===== */
+function refreshStorySpotList(){
+  const sel2=$("storySpot"),spots=data[cur].spots||[];
+  sel2.innerHTML=spots.length?spots.map((s,i)=>`<option value="${i}">${esc(s.label)}</option>`).join(""):'<option value="">（本场景没有互动点）</option>';
+  sel2.onchange=editStory;
+  editStory();
+}
+function curSpot(){
+  const i=+$("storySpot").value;
+  return Number.isInteger(i)?(data[cur].spots||[])[i]:null;
+}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function editStory(){
+  const sp=curSpot(),ent=sp?story[storyKey(cur,sp.label)]:null;
+  $("stTitle").value=ent?ent.title||"":"";
+  $("stBody").value=ent?ent.body||"":"";
+  const box=$("stChoices");box.innerHTML="";
+  (ent&&ent.choices?ent.choices:[]).forEach(c=>addChoiceRow(c));
+  if(!box.children.length)addChoiceRow(null);
+  $("storyMsg").textContent=sp?"正在编辑「"+sp.label+"」":"（先在地图上加一个互动点）";
+}
+function addChoiceRow(c){
+  const box=$("stChoices"),div=document.createElement("div");div.className="choiceBox";
+  div.innerHTML='<button class="delch" title="删除选项">✕</button>'+
+    '<div class="coords"><span>选项</span><input type="text" class="chLabel" placeholder="玩家看到的按钮" value="'+esc(c?c.label:"")+'"></div>'+
+    '<div class="coords"><span>结果</span><input type="text" class="chReply" placeholder="选了之后显示的话" value="'+esc(c?c.reply:"")+'"></div>'+
+    '<div class="coords"><span>奖励</span><input type="text" class="chFx" placeholder="如 学院分+5 / 洞察+1 / 羽毛笔，留空不奖励" value="'+esc(c?c.fx:"")+'"></div>';
+  div.querySelector(".delch").onclick=()=>{div.remove()};
+  box.appendChild(div);
+}
+function parseFx(text){
+  const out=[],s=String(text||"");
+  /* 支持「学院分+5」「洞察+1」「加隆+10」与「给道具：羽毛笔」 */
+  const re=/([\u4e00-\u9fa5A-Za-z]+)\s*([+-])\s*(\d+)/g;let m;
+  const map={"学院分":"points","名望":"fame","体力":"energy","魔力":"mana","学识":"knowledge","洞察":"insight","魅力":"charm","胆识":"courage"};
+  while((m=re.exec(s))){const k=map[m[1]];if(!k)continue;out.push([k,m[2]==="-"?-Number(m[3]):Number(m[3])])}
+  const item=s.match(/给道具[:：]\s*([^\s,，。]+)/);if(item)out.push(["item",item[1]]);
+  return out;
+}
+function saveStory(){
+  const sp=curSpot();if(!sp){$("storyMsg").textContent="没有选中的互动点";return}
+  const choices=[...$("stChoices").children].map(box=>({
+    label:box.querySelector(".chLabel").value.trim(),
+    reply:box.querySelector(".chReply").value.trim(),
+    fx:box.querySelector(".chFx").value.trim()
+  })).filter(c=>c.label);
+  const title=$("stTitle").value.trim(),body=$("stBody").value.trim();
+  if(!title&&!body&&!choices.length){delete story[storyKey(cur,sp.label)];$("storyMsg").textContent="已清除（用回游戏原来的对话）"}
+  else{story[storyKey(cur,sp.label)]={title:title,body:body,choices:choices};$("storyMsg").textContent="已保存「"+sp.label+"」的对话，点保存布局并发布后生效"}
+  saveStoryLocal();
 }
 function loadImage(){img=new Image();img.src=data[cur].src;img.onload=draw}
 function paintBg(){
@@ -256,7 +371,12 @@ function draw(){
     g.setLineDash([8,5]);g.strokeStyle=on?"#fff":"rgba(255,215,110,.9)";g.lineWidth=on?3:2;
     g.strokeRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);g.setLineDash([]);
     g.fillStyle=on?"#fff":"rgba(255,215,110,.9)";g.font="11px 'Microsoft YaHei'";
-    g.fillText("可走范围",b.x0+4,b.y0+14);
+    g.fillText("可走范围 · 拖四角白块改大小",b.x0+4,b.y0+14);
+    /* 四个角的白块：拖它们单独改一条边，不用再整体挪 */
+    [[b.x0,b.y0],[b.x1,b.y0],[b.x0,b.y1],[b.x1,b.y1]].forEach(([hx,hy])=>{
+      g.fillStyle="#fff";g.fillRect(hx-6,hy-6,12,12);
+      g.strokeStyle="#6b5b3d";g.lineWidth=1;g.strokeRect(hx-6,hy-6,12,12);
+    });
   }
   if($("walls").checked)(data[cur].walls||[]).forEach((w,i)=>{
     const on=sel&&sel.kind==="wall"&&sel.i===i;
@@ -364,6 +484,9 @@ function hit(x,y){
     if(x>=w.x&&x<=w.x+w.w&&y>=w.y&&y<=w.y+w.h)return{kind:"wall",i}}
   const b=data[cur].bounds;
   if(b){const d=10,x0=b.x0,y0=b.y0,x1=b.x1,y1=b.y1;
+    /* 四角手柄优先：corner 用位标记，1=左 2=上 4=右 8=下 */
+    const corners=[[x0,y0,3],[x1,y0,6],[x0,y1,9],[x1,y1,12]];
+    for(const [hx,hy,bit] of corners){if(Math.abs(x-hx)<=12&&Math.abs(y-hy)<=12)return{kind:"bounds",corner:bit}}
     const near=(x>=x0-d&&x<=x1+d&&Math.abs(y-y0)<=d)||(x>=x0-d&&x<=x1+d&&Math.abs(y-y1)<=d)||
       (y>=y0-d&&y<=y1+d&&Math.abs(x-x0)<=d)||(y>=y0-d&&y<=y1+d&&Math.abs(x-x1)<=d);
     if(near)return{kind:"bounds"};
@@ -386,9 +509,19 @@ cv.addEventListener("pointermove",e=>{
   if(!drag||!sel)return;
   const p=canvasPos(e),o=getObj(sel);
   if(sel.kind==="bounds"){
-    const w=o.x1-o.x0,h=o.y1-o.y0;
-    const nx=limit(p.x-drag.dx,0,960-w),ny=limit(p.y-drag.dy,0,600-h);
-    o.x0=nx;o.x1=nx+w;o.y0=ny;o.y1=ny+h;
+    if(sel.corner){
+      /* 拖角：只动对应的边，另一边固定，最小留 60px */
+      if(sel.corner&1)o.x0=Math.min(p.x,o.x1-60);
+      if(sel.corner&4)o.x1=Math.max(p.x,o.x0+60);
+      if(sel.corner&2)o.y0=Math.min(p.y,o.y1-60);
+      if(sel.corner&8)o.y1=Math.max(p.y,o.y0+60);
+      o.x0=limit(o.x0,0,960-60);o.x1=limit(o.x1,60,960);
+      o.y0=limit(o.y0,0,600-60);o.y1=limit(o.y1,60,600);
+    }else{
+      const w=o.x1-o.x0,h=o.y1-o.y0;
+      const nx=limit(p.x-drag.dx,0,960-w),ny=limit(p.y-drag.dy,0,600-h);
+      o.x0=nx;o.x1=nx+w;o.y0=ny;o.y1=ny+h;
+    }
   }else if(o&&o.diag){
     if(sel.end){o["x"+sel.end]=num(p.x);o["y"+sel.end]=num(p.y)}
     else{const nx=limit(num(p.x-drag.dx),0,960),ny=limit(num(p.y-drag.dy),0,600);
@@ -447,36 +580,58 @@ function b64(str){
   for(let i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
   return btoa(bin);
 }
+async function putFile(token,path,obj,message){
+  const api="https://api.github.com/repos/"+REPO+"/contents/"+path;
+  const head={Authorization:"Bearer "+token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};
+  let sha=null;
+  const cur=await fetch(api+"?ref="+BRANCH,{headers:head});
+  if(cur.ok){const j=await cur.json();sha=j.sha}
+  else if(cur.status!==404)throw new Error("读取 "+path+" 失败 HTTP "+cur.status);
+  const body={message:message,content:b64(JSON.stringify(obj,null,2)+"\n"),branch:BRANCH};
+  if(sha)body.sha=sha;
+  const put=await fetch(api,{method:"PUT",headers:Object.assign({},head,{"Content-Type":"application/json"}),body:JSON.stringify(body)});
+  if(!put.ok){const j=await put.json().catch(()=>({}));throw new Error(path+" 上传失败 HTTP "+put.status+(j.message?" · "+j.message:""))}
+}
 async function publish(){
   const token=$("token").value.trim();
   if(!token){pub("请先粘贴 GitHub 令牌",true);return}
   try{localStorage.setItem(TOKEN_KEY,token)}catch(e){}
-  const btn=$("publish");btn.disabled=true;pub("正在上传，请稍候…");
+  const btn=$("publish");btn.disabled=true;pub("正在上传布局和剧情，请稍候…");
   try{
-    const api="https://api.github.com/repos/"+REPO+"/contents/"+CONFIG_PATH;
-    const head={Authorization:"Bearer "+token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};
-    let sha=null;
-    const cur=await fetch(api+"?ref="+BRANCH,{headers:head});
-    if(cur.ok){const j=await cur.json();sha=j.sha}
-    else if(cur.status!==404)throw new Error("读取仓库文件失败 HTTP "+cur.status);
-    const body={message:"chore: 通过布局工具更新场景布局",content:b64(JSON.stringify(data,null,2)+"\n"),branch:BRANCH};
-    if(sha)body.sha=sha;
-    const put=await fetch(api,{method:"PUT",headers:Object.assign({},head,{"Content-Type":"application/json"}),body:JSON.stringify(body)});
-    if(!put.ok){
-      const j=await put.json().catch(()=>({}));
-      throw new Error("上传失败 HTTP "+put.status+(j.message?" · "+j.message:""));
-    }
-    pub("已发布！约 30 秒后线上更新；本机布局已保留，下次打开直接显示这份。");
+    await putFile(token,CONFIG_PATH,data,"chore: 通过布局工具更新场景布局");
+    await putFile(token,STORY_PATH,story,"chore: 通过布局工具更新剧情对话");
+    pub("已发布布局和剧情！约 30 秒后线上更新；本机配置已保留。");
   }catch(e){pub("发布失败："+e.message,true)}
   finally{btn.disabled=false}
 }
 $("save").onclick=()=>{
-  try{localStorage.setItem(KEY,JSON.stringify(data));msg("已保存！回游戏刷新即可生效（含碰撞区）")}
+  try{localStorage.setItem(KEY,JSON.stringify(data));saveStoryLocal();msg("已保存！回游戏刷新即可生效（含碰撞区、剧情对话）")}
   catch(e){msg("保存失败："+e.message)}
 };
+$("newScene").onclick=()=>{
+  const id=prompt("新场景的英文代号（小写字母，如 commonroom）：","newroom");
+  if(!id)return;
+  if(!/^[a-z][a-z0-9_]{1,24}$/.test(id)){msg("代号只能用小写字母、数字、下划线，且以字母开头");return}
+  if(data[id]){msg("这个代号已经存在了，换一个");return}
+  const name=prompt("场景名字（玩家看到的）：","新房间")||id;
+  data[id]={src:"assets/maps/格兰芬多公共休息室.png",name:name,
+    spots:[{label:"仔细看看",x:480,y:400,r:36,add:true,text:"这里可以仔细看看。"}],
+    exits:[{label:"返回走廊",x:406,y:514,w:148,h:26,to:"corridor",add:true}],
+    walls:[],bounds:{x0:40,y0:100,x1:920,y1:548},fronts:[],custom:true};
+  SCENE_NAME[id]=name;cur=id;sel=null;refreshSceneList($("scene"));refreshBgList();
+  loadImage();renderList();renderInputs();refreshStorySpotList();
+  msg("已新建场景「"+name+"」；给它设出口目标、摆互动点，再写对话");
+};
+$("tabLayout").onclick=()=>{$("paneLayout").style.display="";$("paneStory").style.display="none";$("tabLayout").className="primary";$("tabStory").className=""};
+$("tabStory").onclick=()=>{$("paneLayout").style.display="none";$("paneStory").style.display="";$("tabStory").className="primary";$("tabLayout").className="";refreshStorySpotList()};
+$("addChoice").onclick=()=>{if($("stChoices").children.length<4)addChoiceRow(null);else $("storyMsg").textContent="最多 4 个选项"};
+$("saveStory").onclick=saveStory;
+$("clearStory").onclick=()=>{$("stTitle").value="";$("stBody").value="";$("stChoices").innerHTML="";addChoiceRow(null);saveStory()};
+loadStory();fetchStoryRemote();
 $("export").onclick=()=>{
   const out=$("out");out.style.display="block";
-  out.value="// 复制下面内容给助手，写进 scene-art.js 的 ART 表：\n"+JSON.stringify(data,null,2);
+  out.value="// 布局配置（layout-config.json）：\n"+JSON.stringify(data,null,2)+
+    "\n\n// 剧情配置（story-config.json）：\n"+JSON.stringify(story,null,2);
   out.select();msg("已生成配置，可复制发给助手");
 };
 $("reset").onclick=()=>{localStorage.removeItem(KEY);data=clone(DEFAULT);sel=null;renderList();renderInputs();draw();msg("已恢复默认布局")};
