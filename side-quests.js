@@ -490,7 +490,9 @@ function QE_wrapBattle(){
   const old=window.battleFinish;
   const w=function battleFinish(){
     const st=QE_ensure();let win=false;
-    try{win=!!(window.battle&&window.battle.win)}catch(e){HWSoft.warn("side-quests",e)}
+    /* core-gameplay.js 里的战斗状态是顶层 let battle，不是 window.battle；
+       真实游戏读词法绑定，自检里用假数据塞 window.battle，两边都要认。 */
+    try{win=!!((typeof battle!=="undefined"&&battle&&battle.win)||(window.battle&&window.battle.win))}catch(e){HWSoft.warn("side-quests",e)}
     const r=old.apply(this,arguments);
     try{QE_onBattleFinish(win)}catch(e){HWSoft.warn("side-quests",e)}
     return r;

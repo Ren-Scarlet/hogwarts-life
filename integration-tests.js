@@ -1074,6 +1074,33 @@ function runTests(){
       check("一年级下篇剧情文本（第4～55天）",textOk&&frameOk,
         "18 张卡的场景文本已落在原事件上：万圣节/画笔/高布石/有求必应屋/圣诞/筹备/复习/告别；主线骨架与终局副本保持完整");
     }catch(e){check("一年级下篇剧情文本（第4～55天）",false,String(e&&e.stack||e))}
+
+    /* 支线剧情卡上、下篇实装：32 张卡的叙述落地，机制与数值不变 */
+    try{
+      const srcOf=f=>{try{const x=new XMLHttpRequest();x.open("GET","./"+f,false);x.send();return x.responseText||""}catch(e){return ""}};
+      const tq=window.HWSideTextPack,cq=window.HWCommissionTextPack;
+      const longDefs=window.HWSideQuests&&window.HWSideQuests.definitions;
+      const comDefs=window.HWQuests&&window.HWQuests.definitions;
+      const marks={silver_fork:"银音叉",owlery_parcel:"奥利弗・雷德",gingerbread:"姜饼士兵",
+        bludger_strike:"游走球",nameless_reagent:"蛇与天平",ghost_ruff:"褶皱领",
+        runaway_quills:"羽毛笔",star_scroll:"星象护符",duel_circle:"格温・马科托",mooncalf:"月痴兽"};
+      const storyOk=!!tq&&tq.test()&&!!longDefs&&Object.keys(marks).every(id=>{
+        const q=longDefs.find(x=>x.id===id);
+        return q&&JSON.stringify(q).indexOf(marks[id])>=0&&q.steps.some(s=>s.q&&s.q.length>30);
+      });
+      const comOk=!!cq&&cq.test()&&!!comDefs&&Object.keys(cq.texts).every(id=>
+        (cq.texts[id]||[]).every(q=>!!q.intro&&q.opts&&q.opts.length===2&&!!q.finish));
+      const enemiesOk=["cornish_pixies","gingerbread","bludger","redcap","en_charmed_quills"].every(k=>!!ENEMIES[k]&&ENEMIES[k].hp>0);
+      const mechOk=!!longDefs&&longDefs.length===10&&
+        longDefs.find(x=>x.id==="silver_fork").steps[1].dc===10&&
+        longDefs.find(x=>x.id==="ghost_ruff").steps[1].dc===12&&
+        longDefs.find(x=>x.id==="duel_circle").reward.card==="protego"&&
+        longDefs.find(x=>x.id==="mooncalf").reward.item==="月痴兽银毛"&&
+        comDefs.finn[0].reward.gold===6&&comDefs.pipsqueak[1].reward.stats.insight===2;
+      const winFix=srcOf("side-quests.js").indexOf('typeof battle!=="undefined"')>=0;
+      check("支线剧情卡上下篇实装",storyOk&&comOk&&enemiesOk&&mechOk&&winFix,
+        "长支线10条+委托链12条的现场描写/两种做法/奖励交付已落地；DC、敌人、奖励数值未改；支线战斗胜负改读真实战斗状态");
+    }catch(e){check("支线剧情卡上下篇实装",false,String(e&&e.stack||e))}
   }catch(e){
     check("自检执行异常",false,String(e&&e.stack||e));
   }finally{

@@ -67,7 +67,10 @@ function Q_accept(npcId){
   if(typeof addJournal==="function")addJournal("委托","接下"+Q_NAME[npcId]+"的委托：" + q.name);
   if(typeof saveGame==="function")saveGame();
   if(typeof renderHUD==="function")renderHUD();
-  showModal("接下委托 · "+q.name,"<p class='lead'>"+Q_NAME[npcId]+"：『"+q.desc+"』</p><p class='small'>完成条件："+q.goal.label+"（"+q.goal.count+" 次）· 回到"+Q_NAME[npcId]+"身边交付即可领取报酬。</p>");
+  /* 剧情文本包提供的现场描写与两种做法（只影响演出，不改变完成条件与奖励） */
+  const intro=q.intro?"<p class='lead'>"+q.intro+"</p>":"";
+  const opts=(q.opts&&q.opts.length)?"<p class='small'>你可以这么做："+q.opts.map(o=>"「"+o.label+"」→"+o.ok).join("；")+"</p>":"";
+  showModal("接下委托 · "+q.name,"<p class='lead'>"+Q_NAME[npcId]+"：『"+q.desc+"』</p>"+intro+opts+"<p class='small'>完成条件："+q.goal.label+"（"+q.goal.count+" 次）· 回到"+Q_NAME[npcId]+"身边交付即可领取报酬。</p>");
   return true;
 }
 
@@ -116,7 +119,7 @@ function Q_turnIn(npcId){
   if(typeof addJournal==="function")addJournal("委托","完成"+Q_NAME[npcId]+"的委托「"+q.name+"」，领到报酬。");
   if(typeof saveGame==="function")saveGame();
   if(typeof renderHUD==="function")renderHUD();
-  showModal("委托完成 · "+q.name,"<p class='lead'>你把事情办妥了。"+Q_NAME[npcId]+"点点头，把报酬塞进你手里。</p>"+
+  showModal("委托完成 · "+q.name,"<p class='lead'>"+(q.finish||"你把事情办妥了。")+Q_NAME[npcId]+"点点头，把报酬塞进你手里。</p>"+
     (fx.length?"<p class='lead'>"+fx.map(f=>f[0]+f[1]).join(" · ")+"</p>":"")+
     "<p class='small' style='margin-top:8px'>这个委托已完成。以后再找TA，也许还会有新的事要拜托你。</p>");
   return true;
