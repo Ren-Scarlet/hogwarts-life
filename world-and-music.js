@@ -209,6 +209,13 @@ flourish:"店员指向高处的书架：「一年级的基础读物在前排。�
 pet:"店员压低声音：「动物不是行李。选了伙伴，就要照顾它、理解它，也要给它足够的空间。」",
 leaky:"酒吧老板擦着杯子：「伦敦有两种人会来这里：知道门在哪儿的人，以及正在寻找门的人。」"
 };
+/* 摩金夫人长袍店：一年级初遇必须先听她量尺寸那句话，关闭弹窗后自动接维奥莱特卡；
+   卡片结算完再由剧情结果弹窗开放选购，不能一进店直接买衣服。 */
+if(action==="talk"&&kind==="malkin"&&window.HWDiagonDialogue&&typeof window.HWDiagonDialogue.playRobe==="function"){
+let dbg=false;try{dbg=/debug=1/.test(location.search)}catch(_){}
+if(!dbg&&S&&(Number(S.year)||1)===1&&(Number(S.chapter)||0)<=4&&!(S.flags&&S.flags.violet_diagon_met)){
+window.showModal(cfg.name,"<p class='lead'>"+lore.malkin+"</p>",function(){window.HWDiagonDialogue.playRobe()});return;
+}}
 if(action==="rumor"){
 const rumors={gringotts:"「最近有几个金库的门锁自己响了起来。妖精们不喜欢谈这件事。」",ollivanders:"「有位客人说，某根旧魔杖在夜里发出过星光。也许只是月光。」",malkin:"「最近不少学生订做了旅行斗篷。听说学校周边的天气不太安稳。」",flourish:"「一本旧校史被人借走后再也没还。借阅记录上没有名字。」",pet:"「猫头鹰最近总绕着禁林飞，像是在躲避什么。」",leaky:"「有人在谈论一间会移动的房间，还有夜里从城堡地下传来的敲击声。」"};
 window.showModal(cfg.name+" · 传闻","<p class='lead'>"+rumors[kind]+"</p><button class='choice' onclick='window.HWWorld.shopAction(\""+kind+"\",\"talk\")'>回到柜台</button>");return;

@@ -62,6 +62,92 @@ const CARDS=[STREET,BANK,ROBE];
 const added=window.HWStorylets&&typeof window.HWStorylets.addEvents==="function"
  ?window.HWStorylets.addEvents(CARDS):0;
 
+/* ---------- 让文本描述真的在场景里发生：场景进入自动触发 + NPC 走近 + 商店过场 ----------
+ * 街口：进入对角巷即自动播放，不再等玩家点 ✦（光点保留作漏看后的兜底）。
+ * 古灵阁：进入店内，伊芙琳从远处走到玩家身边，随后自动播放她的初遇卡。
+ * 长袍店：先听摩金夫人量尺寸那句话，关闭后自动接维奥莱特卡；
+ *         选项结算完，摩金夫人回来并开放购买。 */
+const GUARD={street:"hwDiagonStreetAutoShown",bank:"hwDiagonBankAutoShown",robe:"hwDiagonRobeAutoShown"};
+function api(){return window.HWStorylets}
+function isDebug(){try{return /debug=1/.test(window.location.search)}catch(e){return false}}
+function firstYearDiagon(){
+ const s=state();return !!(s&&(Number(s.year)||1)===1&&(Number(s.chapter)||0)<=4);
+}
+function done(id,flag){
+ const s=state();if(!s)return true;
+ if(s.flags&&s.flags[flag])return true;
+ return !!(s.storylets&&s.storylets.seen&&s.storylets.seen[id]);
+}
+function markGuard(key){const s=state();if(!s)return;s.flags=s.flags||{};s.flags[GUARD[key]]=true;if(window.saveGame)window.saveGame()}
+function openCard(id){const a=api();return !!(a&&typeof a.openById==="function"&&a.openById(id))}
+
+function playStreet(){
+ if(!firstYearDiagon()||done(STREET.id,"diagon_street_done"))return false;
+ markGuard("street");return openCard(STREET.id);
+}
+function npcById(id){
+ const pool=window.HWRoster&&typeof window.HWRoster.allNpcs==="function"?window.HWRoster.allNpcs():(typeof NPCS!=="undefined"?NPCS:[]);
+ return pool.find(n=>n&&n.id===id)||null;
+}
+function playBank(){
+ const s=state();if(!s||!firstYearDiagon()||done(BANK.id,"evelyn_diagon_met"))return false;
+ markGuard("bank");
+ s.flags.metEvelynAtGringotts=true;s.flags.met_evelyn=true;
+ if(window.saveGame)window.saveGame();
+ const npc=npcById("enc_evelyn");
+ if(!npc||typeof window.requestAnimationFrame!=="function"){
+  npc.x=560;npc.y=405;return openCard(BANK.id);
+ }
+ const from={x:npc.x,y:npc.y},to={x:560,y:405},t0=Date.now(),dur=650;
+ function step(){
+  if(!S||S.scene!=="gringotts_interior")return;
+  const p=Math.min(1,(Date.now()-t0)/dur);
+  npc.x=from.x+(to.x-from.x)*p;npc.y=from.y+(to.y-from.y)*p;
+  if(p<1)window.requestAnimationFrame(step);
+  else{npc.x=to.x;npc.y=to.y;openCard(BANK.id)}
+ }
+ window.requestAnimationFrame(step);
+ return true;
+}
+function playRobe(){
+ const s=state();if(!s||!firstYearDiagon()||done(ROBE.id,"violet_diagon_met"))return false;
+ markGuard("robe");
+ s.flags.metVioletAtMalkin=true;s.flags.met_violet=true;
+ if(window.saveGame)window.saveGame();
+ return openCard(ROBE.id);
+}
+/* 维奥莱特卡结算后，摩金夫人抱着暗扣回来，玩家此时才真正进入选购。 */
+function installRobeFollowUp(){
+ const a=api();if(!a||typeof a.choose!=="function"||a.__hwRobeFollowUp)return;
+ const old=a.choose;
+ const wrapped=function(id,index){
+  const shouldFollow=id===ROBE.id&&!done(ROBE.id,"violet_diagon_met");
+  if(!shouldFollow)return old.apply(this,arguments);
+  const realModal=window.showModal;let captured=null;
+  window.showModal=function(title,html,cb,locked){captured={title:title,html:html,cb:cb,locked:locked}};
+  try{old.apply(this,arguments)}finally{window.showModal=realModal}
+  if(captured&&String(captured.title||"").indexOf(ROBE.title)>=0){
+   const extra="<div class='rule'></div><p class='lead'>摩金夫人抱着新送来的暗扣从里屋出来，笑着把量好的长袍递给你：「好了，亲爱的。现在可以挑你喜欢的布料了。」</p><button class='choice' onclick='window.HWWorld.shopAction(\"malkin\",\"buy\")'>向摩金夫人选购长袍</button>";
+   realModal(captured.title,String(captured.html||"")+extra,captured.cb,captured.locked);
+  }
+ };
+ wrapped.__hwRobeFollowUp=true;a.choose=wrapped;
+}
+function installSceneAuto(){
+ const old=window.changeScene;
+ if(isDebug()||typeof old!=="function"||!window.HWHooks)return;
+ HWHooks.chain("changeScene",function(id){
+  const r=old.apply(this,arguments);
+  try{
+   if(id==="diagon")playStreet();
+   else if(id==="gringotts_interior")playBank();
+  }catch(e){HWSoft.warn("diagonAuto",e)}
+  return r;
+ },"diagonAuto");
+}
+installSceneAuto();
+installRobeFollowUp();
+
 function visible(e){
  const s=state();if(!s||!e||!e.when)return false;
  const w=e.when;
@@ -92,6 +178,10 @@ window.HWDiagonDialogue={
  cards:()=>CARDS.slice(),
  ids:()=>CARDS.map(c=>c.id),
  added:()=>added,
+ playStreet:playStreet,
+ playBank:playBank,
+ playRobe:playRobe,
+ guards:()=>GUARD,
  test:()=>CARDS.length===3&&CARDS.every(c=>c.id&&c.text&&c.opts.length>=2&&c.opts.every(o=>o.label&&o.ok&&o.fx))&&
    CARDS.every(c=>!/凭印象|作者|玩家能选什么/.test(c.text))
 };
