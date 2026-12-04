@@ -676,6 +676,27 @@ function runTests(){
     check("纯卡牌决斗演出",battleShowOk,
       "暗色石厅舞台、镜头字幕、飞卡/符文/光束/飘字、连咒与核心高光、本场高光结算已挂到正式战斗，数值与禁林远征不变");
 
+    /* ===== 决斗对手台词库：按 ID 精确取用，通用同学按学院分四院 ===== */
+    try{
+      const dd=window.HWDuelDialogue;
+      const sly=dd&&dd.get("generic_student","slytherin"),gry=dd&&dd.get("generic_student","gryffindor");
+      const eve=dd&&dd.get("evelyn","slytherin"),gwe=dd&&dd.get("gwen","gryffindor");
+      check("决斗对手台词库",!!(dd&&dd.test()&&eve&&eve.start.indexOf("扫帚追着你")>=0&&
+        gwe&&gwe.win.indexOf("手腕没发抖")>=0&&sly&&sly.start==="别弄脏我的袍子，速战速决。"&&
+        gry&&gry.lose==="险胜一招！下回别让我抓着破绽！"),
+        "10 位具名对手的开战/胜负台词按 ID 精确触发，通用同学按四院区分，奖励与战斗数值不变");
+    }catch(e){check("决斗对手台词库",false,String(e&&e.stack||e))}
+
+    /* ===== 飞行训练台词库：起飞、场上解说、中段喊话、按成绩结算 ===== */
+    try{
+      const fd=window.HWFlightDialogue;
+      const perf=fd&&fd.result("S"),fail=fd&&fd.result("D");
+      check("飞行训练台词库",!!(fd&&fd.test()&&fd.preflight("evelyn").indexOf("横扫六星")>=0&&
+        fd.commentary("trouble").indexOf("[场边喊话解说]")>=0&&fd.callout("behind").length>10&&
+        perf&&perf[0].indexOf("三年级替补")>=0&&fail&&fail[0].indexOf("庞弗雷夫人")>=0),
+        "起飞按陪练对象随机一条，解说按开局/被撞/冲刺播报，领先落后各有喊话，结算按 S/A、B、C、D 分级");
+    }catch(e){check("飞行训练台词库",false,String(e&&e.stack||e))}
+
     /* ===== 地图前往按钮直达传送 ===== */
     const tpOk=(function(){const keep=S;let ok=false;try{
       S=freshState("前往自检");S.scene="hall";S.day=3;S.period=1;
@@ -870,17 +891,23 @@ function runTests(){
       }catch(e){check("右上角 HUD 四项生效",false,String(e&&e.message||e))}
       S=keep;
     }catch(e){check("六项修复回归",false,String(e&&e.stack||e))}
-    /* ===== 引导功能测试版回归（内容待讨论，这里只验功能骨架） ===== */
+    /* ===== 引导回归：任务文案必须来自第一学年真实流程，而不是示例 ===== */
     try{
       const guideKeep=S;
       try{
         const api=window.HWGuide;
         const okInstall=!!api&&api.test()&&!!document.getElementById("hwGuidePanel")&&!!document.getElementById("hwGuideMap");
-        S=freshState("引导自检");S.house="gryffindor";S.chapter=5;S.scene="library";
+        S=freshState("引导自检");S.house="gryffindor";S.day=3;S.period=1;S.chapter=5;S.scene="library";
         const tasks=api?api.tasks():[];
-        const okTasks=tasks.length>=1&&tasks.some(t=>t.id==="objective");
+        const obj=tasks.find(t=>t.id==="objective"),cls=tasks.find(t=>t.id==="class"),diary=tasks.find(t=>t.id==="diary");
+        const allSteps=tasks.flatMap(t=>t.steps||[]).join("");
+        const okReal=!!obj&&/调查银墨画像|年度主线/.test(obj.tag+obj.title)&&/夜晚|银墨/.test(obj.steps.join(""))&&
+          !!cls&&cls.title.indexOf("魔药学")>=0&&cls.steps.join("").indexOf("斯内普")>=0&&
+          !!diary&&diary.steps.join("").indexOf("没有署名的旧日记")>=0;
+        const okText=!/示例|功能演示|待填写|待主线润色/.test(allSteps);
+        const okHtml=(()=>{try{const src=document.getElementById("hwGuideBanner").innerHTML;return !/示例|功能演示/.test(src)}catch(e){return false}})();
         let okBanner=false,okTrail=false;
-        if(api&&okTasks){
+        if(api&&obj){
           api.choose("objective");
           const st=api.state(),bn=document.getElementById("hwGuideBanner");
           okBanner=st.open&&st.active==="objective"&&!!bn&&bn.classList.contains("on")&&bn.innerHTML.indexOf("hwg-bar")>=0;
@@ -888,11 +915,15 @@ function runTests(){
           okTrail=!!api.state().target;
           api.close();
         }
-        check("引导功能骨架",okInstall&&okTasks&&okBanner&&okTrail,
-          "小地图/任务列表/教学横幅/地面光点均已安装，点任务可分步指引并把光点指向目标");
-      }catch(e){check("引导功能骨架",false,String(e&&e.stack||e))}
+        /* 入学采购阶段也要给出真任务：古灵阁取钱 → 三件行装 → 车站 */
+        S=freshState("引导采购");S.chapter=0;S.scene="diagon";
+        const shopTasks=api?api.tasks():[],shop=shopTasks.find(t=>t.id==="objective");
+        const okShop=!!shop&&/置办行装/.test(shop.title)&&shop.steps.join("").indexOf("古灵阁")>=0;
+        check("引导真实流程",okInstall&&okReal&&okText&&okHtml&&okBanner&&okTrail&&okShop,
+          "小地图/任务列表/横幅/光点可用；任务按采购、必修课、日记线索与夜间年度调查生成，无示例文案");
+      }catch(e){check("引导真实流程",false,String(e&&e.stack||e))}
       S=guideKeep;
-    }catch(e){check("引导功能骨架回归",false,String(e&&e.stack||e))}
+    }catch(e){check("引导真实流程回归",false,String(e&&e.stack||e))}
     /* ===== 手绘场景底图（测试版） ===== */
     try{
       const artKeep=S;

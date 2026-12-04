@@ -403,9 +403,12 @@ function startBattle(kind,a){
   battle={kind:kind,a:a||null,enemy:{n:e.n,hp:e.hp,maxhp:e.hp,block:0,moves:e.moves,status:newStatus()},
     me:{hp:maxhp,maxhp:maxhp,block:0,mana:3,maxmana:3,status:newStatus()},deck:battleDeck(),hand:[],discard:[],
     turn:1,boost:1,intent:null,log:[],plays:0,over:false,win:false};
+  /* 按对手 ID 取台词：只演出，不改敌人数值 */
+  battle.dialogue=window.HWDuelDialogue?window.HWDuelDialogue.resolve(battle,S.house):null;
   if(window.HWDuelEchoes)window.HWDuelEchoes.onBattleStart(battle);
   pickIntent();drawCards(5);
   blog("决斗开始。对手是「"+e.n+"」。",true);
+  if(battle.dialogue)blog(battle.dialogue.start,true);
   $("battleWrap").classList.add("on");renderBattle();
 }
 function pickIntent(){
@@ -515,7 +518,7 @@ function battleEndTurn(){
   renderBattle();
 }
 function battleRewards(){
-  const win=battle.win,kind=battle.kind;
+  const win=battle.win,kind=battle.kind,dlg=battle.dialogue;
   let fx=[],text="";
   if(win){
     S.duels=(S.duels||0)+1;
@@ -523,15 +526,15 @@ function battleRewards(){
     mod("points",pts);S.gold+=6+Math.floor(Math.random()*6);
     mod("courage",4);mod("mana",5);
     fx=[["学院分","+"+pts],["勇气","+4"],["魔力","+5"]];
-    text="你收起魔杖，对手朝你点了点头。围观的人鼓起掌来——这场决斗你赢了。";
+    text=dlg&&dlg.win?dlg.win:"你收起魔杖，对手朝你点了点头。围观的人鼓起掌来——这场决斗你赢了。";
     blog("✦ 胜利！学院分 +"+pts+"。",true);
     /* 咒语只能靠上课学会：决斗胜利不再凭空送出没学过的咒语，改以少量学院分体现成长 */
     if(kind==="story")addClue("duel");
   }else{
     mod("energy",-12);mod("knowledge",3);
     fx=[["体力","-12"],["学识","+3"]];
-    text="魔杖被打飞，你扶着石台喘气。输了，但你记住了对方出杖的节奏——下次会好一些。";
-    blog("决斗结束 · 你输了，但学到了东西。",true);
+    text=dlg&&dlg.lose?dlg.lose:"魔杖被打飞，你扶着石台喘气。输了，但你记住了对方出杖的节奏——下次会好一些。";
+    blog(dlg&&dlg.lose?dlg.lose:"决斗结束 · 你输了，但学到了东西。",true);
   }
   return{fx:fx,text:text};
 }

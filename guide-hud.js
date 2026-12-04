@@ -1,8 +1,9 @@
-/* Hogwarts Life · 引导系统功能测试版
- * 只做「功能骨架」，具体引导内容（什么时候教、教什么）留待主线讨论后填入。
+/* Hogwarts Life · 第一学年引导系统
+ * 任务内容直接按游戏里已经存在的流程生成：入学采购 → 站台 → 特快 → 分院 →
+ * 宿舍第一夜 → 课表 / 图书馆日记线索 / 夜间年度调查。
  * 1) 左上角圆形小地图：当前房间平面图 + 相邻房间
  * 2) 小地图下方任务列表：点一条 → 弹出教学横幅 + 地面光点指路
- * 3) 顶部金色教学横幅：分步骤、带进度条、每个内容只弹一次
+ * 3) 顶部金色教学横幅：分步骤、带进度条
  * 4) 地面暖黄光点：从玩家脚下通往目标（跨场景时指向出口）
  * 纯增量：不改 core-*.js，只通过 HWHooks.chain 挂接，不触碰任何数值与判定。
  */
@@ -30,22 +31,127 @@ function routeList(from,to){
   try{return (typeof route==="function"&&from&&to)?route(from,to):null}catch(e){return null}
 }
 
-/* ---------- 示例任务：内容会在主线讨论后替换 ---------- */
-function demoTasks(){
+/* ---------- 从游戏现有数据里取互动点，不另造一套坐标 ---------- */
+function spotPoint(sceneId,match){
+  var sc=getScene(sceneId);if(!sc||!Array.isArray(sc.spots))return null;
+  for(var i=0;i<sc.spots.length;i++){
+    var sp=sc.spots[i];
+    if(sp.show&&!sp.show())continue;
+    var label=typeof sp.label==="function"?sp.label():sp.label;
+    if(match(String(label||"")))return {scene:sceneId,x:sp.x,y:sp.y,name:String(label||sc.name||sceneId)};
+  }
+  return null;
+}
+function exitPoint(sceneId,match){
+  var sc=getScene(sceneId);if(!sc||!Array.isArray(sc.exits))return null;
+  for(var i=0;i<sc.exits.length;i++){
+    var e=sc.exits[i];
+    if(match(String(e.label||""))||match(String(e.to||"")))
+      return {scene:sceneId,x:e.x+(e.w||0)/2,y:e.y+(e.h||0)/2,name:String(e.label||e.to)};
+  }
+  return null;
+}
+function mainProgress(){
+  try{if(window.HWYearOne&&typeof window.HWYearOne.progress==="function")return window.HWYearOne.progress()}catch(e){}
+  return null;
+}
+function hasClue(id){
+  var s=cur();return !!(s&&Array.isArray(s.clues)&&s.clues.indexOf(id)>=0);
+}
+
+/* ---------- 第一学年真实任务：全部对应当前代码里的场景、按钮和解锁条件 ---------- */
+function guideTasks(){
   var s=cur();if(!s)return [];
-  var list=[],obj={name:"当前目标",text:"继续游戏"};
+  var list=[],ch=Number(s.chapter)||0,obj={name:"当前目标",text:"继续游戏"};
   try{if(typeof currentObjective==="function")obj=currentObjective()||obj}catch(e){}
-  var ch=s.chapter||0;
-  var firstScene=ch===0?"diagon":ch===1?"train":ch===2?"hall":(ch<=4?"common":"library");
-  var p=scenePoint(firstScene);
-  if(p)list.push({
-    id:"objective",demo:true,tag:"示例·主线",title:obj.text,point:p,steps:[
-      "<b class='kw'>看画面里的 ✦ 标记</b>：走到它上面按 E 就能互动。",
-      "这一步的当前目标是：<b class='kw'>"+safeHtml(obj.text)+"</b>。光点会把你带到下一个该去的地方。",
-      "每做完一件事，右上角行动点会减少；五个时段过完就进入第二天。"
-    ]
-  });
-  /* 找朋友：优先当前房间里可见的主要角色，否则用身份注册表给出的常驻地点 */
+  function add(id,tag,title,point,steps){if(point&&steps.length)list.push({id:id,tag:tag,title:title,point:point,steps:steps})}
+
+  if(ch===0){
+    var need=[!s.wand&&"魔杖",!s.robe&&"长袍",!s.books&&"课本"].filter(Boolean);
+    var shop=!s.flags.bank?"gringotts":(!s.wand?"ollivander":(!s.robe?"malkin":"flourish"));
+    var label={gringotts:"古灵阁",ollivander:"奥利凡德魔杖",malkin:"摩金夫人长袍",flourish:"丽痕书店"}[shop];
+    var sp=spotPoint("diagon",function(l){return l===label})||scenePoint("diagon");
+    add("objective","入学准备",need.length?("置办行装 · 还差"+need.join("、")):"行装齐了 · 前往站台",sp,[
+      "先用<b class='kw'>"+safeHtml(label)+"</b>的 ✦ 标记按 E：古灵阁取钱后，才能去店里买东西。",
+      "奥利凡德会替你挑一根与出身、天赋相合的魔杖（10 加隆）；摩金夫人量长袍（15 加隆）；丽痕书店买课本（20 加隆）。",
+      need.length?("当前还差：<b class='kw'>"+safeHtml(need.join("、"))+"</b>。"):"三样齐了，从对角巷右侧「前往车站」出口去九又四分之三站台。"
+    ]);
+  }else if(ch===1){
+    var plate=exitPoint("train",function(l){return l.indexOf("到站")>=0})||scenePoint("train");
+    add("objective","旅程","登上霍格沃茨特快",plate,[
+      "车窗边的 ✦ 可以按 E 看风景；车厢里的同学可以走过去说话。",
+      "走到车尾的「到站 · 进入城堡」出口，会播放抵港与黑湖渡船过场。",
+      "下一段是大礼堂的开学宴——分院帽会等你。"
+    ]);
+  }else if(ch===2){
+    var hat=spotPoint("hall",function(l){return l.indexOf("分院帽")>=0})||scenePoint("hall");
+    add("objective","开学宴","接受分院帽的挑选",hat,[
+      "走进大礼堂，找到教授席前的 ✦「分院帽 · 开学宴」，按 E。",
+      "分院帽会问你几个问题，根据你的回答决定学院；选定后宴会才真正开始。",
+      "分院完成后，跟随级长回塔楼。"
+    ]);
+  }else if(ch===3){
+    var pref=spotPoint("hall",function(l){return l.indexOf("跟随级长")>=0})||scenePoint("hall");
+    add("objective","回到塔楼","跟随级长前往公共休息室",pref,[
+      "走到大礼堂右侧的 ✦「跟随级长前往"+safeHtml((typeof HOUSES!=="undefined"&&HOUSES[s.house]&&HOUSES[s.house].name)||"学院")+"」按 E。",
+      "过场会带你穿过会转弯的楼梯与胖夫人画像，口令由级长代答。",
+      "进了公共休息室，去下方出口进宿舍，放下行李。"
+    ]);
+  }else if(ch===4){
+    var dorm=exitPoint("common",function(l){return l==="宿舍 · 睡觉"})||scenePoint("common");
+    add("objective","安顿下来","去宿舍度过第一夜",dorm,[
+      "在公共休息室走到下方「宿舍 · 睡觉」出口，进入新生宿舍。",
+      "床边的 ✦「床 · 睡觉」按 E：第一夜结束后章节推进，第二天早晨会显示本周课表。",
+      "从第二天起，年度调查、课程与支线才会陆续开放。"
+    ]);
+  }else{
+    var prog=mainProgress(),mst=prog&&!prog.done?Number(prog.stage):-1;
+    var firstYear=(typeof yearNumber==="function"?yearNumber()===1:Number(s.year||1)===1);
+    var dest=mst<0||!firstYear?null:(mst===0||mst===5?"corridor":mst===1?"staircase":(mst===2&&!s.flags.year1LeoRecordFound?"library":"clocktower"));
+    var mp=dest?((dest==="clocktower")?spotPoint(dest,function(l){return l==="检查钟楼机关"}):spotPoint(dest,function(l){return mst===5?l==="与画像中的学徒告别":l==="调查银墨画像"||l==="观察列队巡逻"})):null;
+    if(dest&&!mp)mp=scenePoint(dest);
+    if(!mp)mp=scenePoint("library");
+    var msteps=[
+      mst===0?"第 3 天起，<b class='kw'>夜晚时段</b>去画像走廊，按 E 点「调查银墨画像」。白天画像不会开口。":
+      mst===1?"第 5 天起，<b class='kw'>夜晚时段</b>去主楼梯，按 E 点「观察列队巡逻」，盔甲正堵住去钟楼的路。":
+      mst===2?(!s.flags.year1LeoRecordFound?"第 6 天起，在图书馆的<b class='kw'>傍晚行动</b>里选「图书馆 · 四百年前的失踪记录」，查到莱奥的档案后再进钟楼。":"进钟楼按 E 点「检查钟楼机关」，对照倒转的齿轮与巡逻节拍。"):
+      mst===3?"在钟楼底层找到修缮总图与「L.A.」印章，读完再从对话里选下一步。":
+      mst===4?"按建筑图纸复位定位销；若齿轮偶苏醒，先用昏昏倒地打断蓄力，打赢终局副本再校准。":
+      mst===5?"回到东翼画像走廊，按 E 点「与画像中的学徒告别」，钟声会告诉他时间已经向前。":
+      "年度调查已完成。可以从顶部「调查手记」回看，也可以继续上课、做支线与委托。"
+    ];
+    var mtag=mst<0||!firstYear?"当前目标":"年度主线";
+    var mtitle=(prog&&prog.done)?"调查完成 · 自由安排":(mst>=0?[
+      "调查银墨画像","查明盔甲巡逻","查阅档案并进钟楼","拼出学徒的真相","修复逆转的齿轮","向学徒告别"][mst]:obj.text);
+    add("objective",mtag,mtitle,mp,[msteps[0],"打开顶部「调查手记」能看到已经查到的线索；下一步只在对应时段与地点开放。","光点只指路，不会替你开始事件——到了地点还要自己按 E 。"+safeHtml(obj.text)]);
+  }
+
+  if(ch>=5){
+    /* 有必修课时：讲课 / 小测 / 缺席惩罚都按 actual takeClass 与 class-minigames 写 */
+    var w=typeof weekIndex==="function"?weekIndex():((Number(s.day||1)-1)%7);
+    var tt=(typeof TIMETABLE!=="undefined")?TIMETABLE[w]:null;
+    var subject=tt&&tt[Number(s.period)];
+    if(w<5&&subject){
+      var master="教授";try{if(typeof CLASS_MASTER!=="undefined"&&CLASS_MASTER[subject])master=CLASS_MASTER[subject]}catch(e){}
+      var sname=subject;try{if(typeof SUBJECTS!=="undefined"&&SUBJECTS[subject])sname=SUBJECTS[subject].name}catch(e){}
+      var teach=spotPoint("classroom",function(l){return l.indexOf("今日课程")>=0})||scenePoint("classroom");
+      add("class","今日必修","上"+safeHtml(sname),teach,[
+        "按课表，这个时段是<b class='kw'>"+safeHtml(sname)+"</b>。想走完整课堂流程，请在下方日程里选黄色「必修」行动，它会自动带你去教室并记出勤。",
+        safeHtml(master)+"教授的必修课会安排当堂练习；缺席会被记名，学院分 -5。",
+        "教室里另有 ✦「今日课程」快捷入口，可以挑任意科目随便听一次，按科目给收益并消耗时段，但不记出勤也不做当堂练习。"
+      ]);
+    }
+    if(!hasClue("diary")){
+      var lib=spotPoint("library",function(l){return l.indexOf("自习")>=0||l.indexOf("翻阅旧书")>=0})||scenePoint("library");
+      add("diary","支线线索","翻开《没有署名的日记》",lib,[
+        "去图书馆的 ✦「自习 · 提升学识」按 E；第一次自习会在最里排书架的夹缝里摸到那本没有署名的旧日记。",
+        "拿到后从顶部「主线」查看第一章：日记第一页写着「他们把我从所有名册上抹掉了」。",
+        "后续章节还要继续自习、查画像与楼梯线索，不必一天追完。"
+      ]);
+    }
+  }
+
+  /* 找人聊天：优先当前房间里可见的主要角色，否则用身份注册表给出的常驻地点 */
   var npc=null;
   try{
     if(typeof NPCS!=="undefined"&&typeof HWIdentity!=="undefined"&&HWIdentity.isMain){
@@ -54,22 +160,15 @@ function demoTasks(){
   }catch(e){}
   var npId=npc?npc.scene:null;
   if(!npId){try{if(typeof HWIdentity!=="undefined"&&HWIdentity.homeOf)npId=HWIdentity.homeOf("evelyn")}catch(e){}}
-  var np=(npId?scenePoint(npId,npc?npc.x:null,npc?npc.y:null):null);
-  if(np)list.push({
-    id:"friend",demo:true,tag:"示例·交友",title:"去找一位朋友聊聊",point:np,steps:[
-      "走到角色身边，画面下方会出现 <b class='kw'>E · 说话</b>，按 E 打开对话。",
-      "对话很长时可以点 <b class='kw'>继续 ▼</b> 一段一段看，不会一次塞满屏幕。",
-      "第一次见面和熟悉以后说的话不一样；好感度会影响部分对话。"
-    ]
-  });
-  var lib=scenePoint("library");
-  if(lib&&lib.scene!==(firstScene))list.push({
-    id:"study",demo:true,tag:"示例·课程",title:"去图书馆自习，攒线索",point:lib,steps:[
-      "图书馆里有 <b class='kw'>✦ 书架</b>，靠近按 E 可以自习或翻找《没有署名的日记》的线索。",
-      "优先做<b class='kw'>黄色必修课</b>：翘课会被教授记名；自习适合排在没有必修的时段。",
-      "线索攒够后，顶部「主线」里会解锁下一段剧情。"
-    ]
-  });
+  if(npId){
+    var np=scenePoint(npId,npc?npc.x:null,npc?npc.y:null);
+    add("friend","结识伙伴","找"+(npc?safeHtml(npc.name):"伙伴")+"聊聊",np,[
+      "走到人物身边，画面下方出现 <b class='kw'>E · 说话</b> 时按 E。",
+      "第一次见面与熟络以后说的话不同；部分对话会根据好感度变化。",
+      "对话很长时可以按「继续 ▼」分段看，不会一次塞满屏幕。"
+    ]);
+  }
+
   return list.filter(function(t){
     if(!t.point)return false;
     var rp=routeList(s.scene,t.point.scene);
@@ -77,7 +176,7 @@ function demoTasks(){
   });
 }
 function refreshTasks(){
-  state.tasks=demoTasks();
+  state.tasks=guideTasks();
   var box=document.getElementById("hwGuideTasks");if(!box)return;
   box.innerHTML=state.tasks.length?state.tasks.map(function(t){
     return "<button type='button' class='hwg-task' data-id='"+safeHtml(t.id)+"'>"+
@@ -216,9 +315,8 @@ function paintBanner(){
   var b=document.getElementById("hwGuideBanner");if(!b)return;
   if(!state.open){b.classList.remove("on");b.innerHTML="";return}
   var t=state.active;if(!t){b.classList.remove("on");return}
-  var steps=t.steps||["（内容待填写）"],i=Math.min(state.step,steps.length-1);
-  var hint=t.demo?"<small>功能演示 · 正式内容待主线润色后填入</small>":"";
-  b.innerHTML="<div class='hwg-bt'>"+safeHtml(t.tag||"指引")+" · "+safeHtml(t.title)+hint+"</div>"+
+  var steps=t.steps||["继续探索当前场景。"],i=Math.min(state.step,steps.length-1);
+  b.innerHTML="<div class='hwg-bt'>"+safeHtml(t.tag||"指引")+" · "+safeHtml(t.title)+"</div>"+
     "<div class='hwg-body'>"+steps[i]+"</div>"+
     "<div class='hwg-bar'><i style='width:"+Math.round((i+1)/steps.length*100)+"%'></i></div>"+
     "<div class='hwg-foot'><span>"+(i+1)+" / "+steps.length+(state.route?" · 地面光点已指路":(t.revealStep>0?" · 继续查看会显示路线":""))+"</span><span>"+
@@ -237,7 +335,7 @@ function stepAct(d){
 function closeBanner(){state.open=false;paintBanner()}
 /* 供其他模块弹出一次性教学横幅，不指路、只讲说明 */
 function teach(tag,title,steps){
-  state.active={id:"teach_"+tag,tag:tag||"指引",title:title||"",steps:steps||[],demo:false};
+  state.active={id:"teach_"+tag,tag:tag||"指引",title:title||"",steps:steps||[]};
   state.route=null;state.step=0;state.open=true;paintBanner();
 }
 function showRoute(sceneId){
@@ -253,10 +351,10 @@ function showRoute(sceneId){
 function maybeIntro(){
   var s=cur();if(!s||!s.flags||s.flags.hwgIntroSeen||(s.chapter||0)<3)return;
   s.flags.hwgIntroSeen=true;
-  state.active={id:"intro",demo:true,tag:"新功能",title:"指引面板上线了",steps:[
-    "左上角多了一个<b class='kw'>圆形小地图</b>：蓝点是出口、金点是可互动的东西、白点是别人、箭头是你。",
-    "小地图下面是任务列表：点一条，我会用<b class='kw'>地面金色光点</b>带你走过去，并弹出这一步该做什么。",
-    "这些任务文案现在是<b class='kw'>示例</b>，正式引导等我们讨论主线和进度安排后再填。"
+  state.active={id:"intro",tag:"新功能",title:"指引面板上线了",steps:[
+    "左上角是<b class='kw'>圆形小地图</b>：蓝点是出口、金点是可互动的东西、白点是别人、箭头是你。",
+    "下面的任务跟着真实进度生成：入学采购、分院、宿舍第一夜、当天必修课、图书馆日记线索和夜间调查。",
+    "点任务会弹出分步骤说明，并用<b class='kw'>地面金色光点</b>指路；但走路、按 E、做选择仍然由你自己完成。"
   ]};
   state.route=null;state.step=0;state.open=true;paintBanner();
 }

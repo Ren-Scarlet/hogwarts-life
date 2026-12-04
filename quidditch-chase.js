@@ -32,7 +32,11 @@
     s.textContent =
       ".qc-stage{position:relative;width:100%;aspect-ratio:1000/640;overflow:hidden;border:1px solid #46596a;border-radius:6px;background:#0b1620}" +
       ".qc-stage canvas{display:block;width:100%;height:100%}" +
-      ".qc-tip{font-size:11px;color:#9fb0bd;margin-top:8px;line-height:1.6}";
+      ".qc-tip{font-size:11px;color:#9fb0bd;margin-top:8px;line-height:1.6}" +
+      ".qc-talk{min-height:38px;margin-top:8px;padding:8px 12px;border-left:3px solid #c9a227;border-radius:4px;background:rgba(201,162,39,.09);color:#f0e3c2;font-size:12.5px;line-height:1.65}" +
+      ".qc-talk:empty{display:none}" +
+      ".qc-cast{margin:10px 0;padding:10px 12px;border-left:3px solid #c9a227;background:rgba(201,162,39,.08);text-align:left;font-size:12px;line-height:1.75;color:#e8d7b0}" +
+      ".qc-cast p{margin:0 0 6px}.qc-cast p:last-child{margin:0}";
     document.head.appendChild(s);
   })();
 
@@ -53,12 +57,43 @@
         { x: 300, y: 140, vx: 2.6, vy: 1.9, r: 16 },
         { x: 660, y: 470, vx: -2.2, vy: -2.4, r: 16 }
       ],
-      shake: 0, flash: 0, speedLines: []
+      shake: 0, flash: 0, speedLines: [],
+      talk: { fired: {}, last: 0, hits: 0, hitAt: 0, troubles: 0 }
     };
     floaters = []; particles = []; banner = null; keys = {};
   }
 
   function bannerMsg(text) { banner = { text: text, t: 2.2 }; }
+  function talkHtml(text) {
+    return String(text || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function showTalk(text) {
+    if (!G || !text) return;
+    var el = q("qcTalk");
+    if (el) el.innerHTML = talkHtml(text);
+    G.talk.last = G.time;
+  }
+  /* 场上解说：开局、被游走球撞后、最后冲刺、领先/落后各按状态播报一次 */
+  function maybeTalk() {
+    if (!G || G.state !== "play") return;
+    var t = G.talk, fd = window.HWFlightDialogue;
+    if (!fd || G.time - t.last < 4) return;
+    if (!t.fired.open && G.time > LIMIT * .86) {
+      t.fired.open = 1; showTalk(fd.commentary("open")); return;
+    }
+    if (t.hitAt && t.troubles < 2 && G.time <= t.hitAt - 2) {
+      t.troubles++; t.hitAt = 0; showTalk(fd.commentary("trouble")); return;
+    }
+    if (!t.fired.sprint && G.time < LIMIT * .2) {
+      t.fired.sprint = 1; showTalk(fd.commentary("sprint")); return;
+    }
+    if (!t.fired.lead && G.catches >= 2 && G.combo >= 3 && G.time < LIMIT * .72) {
+      t.fired.lead = 1; showTalk(fd.callout("lead")); return;
+    }
+    if (!t.fired.behind && t.hits >= 1 && G.time < LIMIT * .62) {
+      t.fired.behind = 1; showTalk(fd.callout("behind"));
+    }
+  }
   function floater(x, y, text, color, size) {
     floaters.push({ x: x, y: y, text: text, color: color || "#ffe9a8", size: size || 20, t: 1.1, vy: -34 });
   }
@@ -115,6 +150,9 @@
         '<div class="q-final" style="font-size:34px">' + G.catches + '<small> / ' + TARGET + ' 次</small></div>' +
         '<h3>' + rank + ' · 得分 ' + G.score + ' · 最高连击 ' + G.bestCombo + '</h3>' +
         '<p class="small">' + (win ? "你连抓六次金色飞贼，看台上响起你所在学院的欢呼。" : "飞贼就在前面，再快一点。") + '</p>' +
+        (window.HWFlightDialogue ? '<div class="qc-cast">' + window.HWFlightDialogue.result(rank).map(function (line) {
+          return '<p>' + talkHtml(line) + '</p>';
+        }).join("") + '</div>' : '') +
         '<button class="ov-btn" onclick="qcFinish()">领取训练结果 →</button></div>';
     }
   }
@@ -173,8 +211,10 @@
       '<span class="sub">连抓 ' + TARGET + ' 次金色飞贼 · ' + LIMIT + ' 秒</span></div>' +
       '<div class="qc-stage"><canvas id="qcCv" width="' + W + '" height="' + H + '"></canvas></div>' +
       '<div class="qc-tip">WASD / 方向键骑扫帚飞行 · 靠近金色飞贼自动抓捕 · 黑色游走球会撞飞你 · 每 2 次抓捕升级扫帚</div>' +
+      '<div class="qc-talk" id="qcTalk"></div>' +
       '<div class="q-bottom" id="qcFoot"><button class="ov-btn ghost" onclick="qcQuit()">暂时离开</button></div>';
     cv = q("qcCv"); ctx = cv.getContext("2d");
+    if (window.HWFlightDialogue) showTalk(window.HWFlightDialogue.preflight());
     q("miniWrap").classList.add("on");
     last = 0; raf = requestAnimationFrame(loop);
   }
@@ -254,6 +294,7 @@
       b.x = clamp(b.x, 50, W - 50); b.y = clamp(b.y, 70, H - 50);
       if (p.stun <= 0 && dist(p.x, p.y, b.x, b.y) < p.r + b.r) {
         p.stun = .65; p.vx = -b.vx * 1.2; p.vy = -b.vy * 1.2;
+        G.talk.hits++; G.talk.hitAt = G.time;
         floater(p.x, p.y - 28, "被撞飞！", "#ff9c8c", 20);
         burst(p.x, p.y, 16, "#c98a5a", 3.4);
         G.shake = 8;
@@ -264,6 +305,7 @@
     particles = particles.filter(function (q) { return q.life > 0; });
     floaters.forEach(function (t) { t.y += t.vy * dt; t.t -= dt; });
     floaters = floaters.filter(function (t) { return t.t > 0; });
+    maybeTalk();
   }
 
   function drawField() {

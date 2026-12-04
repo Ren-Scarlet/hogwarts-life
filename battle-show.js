@@ -251,11 +251,17 @@
   }
 
   function lineFor(card, phase) {
-    if (phase === "start") return pick([
+    if (phase === "start") {
+      try {
+        var d = typeof battle !== "undefined" && battle && battle.dialogue;
+        if (d && d.start) return d.start;
+      } catch (e) {}
+      return pick([
       "魔杖尖亮起的一瞬，整个石厅都安静了。",
       "对面的影子动了。你握紧魔杖。",
       "石台上的烛火同时矮了一截——决斗开始。"
     ]);
+    }
     if (phase === "end") return pick([
       "黑影扑上来的一瞬，你只来得及侧身。",
       "一道劲风擦过肩头，石墙震下细灰。",
