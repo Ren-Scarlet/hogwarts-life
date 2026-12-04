@@ -12,6 +12,12 @@ const modal=(a,b)=>{if(window.showModal)window.showModal(a,b)};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const roll=(stat,dc)=>{const s=st(),v=Number(s&&s.stats&&s.stats[stat]||0),die=1+Math.floor(Math.random()*20),total=die+Math.floor(v/8);return {die,total,stat:v,ok:total>=dc,dc};};
 const names={magic:"魔咒",insight:"洞察",courage:"胆识",knowledge:"学识",charm:"交际"};
+/* 发条铜鸟三件零件：唯一数据源，搜索与再次检定共用，避免正文重复定义。 */
+const COPPER_PARTS=[
+ {id:"wing",name:"铜羽翼片",desc:"表盘边缘卡着一片刻有狮子纹章的铜羽。",opts:[["观察银墨刮痕","insight",13],["徒手取出卡住的铜片","courage",15],["对照工匠图纸","knowledge",14]]},
+ {id:"spring",name:"发条弹簧",desc:"齿轮箱深处传来微弱的弹跳声，弹簧可能卡在夹层。",opts:[["拆开齿轮箱外壳","knowledge",15],["用荧光闪烁定位弹簧","magic",14],["听声音判断弹跳位置","insight",14]]},
+ {id:"pin",name:"定位销",desc:"一枚细小定位销被逆转的齿轮挤进了石缝。",opts:[["用魔杖稳定石缝","magic",14],["按图纸推算齿位","knowledge",13],["快速伸手取出定位销","courage",15]]}
+];
 function checkHtml(r){return "<p><b>"+names[r.key]+"检定：</b>D20 "+r.die+" + 属性修正 "+Math.floor(r.stat/8)+" = <b>"+r.total+"</b> / DC "+r.dc+" · "+(r.ok?"成功":"失败")+"</p>"}
 function complete(a,text,fx){if(typeof completeAction==="function")completeAction(a,{text,fx:fx||[],silent:true});else{journal("第一学年",text);if(window.spendTime)window.spendTime(1);save()}}
 function action(id,n,desc){return {id:"y1_extra_"+id,n:n,i:"✦",place:id==="studio"?"portrait_studio":id==="final_dungeon"?"clocktower":"classroom",d:desc,fx:[],yearOneExtra:id};}
@@ -210,13 +216,13 @@ function copperBirdStart(a){
  if(s.scene!=="clocktower"){const p=typeof route==="function"?route(s.scene,"clocktower"):["clocktower"];modal("寻找发条铜鸟","<p class='lead'>铜鸟零件藏在钟楼塔梯间。请先步行进入钟楼内部，再开始搜索。</p><p class='small'>路线："+p.map(id=>(SCENES[id]&&SCENES[id].name)||id).join(" → ")+"</p>");return}
  if(s.flags.clock_bird_repaired){modal("发条铜鸟","<p class='lead'>铜鸟已经修复。它停在钟楼表盘边缘，翅片指向主齿轮的定位槽。</p>");return}
  s.flags.year1CopperParts=s.flags.year1CopperParts||[];
- const parts=[{id:"wing",name:"铜羽翼片",desc:"表盘边缘卡着一片刻有狮子纹章的铜羽。",opts:[["观察银墨刮痕","insight",13],["徒手取出卡住的铜片","courage",15],["对照工匠图纸","knowledge",14]]},{id:"spring",name:"发条弹簧",desc:"齿轮箱深处传来微弱的弹跳声，弹簧可能卡在夹层。",opts:[["拆开齿轮箱外壳","knowledge",15],["用荧光闪烁定位弹簧","magic",14],["听声音判断弹跳位置","insight",14]]},{id:"pin",name:"定位销",desc:"一枚细小定位销被逆转的齿轮挤进了石缝。",opts:[["用魔杖稳定石缝","magic",14],["按图纸推算齿位","knowledge",13],["快速伸手取出定位销","courage",15]]}];
+ const parts=COPPER_PARTS;
  const next=parts.find(p=>!s.flags.year1CopperParts.includes(p.id));
  if(!next){modal("发条铜鸟 · 修复","<p class='lead'>三件零件已经集齐。铜鸟的发条、定位销与铜羽都能重新安装。</p><button class='choice' onclick='HWYearOneCompletion.repairCopperBird(0)'>先安装发条，再固定定位销，最后装上铜羽</button><button class='choice' onclick='HWYearOneCompletion.repairCopperBird(1)'>先装铜羽，再强行压入发条</button><button class='choice' onclick='HWYearOneCompletion.repairCopperBird(2)'>先固定定位销，再倒转发条</button>");return}
  modal("寻找发条铜鸟 · "+(s.flags.year1CopperParts.length+1)+"/3","<p class='lead'>"+next.desc+"</p>"+next.opts.map((o,i)=>"<button class='choice' onclick='HWYearOneCompletion.searchCopperBird("+i+")'>"+o[0]+"<span class='small'>"+names[o[1]]+"检定 · DC "+o[2]+"</span></button>").join(""));
 }
 function searchCopperBird(i){
- const s=st();if(!s)return;const parts=[{id:"wing",name:"铜羽翼片",desc:"表盘边缘卡着一片刻有狮子纹章的铜羽。",opts:[["观察银墨刮痕","insight",13],["徒手取出卡住的铜片","courage",15],["对照工匠图纸","knowledge",14]]},{id:"spring",name:"发条弹簧",desc:"齿轮箱深处传来微弱的弹跳声，弹簧可能卡在夹层。",opts:[["拆开齿轮箱外壳","knowledge",15],["用荧光闪烁定位弹簧","magic",14],["听声音判断弹跳位置","insight",14]]},{id:"pin",name:"定位销",desc:"一枚细小定位销被逆转的齿轮挤进了石缝。",opts:[["用魔杖稳定石缝","magic",14],["按图纸推算齿位","knowledge",13],["快速伸手取出定位销","courage",15]]}];
+ const s=st();if(!s)return;const parts=COPPER_PARTS;
  const next=parts.find(p=>!s.flags.year1CopperParts.includes(p.id));if(!next||!next.opts[i])return;
  const o=next.opts[i],r=roll(o[1],o[2]);r.key=o[1];
  if(!r.ok){s.stats.energy=clamp(Number(s.stats.energy||0)-4,0,100);save();modal("零件暂时取不出来",checkHtml(r)+"<p class='lead'>齿轮突然逆转，你被迫松手，体力 -4。零件还在原处，可以重新尝试。</p><button class='choice' onclick='HWYearOneCompletion.searchAgainCopperBird()'>重新检查零件</button>");return}

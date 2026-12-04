@@ -33,15 +33,17 @@
   }];
 
   /* ---------- 2. 夜游拦截：在已有事件上追加选项 ---------- */
-  const GHOST_OPT={
+  const ghostOpt=(okText)=>({
     label:"让幽灵爵士飘出来，把巡夜提灯引去另一条走廊（每晚一次）",
     stat:null,dc:0,
     when:{perk:"ghost_warning",dayFlag:"ghostWarnUsed"},
     useFlag:"ghostWarnUsed",
-    ok:"半透明的学院幽灵从墙里钻出来，故意在提灯前打了个震天响的哈欠，把巡夜人的视线整个引向反方向。你贴着墙一路溜回走廊，连学院分都没被扣。",
+    ok:okText,
     bad:"",
     fx:{energy:1}
-  };
+  });
+  const GHOST_OPT_FILCH=ghostOpt("半透明的学院幽灵从墙里钻出来，故意在洛丽丝夫人面前打了个震天响的哈欠，把猫和费尔奇的视线一并引向走廊另一头。你贴着墙溜进盔甲阴影，连学院分都没被扣。");
+  const GHOST_OPT_GWEN=ghostOpt("半透明的学院幽灵从墙里钻出来，冲格温的巡夜灯打了个夸张的哈欠，把她的注意力引向拐角。你趁她回头的工夫贴墙溜走，她只当是自己眼花。");
   const LANTERN_OPTS=[
     {label:"把汉娜给的胡椒粉甜点往反方向一扔，引走洛丽丝夫人",stat:null,dc:0,
       when:{item:"胡椒粉甜点"},
@@ -51,14 +53,14 @@
       when:{relation:{id:"violet",min:31}},
       ok:"维奥莱特把下巴抬得笔直，报出家族名头时连洛丽丝夫人都停住了脚步。巡夜的人不想惹麻烦，冷哼一声转身走了。你的学院分一分没少。",
       bad:"",fx:{relation:{id:"violet",delta:2}}},
-    GHOST_OPT
+    GHOST_OPT_FILCH
   ];
   const GWEN_OPTS=[
     {label:"好感够高时，请格温这次睁一只眼闭一只眼",stat:null,dc:0,
       when:{relation:{id:"gwen",min:31}},
       ok:"格温盯着你的鞋尖看了一会儿，揉了揉太阳穴：「你平时替我分担的那些事，我都记着。这次当我没看见——但只此一次。」她把巡夜灯转向另一边，你全身而退。",
       bad:"",fx:{relation:{id:"gwen",delta:2},energy:1}},
-    GHOST_OPT
+    GHOST_OPT_GWEN
   ];
   const PIPSQUEAK=[{
     id:"y1_pipsqueak_night_toll",place:"corridor",title:"皮皮鬼要收夜游过路费",
