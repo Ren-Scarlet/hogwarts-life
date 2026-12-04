@@ -429,9 +429,9 @@ const EVENTS=[
 {label:"施展漂浮咒托住行李箱",stat:"magic",dc:10,ok:"箱子在半空停住，星图没有损坏。赛琳娜好感+15，魔力亲和+1。",bad:"咒语偏了一点，笔记边缘被烧黑。赛琳娜好感-2。",fx:{relation:{id:"selena",delta:15},magic:1},fail:{relation:{id:"selena",delta:-2},mana:-3}},
 {label:"提醒她躲开，自己不冒险接箱",stat:"charm",dc:9,ok:"赛琳娜及时闪开，行李箱砸在空座位上。",bad:"你喊得太晚，箱子撞在座椅边缘。",fx:{charm:1}}
 ]},
-{id:"core_09_every_flavor_beans",core:true,place:"train",title:"餐车与比比多味豆的陷阱",when:{yearMax:1,chapterMin:1,after:"core_08_train_luggage"},text:"餐车推过车厢。汉娜·阿博特把一盒比比多味豆递给你，笑着说里面有草莓、柠檬，也可能有耳垢、泥土和臭袜子味。",opts:[
-{label:"闭上眼睛，勇敢地直接吃一颗",stat:null,dc:0,ok:"你咬到一颗意外好吃的水果味豆子。汉娜好感+12。",bad:"一股臭袜子味直冲鼻腔，你差点把豆子吐出来。",fx:{relation:{id:"hannah_abbott",delta:12},courage:1},fail:{energy:-2}},
-{label:"先观察颜色与气味，挑一颗草莓味",stat:"insight",dc:9,ok:"你挑中了草莓味。汉娜·阿博特好感+8，洞察+1。",bad:"你判断失误，咬到一颗辣椒味豆子。",fx:{relation:{id:"hannah_abbott",delta:8},insight:1},fail:{energy:-2}},
+{id:"core_09_every_flavor_beans",core:true,place:"train",title:"餐车与比比多味豆的陷阱",when:{yearMax:1,chapterMin:1,after:"core_08_train_luggage"},text:"餐车推过车厢。汉娜·米勒把一盒比比多味豆递给你，笑着说里面有草莓、柠檬，也可能有耳垢、泥土和臭袜子味。",opts:[
+{label:"闭上眼睛，勇敢地直接吃一颗",stat:null,dc:0,ok:"你咬到一颗意外好吃的水果味豆子。汉娜好感+12。",bad:"一股臭袜子味直冲鼻腔，你差点把豆子吐出来。",fx:{relation:{id:"hannah",delta:12},courage:1},fail:{energy:-2}},
+{label:"先观察颜色与气味，挑一颗草莓味",stat:"insight",dc:9,ok:"你挑中了草莓味。汉娜·米勒好感+8，洞察+1。",bad:"你判断失误，咬到一颗辣椒味豆子。",fx:{relation:{id:"hannah",delta:8},insight:1},fail:{energy:-2}},
 {label:"拿出自己准备的三明治分享",stat:null,dc:0,ok:"你们交换了食物，汉娜称赞你的准备很周到。",fx:{relation:{id:"nora",delta:6},energy:3}}
 ]},
 {id:"core_10_frost_potion",core:true,place:"train",title:"车厢冷气与意外泄露的冰霜药剂",when:{yearMax:1,chapterMin:1,after:"core_09_every_flavor_beans"},text:"隔壁车厢突然冷得像冬夜。一个药剂瓶从行李袋里滚出，瓶口裂开，蓝白色冰霜沿着地板蔓延。格温和艾琳·韦斯特正试图让其他新生远离。",opts:[
@@ -583,7 +583,7 @@ const EVENTS=[
 {label:"用修复如初给发条接缝做最后校准。",stat:"magic",dc:7,ok:"微弱的金光闪过，发条走动得比先前稳得多。铜鸟发出清脆的「叮铃」，振翅绕壁炉转了一圈，安静落在图纸旁。",bad:"接缝勉强稳住了，飞得还有些歪。维奥莱特接过细铜镊子，费了半晌工夫总算把发条调顺。",fx:{magic:2,relation:{id:"evelyn",delta:5},flag:"requirementBirdTuned",clue:"clock_bird_final_tune"},fail:{energy:-3,relation:{id:"violet",delta:5},flag:"requirementBirdTuned",clue:"clock_bird_final_tune"}},
 {label:"先对照钟楼图纸的齿轮尺寸，再动手校准。",stat:"intellect",dc:6,ok:"你发现铜鸟腹腔里还卡着一小撮四百年前的灰尘。清理干净后再上发条，它走得格外平稳。",bad:"灰尘迷了眼睛，你打了个大喷嚏，大家七手八脚摁住铜鸟才把接缝校准完。",fx:{knowledge:2,flag:"requirementBirdTuned",clue:"clock_bird_final_tune"},fail:{energy:-3,flag:"requirementBirdTuned",clue:"clock_bird_final_tune"}}
 ]},
-{id:"dorm_talk_gryffindor",core:false,place:"dorm",title:"熄灯后的塔楼夜话",when:{yearMax:1,dayMin:2,dayMax:45,house:"gryffindor",period:4},text:"熄灯后的塔楼寝室被晚风吹得窗框微微作响。壁炉里最后一点红炭还没冷透，莉亚穿着厚绒睡衣从四柱床帷幔里探出半颗脑袋，手里挥着一根借来的羽毛笔：「嘿，别睡那么快——魔法史那段'1612年妖精叛乱'我全记混了！还有，你今天上飞行课差点撞上旗杆的样子，差点把伊芙琳笑岔气……给，分你半块我偷藏的太妃糖。」",opts:[
+{id:"dorm_talk_gryffindor",core:false,place:"dorm",title:"熄灯后的塔楼夜话",when:{yearMax:1,dayMin:2,dayMax:45,house:"gryffindor",period:4},text:"熄灯后的塔楼寝室被晚风吹得窗框微微作响。壁炉里最后一点红炭还没冷透，莉亚穿着厚绒睡衣从四柱床帷幔里探出半颗脑袋，手里挥着一根借来的羽毛笔：「嘿，别睡那么快——魔法史那段『1612年妖精叛乱』我全记混了！还有，你今天上飞行课差点撞上旗杆的样子，差点把伊芙琳笑岔气……给，分你半块我偷藏的太妃糖。」",opts:[
 {label:"盘腿坐在地毯上，和她小声对半天要交的笔记。",stat:null,dc:0,ok:"两个人对着烛光把年份一条条核对清楚，心里踏实了不少。（学识 +1 · 体力 +5）",fx:{knowledge:1,energy:5}},
 {label:"接过太妃糖，把今天走廊里的趣事小声讲给她听。",stat:null,dc:0,ok:"莉亚笑得用被子捂住脸，生怕被隔壁听见。（交际 +1 · 体力 +10）",fx:{charm:1,energy:10}}
 ]},
@@ -765,7 +765,7 @@ function open(place){
 }
 
 const YEAR_ONE_NPCS=[{"id":"eli_winter","name":"伊莱·温特","scene":"train","x":460,"y":330,"color":"#52627a","hair":"#33261e","hairStyle":"short","friend":true,"lines":["伊莱把素描簿往你这边推了推：“你觉得这座钟楼真的存在吗？”","“我姐姐总说地图不是用来找路的，是用来记住走过的地方。”"],"close":["“我把星图留了一份给你。下次我们一起去确认那些标记。”","伊莱终于笑了：“有你一起查，我觉得这件事没那么遥远了。”"]},{"id":"maeve_clarke","name":"梅芙·克拉克","scene":"train","x":730,"y":330,"color":"#8b654d","hair":"#6b3927","hairStyle":"long","friend":true,"lines":["梅芙把零钱收进小袋：“我还是不太习惯加隆和西可的换算。”","“我在麻瓜学校数学成绩很好，希望魔法课也能跟上。”"],"close":["“我给你留了复习笔记。我们可不能在第一场考试前掉队。”"]},{"id":"rowan_pike","name":"罗温·派克","scene":"train","x":230,"y":390,"color":"#526b61","hair":"#554638","hairStyle":"curly","friend":true,"lines":["罗温轻轻敲了敲猫头鹰笼：“它不喜欢陌生人，但它记得你。”","“我不太擅长和人说话，和动物待在一起反而容易些。”"],"close":["“雾点今天愿意让你摸摸它了。它可不是对谁都这样。”"]},{"id":"violet","name":"维奥莱特·卡文迪许","scene":"hall","x":430,"y":410,"color":"#315c4b","hair":"#6b4c35","hairStyle":"long","friend":true,"lines":["维奥莱特把纸风车夹进课本：“我总觉得城堡的风会把秘密带到该去的地方。”","“我不太喜欢人多的地方，不过礼堂的星空很漂亮。”"],"close":["“我在宴会上给你留了位置。希望我们明年还能坐在一起。”"]},{"id":"theo_bennett","name":"西奥·贝内特","scene":"classroom","x":710,"y":410,"color":"#7b5948","hair":"#3c3028","hairStyle":"short","friend":true,"lines":["西奥反复练习同一个手势：“我知道咒语怎么念，可魔杖就是不听话。”","“你上次说的那个方法，我回去试过了。”"],"close":["“我把练习笔记整理好了。你要是愿意，我们可以一起准备考试。”"]},{"id":"mara_quill","name":"玛拉·奎尔","scene":"library","x":690,"y":400,"color":"#4d6078","hair":"#302b38","hairStyle":"curly","friend":true,"lines":["玛拉用羽毛笔敲了敲桌面：“图书馆最有趣的不是书，是谁把书藏起来了。”","“我在旧目录里发现了一本不存在的书。听起来像是恶作剧，对吧？”"],"close":["“我给你留了那本旧目录的抄本。别弄丢，它比看起来重要。”"]},{"id":"jasper_finch","name":"贾斯珀·芬奇","scene":"courtyard","x":450,"y":430,"color":"#8b6a3b","hair":"#5a3b25","hairStyle":"short","friend":true,"lines":["贾斯珀正在修一只坏掉的望远镜：“我想看清天文塔顶上的东西。”","“我不怕高，我只是讨厌别人催我快一点。”"],"close":["“我把望远镜调好了。今晚如果天气晴朗，我们可以一起看星星。”"]},{"id":"celia_moss","name":"西莉亚·莫斯","scene":"common","x":390,"y":390,"color":"#55765c","hair":"#8b694b","hairStyle":"long","friend":true,"lines":["西莉亚把一小盆植物放在窗台：“它只在有人唱歌时才会开花。”","“我想以后研究神奇植物。最好能在温室里待一整天。”"],"close":["“那盆小植物开花了。我想第一个告诉你。”"]}];
-YEAR_ONE_NPCS.push({id:"hannah_abbott",name:"汉娜·阿博特",scene:"train",x:560,y:380,color:"#8aaf65",hair:"#d6b77d",hairStyle:"long",friend:true,lines:["汉娜把比比多味豆盒子递给你：“别担心，最坏也就是吃到耳垢味。”","“我想加入赫奇帕奇，因为我希望大家都能有地方安心坐下来。”"],close:["“我给你留了一盒没有开封的糖豆。我们下次一起试口味。”"]});
+YEAR_ONE_NPCS.push({id:"hannah",name:"汉娜·米勒",scene:"train",x:560,y:380,color:"#8aaf65",hair:"#d6b77d",hairStyle:"long",friend:true,lines:["汉娜把比比多味豆盒子递给你：“别担心，最坏也就是吃到耳垢味。”","“我想加入赫奇帕奇，因为我希望大家都能有地方安心坐下来。”"],close:["“我给你留了一盒没有开封的糖豆。我们下次一起试口味。”"]});
 /* 陌生人不再凭空满地图站着，也不会开局就带着 8 点好感。
    只有剧情真正安排了相遇（met_xxx / trainMet_xxx），或六年级以后大家才算熟面孔，才出现在地图上。
    维奥莱特已并入统一身份，她的相遇标记是长袍店的 metVioletAtMalkin。 */

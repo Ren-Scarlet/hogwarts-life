@@ -181,7 +181,7 @@ var NPC_PERSONA={
  mara_quill:{role:"爱书人",tone:"#9fc6e8",robe:"#4d6078",hair:"#302b38",hairStyle:"curly"},
  jasper_finch:{role:"天文爱好者",tone:"#e8c07a",robe:"#8b6a3b",hair:"#5a3b25",hairStyle:"short"},
  celia_moss:{role:"草药学徒",tone:"#a8d08a",robe:"#55765c",hair:"#8b694b",hairStyle:"long"},
- hannah_abbott:{role:"赫奇帕奇同学",tone:"#d8c05a",robe:"#8aaf65",hair:"#d6b77d",hairStyle:"long"}
+ hannah:{role:"赫奇帕奇同学",tone:"#d8c05a",robe:"#8aaf65",hair:"#d6b77d",hairStyle:"long"}
 };
 function hashStr(s){let h=0;for(let i=0;i<(s||"").length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h}
 function NPC_look(n){

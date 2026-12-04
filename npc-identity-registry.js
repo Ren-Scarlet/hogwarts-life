@@ -18,12 +18,12 @@ const CHARS={
  erin:{name:"艾琳·韦斯特",short:"艾琳",portrait:"npc_erin_pixel.png",pixel:true},
  selena:{name:"赛琳娜·弗利",short:"赛琳娜",portrait:"npc_selena.webp",pixel:false},
  phoebe:{name:"菲比·克洛弗",short:"菲比",portrait:"npc_phoebe_pixel.png",pixel:true},
- vera:{name:"维拉·霍尔特",short:"维拉",portrait:"",pixel:false},
+ vera:{name:"维拉·林奇",short:"维拉",portrait:"",pixel:false},
  hannah:{name:"汉娜·米勒",short:"汉娜",portrait:"",pixel:false},
  nora:{name:"诺拉·芬奇",short:"诺拉",portrait:"",pixel:false},
  violet:{name:"维奥莱特·卡文迪许",short:"维奥莱特",portrait:"npc_violet_pixel.png",pixel:true},
  serina:{name:"瑟琳娜·沙菲克",short:"瑟琳娜",portrait:"npc_serina.webp",pixel:false},
- chloe:{name:"克洛伊·莫罗",short:"克洛伊",portrait:"",pixel:false},
+ chloe:{name:"克洛伊·德拉库尔",short:"克洛伊",portrait:"",pixel:false},
  gwen:{name:"格温·马科托",short:"格温",portrait:"",pixel:false},
  ophelia:{name:"奥菲莉娅·林奇",short:"奥菲莉娅",portrait:"",pixel:false}
 };

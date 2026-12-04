@@ -115,7 +115,7 @@ function runTests(){
     S.flags.year1BrushFound=true;check("第四天分析L.A.画笔",todaySchedule()[3].some(a=>a.yearOneEvent==="analyze_brush"),"调查银墨画灵后分析画笔残段，揭示莱奥姓名缩写");
         S.day=5;check("第五天魔法史与草药学",todaySchedule()[1].some(a=>a.subject==="history")&&todaySchedule()[2].some(a=>a.subject==="herbology"),"纸条档案与跳跳球茎课堂");
         S.day=6;check("第六天莱奥档案调查",todaySchedule()[3].some(a=>a.yearOneEvent==="archive"),"图书馆确认四百年前建筑学徒莱奥·阿什福德失踪");
-    S.day=8;check("万圣节晚宴事件",todaySchedule()[3].some(a=>a.yearOneEvent==="halloween"),"万圣节晚宴与皮皮鬼臭墨水弹");
+    S.day=13;check("万圣节晚宴事件",todaySchedule()[3].some(a=>a.yearOneEvent==="halloween"),"万圣节晚宴与皮皮鬼臭墨水弹");
         S.day=10;S.flags.roomOfRequirementUnlocked=false;check("有求必应屋真实发现事件",todaySchedule()[3].some(a=>a.yearOneEvent==="room_discovery"),"三次往返后才解锁房间，不再自动赠送");
         S.day=window.HWCalendar.YEAR_DAYS-1;check("期末考试入口",todaySchedule()[3].some(a=>a.yearOneEvent==="exams")&&!todaySchedule()[3].some(a=>a.id==="exp_exam"),"魔咒、变形、魔药、魔法史四科O/E/A成绩");
         S.day=window.HWCalendar.YEAR_DAYS;check("学院杯与学年告别入口",todaySchedule()[3].some(a=>a.yearOneEvent==="house_cup"),"揭晓学院杯、冠军徽章与二年级名气继承");
@@ -1426,9 +1426,9 @@ function runTests(){
       const pack=srcOf("side-quest-textpack.js"),events=srcOf("story-events.js");
       const all=["side-quest-textpack.js","commission-textpack.js","year1-main-story.js","integration-tests.js"].map(srcOf).join("\n");
       const textOk=pack.indexOf("防失误羽毛笔")>=0&&pack.indexOf("防墨水漏墨羽毛笔")<0&&
-        events.indexOf("汉娜·阿博特好感+8")>=0&&events.indexOf("洞察+1。\",bad")>=0&&all.indexOf(String.fromCharCode(0x30FB))<0;
+        events.indexOf("汉娜·米勒好感+8")>=0&&events.indexOf("洞察+1。\",bad")>=0&&all.indexOf(String.fromCharCode(0x30FB))<0;
       check("奖励文案与姓名写法一致",textOk,
-        "羽毛笔名称对齐实际道具，汉娜指明阿博特，洞察文案与 fx.insight 对应，姓名统一用间隔号 ·");
+        "羽毛笔名称对齐实际道具，汉娜统一为米勒，洞察文案与 fx.insight 对应，姓名统一用间隔号 ·");
     }catch(e){check("奖励文案与姓名写法一致",false,String(e&&e.stack||e))}
     try{
       const probe={},base=function(){};

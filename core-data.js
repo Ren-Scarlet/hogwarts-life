@@ -209,6 +209,11 @@ function normalizeSave(raw){
   data.gender="女";
   data._saveVersion=SAVE_VERSION;
   if(version<SAVE_VERSION)window.__hwSaveUpgraded=true;
+  /* 旧版本把列车事件的汉娜好感写进了 hannah_abbott，统一并入正式角色 hannah */
+  if(data.relations&&typeof data.relations.hannah_abbott==="number"){
+    data.relations.hannah=clamp((Number(data.relations.hannah)||0)+data.relations.hannah_abbott,0,100);
+    delete data.relations.hannah_abbott;
+  }
   /* 咒语要上魔咒课才会：仅当老存档已上过魔咒课（或已持有咒语）才补齐，避免读档后凭空学会 */
   if((data.flags&&data.flags.year1BasicSpellsUnlocked)||(Array.isArray(data.cards)&&data.cards.length))grantBasicSpells(data);
   return data;

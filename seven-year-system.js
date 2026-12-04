@@ -556,7 +556,7 @@ window.checkEnding=function(next){
     showModal(title,body,function(){
       if(S&&completed===1){
         S.flags.year1Completed=true;S.flags.year1ReturnTrainSeen=true;
-        addJournal("返程列车","第一学年结束。期末成绩、学院杯结果、伙伴羁绊、物品与狮心铜钥均已写入存档。列车驶离站台。");
+        addJournal("返程列车","第一学年结束。期末成绩、学院杯结果、伙伴羁绊与物品均已写入存档。"+relicJourney+"列车驶离站台。");
         enterHoliday();
         renderHUD();
         return;
