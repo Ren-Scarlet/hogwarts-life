@@ -41,8 +41,13 @@ function buyBooks(){if(S.gold<20){toast("加隆不够");return}S.gold-=20;S.book
 function chooseWand(id){if(S.gold<10){toast("加隆不够");return}S.gold-=10;S.wand=id;const w=(window.HWCharacter?window.HWCharacter.wands:WANDS).find(x=>x.id===id);S.wandCore=w&&w.coreId;for(const k in w.fx)mod(k,w.fx[k]);S.items.push(w.name);
   showModal("魔杖选择了你",`<p class="lead">你握住${w.name}的一瞬，指尖涌起一阵温暖的刺痛。奥利凡德先生笑了：“果然如此。这根魔杖会跟着你很久，${escHtml(S.name)}。”</p>${fxHtml(Object.keys(w.fx).map(k=>[({energy:"体力",mana:"魔力",magic:"魔咒",knowledge:"学识",insight:"洞察",charm:"魅力",courage:"勇气"})[k],"+"+w.fx[k]]))}`);
   addJournal("对角巷","奥利凡德的魔杖选择了我："+w.name+"。");renderHUD();saveGame()}
+const PET_PICK_TEXT={
+  owl:`你停在店角最高那只镀银笼子前——里面一只通体雪白、黑亮眼珠正警觉歪头审视你的雪枭立刻“呼”地抖开蓬松白羽，用钩爪轻轻敲了敲铁栏杆，拿喙极轻地叼了叼你伸过去的食指指尖，温顺却又透着一股高傲的机灵劲儿。店老板笑着帮着提下笼子：“好眼光，这小家伙可挑剔着呢，刚才好几个高年级伸手都被它啄了，偏偏认准你——拿去吧，往后送信绝对快人一步！”`,
+  cat:`一只蜷在柜台软垫上打盹的毛茸茸小猫猛地睁开一对亮晶晶的大眼睛，一跃跳上桌面，“喵呜”一声用温热的毛脑袋一个劲往你袖口里钻，大尾巴竖得直直的，踩着猫步就爬上了你的胳膊肘。店主乐呵呵替你装进软垫藤篮：“这小东西最粘人，夜里还会替主人暖被窝、抓在寝室乱窜的小蜘蛛呢——小心别让它在魔法课上跳上讲台捣乱！”`,
+  toad:`木盆边缘一只圆滚滚、皮肤泛着湿润青褐光泽的蟾蜍正瞪着金色圆眼睛“咕呱”叫了一声，冷不丁往你摊开的掌心狠狠一跳，冰凉滑腻却老老实实地趴在手心里不动了。店主赶紧递过来一只透气小竹筐和半袋干苍蝇干：“哈！虽然现在时兴带猫头鹰和猫，可传统巫师都爱养只老实乖巧的蟾蜍镇书桌——千万看紧笼扣，省得坐火车时候蹦出去满过道抓！”`
+};
 function choosePet(id){const p=PETS.find(x=>x.id===id);if(S.gold<p.price){toast("加隆不够");return}S.gold-=p.price;S.pet=id;S.items.push(p.name);
-  showModal("新的伙伴",`<p class="lead">你把它抱在怀里。从现在起，它就是你入学行装的一部分了——也会是你在城堡里第一个真正意义上的朋友。</p>`);
+  showModal("新的伙伴",`<p class="lead">${PET_PICK_TEXT[id]||"你把它抱在怀里。从现在起，它就是你入学行装的一部分了——也会是你在城堡里第一个真正意义上的朋友。"}</p>`);
   addJournal("对角巷","我买了一只"+p.name+"作为宠物。");renderHUD();saveGame()}
 
 function startSorting(){quizStep=0;quizScore={gryffindor:0,slytherin:0,ravenclaw:0,hufflepuff:0};renderSort()}
@@ -61,7 +66,7 @@ function renderSort(){
 function finishSorting(h,success,attempted){
   S.house=h;applyTheme();const H=HOUSES[h];
   S.flags=S.flags||{};S.flags.sortingArgumentAttempted=!!attempted;S.flags.sortingPersuasionPassed=!!success;
-  const note=success?"你没有接受最初的推荐，而是清楚地说出了自己想成为怎样的人。分院帽沉默片刻，最终尊重了你的选择。":attempted?"你努力说服分院帽，但它仍认为"+H.name+"最适合你。它提醒你，勇气也包括接受自己的长处。":"你接受了分院帽的判断。";
+  const note=success?"你没有接受最初的推荐，而是清楚地说出了自己想成为怎样的人。分院帽沉默片刻，最终尊重了你的选择。":attempted?"你努力说服分院帽，但它仍认为"+H.name+"最适合你。它提醒你，勇气也包括接受自己的长处。":`分院帽在黑暗里压低声音嘀咕了两句，帽尖仿佛思索着微微挑了一挑：“喔……看得再明白不过了，这股性子跟那张长桌再般配不过！我就把你分去——”你没有犹豫，在心底坦然应下了帽子的判断。帽子满意地哼笑了一声，下一秒，帽檐那道打满补丁的大裂口朝整个礼堂震耳欲聋地大喊出声：「${H.name}！」麦格教授微笑着伸手替你掀开沉重的巫师帽。耀眼的烛光瞬间重新涌进眼帘——属于${H.name}的那张长桌骤然爆出排山倒海的拍桌子声、口哨声和欢呼！学长姐们纷纷在长椅上挤出一大片空位冲你使劲招手。你顶着微热的心跳小跑过去坐下，几名热情的同院新生立刻伸过手来跟你握手庆贺，热乎乎的苹果香和欢笑声一下子把你彻底拥进了霍格沃茨里。`;
   showModal("分院仪式",`<p class="lead">帽子在你头顶停了很久。“嗯……我看到了你的心地，也看到了你的锋芒。”</p><p>${note}</p><p class="center" style="font-size:22px;color:${H.color};margin-top:12px">${H.name}</p><p class="small center">${H.desc}</p><p class="small center" style="margin-top:10px;opacity:.7">从现在起，这张长桌就是你的位置。</p><p class="small center" style="margin-top:8px;opacity:.6">分院只决定你属于哪里。真正的咒语，要等弗立维教授在魔咒课上亲口教你——现在你的咒语书还是空的。</p>`,()=>{
     S.chapter=3;S.px=620;S.py=470;
     /* 分院不授予咒语：五个基础咒式要等第一堂魔咒学课达标才解锁 */
@@ -562,7 +567,9 @@ function study(){if(!spendOrBlock())return;mod("knowledge",7);mod("mana",3);cons
   addJournal("图书馆",storyNote+" "+t);showModal("图书馆",`<p class="lead">${storyNote}</p><p>${t}</p>${fxHtml(fx)}`);spendTime()}
 function attendClass(){const keys=Object.keys(SUBJECTS);let html="<p class='lead'>今天想认真听哪一堂课？</p>";keys.forEach(k=>{const s=SUBJECTS[k];html+=`<button class='choice' onclick='takeClass("${k}")'>${s.icon} ${s.name}</button>`});html+="<div style='margin-top:12px'><button class='btn ghost sm' onclick='closeModal()'>先不上课 · 返回</button></div>";showModal("课程表",html)}
 function takeClass(k){if(!spendOrBlock())return;const s=SUBJECTS[k],fx=[];for(const key in s.gain){mod(key,s.gain[key]);fx.push([({energy:"体力",mana:"魔力",knowledge:"学识",charm:"魅力",courage:"勇气"})[key],(s.gain[key]>0?"+":"")+s.gain[key]])}
-  S.subjects[k]=(S.subjects[k]||0)+1;const t=pick(["教授在黑板上写下一长串公式，你跟着念了三遍才勉强记住。","你举手回答了一个问题，教授点了点头——那感觉还不赖。","同桌的坩埚差点炸了，教授叹了口气，把你的笔记当成了范例。"]);
+  S.subjects[k]=(S.subjects[k]||0)+1;
+  var qt=null;try{if(typeof window.HWClassDialogue!=="undefined"&&window.HWClassDialogue.quick)qt=window.HWClassDialogue.quick(k)}catch(e){HWSoft.warn("core-gameplay",e)}
+  const t=qt||pick(["教授在黑板上写下一长串公式，你跟着念了三遍才勉强记住。","你举手回答了一个问题，教授点了点头——那感觉还不赖。","同桌的坩埚差点炸了，教授叹了口气，把你的笔记当成了范例。"]);
   addJournal("课堂",t);showModal(s.name+"课",`<p class="lead">${t}</p>${fxHtml(fx)}`);spendTime()}
 function chat(fid){const f=FRIENDS.find(x=>x.id===fid);
   const fresh=dailyOnce("chat-"+fid);

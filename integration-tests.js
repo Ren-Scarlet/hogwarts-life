@@ -697,6 +697,28 @@ function runTests(){
         "起飞按陪练对象随机一条，解说按开局/被撞/冲刺播报，领先落后各有喊话，结算按 S/A、B、C、D 分级");
     }catch(e){check("飞行训练台词库",false,String(e&&e.stack||e))}
 
+    /* ===== 课堂与一年级主流程文本补齐 ===== */
+    try{
+      const cd=window.HWClassDialogue;
+      const ci=cd&&cd.intro("charms"),cr1=cd&&cd.result("defense",95),cr2=cd&&cd.result("herbology",65),cr3=cd&&cd.result("history",30);
+      const wired=String(typeof renderSchoolGame==="function"?renderSchoolGame:"").indexOf("HWClassDialogue.intro")>=0&&
+        String(typeof finishSchoolGame==="function"?finishSchoolGame:"").indexOf("HWClassDialogue.result")>=0;
+      check("课堂教授台词补齐",!!(cd&&cd.test()&&wired&&ci&&ci.indexOf("踮脚踩在一摞")>=0&&
+        cr1&&cr1.key==="perfect"&&cr1.text.indexOf("惊、惊人的反应")>=0&&cr2&&cr2.key==="pass"&&
+        cr3&&cr3.key==="fail"&&cd.quick("potions").indexOf("豪猪刺")>=0&&cd.quick("flight").indexOf("霍琦夫人")>=0),
+        "四位教授开场与四档结算已接入课堂小游戏，七科快捷上课各有独立短演出");
+    }catch(e){check("课堂教授台词补齐",false,String(e&&e.stack||e))}
+    try{
+      const rsrc=String(window.HWYearOne&&window.HWYearOne.resolve||"");
+      const petText=typeof PET_PICK_TEXT!=="undefined"?PET_PICK_TEXT:null;
+      const sortSrc=String(typeof finishSorting==="function"?finishSorting:"");
+      check("主线回报与过场文本",rsrc.indexOf("维奥莱特将魔杖尖端的照明微光推得更亮")>=0&&
+        rsrc.indexOf("终局守卫已经彻底苏醒")>=0&&rsrc.indexOf("彻底不再哭泣的古老风景油画")>=0&&
+        !!petText&&petText.owl.indexOf("镀银笼子")>=0&&petText.cat.indexOf("藤篮")>=0&&petText.toad.indexOf("透气小竹筐")>=0&&
+        sortSrc.indexOf("帽檐那道打满补丁的大裂口")>=0,
+        "六组关键选项回报扩写、宠物三选一独立文案与分院直接接受推荐高光已落地");
+    }catch(e){check("主线回报与过场文本",false,String(e&&e.stack||e))}
+
     /* ===== 地图前往按钮直达传送 ===== */
     const tpOk=(function(){const keep=S;let ok=false;try{
       S=freshState("前往自检");S.scene="hall";S.day=3;S.period=1;

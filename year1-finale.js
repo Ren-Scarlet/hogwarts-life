@@ -187,7 +187,9 @@ function flightStart(a){
 }
 function showFlightStep(feedback){
  const t=flightTasks[flight.step];
- modal("飞行课 · "+t.title,"<p class='lead'>"+t.q+"</p>"+(feedback||"")+"<div class='rule'></div>"+t.opts.map((x,i)=>"<button class='choice' onclick='HWYearOneCompletion.answerFlight("+i+")'>"+x+"</button>").join("")+"<p class='small'>训练 "+(flight.step+1)+"/3 · 成功 "+flight.success+" 次</p>");
+ var flightIntro="";
+ if(flight.step===0&&!feedback){try{if(typeof window.HWClassDialogue!=="undefined"&&window.HWClassDialogue.quick){var ft=window.HWClassDialogue.quick("flight");if(ft)flightIntro="<p class='small' style='line-height:1.8'>"+ft+"</p>"}}catch(e){HWSoft.warn("year1-finale",e)}}
+ modal("飞行课 · "+t.title,"<p class='lead'>"+t.q+"</p>"+flightIntro+(feedback||"")+"<div class='rule'></div>"+t.opts.map((x,i)=>"<button class='choice' onclick='HWYearOneCompletion.answerFlight("+i+")'>"+x+"</button>").join("")+"<p class='small'>训练 "+(flight.step+1)+"/3 · 成功 "+flight.success+" 次</p>");
 }
 function answerFlight(i){
  const s=st();if(!s||!flight)return;const t=flightTasks[flight.step],r=roll(t.stat,t.dc);r.key=t.stat;const correct=i===t.correct;
