@@ -295,10 +295,12 @@
       '<div class="bs-unit" id="bsEnemy"><div class="nm"><b>' + E.n + '</b><span>' + E.hp + ' / ' + E.maxhp + '</span></div>' +
       '<div class="hpbar"><i style="width:' + Math.max(0, E.hp / E.maxhp * 100) + '%"></i></div>' +
       '<div class="row"><span>护盾 <b>' + E.block + '</b></span></div>' +
+      (typeof statusHtml === "function" ? statusHtml(E.status) : '') +
       '<div class="bs-intent' + intentCls + '">' + (typeof intentLabel === "function" ? intentLabel() : "") + '</div></div>' +
       '<div class="bs-unit me" id="bsMe"><div class="nm"><b>' + who() + '</b><span>' + M.hp + ' / ' + M.maxhp + '</span></div>' +
       '<div class="hpbar me"><i style="width:' + Math.max(0, M.hp / M.maxhp * 100) + '%"></i></div>' +
-      '<div class="row"><span>魔力 <b>' + M.mana + ' / ' + M.maxmana + '</b></span><span>护盾 <b>' + M.block + '</b></span><span>回合 <b>' + battle.turn + '</b></span></div></div>' +
+      '<div class="row"><span>魔力 <b>' + M.mana + ' / ' + M.maxmana + '</b></span><span>护盾 <b>' + M.block + '</b></span><span>回合 <b>' + battle.turn + '</b></span></div>' +
+      (typeof statusHtml === "function" ? statusHtml(M.status) : '') + '</div>' +
       '</div>';
     var log = '<div class="bs-log" id="btLog">' + battle.log.slice(-14).map(function (l) {
       return "<div class='" + (l.hl ? "hl" : "") + "'>" + l.s + "</div>";

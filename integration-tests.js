@@ -1005,6 +1005,23 @@ function runTests(){
         "十张手绘地图：对角巷外街/站台/列车 + 六家店铺室内 + 主楼梯；招牌贴门、柜台货架不可走、NPC 站在画出的柜台旁、站台栏杆前景遮挡；互动点/碰撞区/可走范围可用 layout-editor.html 拖动保存并一键发布；入口门不带截图背景");
       S=artKeep;
     }catch(e){check("手绘场景底图",false,String(e&&e.stack||e))}
+
+    /* 战斗：回蓝牌一次性 + 状态效果 + 意图预告 */
+    try{
+      const okNoLoop=["memory","lumos","friend_ivia"].every(id=>CARDS[id]&&CARDS[id].exhaust===true)&&
+        ["legilimens","priori"].every(id=>CARDS[id]&&CARDS[id].exhaust===true)&&
+        !Object.keys(CARDS).some(id=>{const c=CARDS[id];return c.mana>0&&!c.exhaust});
+      const okStatus=typeof newStatus==="function"&&typeof hitDamage==="function"&&typeof tickStatus==="function"&&
+        hitDamage({status:{strength:2}},{status:{}},10)===12&&
+        hitDamage({status:{weak:1}},{status:{}},10)===7&&
+        hitDamage({status:{}},{status:{vulnerable:1}},10)===15;
+      const okIntent=typeof intentLabel==="function"&&typeof CARDS.spidervenom.poison==="number"&&
+        !!ENEMIES.purple_worm.moves.find(m=>m.status&&m.status.poison>0)&&
+        /bt-status/.test(String(statusHtml(newStatus())))===false&&
+        /中毒/.test(String(statusHtml({poison:2})));
+      check("战斗状态与防无限出牌",okNoLoop&&okStatus&&okIntent,
+        "回蓝牌（记忆咒/荧光闪烁/艾薇/摄神取念/闪回咒）本场一次性杜绝无限刷牌；中毒/虚弱/易伤/力量四种状态可施加并按规则结算；敌人意图预告附带状态说明");
+    }catch(e){check("战斗状态与防无限出牌",false,String(e&&e.stack||e))}
   }catch(e){
     check("自检执行异常",false,String(e&&e.stack||e));
   }finally{

@@ -326,7 +326,7 @@ const CARDS={
  practice_strike:{n:"挥杖练习",cost:0,type:"attack",d:"基础的挥杖进攻，造成 4 点伤害",dmg:4,hidden:true},
  practice_guard:{n:"举手格挡",cost:0,type:"defend",d:"基础的格挡姿势，获得 4 点护盾",block:4,hidden:true},
  practice_focus:{n:"稳住呼吸",cost:0,type:"attack",d:"稳住手腕轻点一击，造成 3 点伤害",dmg:3,hidden:true},
- expelliarmus:{n:"除你武器",cost:2,type:"attack",d:"造成 8 点伤害，并削弱敌人本回合 3 点攻势",dmg:8,weaken:3},
+ expelliarmus:{n:"除你武器",cost:2,type:"attack",d:"造成 8 点伤害，削弱敌人本回合 3 点攻势并施加易伤 1",dmg:8,weaken:3,envuln:1},
  protego:{n:"铁甲咒",cost:1,type:"defend",d:"获得 8 点护盾",block:8},
  stupefy:{n:"昏昏倒地",cost:2,type:"attack",d:"造成 13 点伤害",dmg:13},
  lumos:{n:"荧光闪烁",cost:0,type:"buff",d:"抽 1 张牌（本场决斗一次）",draw:1,exhaust:true},
@@ -334,12 +334,12 @@ const CARDS={
  leviosa:{n:"漂浮咒",cost:2,type:"control",d:"造成 6 点伤害，抽 1 张牌",dmg:6,draw:1,from:"魔咒学"},
  smoke:{n:"隐形烟雾",cost:1,type:"defend",d:"获得 10 点护盾，抽 1 张牌",block:10,draw:1,from:"魔药学"},
  expecto:{n:"呼神护卫",cost:3,type:"attack",d:"造成 20 点伤害，获得 6 点护盾",dmg:20,block:6,from:"黑魔法防御术"},
- transfig:{n:"变形咒",cost:2,type:"attack",d:"造成 11 点伤害，大幅削弱敌人攻势",dmg:11,weaken:6,from:"变形术"},
- bind:{n:"草药束缚",cost:1,type:"control",d:"造成 5 点伤害，削弱敌人 5 点攻势",dmg:5,weaken:5,from:"草药学"},
+ transfig:{n:"变形咒",cost:2,type:"attack",d:"造成 11 点伤害，大幅削弱敌人攻势并施加易伤 2",dmg:11,weaken:6,envuln:2,from:"变形术"},
+ bind:{n:"草药束缚",cost:1,type:"control",d:"造成 5 点伤害，削弱敌人 5 点攻势并施加虚弱 2",dmg:5,weaken:5,enweak:2,from:"草药学"},
  memory:{n:"记忆咒",cost:1,type:"buff",d:"抽 2 张牌，回复 2 点魔力（本场决斗一次）",draw:2,mana:2,exhaust:true,from:"魔法史"},
  bombarda:{n:"霹雳爆炸",cost:3,type:"attack",d:"核心暴露时造成额外伤害",dmg:22,from:"钟楼机关研究"},
  friend_finn:{n:"奥利弗 · 助威",cost:2,type:"attack",d:"造成 12 点伤害，获得 4 点护盾",dmg:12,block:4,from:"与奥利弗成为朋友"},
- friend_ivia:{n:"艾薇 · 查阅",cost:1,type:"buff",d:"抽 2 张牌，回复 2 点魔力",draw:2,mana:2,from:"与艾薇成为朋友"},
+ friend_ivia:{n:"艾薇 · 查阅",cost:1,type:"buff",d:"抽 2 张牌，回复 2 点魔力（本场决斗一次）",draw:2,mana:2,exhaust:true,from:"与艾薇成为朋友"},
  friend_luca:{n:"卢卡 · 讥讽",cost:2,type:"control",d:"造成 9 点伤害，大幅削弱敌人攻势",dmg:9,weaken:7,from:"与卢卡成为朋友"},
  friend_nina:{n:"妮娜 · 草药",cost:1,type:"defend",d:"回复 8 点体力，获得 5 点护盾",heal:8,block:5,from:"与妮娜成为朋友"}
 };
@@ -365,17 +365,43 @@ const ENEMIES={
  forest:{n:"禁林里的黑影",hp:58,moves:[{t:"attack",v:14},{t:"attack",v:11},{t:"charge"},{t:"defend",v:10}]},
  story:{n:"画像里的黑袍人",hp:74,moves:[{t:"attack",v:15},{t:"attack",v:18},{t:"defend",v:14},{t:"charge"}]},
  newbie:{n:"新生决斗练习对手",hp:24,moves:[{t:"attack",v:4},{t:"defend",v:4},{t:"attack",v:5}]},
- purple_worm:{n:"紫尾虫",hp:38,moves:[{t:"attack",v:7},{t:"charge"},{t:"attack",v:9},{t:"defend",v:5}]},
- ink_spirits:{n:"银墨画灵 ×2",hp:52,moves:[{t:"attack",v:8},{t:"attack",v:10},{t:"charge"},{t:"defend",v:6}]},
+ purple_worm:{n:"紫尾虫",hp:38,moves:[{t:"attack",v:7,status:{poison:2}},{t:"charge"},{t:"attack",v:9},{t:"defend",v:5}]},
+ ink_spirits:{n:"银墨画灵 ×2",hp:52,moves:[{t:"attack",v:8,status:{vulnerable:1}},{t:"attack",v:10},{t:"charge"},{t:"defend",v:6}]},
  clockwork:{n:"钟楼机械齿轮偶",hp:92,moves:[{t:"attack",v:11},{t:"charge"},{t:"attack",v:15},{t:"defend",v:8}]},
  armor_patrol:{n:"活化白银盔甲 ×4",hp:72,moves:[{t:"attack",v:9},{t:"attack",v:12},{t:"charge"},{t:"defend",v:8}]}
 };
+/* 状态效果：中毒按层数扣血、虚弱降低伤害、易伤提高受伤；回合末递减 */
+function newStatus(){return{poison:0,weak:0,vulnerable:0}}
+const STATUS_INFO={poison:{n:"中毒",tip:"每回合结束按层数扣血，无视护盾"},weak:{n:"虚弱",tip:"造成的伤害降低 25%"},vulnerable:{n:"易伤",tip:"受到的伤害提高 50%"},strength:{n:"力量",tip:"每层让攻击额外 +1 伤害"}};
+function statusHtml(st){
+  if(!st)return"";
+  let h="";for(const k of ["poison","weak","vulnerable","strength"])if(st[k]>0)h+="<span class='st-"+k+"' title='"+STATUS_INFO[k].tip+"'>"+STATUS_INFO[k].n+" "+st[k]+"</span>";
+  return h?"<div class='bt-status'>"+h+"</div>":"";
+}
+function hitDamage(from,to,amount){
+  let d=Math.max(0,Math.round(amount));
+  if(from&&from.status&&from.status.strength>0)d+=from.status.strength;
+  if(from&&from.status&&from.status.weak>0)d=Math.floor(d*0.75);
+  if(to&&to.status&&to.status.vulnerable>0)d=Math.ceil(d*1.5);
+  return d;
+}
+function grantStatus(unit,eff){
+  let any=false;
+  for(const k of ["poison","weak","vulnerable"])if(eff&&eff[k]>0){unit.status[k]=(unit.status[k]||0)+eff[k];any=true}
+  return any;
+}
+function tickStatus(unit,label){
+  if(!unit.status)return;
+  if(unit.status.poison>0){const p=unit.status.poison;unit.hp=Math.max(0,unit.hp-p);blog(label+"受到 "+p+" 点中毒伤害。")}
+  if(unit.status.weak>0)unit.status.weak--;
+  if(unit.status.vulnerable>0)unit.status.vulnerable--;
+}
 let battle=null;
 function startBattle(kind,a){
   const e=ENEMIES[kind]||ENEMIES.club;
   const maxhp=32+Math.round(S.stats.courage/3);
-  battle={kind:kind,a:a||null,enemy:{n:e.n,hp:e.hp,maxhp:e.hp,block:0,moves:e.moves},
-    me:{hp:maxhp,maxhp:maxhp,block:0,mana:3,maxmana:3},deck:battleDeck(),hand:[],discard:[],
+  battle={kind:kind,a:a||null,enemy:{n:e.n,hp:e.hp,maxhp:e.hp,block:0,moves:e.moves,status:newStatus()},
+    me:{hp:maxhp,maxhp:maxhp,block:0,mana:3,maxmana:3,status:newStatus()},deck:battleDeck(),hand:[],discard:[],
     turn:1,boost:1,intent:null,log:[],plays:0,over:false,win:false};
   pickIntent();drawCards(5);
   blog("决斗开始。对手是「"+e.n+"」。",true);
@@ -383,13 +409,20 @@ function startBattle(kind,a){
 }
 function pickIntent(){
   const m=pick(battle.enemy.moves);
-  battle.intent={t:m.t,v:m.v||0,boost:battle.boost};battle.boost=1;
+  battle.intent={t:m.t,v:m.v||0,boost:battle.boost,status:m.status||null};battle.boost=1;
 }
 function intentLabel(){
   const i=battle.intent;if(!i)return"";
-  if(i.t==="attack")return"意图：攻击 "+Math.round(i.v*i.boost)+(i.boost>1?"（蓄力 ×"+i.boost+"）":"");
-  if(i.t==="defend")return"意图：架起护盾 +"+i.v;
-  return"意图：正在蓄力，下回合攻势更猛";
+  let s="";
+  if(i.t==="attack"){
+    const raw=Math.round(i.v*i.boost);
+    s="⚔ 意图：攻击 "+raw+(i.boost>1?"（蓄力 ×"+i.boost+"）":"");
+    if(battle.enemy.status&&battle.enemy.status.weak>0)s+=" · 虚弱中，实际伤害降低";
+  }
+  else if(i.t==="defend")s="🛡 意图：架起护盾 +"+i.v;
+  else s="⚡ 意图：正在蓄力，下回合攻势更猛";
+  if(i.status){const bits=[];for(const k of ["poison","weak","vulnerable"])if(i.status[k]>0)bits.push(STATUS_INFO[k].n+" "+i.status[k]);if(bits.length)s+=" · 附带"+bits.join("、")}
+  return s;
 }
 function drawCards(n){
   for(let k=0;k<n;k++){
@@ -408,10 +441,12 @@ function renderBattle(){
     '<div class="bt-unit"><div class="nm"><b>'+E.n+'</b><span class="small">'+E.hp+' / '+E.maxhp+'</span></div>'+
       '<div class="hpbar"><i style="width:'+Math.max(0,E.hp/E.maxhp*100)+'%"></i></div>'+
       '<div class="bt-stat"><span>护盾 <b>'+E.block+'</b></span></div>'+
+      statusHtml(E.status)+
       '<div class="bt-intent">'+intentLabel()+'</div></div>'+
     '<div class="bt-unit"><div class="nm"><b>'+escHtml(S.name)+'</b><span class="small">'+M.hp+' / '+M.maxhp+'</span></div>'+
       '<div class="hpbar me"><i style="width:'+Math.max(0,M.hp/M.maxhp*100)+'%"></i></div>'+
       '<div class="bt-stat"><span>魔力 <b>'+M.mana+' / '+M.maxmana+'</b></span><span>护盾 <b>'+M.block+'</b></span></div>'+
+      statusHtml(M.status)+
       '<div class="small" style="margin-top:6px;opacity:.7">护盾每回合清空 · 魔力每回合回满</div></div></div>';
   const log='<div class="bt-log" id="btLog">'+battle.log.slice(-14).map(l=>"<div class='"+(l.hl?"hl":"")+"'>"+l.s+"</div>").join("")+'</div>';
   const hand='<div class="bt-hand">'+battle.hand.map((id,i)=>{
@@ -432,9 +467,11 @@ function battlePlay(i){
   if(battle.me.mana<c.cost){toast("魔力不够，这张咒语需要 "+c.cost+" 点");return}
   battle.me.mana-=c.cost;battle.plays++;
   const E=battle.enemy,M=battle.me;
-  if(c.dmg){let dmg=c.dmg;if((battle.kind==="armor_patrol"||battle.kind.indexOf("year1_patrol_knight_")===0||battle.kind==="year1_silver_sentinel"||battle.kind==="year1_clock_guard")&&!battle.armorDisarmed&&id!=="expelliarmus"){dmg=0;blog("白银盔甲的护板挡住了攻击。必须先用除你武器解除它们的武装。",true)}if((battle.kind==="armor_patrol"||battle.kind.indexOf("year1_patrol_knight_")===0||battle.kind==="year1_silver_sentinel"||battle.kind==="year1_clock_guard")&&id==="expelliarmus"){battle.armorDisarmed=true;E.block=0;blog("除你武器击飞盔甲的武器！队列失去防御阵形。",true)}if((battle.kind==="clockwork"||battle.kind==="year1_final_automaton")&&id==="bombarda"){if(battle.clockCoreExposed){dmg+=18;battle.clockCoreExposed=false;blog("霹雳爆炸击中暴露的齿轮核心，造成额外 18 点伤害！",true)}else{blog("核心仍被齿轮护板遮挡。先用昏昏倒地打断蓄力，再攻击核心。")}}if(E.block>0){const ab=Math.min(E.block,dmg);E.block-=ab;dmg-=ab}E.hp-=dmg;blog("「"+c.n+"」命中，造成 "+dmg+" 点伤害。")}
+  if(c.dmg){let dmg=c.dmg;if((battle.kind==="armor_patrol"||battle.kind.indexOf("year1_patrol_knight_")===0||battle.kind==="year1_silver_sentinel"||battle.kind==="year1_clock_guard")&&!battle.armorDisarmed&&id!=="expelliarmus"){dmg=0;blog("白银盔甲的护板挡住了攻击。必须先用除你武器解除它们的武装。",true)}if((battle.kind==="armor_patrol"||battle.kind.indexOf("year1_patrol_knight_")===0||battle.kind==="year1_silver_sentinel"||battle.kind==="year1_clock_guard")&&id==="expelliarmus"){battle.armorDisarmed=true;E.block=0;blog("除你武器击飞盔甲的武器！队列失去防御阵形。",true)}if((battle.kind==="clockwork"||battle.kind==="year1_final_automaton")&&id==="bombarda"){if(battle.clockCoreExposed){dmg+=18;battle.clockCoreExposed=false;blog("霹雳爆炸击中暴露的齿轮核心，造成额外 18 点伤害！",true)}else{blog("核心仍被齿轮护板遮挡。先用昏昏倒地打断蓄力，再攻击核心。")}}dmg=hitDamage(M,E,dmg);if(E.block>0){const ab=Math.min(E.block,dmg);E.block-=ab;dmg-=ab}E.hp-=dmg;blog("「"+c.n+"」命中，造成 "+dmg+" 点伤害。")}
   if(c.block){M.block+=c.block;blog("「"+c.n+"」撑起护盾 +"+c.block+"。")}
   if(c.heal){M.hp=Math.min(M.maxhp,M.hp+c.heal);blog("「"+c.n+"」让你恢复了 "+c.heal+" 点体力。")}
+  if(c.poison||c.enweak||c.envuln){if(grantStatus(E,{poison:c.poison,weak:c.enweak,vulnerable:c.envuln})){const b=[];if(c.poison)b.push("中毒 "+c.poison);if(c.enweak)b.push("虚弱 "+c.enweak);if(c.envuln)b.push("易伤 "+c.envuln);blog("「"+c.n+"」让敌人陷入"+b.join("、")+"。",true)}}
+  if(c.selfstr){(M.status.strength=M.status.strength||0);M.status.strength+=c.selfstr;blog("「"+c.n+"」让你力量 +"+c.selfstr+"（每层攻击 +1）。",true)}
   if(c.weaken&&battle.intent){battle.intent.v=Math.max(0,battle.intent.v-c.weaken);blog("敌人的攻势被削弱了 "+c.weaken+" 点。")}if((battle.kind==="clockwork"||battle.kind==="year1_final_automaton")&&id==="stupefy"&&battle.intent&&battle.intent.t==="charge"){battle.clockCoreExposed=true;battle.intent={t:"attack",v:0,boost:1};blog("昏昏倒地打断机械偶蓄力！齿轮护板错开，核心暴露！",true)}
   if(c.mana){const before=M.mana;M.mana=Math.min(M.maxmana,M.mana+c.mana);blog("魔力回复 +"+(M.mana-before)+"（魔力上限 "+M.maxmana+"）。")}
   battle.hand.splice(i,1);
@@ -449,10 +486,12 @@ function battleEndTurn(){
   if(!battle||battle.over)return;
   const E=battle.enemy,M=battle.me,i=battle.intent;
   if(i.t==="attack"){
-    const raw=Math.round(i.v*i.boost),dmg=Math.max(0,raw-M.block);
+    const raw=hitDamage(E,M,Math.round(i.v*i.boost)),dmg=Math.max(0,raw-M.block);
     M.hp-=dmg;blog("敌人发起攻击 "+raw+" 点，护盾挡下 "+(raw-dmg)+"，你失去 "+dmg+" 点体力。",true);
   }else if(i.t==="defend"){E.block+=i.v;blog("敌人架起护盾 +"+i.v+"。")}
   else{battle.boost=1.8;blog("敌人在蓄力，下回合攻势会更猛。",true)}
+  if(i.status&&grantStatus(M,i.status)){const b=[];for(const k of ["poison","weak","vulnerable"])if(i.status[k]>0)b.push(STATUS_INFO[k].n+" "+i.status[k]);blog("敌人让你陷入"+b.join("、")+"。",true)}
+  tickStatus(M,"你");tickStatus(E,E.n);
   M.block=0;
   if(M.hp<=0){
    if(window.usePhoenixGuard&&window.usePhoenixGuard()){
