@@ -485,6 +485,8 @@
   window.qcFinish = settle;
   window.qcQuit = quit;
   if (typeof SCENES !== "undefined" && SCENES.quidditch && SCENES.quidditch.spots && SCENES.quidditch.spots[0]) {
+    /* 本脚本是魁地奇玩法的唯一实现，入口文案在此自行设定，不依赖旧训练脚本。 */
+    SCENES.quidditch.spots[0].label = "开始魁地奇训练";
     SCENES.quidditch.spots[0].fn = function () { start(null); };
     SCENES.quidditch.hint = "骑扫帚追逐金色飞贼，连抓六次即可完成训练；周末可代表学院参加正式比赛。";
   }
