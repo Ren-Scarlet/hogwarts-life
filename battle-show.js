@@ -317,9 +317,10 @@
     }).join("") + '</div>';
     var orbs = "";
     for (var k = 0; k < M.maxmana; k++) orbs += '<span class="bs-orb' + (k < M.mana ? "" : " off") + '"></span>';
+    var echoBtn = window.HWDuelEchoes ? '<button class="bs-echo" onclick="HWDuelEchoes.picker()">回响 · ' + (window.HWDuelEchoes.ECHOES[battle.echo] ? window.HWDuelEchoes.ECHOES[battle.echo].n : '无') + '</button>' : '';
     var foot = '<div class="bs-foot"><div class="bs-mana">魔力 <span>' + orbs + '</span> ' + M.mana + ' / ' + M.maxmana + '</div>' +
       '<div class="bs-tip">本回合 ' + battle.plays + ' / 8 张 · 点击卡牌打出 · 空格 / 回车结束回合</div>' +
-      '<button class="ov-btn" onclick="battleEndTurn()">结束回合 →</button></div>';
+      echoBtn + '<button class="ov-btn" onclick="battleEndTurn()">结束回合 →</button></div>';
     card.innerHTML = head + field + log + hand + foot;
     var lg = document.getElementById("btLog");
     if (lg) lg.scrollTop = lg.scrollHeight;

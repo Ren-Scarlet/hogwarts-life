@@ -235,6 +235,11 @@ function stepAct(d){
   paintBanner();
 }
 function closeBanner(){state.open=false;paintBanner()}
+/* 供其他模块弹出一次性教学横幅，不指路、只讲说明 */
+function teach(tag,title,steps){
+  state.active={id:"teach_"+tag,tag:tag||"指引",title:title||"",steps:steps||[],demo:false};
+  state.route=null;state.step=0;state.open=true;paintBanner();
+}
 function showRoute(sceneId){
   var t=getScene(sceneId);if(!t)return;
   var s=cur();if(!s)return;
@@ -315,7 +320,7 @@ function hook(){
 }
 
 window.HWGuide={
-  choose:choose,stepAct:stepAct,close:closeBanner,showRoute:showRoute,toggle:toggle,
+  choose:choose,stepAct:stepAct,close:closeBanner,showRoute:showRoute,toggle:toggle,teach:teach,
   tasks:function(){refreshTasks();return state.tasks.slice()},
   state:function(){return {open:state.open,step:state.step,active:state.active&&state.active.id,route:state.route&&state.route.scene,target:trailPoint()}},
   compose:compose,drawMap:drawMap,refresh:refreshTasks,

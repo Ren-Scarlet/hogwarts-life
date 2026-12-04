@@ -1022,6 +1022,25 @@ function runTests(){
       check("战斗状态与防无限出牌",okNoLoop&&okStatus&&okIntent,
         "回蓝牌（记忆咒/荧光闪烁/艾薇/摄神取念/闪回咒）本场一次性杜绝无限刷牌；中毒/虚弱/易伤/力量四种状态可施加并按规则结算；敌人意图预告附带状态说明");
     }catch(e){check("战斗状态与防无限出牌",false,String(e&&e.stack||e))}
+
+    /* 咒语回响 */
+    try{
+      const H=window.HWDuelEchoes;
+      const ids=H?Object.keys(H.ECHOES):[];
+      const okTable=!!H&&ids.length>=8&&["echo_gryffindor","echo_slytherin","echo_ravenclaw","echo_hufflepuff","echo_hermione","echo_harry","echo_snape","echo_longbottom"].every(id=>!!H.ECHOES[id]&&!!H.ECHOES[id].tip&&!!H.ECHOES[id].unlock);
+      const okHook=!!H&&["onBattleStart","adjustCost","adjustDamage","onPlay","adjustPoison","onEndTurn","onIncoming"].every(k=>typeof H[k]==="function")&&
+        !!window.battleFinish&&!!window.battleFinish.__hwEcho&&typeof window.HWGuide.teach==="function";
+      let okEffect=false;
+      if(H){
+        const fb={echo:"echo_gryffindor",echoFirstAttack:true,log:[]};
+        const pb={echo:"echo_snape",enemy:{}};
+        okEffect=H.adjustDamage(fb,"me",{type:"attack"},10)===13&&
+          H.adjustCost({echo:"echo_slytherin",echoFirstCard:true},"x",{},2)===1&&
+          H.adjustPoison(pb,pb.enemy,2)===4;
+      }
+      check("咒语回响系统与引导",okTable&&okHook&&okEffect,
+        "八种可切换回响（四院+赫敏/哈利/斯内普/隆巴顿）注册表化，新增只需加一行；首次决斗胜利剧情点破并弹教学横幅；回响效果经引擎扩展点生效，未走全局函数包装");
+    }catch(e){check("咒语回响系统与引导",false,String(e&&e.stack||e))}
   }catch(e){
     check("自检执行异常",false,String(e&&e.stack||e));
   }finally{

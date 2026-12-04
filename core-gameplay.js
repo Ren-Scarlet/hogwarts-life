@@ -392,7 +392,7 @@ function grantStatus(unit,eff){
 }
 function tickStatus(unit,label){
   if(!unit.status)return;
-  if(unit.status.poison>0){const p=unit.status.poison;unit.hp=Math.max(0,unit.hp-p);blog(label+"受到 "+p+" 点中毒伤害。")}
+  if(unit.status.poison>0){let p=unit.status.poison;if(window.HWDuelEchoes)p=window.HWDuelEchoes.adjustPoison(battle,unit,p);unit.hp=Math.max(0,unit.hp-p);blog(label+"受到 "+p+" 点中毒伤害。")}
   if(unit.status.weak>0)unit.status.weak--;
   if(unit.status.vulnerable>0)unit.status.vulnerable--;
 }
@@ -403,6 +403,7 @@ function startBattle(kind,a){
   battle={kind:kind,a:a||null,enemy:{n:e.n,hp:e.hp,maxhp:e.hp,block:0,moves:e.moves,status:newStatus()},
     me:{hp:maxhp,maxhp:maxhp,block:0,mana:3,maxmana:3,status:newStatus()},deck:battleDeck(),hand:[],discard:[],
     turn:1,boost:1,intent:null,log:[],plays:0,over:false,win:false};
+  if(window.HWDuelEchoes)window.HWDuelEchoes.onBattleStart(battle);
   pickIntent();drawCards(5);
   blog("决斗开始。对手是「"+e.n+"」。",true);
   $("battleWrap").classList.add("on");renderBattle();
@@ -456,7 +457,8 @@ function renderBattle(){
       "<span class='cost'>"+c.cost+"</span><div class='cn'>"+c.n+"</div><div class='cd'>"+c.d+"</div>"+
       "<span class='ct'>"+({attack:"攻击咒",defend:"防御咒",buff:"辅助咒",control:"控制咒"})[c.type]+"</span></button>";
   }).join("")+'</div>';
-  const foot='<div class="bt-foot"><span class="bt-tip">本回合咒语 '+battle.plays+' / 8 · 点击卡牌打出 · 空格 / 回车 结束回合</span><button class="ov-btn" onclick="battleEndTurn()">结束回合 →</button></div>';
+  const echoBtn=window.HWDuelEchoes?'<button class="bt-echo" onclick="HWDuelEchoes.picker()">回响 · '+escHtml(window.HWDuelEchoes.ECHOES[battle.echo]?window.HWDuelEchoes.ECHOES[battle.echo].n:"无")+'</button>':'';
+  const foot='<div class="bt-foot">'+(echoBtn?'<span>'+echoBtn+'</span>':'')+'<span class="bt-tip">本回合咒语 '+battle.plays+' / 8 · 点击卡牌打出 · 空格 / 回车 结束回合</span><button class="ov-btn" onclick="battleEndTurn()">结束回合 →</button></div>';
   $("btCard").innerHTML=head+units+log+hand+foot;
   const lg=$("btLog");if(lg)lg.scrollTop=lg.scrollHeight;
 }
@@ -464,10 +466,12 @@ function battlePlay(i){
   if(!battle||battle.over)return;
   if(battle.plays>=8){toast("本回合已经打出 8 张咒语，该收杖了");return}
   const id=battle.hand[i],c=CARDS[id];if(!c)return;
-  if(battle.me.mana<c.cost){toast("魔力不够，这张咒语需要 "+c.cost+" 点");return}
-  battle.me.mana-=c.cost;battle.plays++;
+  let cost=c.cost;if(window.HWDuelEchoes)cost=window.HWDuelEchoes.adjustCost(battle,id,c,cost);
+  if(battle.me.mana<cost){toast("魔力不够，这张咒语需要 "+cost+" 点");return}
+  battle.me.mana-=cost;battle.plays++;
+  if(window.HWDuelEchoes)window.HWDuelEchoes.onPlay(battle,id,c);
   const E=battle.enemy,M=battle.me;
-  if(c.dmg){let dmg=c.dmg;if((battle.kind==="armor_patrol"||battle.kind.indexOf("year1_patrol_knight_")===0||battle.kind==="year1_silver_sentinel"||battle.kind==="year1_clock_guard")&&!battle.armorDisarmed&&id!=="expelliarmus"){dmg=0;blog("白银盔甲的护板挡住了攻击。必须先用除你武器解除它们的武装。",true)}if((battle.kind==="armor_patrol"||battle.kind.indexOf("year1_patrol_knight_")===0||battle.kind==="year1_silver_sentinel"||battle.kind==="year1_clock_guard")&&id==="expelliarmus"){battle.armorDisarmed=true;E.block=0;blog("除你武器击飞盔甲的武器！队列失去防御阵形。",true)}if((battle.kind==="clockwork"||battle.kind==="year1_final_automaton")&&id==="bombarda"){if(battle.clockCoreExposed){dmg+=18;battle.clockCoreExposed=false;blog("霹雳爆炸击中暴露的齿轮核心，造成额外 18 点伤害！",true)}else{blog("核心仍被齿轮护板遮挡。先用昏昏倒地打断蓄力，再攻击核心。")}}dmg=hitDamage(M,E,dmg);if(E.block>0){const ab=Math.min(E.block,dmg);E.block-=ab;dmg-=ab}E.hp-=dmg;blog("「"+c.n+"」命中，造成 "+dmg+" 点伤害。")}
+  if(c.dmg){let dmg=c.dmg;if((battle.kind==="armor_patrol"||battle.kind.indexOf("year1_patrol_knight_")===0||battle.kind==="year1_silver_sentinel"||battle.kind==="year1_clock_guard")&&!battle.armorDisarmed&&id!=="expelliarmus"){dmg=0;blog("白银盔甲的护板挡住了攻击。必须先用除你武器解除它们的武装。",true)}if((battle.kind==="armor_patrol"||battle.kind.indexOf("year1_patrol_knight_")===0||battle.kind==="year1_silver_sentinel"||battle.kind==="year1_clock_guard")&&id==="expelliarmus"){battle.armorDisarmed=true;E.block=0;blog("除你武器击飞盔甲的武器！队列失去防御阵形。",true)}if((battle.kind==="clockwork"||battle.kind==="year1_final_automaton")&&id==="bombarda"){if(battle.clockCoreExposed){dmg+=18;battle.clockCoreExposed=false;blog("霹雳爆炸击中暴露的齿轮核心，造成额外 18 点伤害！",true)}else{blog("核心仍被齿轮护板遮挡。先用昏昏倒地打断蓄力，再攻击核心。")}}dmg=hitDamage(M,E,dmg);if(window.HWDuelEchoes)dmg=window.HWDuelEchoes.adjustDamage(battle,"me",c,dmg);if(E.block>0){const ab=Math.min(E.block,dmg);E.block-=ab;dmg-=ab}E.hp-=dmg;blog("「"+c.n+"」命中，造成 "+dmg+" 点伤害。")}
   if(c.block){M.block+=c.block;blog("「"+c.n+"」撑起护盾 +"+c.block+"。")}
   if(c.heal){M.hp=Math.min(M.maxhp,M.hp+c.heal);blog("「"+c.n+"」让你恢复了 "+c.heal+" 点体力。")}
   if(c.poison||c.enweak||c.envuln){if(grantStatus(E,{poison:c.poison,weak:c.enweak,vulnerable:c.envuln})){const b=[];if(c.poison)b.push("中毒 "+c.poison);if(c.enweak)b.push("虚弱 "+c.enweak);if(c.envuln)b.push("易伤 "+c.envuln);blog("「"+c.n+"」让敌人陷入"+b.join("、")+"。",true)}}
@@ -486,12 +490,15 @@ function battleEndTurn(){
   if(!battle||battle.over)return;
   const E=battle.enemy,M=battle.me,i=battle.intent;
   if(i.t==="attack"){
+    const blockBefore=M.block;
     const raw=hitDamage(E,M,Math.round(i.v*i.boost)),dmg=Math.max(0,raw-M.block);
     M.hp-=dmg;blog("敌人发起攻击 "+raw+" 点，护盾挡下 "+(raw-dmg)+"，你失去 "+dmg+" 点体力。",true);
+    if(window.HWDuelEchoes)window.HWDuelEchoes.onIncoming(battle,raw,blockBefore,M.block);
   }else if(i.t==="defend"){E.block+=i.v;blog("敌人架起护盾 +"+i.v+"。")}
   else{battle.boost=1.8;blog("敌人在蓄力，下回合攻势会更猛。",true)}
   if(i.status&&grantStatus(M,i.status)){const b=[];for(const k of ["poison","weak","vulnerable"])if(i.status[k]>0)b.push(STATUS_INFO[k].n+" "+i.status[k]);blog("敌人让你陷入"+b.join("、")+"。",true)}
   tickStatus(M,"你");tickStatus(E,E.n);
+  if(window.HWDuelEchoes)window.HWDuelEchoes.onEndTurn(battle);
   M.block=0;
   if(M.hp<=0){
    if(window.usePhoenixGuard&&window.usePhoenixGuard()){
