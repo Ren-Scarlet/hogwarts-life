@@ -215,8 +215,10 @@ window.showModal(cfg.name+" · 传闻","<p class='lead'>"+rumors[kind]+"</p><but
 }
 const storyPlace=({gringotts:"bank",ollivanders:"wand",malkin:"robe",flourish:"book",pet:"pet",leaky:"pub"})[kind];
 const noticeBtn=storyPlace&&window.HWStorylets?"<button class='choice' onclick='window.HWStorylets.open(\""+storyPlace+"\")'>留意店内的动静</button>":"";
-/* 用户原稿里的对角巷对话：柜台闲谈直接接进带选项的剧情卡，不另造剧情。 */
-const scriptMap={gringotts:["diagon_gringotts_evelyn","和排队的红发女孩说话"],malkin:["diagon_malkin_violet","看看镜前那位新生"],ollivanders:["prologue_ollivanders_box","请奥利凡德先生讲讲那只木盒"]};
+/* 奥利凡德木盒是独立剧情，柜台保留入口；
+   古灵阁伊芙琳、摩金夫人维奥莱特已改为走到本人面前按 E 触发带选项对话，
+   柜台不再重复放同一个剧情的按钮。 */
+const scriptMap={ollivanders:["prologue_ollivanders_box","请奥利凡德先生讲讲那只木盒"]};
 const sc=scriptMap[kind];
 const scriptBtn=sc&&window.HWStorylets&&typeof window.HWStorylets.openById==="function"?"<button class='choice' onclick='window.HWStorylets.openById(\""+sc[0]+"\")'>"+sc[1]+"</button>":"";
 window.showModal(cfg.name+" · 闲谈","<p class='lead'>"+lore[kind]+"</p><button class='choice' onclick='window.HWWorld.shopAction(\""+kind+"\",\"buy\")'>继续办理 / 选购</button><button class='choice' onclick='window.HWWorld.shopAction(\""+kind+"\",\"rumor\")'>打听最近的传闻</button>"+scriptBtn+noticeBtn);

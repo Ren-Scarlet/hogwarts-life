@@ -832,6 +832,16 @@ function runTests(){
         shopLines.indexOf("妙极了，真是妙极了")>=0&&shopLines.indexOf("站脚凳上别动哦")>=0),
         "街口、古灵阁擦光剂、摩金夫人木脚凳三张原稿卡带选项实装；奥利凡德与摩金柜台台词按原文");
     }catch(e){check("对角巷原文对话补实装",false,String(e&&e.stack||e))}
+    /* 文本审计修复回归：真实日历进度 + 初遇单一入口（纯文本批注/旧名由 verify-text-audit.js 读源文件核对） */
+    check("学年进度条按真实学年天数",String(window.HWCalendar&&window.HWCalendar.YEAR_DAYS)==="55",
+      "学年进度显示 X / 55 天、进度条按 55 计算，不再出现 17/16 或进度爆表");
+    try{
+      const dgAll=window.HWDiagonDialogue&&window.HWDiagonDialogue.cards?window.HWDiagonDialogue.cards():[];
+      const spotDiagon=(typeof SCENES!=="undefined"&&SCENES.gringotts_interior&&SCENES.gringotts_interior.spots||[]).some(s=>s.__hwDiagonCard);
+      const spotMalkin=(typeof SCENES!=="undefined"&&SCENES.malkin_interior&&SCENES.malkin_interior.spots||[]).some(s=>s.__hwDiagonCard);
+      check("初遇剧情卡无重复光点入口",!spotDiagon&&!spotMalkin&&dgAll.length===3,
+        "古灵阁/摩金初遇不再挂独立 ✦ 光点，只从 NPC 本人按 E 进入；街口环境卡保留");
+    }catch(e){check("初遇剧情卡无重复光点入口",false,String(e&&e.stack||e))}
     try{
       const rsrc=String(window.HWYearOne&&window.HWYearOne.resolve||"");
       const petText=typeof PET_PICK_TEXT!=="undefined"?PET_PICK_TEXT:null;
@@ -1035,11 +1045,12 @@ function runTests(){
       try{
         S=freshState("初遇自检");S.house="gryffindor";S.chapter=1;S.scene="gringotts_interior";
         window.npcTalk("enc_evelyn");
-        const firstMeetPaged=document.getElementById("modalFoot").innerHTML.indexOf("HWPages.next")>=0;
+        const firstMeetChoices=document.getElementById("modalContent").innerHTML.indexOf("HWStorylets.choose")>=0;
+        const firstMeetNoPages=document.getElementById("modalFoot").innerHTML.indexOf("HWPages.next")<0;
         forceCloseModal();
-        check("初遇长对话同样分段",firstMeetPaged,
-          "古灵阁/长袍店/列车初遇不再一整屏刷完，按「继续」逐段阅读");
-      }catch(e){check("初遇长对话同样分段",false,String(e&&e.message||e))}
+        check("初遇走到本人带选项对话",firstMeetChoices&&firstMeetNoPages,
+          "古灵阁/摩金初遇改为走到 NPC 按 E 打开带选项原稿卡，选项真实发奖，不再纯文字念一遍");
+      }catch(e){check("初遇走到本人带选项对话",false,String(e&&e.message||e))}
       try{
         S=freshState("补习自检");S.house="gryffindor";S.chapter=5;S.scene="classroom";
         startSchoolGame({id:"y1_spell_retake",n:"魔咒基础理论补习",subject:"charms",yearOneExtra:"spell_retake",fx:[]});

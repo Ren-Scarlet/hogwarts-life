@@ -80,9 +80,10 @@ function addSpot(place,x,y,label,id){
 }
 function installSpots(){
  if(typeof SCENES==="undefined")return;
+ /* 街口是无 NPC 的环境事件，保留现场光点；
+    古灵阁伊芙琳、摩金夫人维奥莱特改为走到本人面前按 E 触发（见 year1-schedule.js 的初遇钩子），
+    不再各放一个独立 ✦ 光点，避免同一段初遇既能点光点又能跟 NPC 对话、演两遍。 */
  addSpot("diagon",300,300,"街口的清单与金钥匙",STREET.id);
- addSpot("gringotts_interior",300,430,"台阶上的擦光剂铁盒",BANK.id);
- addSpot("malkin_interior",650,420,"打滑的木脚凳",ROBE.id);
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",installSpots);
 else installSpots();

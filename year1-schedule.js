@@ -267,7 +267,7 @@ function run(a){
  if(a.place&&s.scene!==a.place&&window.changeScene)window.changeScene(a.place,true);
  pending=a;
  const id=a.yearOneEvent;
- if(id==="halloween")openChoices(a,"万圣节晚宴",`十月底的大礼堂漂浮着上百盏咧嘴大笑的大南瓜灯，烤鸭和热姜汁的香气飘满长桌。谁知吃到一半，皮皮鬼突然从天花板倒挂着冒出来，「嘻嘻哈哈」朝一年级新生桌劈头盖脸扔下好几颗发绿的臭墨水弹！<br><br>伊芙琳立刻跳上长凳拔出了魔杖，汉娜手忙脚乱把身边几个小女生往长桌底下拽，维奥莱特冷着脸甩出防污障隔开墨水渍。`,[
+ if(id==="halloween")openChoices(a,"万圣节晚宴",`深秋的大礼堂漂浮着上百盏咧嘴大笑的大南瓜灯，烤鸭和热姜汁的香气飘满长桌。谁知吃到一半，皮皮鬼突然从天花板倒挂着冒出来，「嘻嘻哈哈」朝一年级新生桌劈头盖脸扔下好几颗发绿的臭墨水弹！<br><br>伊芙琳立刻跳上长凳拔出了魔杖，汉娜手忙脚乱把身边几个小女生往长桌底下拽，维奥莱特冷着脸甩出防污障隔开墨水渍。`,[
   {label:"保护新生并清理墨水弹",hint:"胆识、学院分与同伴认可"},
   {label:"用咒语把墨水弹反弹回去",hint:"练习魔咒，也让皮皮鬼吃一惊"},
   {label:"先安抚受惊学生，再收拾礼堂",hint:"交际与体力收益"}
@@ -285,7 +285,7 @@ function run(a){
  }
  else if(id==="christmas"){
   const gift=(who,min,txt)=>(Number(s.relations&&s.relations[who]||0)>=min?txt:"");
-  const intro="钟楼风波彻底平息，十二月的霍格沃茨落下厚厚一场大雪。不用夜里提心吊胆溜去封锁区后，留校的伙伴们难得清闲地聚在一起。院子里积雪踩上去咯吱作响，伊芙琳正团着大雪球蠢蠢欲动，壁炉边汉娜和艾琳烘着热牛奶聊起家里圣诞节的样子。<br><br>圣诞节清晨，女生宿舍四柱床的床尾堆满猫头鹰送来的包裹。你踩着厚毛袜拆完，抱着盒子下楼，刚到公共休息室门口就看见托比捂着屁股从女生宿舍楼梯底部狼狈爬起来：「梅林的胡子！我只是想把烤羊腿放楼梯口叫你一声，才踩上第三级台阶，它就变成滑梯把我甩下来了！对了，你楼上那些包装讲究的盒子是谁寄的？」"+gift("evelyn",10,"伊芙琳寄来一副擦得锃亮的魁地奇护腕贴纸和两根同款发带，纸条字迹龙飞凤舞：「别光顾着在地下室吃灰，下学期跟我去球场吹风！发带系上试试！」")+gift("violet",10,"维奥莱特寄来一只墨绿色绒布盒，里面是一支纯银笔帽的羽毛笔和一瓶昂贵雪花护手霜，卡片只有干巴巴一句：「作为盟友的基本体面，别让冬天的风把写笔记的手吹皲了。」")+gift("hannah",10,"汉娜寄来碎花布包裹：一罐略微烤焦却香气扑鼻的姜饼人，还有一条织得有点歪却无比厚实的毛线围巾。");
+  const intro="钟楼风波彻底平息，霍格沃茨落下厚厚一场大雪。不用夜里提心吊胆溜去封锁区后，留校的伙伴们难得清闲地聚在一起。院子里积雪踩上去咯吱作响，伊芙琳正团着大雪球蠢蠢欲动，壁炉边汉娜和艾琳烘着热牛奶聊起家里圣诞节的样子。<br><br>圣诞节清晨，女生宿舍四柱床的床尾堆满猫头鹰送来的包裹。你踩着厚毛袜拆完，抱着盒子下楼，刚到公共休息室门口就看见托比捂着屁股从女生宿舍楼梯底部狼狈爬起来：「梅林的胡子！我只是想把烤羊腿放楼梯口叫你一声，才踩上第三级台阶，它就变成滑梯把我甩下来了！对了，你楼上那些包装讲究的盒子是谁寄的？」"+gift("evelyn",10,"伊芙琳寄来一副擦得锃亮的魁地奇护腕贴纸和两根同款发带，纸条字迹龙飞凤舞：「别光顾着在地下室吃灰，下学期跟我去球场吹风！发带系上试试！」")+gift("violet",10,"维奥莱特寄来一只墨绿色绒布盒，里面是一支纯银笔帽的羽毛笔和一瓶昂贵雪花护手霜，卡片只有干巴巴一句：「作为盟友的基本体面，别让冬天的风把写笔记的手吹皲了。」")+gift("hannah",10,"汉娜寄来碎花布包裹：一罐略微烤焦却香气扑鼻的姜饼人，还有一条织得有点歪却无比厚实的毛线围巾。");
   openChoices(a,"圣诞节 · 雪夜聚会",intro,[
   {label:"到庭院打雪仗",hint:"体力与胆识"},
   {label:"留在壁炉边交换礼物",hint:"交际与休息"},
@@ -398,10 +398,18 @@ function trainEncounter(){
  if(next){openTrainEncounter(next);return;}
  pagedTalk("霍格沃茨特快",`<p class='lead'>你已经完成了三段车厢相遇。可以继续看窗外风景，或到车尾等待抵达。${TRAIN_ARRIVAL_TEXT}</p>`);
 }
+/* 初遇唯一入口：走到 enc_evelyn / enc_violet 本人面前按 E，打开带选项的原稿剧情卡。
+   好感、线索与初遇旗标由选项 effect() 真实发放；这里只标记「已触发」并写手账，
+   不再另念一遍纯文字，避免同一段初遇演两遍。SHOP_ENCOUNTERS.text 仍供档案「回看初识对话」读取。 */
+const SHOP_STORY_CARD={enc_evelyn:"diagon_gringotts_evelyn",enc_violet:"diagon_malkin_violet"};
 const oldEncounterTalk=window.npcTalk;
 HWHooks.chain("npcTalk",function(id){
  const s=state(),shop=SHOP_ENCOUNTERS[id];
  if(shop&&s&&isFirst()&&!s.flags[shop.flag]){
+  const cardId=SHOP_STORY_CARD[id],api=window.HWStorylets;
+  if(cardId&&api&&typeof api.getEvent==="function"&&api.getEvent(cardId)&&typeof api.openById==="function"){
+   s.flags[shop.flag]=true;journal(shop.tag,shop.journal);save();api.openById(cardId);return;
+  }
   s.flags[shop.flag]=true;s.flags["met_"+id]=true;
   s.relations=s.relations||{};s.relations[shop.relation]=Math.min(100,(Number(s.relations[shop.relation])||0)+shop.delta);
   journal(shop.tag,shop.journal);pagedTalk(shop.title,`<p class='lead'>${shop.text}</p>`);save();return;

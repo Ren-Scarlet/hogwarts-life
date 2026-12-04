@@ -217,9 +217,9 @@ const EVENTS=[
 {label:"把羊皮纸拖到空地",stat:"physique",dc:11,ok:"你把燃烧的纸张移到石地上踩灭。",bad:"纸张碎成灰烬，你的手指被烫了一下。",fx:{courage:1},fail:{energy:-2}},
 {label:"提醒全班后退",stat:"charm",dc:9,ok:"大家迅速让开，教授轻松处理了火苗。",bad:"没人听清你的提醒，教授只好大声指挥。",fx:{charm:1}}
 ]},
-{ id:"courtyard_violet",place:"courtyard",title:"薇奥莱特的纸风车",when:{flag:"metVioletAtMalkin"},text:"薇奥莱特坐在庭院台阶上，膝头放着一只用羊皮纸折成的风车。她说只要风吹过，它就会转，但今天怎么也不肯动。",opts:[
+{ id:"courtyard_violet",place:"courtyard",title:"维奥莱特的纸风车",when:{flag:"metVioletAtMalkin"},text:"维奥莱特坐在庭院台阶上，膝头放着一只用羊皮纸折成的风车。她说只要风吹过，它就会转，但今天怎么也不肯动。",opts:[
 {label:"检查折痕和轴心",stat:"intellect",dc:11,ok:"你发现纸轴卡住了。修好后，风车在微风里转了起来。",bad:"你把折痕弄得更乱，只好让她重新折一只。",fx:{relation:{id:"violet",delta:8},item:"羊皮纸风车"}},
-{label:"用轻柔的魔力制造一阵风",stat:"magic",dc:13,ok:"风车转得飞快，薇奥莱特笑得停不下来。",bad:"风太大，风车飞到了草地另一边。",fx:{relation:{id:"violet",delta:6}},fail:{mana:-2}},
+{label:"用轻柔的魔力制造一阵风",stat:"magic",dc:13,ok:"风车转得飞快，维奥莱特笑得停不下来。",bad:"风太大，风车飞到了草地另一边。",fx:{relation:{id:"violet",delta:6}},fail:{mana:-2}},
 {label:"坐下来陪她休息",stat:null,dc:0,ok:"你们聊起各自的家乡，时间悄悄过去了。",fx:{relation:{id:"violet",delta:4}}}
 ]},
 { id:"courtyard_luca_chess",place:"courtyard",title:"卢卡的棋局",when:{flag:"met_luca"},text:"卢卡在石桌上摆了一盘巫师棋，棋子却全都背对着棋盘中央。他说这盘棋只接受不按常理出牌的人。",opts:[
@@ -307,9 +307,9 @@ const EVENTS=[
 {label:"询问他是否需要帮忙寻找姐姐",stat:"courage",dc:12,ok:"他承认姐姐曾在学校附近调查一处旧遗迹，并给你看了一枚徽章。",bad:"他摇头，说这件事还不想让别人介入。",fx:{clue:"eli_sister_search",relation:{id:"eli_winter",delta:5}}},
 {label:"把注意力放回自己的课本",stat:null,dc:0,ok:"你没有追问。伊莱把信夹进星图，继续抄写。",fx:{}}
 ]},
-{ id:"common_violet_music",place:"common",title:"壁炉旁的旧旋律",when:{flag:"metVioletAtMalkin"},text:"薇奥莱特坐在壁炉边轻轻哼着一段旋律。她说这首曲子是祖母教的，但每次唱到最后四个音，总会忘记接下来是什么。",opts:[
+{ id:"common_violet_music",place:"common",title:"壁炉旁的旧旋律",when:{flag:"metVioletAtMalkin"},text:"维奥莱特坐在壁炉边轻轻哼着一段旋律。她说这首曲子是祖母教的，但每次唱到最后四个音，总会忘记接下来是什么。",opts:[
 {label:"陪她慢慢回忆旋律",stat:"charm",dc:11,ok:"你们试了几种节奏，终于把曲子接完整。她把旋律写在羊皮纸上送给你。",bad:"你们没能想起最后一段，但她心情好了许多。",fx:{item:"旧旋律乐谱",relation:{id:"violet",delta:7}}},
-{label:"从节拍和重复音推测后半段",stat:"intellect",dc:13,ok:"你找到重复的节奏规律，薇奥莱特惊喜地跟着哼了出来。",bad:"推测的旋律并不对。",fx:{knowledge:1,relation:{id:"violet",delta:4}}},
+{label:"从节拍和重复音推测后半段",stat:"intellect",dc:13,ok:"你找到重复的节奏规律，维奥莱特惊喜地跟着哼了出来。",bad:"推测的旋律并不对。",fx:{knowledge:1,relation:{id:"violet",delta:4}}},
 {label:"安静听她唱完",stat:null,dc:0,ok:"你没有打断她。她说有人愿意听就已经很好了。",fx:{relation:{id:"violet",delta:4}}}
 ]},
 { id:"forest_creature_rescue",place:"forest",title:"第二次出现的银绒",when:{item:"银色绒刺"},text:"你再次经过禁林边缘时，灌木间出现一串细小脚印。那只受伤的小生物似乎记得你，远远停在树根旁。",opts:[
@@ -327,7 +327,7 @@ const EVENTS=[
 {label:"把空位留给晚到的同学",stat:null,dc:0,ok:"你把书包挪开，确保没人会因为找不到位置而尴尬。",fx:{points:1}},
 {label:"去找今年帮助过你的朋友",stat:null,dc:0,ok:"你在人群中找到了熟悉的面孔。这个学年发生的事忽然都涌上心头。",fx:{relation:{id:"eli_winter",delta:2},relation2:{id:"maeve_clarke",delta:2}}}
 ]},
-{ id:"year_halloween_pumpkin",place:"hall",title:"南瓜灯里的回声",when:{yearMax:1,dayMin:8},text:"第8天夜幕降临时，大礼堂彻底变了模样。上千只黑蝙蝠在施了魔法的天花板下盘旋振翅，半空飘浮着几百只咧嘴大笑的发光南瓜灯。金盘里堆着烤得油亮的野鸡、脆皮土豆和洋葱汤，空气里飘着肉桂与焦糖的暖甜味。托比正往盘子里堆第四块南瓜馅饼，伊芙琳在跟人比谁能一口吞下掉下来的蝙蝠糖，就连平时端着架子的维奥莱特也偷偷多拿了一块烤蜜苹果。你经过一盏裂开的南瓜时，听见里面传来很轻的敲击声，像有人从另一侧敲门。",opts:[
+{ id:"year_halloween_pumpkin",place:"hall",title:"南瓜灯里的回声",when:{yearMax:1,dayMin:8},text:"万圣节的夜幕降临时，大礼堂彻底变了模样。上千只黑蝙蝠在施了魔法的天花板下盘旋振翅，半空飘浮着几百只咧嘴大笑的发光南瓜灯。金盘里堆着烤得油亮的野鸡、脆皮土豆和洋葱汤，空气里飘着肉桂与焦糖的暖甜味。托比正往盘子里堆第四块南瓜馅饼，伊芙琳在跟人比谁能一口吞下掉下来的蝙蝠糖，就连平时端着架子的维奥莱特也偷偷多拿了一块烤蜜苹果。你经过一盏裂开的南瓜时，听见里面传来很轻的敲击声，像有人从另一侧敲门。",opts:[
 {label:"凑近观察南瓜内部",stat:"intellect",dc:12,ok:"你发现里面藏着一只会模仿声音的小精灵玩偶。它发出一声怪笑后滚到桌下。",bad:"南瓜突然喷出一团彩纸，周围学生笑成一片。",fx:{knowledge:1,item:"南瓜灯彩纸"}},
 {label:"用魔杖轻敲南瓜外壳",stat:"magic",dc:13,ok:"南瓜灯亮起一圈蓝色火焰，随后恢复正常。",bad:"火焰闪了一下，差点把你的袖口烤焦。",fx:{magic:1},fail:{energy:-1}},
 {label:"叫附近的同学一起来看",stat:"charm",dc:10,ok:"几个人围过来，大家猜测里面是不是藏着皮皮鬼的把戏。",bad:"大家以为你在开玩笑，很快散开。",fx:{charm:1}}
@@ -362,7 +362,7 @@ const EVENTS=[
 {label:"检查星盘，帮他确认观测时间",stat:"intellect",dc:12,ok:"你发现他看错了月相表，其实还有充足时间。",bad:"星盘刻度太复杂，你们只好加快脚步。",fx:{knowledge:1}},
 {label:"陪他一起向教授解释",stat:"charm",dc:10,ok:"教授允许你们补上记录，还提醒你们下次提前准备。",bad:"教授要求你们课后补交观测报告。",fx:{points:1}}
 ]},
-{ id:"year_flying_lesson",place:"quidditch",title:"第一次飞行课",when:{yearMax:1,dayMin:2},text:"十月的风吹得草坪上的青草沙沙作响，二十把老旧的学校扫帚整齐地摆在草地上。鹰眼黄瞳的霍琦夫人叼着银哨，厉声喊出：「伸出右手，喊'起来'！」旁边的伊芙琳只喊了一声，扫帚啪地一下跃进了掌心，她得意地冲你挑了挑眉；而你手底下那把尾枝有点松散的老扫帚，却在草地上倔强地打了个滚，才慢吞吞跳进你手里。",opts:[
+{ id:"year_flying_lesson",place:"quidditch",title:"第一次飞行课",when:{yearMax:1,dayMin:2},text:"清晨的风吹得草坪上的青草沙沙作响，二十把老旧的学校扫帚整齐地摆在草地上。鹰眼黄瞳的霍琦夫人叼着银哨，厉声喊出：「伸出右手，喊'起来'！」旁边的伊芙琳只喊了一声，扫帚啪地一下跃进了掌心，她得意地冲你挑了挑眉；而你手底下那把尾枝有点松散的老扫帚，却在草地上倔强地打了个滚，才慢吞吞跳进你手里。",opts:[
 {label:"集中精神，清楚地下达指令",stat:"courage",dc:11,ok:"扫帚稳稳跳进你的掌心。你听见旁边有人小声说了句不错。",bad:"扫帚只滚了半圈，你需要再试一次。",fx:{courage:1}},
 {label:"观察其他学生的手势和节奏",stat:"intellect",dc:12,ok:"你发现关键不在喊得多大声，而在动作是否坚定。",bad:"你看得太久，霍琦夫人提醒你专心自己的扫帚。",fx:{knowledge:1}},
 {label:"先安抚旁边明显害怕的同学",stat:"charm",dc:10,ok:"你们互相鼓励，最后都成功让扫帚飞到手里。",bad:"你们聊得太投入，差点错过练习开始。",fx:{relation:{id:"theo_bennett",delta:4}}}

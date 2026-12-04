@@ -461,8 +461,8 @@ HWHooks.chain("renderHUD",function(){
   box.innerHTML=
     "<div class='hw-exp-title'>✦ "+(holiday?"暑假 · 自由假期":YEAR_NAMES[y-1]+" · 校园生活")+"</div>"+
     "<div class='hw-exp-theme'>"+(holiday?"第二学年的主线剧情尚未更新 · 核心能力暂停成长":YEAR_THEMES[y-1])+"</div>"+
-    "<div class='hw-exp-row'><span>"+(holiday?"假期天数":"学年进度")+"</span><b>"+(holiday?((Number(S.flags.holidayDays)||0)+" 天"):(yearDay()+" / 16 天"))+"</b></div>"+
-    "<div class='hw-exp-track'><i style='width:"+(holiday?100:(yearDay()/16*100))+"%'></i></div>"+
+    "<div class='hw-exp-row'><span>"+(holiday?"假期天数":"学年进度")+"</span><b>"+(holiday?((Number(S.flags.holidayDays)||0)+" 天"):(yearDay()+" / "+YEAR_DAYS+" 天"))+"</b></div>"+
+    "<div class='hw-exp-track'><i style='width:"+(holiday?100:(yearDay()/YEAR_DAYS*100))+"%'></i></div>"+
     "<div class='hw-exp-buttons'><button onclick='openMailbox()'>✉ 猫头鹰信箱</button><button onclick='openMirror()'>◇ 双向魔镜</button></div>"+
     "<div class='hw-exp-small'>"+(S.flags.prefect?"♜ 级长身份已解锁":(y>=5?"成绩达标后可申请级长":"五年级起可竞争级长"))+" · "+(S.flags.roomOfRequirement?"有求必应屋已探索":(y>=1?"八楼挂毯处寻找秘密门":"尚未开放秘密基地"))+"</div>"+(S.origin?"<div class='hw-exp-small'>血统："+S.origin.bloodline+" · 家境："+S.origin.family+" · 天赋："+S.origin.talent+"</div>":"");
   $("sideBox").appendChild(box);

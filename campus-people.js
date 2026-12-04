@@ -129,7 +129,7 @@ const GOODS=[
 
 function goodsHtml(){
  if(!ensure())return "";
- let h="<div class='cp-wallet'>口袋里的加隆 <b>"+S.gold+"</b> <span class='small'>（原文价格按 1 银西可 = 2 加隆折算）</span></div>";
+ let h="<div class='cp-wallet'>口袋里的加隆 <b>"+S.gold+"</b></div>";
  GOODS.forEach(function(g){
   const cost=price(g.sickle),bought=!!S.campusShop[g.id];
   h+="<div class='cp-good'><div class='cp-good-top'><b>"+esc(g.name)+"</b><span>"+g.sickle+" 银西可 ≈ "+cost+" 加隆</span></div>"+
