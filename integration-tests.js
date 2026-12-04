@@ -938,6 +938,16 @@ function runTests(){
         if(prev===null)localStorage.removeItem(lk);else localStorage.setItem(lk,prev);
         art.applyUserLayout();
       }catch(e){}
+      /* 仓库共享布局（layout-config.json）必须能被游戏套用，一键发布才有意义 */
+      let okShared=false;
+      try{
+        const keepWalls=SCENES.diagon.walls,keepBounds=SCENES.diagon.bounds;
+        okShared=art.applyLayout({diagon:{walls:[{x:9,y:8,w:7,h:6}],bounds:{x0:1,y0:2,x1:3,y1:4}}})===true&&
+          SCENES.diagon.walls[0].x===9&&SCENES.diagon.bounds.y1===4&&
+          typeof art.applyRemoteLayout==="function"&&art.remoteUrl==="layout-config.json";
+        SCENES.diagon.walls=keepWalls;SCENES.diagon.bounds=keepBounds;
+        art.applyUserLayout();
+      }catch(e){}
       const okMap=Object.keys(doors).every(label=>SCENES.diagon.spots.some(s=>
         s.label===label&&Math.abs(s.x-doors[label][0])<=2&&Math.abs(s.y-doors[label][1])<=2))&&
         SCENES.diagon.spots.every(s=>s.labelNear===true)&&
@@ -948,7 +958,7 @@ function runTests(){
         SCENES.train.exits.some(e=>e.label==="到站 · 进入城堡"&&e.y===410)&&coachOk&&
         !!window.HWSceneFront&&window.HWSceneFront.test()&&
         typeof art.applyUserLayout==="function"&&art.editorUrl==="layout-editor.html"&&
-        !!art.foreground("platform")&&okUserWall&&
+        !!art.foreground("platform")&&okUserWall&&okShared&&
         art.foreground("platform").rects.length===2&&
         art.foreground("platform").rects.some(r=>r.y===310&&r.w===960);
       let okEntry=false,okDoor=false;
@@ -958,7 +968,7 @@ function runTests(){
         okDoor=typeof DOOR_SIGN!=="undefined"&&Object.keys(DOOR_SIGN).every(k=>!DOOR_SIGN[k].img);
       }catch(e){}
       check("手绘场景底图",okArt&&okMap&&okEntry&&okDoor,
-        "三张手绘地图：招牌贴门、碰撞挡住栏杆屋顶火车座椅、站台栏杆前景遮挡；互动点/碰撞区/可走范围可用 layout-editor.html 自行拖动保存并由游戏读取；入口门不带截图背景");
+        "三张手绘地图：招牌贴门、碰撞挡住栏杆屋顶火车座椅、站台栏杆前景遮挡；互动点/碰撞区/可走范围可用 layout-editor.html 拖动保存，一键发布到 layout-config.json 后所有玩家生效；入口门不带截图背景");
       S=artKeep;
     }catch(e){check("手绘场景底图",false,String(e&&e.stack||e))}
   }catch(e){

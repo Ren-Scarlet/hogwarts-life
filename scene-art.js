@@ -56,20 +56,19 @@
 
   var cache = {}, installed = false, imageErrors = [];
   var USER_KEY = "hw_layout_v1", LIVE_KEY = "hw_layout_current";
+  var REMOTE_URL = "layout-config.json";  /* 调整工具一键发布后写进仓库的共享布局 */
   var userFronts = {};   /* 玩家在调整工具里拖出来的前景遮挡矩形 */
 
   function spotLabelSafe(s) {
     try { return typeof s.label === "function" ? s.label() : (s.label || ""); } catch (e) { return ""; }
   }
 
-  /* 用户在 layout-editor.html 里拖好的坐标，直接覆盖到场景对象（含剧情后加的互动点） */
-  function applyUserLayout() {
-    var o = null;
-    try { var raw = localStorage.getItem(USER_KEY); o = raw ? JSON.parse(raw) : null; } catch (e) { return false; }
-    userFronts = {};   /* 存档清空时也要跟着清掉，避免测试或删档后残留旧遮挡区 */
-    if (!o) return false;
+  /* 把一份布局配置覆盖到场景对象（含剧情后加的互动点） */
+  function applyLayout(o) {
+    userFronts = {};   /* 换配置时先清掉旧遮挡区，避免残留 */
+    if (!o || typeof o !== "object") return false;
     Object.keys(o).forEach(function (id) {
-      var sc = SCENES[id]; if (!sc) return;
+      var sc = SCENES[id]; if (!sc || !o[id]) return;
       var counts = {};
       (o[id].spots || []).forEach(function (s) {
         var n = counts[s.label] || 0; counts[s.label] = n + 1;
@@ -103,6 +102,27 @@
         });
       }
     });
+    return true;
+  }
+
+  /* 本机在 layout-editor.html 拖好的配置优先 */
+  function applyUserLayout() {
+    var o = null;
+    try { var raw = localStorage.getItem(USER_KEY); o = raw ? JSON.parse(raw) : null; } catch (e) { return false; }
+    return applyLayout(o);
+  }
+
+  /* 仓库共享布局：只有本机没存过配置时才套用，保证本地调试不被线上覆盖 */
+  function applyRemoteLayout() {
+    try { if (localStorage.getItem(USER_KEY)) return false; } catch (e) { return false; }
+    if (typeof fetch !== "function") return false;
+    try {
+      fetch(REMOTE_URL, { cache: "no-store" }).then(function (r) {
+        return r && r.ok ? r.json() : null;
+      }).then(function (o) {
+        if (o && typeof o === "object" && !Array.isArray(o)) applyLayout(o);
+      }).catch(function (e) { warn("读取线上布局失败", e); });
+    } catch (e) { warn("读取线上布局失败", e); }
     return true;
   }
 
@@ -243,6 +263,7 @@
       sc.__sceneArt = true;
     });
     unstick();
+    applyRemoteLayout();
     /* 剧情模块可能在后面才加互动点，延迟同步两轮让调整工具能一次拿到全部 */
     setTimeout(publishLiveLayout, 300);
     setTimeout(publishLiveLayout, 1500);
@@ -253,8 +274,11 @@
     src: function (id) { return ART[id] && ART[id].src; },
     errors: function () { return imageErrors.slice(); },
     applyUserLayout: applyUserLayout,
+    applyRemoteLayout: applyRemoteLayout,
+    applyLayout: applyLayout,
     publish: publishLiveLayout,
     editorUrl: "layout-editor.html",
+    remoteUrl: REMOTE_URL,
     foreground: function (id) {
       var cfg = ART[id] && ART[id].foreground;
       if (!cfg) return null;
