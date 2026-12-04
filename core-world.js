@@ -627,7 +627,14 @@ SCENES.duelroom={name:"决斗俱乐部",spawn:{x:480,y:500},hint:"走到决斗�
   txt("✦ 决 斗 台 ✦",480,140,15,"rgba(240,225,190,.55)");
   ctx.fillStyle="rgba(255,200,140,.05)";ctx.fillRect(0,100,W,448);
  },
- spots:[{x:480,y:330,r:48,label:()=> (S&&S.flags&&S.flags.year1BasicSpellsUnlocked)?"发起一场咒语对决":"先去上魔咒学",icon:"⚔",fn:()=>startBattle("club")}],
+ spots:[{x:480,y:330,r:48,label:()=>{
+  if(!(S&&S.flags&&S.flags.year1BasicSpellsUnlocked))return "先去上魔咒学";
+  if(window.HWClubGate&&!HWClubGate.allow(S,"club"))return "决斗俱乐部还没开放";
+  return "发起一场咒语对决";
+ },icon:"⚔",fn:()=>{
+  if(window.HWClubGate&&!HWClubGate.allow(S,"club")){HWClubGate.deny();return}
+  startBattle("club");
+ }}],
  exits:[{x:406,y:514,w:148,h:26,label:"主楼梯",to:"staircase"}]
 };
 

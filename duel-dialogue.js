@@ -170,6 +170,12 @@
       /* 自检模式下不演前奏，避免拦住程序化的战斗调用 */
       var debug = false;
       try { debug = /debug=1/.test(window.location.search); } catch (e) {}
+      /* 剧情门禁先于对手登场：没在 T-06 听到开放通知，就不演切磋前奏。
+         自检模式交给原函数按既有断言运行，和课堂前奏的处理保持一致。 */
+      if (!debug && window.HWClubGate && window.HWClubGate.isClub(kind) && !window.HWClubGate.allow(s, kind)) {
+        window.HWClubGate.deny();
+        return false;
+      }
       if (!canFight || debug || typeof window.showModal !== "function") return old.apply(this, arguments);
       var a = arguments[1];
       var d = get((a && (a.opponentId || a.npcId)) || KIND_MAP[kind] || "", (typeof S !== "undefined" && S && S.house));

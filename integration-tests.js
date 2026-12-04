@@ -788,12 +788,34 @@ function runTests(){
       const wired=String(typeof renderSchoolGame==="function"?renderSchoolGame:"").indexOf("HWClassDialogue.intro")>=0&&
         String(typeof finishSchoolGame==="function"?finishSchoolGame:"").indexOf("HWClassDialogue.result")>=0;
       check("课堂教授台词补齐",!!(cd&&cd.test()&&wired&&ci&&ci.indexOf("踮脚踩在一摞")>=0&&
-        cr1&&cr1.key==="perfect"&&cr1.text.indexOf("惊、惊人的反应")>=0&&cr2&&cr2.key==="pass"&&
+        cr1&&cr1.key==="perfect"&&cr1.text.indexOf("眼睛毒")>=0&&cr1.points===5&&cr2&&cr2.key==="pass"&&
         cr3&&cr3.key==="fail"&&cd.quick("potions").indexOf("豪猪刺")>=0&&cd.quick("flight").indexOf("霍琦夫人")>=0&&
-        cd.result("charms",95).points===10&&cd.result("herbology",95).points===5&&cd.result("history",95).points===0&&
+        cd.result("charms",95).points===10&&cd.result("herbology",95).points===5&&cd.result("defense",95).points===5&&
+        cd.result("history",95).points===0&&cd.intro("defense").indexOf("奇洛")<0&&
         String(typeof finishSchoolGame==="function"?finishSchoolGame:"").indexOf("dlg.points")>=0),
         "四位教授开场与四档结算已接入课堂小游戏，七科快捷上课各有独立短演出；台词承诺的学院分真实到账");
     }catch(e){check("课堂教授台词补齐",false,String(e&&e.stack||e))}
+    try{
+      const cp=window.HWClassPrelude;
+      check("课堂剧情前奏",!!(cp&&cp.test()&&typeof cp.choose==="function"&&typeof cp.start==="function"&&
+        window.HWHooks.marks("startSchoolGame").indexOf("classPrelude")>=0),
+        "魔咒课与防御术课有到场前奏，跟随真实课堂入口触发；不写死天数，不承诺不存在的卡");
+    }catch(e){check("课堂剧情前奏",false,String(e&&e.stack||e))}
+    try{
+      const ex=window.HWYearOneExtra,cards=ex&&ex.cards()||[];
+      const wake=cards.filter(c=>c.id.indexOf("t01_wake_")===0);
+      check("一年级补充剧情卡",!!(ex&&ex.test()&&ex.added()===7&&ex.ids().indexOf("t06_after_battle")>=0&&
+        wake.length===4&&wake.every(c=>c.opts.some(o=>o.fx.relation&&o.fx.relation.id.indexOf("roommate_")===0))&&
+        cards.every(c=>!/奇洛|功能解锁|进入小游戏|今天上午/.test(JSON.stringify(c)))),
+        "清晨室友、门厅传闻、楼梯警告与战后碰头共七张卡，按真实时间窗和学院分支发奖");
+    }catch(e){check("一年级补充剧情卡",false,String(e&&e.stack||e))}
+    try{
+      const gate=window.HWClubGate,cards=window.HWYearOneExtra&&window.HWYearOneExtra.cards()||[];
+      const t06=cards.find(c=>c.id==="t06_after_battle");
+      check("决斗俱乐部剧情门禁",!!(gate&&gate.test()&&t06&&t06.opts.every(o=>o.fx.flag==="duelClubOpened")&&
+        window.HWHooks.marks("startBattle").indexOf("duelPrelude")>=0),
+        "完成 T-06 才真实写入开放进度；此前只提示未开放，不演对手登场也不弹战斗");
+    }catch(e){check("决斗俱乐部剧情门禁",false,String(e&&e.stack||e))}
     try{
       const rsrc=String(window.HWYearOne&&window.HWYearOne.resolve||"");
       const petText=typeof PET_PICK_TEXT!=="undefined"?PET_PICK_TEXT:null;

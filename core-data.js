@@ -79,7 +79,7 @@ const TIMETABLE=[
  {1:"defense",2:"transfiguration"}   /* 星期五 */
 ];
 const CLASS_ACTION={charms:"class_charms",potions:"class_potions",defense:"class_defense",transfiguration:"class_trans",herbology:"class_herb",history:"class_hist"};
-const CLASS_MASTER={charms:"弗立维",potions:"斯内普",defense:"奇洛",transfiguration:"麦格",herbology:"斯普劳特",history:"宾斯"};
+const CLASS_MASTER={charms:"弗立维",potions:"斯内普",defense:"黑魔法防御术",transfiguration:"麦格",herbology:"斯普劳特",history:"宾斯"};
 const SKIP_OPTIONS=[
  {id:"skip_study",n:"图书馆自习",i:"◈",place:"library",d:"缺席必修课，独自看书",fx:[["学识","+7"],["魔力","+3"]],skip:true},
  {id:"skip_walk",n:"庭院散心",i:"❀",place:"courtyard",d:"缺席必修课，在喷泉边发呆",fx:[["魅力","+3"],["体力","+4"]],skip:true},

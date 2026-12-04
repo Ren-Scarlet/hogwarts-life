@@ -403,6 +403,30 @@ function tickStatus(unit,label){
   if(unit.status.weak>0)unit.status.weak--;
   if(unit.status.vulnerable>0)unit.status.vulnerable--;
 }
+/* 决斗俱乐部的剧情门禁：一年级要先在 T-06「战后碰头」听到艾琳说布告栏开放，
+   才有资格自由切磋。只锁 club/club2，不锁课堂实战与主线战斗。 */
+window.HWClubGate={
+ flag:"duelClubOpened",
+ isClub:function(k){return k==="club"||k==="club2"},
+ allow:function(s,k){
+  if(!this.isClub(k))return true;
+  if(!s||(Number(s.year)||1)!==1)return true;
+  return !!(s.flags&&s.flags[this.flag]);
+ },
+ deny:function(){
+  if(typeof closeModal==="function")closeModal();
+  if(typeof showModal==="function")showModal("决斗俱乐部还没开放",
+   "<p class='lead'>石厅里只有高年级在练基础步法。布告栏上还没有给低年级开放自由切磋的通知。</p>"+
+   "<p class='small'>先把东翼封板和那支画笔的事跟下去。等艾琳在门厅说起布告栏的新通知，这里才会开放自由对战。</p>");
+ },
+ test:function(){
+  const s={year:1,flags:{}};
+  if(!this.isClub("club")||!this.isClub("club2")||this.allow(s,"club"))return false;
+  s.flags.duelClubOpened=true;
+  return this.allow(s,"club")&&this.allow({year:2,flags:{}},"club")&&this.allow(s,"year1_tutorial_duel");
+ }
+};
+
 let battle=null;
 function startBattle(kind,a){
   /* 咒语只能上课学会：一年级没上过魔咒学，任何入口都不许开打。
@@ -414,6 +438,11 @@ function startBattle(kind,a){
       "<p class='small'>先去教室上「魔咒基础理论」，达标后咒语才会进咒语书；缺了课，每天的自由时段还有补习入口。</p>"+
       "<button class='btn' onclick='closeModal();changeScene(\"classroom\")'>去上魔咒学</button>");
     return false;
+  }
+  /* 兜底：程序化入口绕过前奏时也要认剧情开放进度；自检模式只跳过这段剧情演出。 */
+  if(window.HWClubGate&&HWClubGate.isClub(kind)&&!HWClubGate.allow(S,kind)){
+    let dbg=false;try{dbg=/debug=1/.test(location.search)}catch(_){}
+    if(!dbg){HWClubGate.deny();return false}
   }
   const e=ENEMIES[kind]||ENEMIES.club;
   const maxhp=32+Math.round(S.stats.courage/3);
