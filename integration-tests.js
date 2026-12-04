@@ -1626,6 +1626,60 @@ function runTests(){
       check("剧情编辑器运行时",okStudio&&regOk&&bindOk&&fxOk,
         "自建场景注册进游戏、可设出口；互动点写对话/选项；选项按文本真的发学院分");
     }catch(e){check("剧情编辑器运行时",false,String(e&&e.stack||e))}
+
+    /* 四大学院休息室/宿舍：编辑器里是 8 个独立场景，游戏里按学院投射到逻辑房间 */
+    try{
+      const hr=window.HWHouseRooms;
+      const okHR=!!hr&&hr.__installed&&typeof hr.project==="function"&&typeof hr.reload==="function";
+      const layKey="hw_layout_v1",oldLay=localStorage.getItem(layKey);
+      const stKey="hw_story_v1",oldStory=localStorage.getItem(stKey);
+      const oldHouse=S.house,oldScene=S.scene;
+      const artNow=window.HWSceneArt;
+      const oldCommonSrc=artNow&&artNow.src("common"),oldDormSrc=artNow&&artNow.src("dorm");
+      const oldExitTo=SCENES.common.exits.filter(e=>e.label==="宿舍 · 睡觉").map(e=>e.to)[0];
+      let cfgOk=false,projOk=false,bindOk2=false,toOk=false;
+      try{
+        const cfg={};
+        ["gryffindor","slytherin","ravenclaw","hufflepuff"].forEach(h=>{
+          cfg["common_"+h]={src:"assets/maps/"+({gryffindor:"格兰芬多",slytherin:"斯莱特林",ravenclaw:"拉文克劳",hufflepuff:"赫奇帕奇"}[h])+"公共休息室.png",
+            spots:[{label:"在壁炉边休息",x:480,y:330,r:40}],
+            exits:[{label:"宿舍 · 睡觉",x:406,y:514,w:148,h:26,to:"dorm_"+h}],
+            walls:[],bounds:{x0:50,y0:100,x1:910,y1:540}};
+          cfg["dorm_"+h]={src:"assets/maps/"+({gryffindor:"格兰芬多",slytherin:"斯莱特林",ravenclaw:"拉文克劳",hufflepuff:"赫奇帕奇"}[h])+"寝室.png",
+            spots:[{label:"床 · 睡觉",x:200,y:320,r:38}],
+            exits:[{label:"回公共休息室",x:406,y:514,w:148,h:26,to:"common_"+h}],
+            walls:[],bounds:{x0:70,y0:120,x1:890,y1:540}};
+        });
+        cfgOk=Object.keys(cfg).length===8;
+        localStorage.setItem(layKey,JSON.stringify(cfg));
+        localStorage.setItem(stKey,JSON.stringify({
+          "common_slytherin|在壁炉边休息":{title:"地窖壁炉",body:"<p>斯莱特林的话</p>",choices:[]}
+        }));
+        /* 用斯莱特林验证：底图换过去、出口折算回逻辑 id、对话绑到逻辑房间 */
+        S.house="slytherin";
+        hr.reload();
+        projOk=!!artNow&&/斯莱特林公共休息室/.test(artNow.src("common"))&&/斯莱特林寝室/.test(artNow.src("dorm"));
+        const exitTo=SCENES.common.exits.filter(e=>e.label==="宿舍 · 睡觉")[0];
+        toOk=!!exitTo&&exitTo.to==="dorm";
+        const sp=(SCENES.common.spots||[]).filter(s=>s.label==="在壁炉边休息")[0];
+        bindOk2=!!sp&&!!sp.fn&&sp.fn.__hwHouseRooms===true;
+      }catch(e){HWSoft.warn("四学院房间自检",e)}
+      S.house=oldHouse;S.scene=oldScene;
+      /* 还原被投射改过的底图与出口，避免自检弄脏玩家现场 */
+      try{
+        if(artNow){
+          if(oldCommonSrc)artNow.applyLayout({common:{src:oldCommonSrc}});
+          if(oldDormSrc)artNow.applyLayout({dorm:{src:oldDormSrc}});
+        }
+        const backExit=SCENES.common.exits.filter(e=>e.label==="宿舍 · 睡觉")[0];
+        if(backExit&&oldExitTo)backExit.to=oldExitTo;
+      }catch(e){}
+      if(oldLay===null)localStorage.removeItem(layKey);else localStorage.setItem(layKey,oldLay);
+      if(oldStory===null)localStorage.removeItem(stKey);else localStorage.setItem(stKey,oldStory);
+      hr.reload();
+      check("四学院独立房间投射",okHR&&cfgOk&&projOk&&toOk&&bindOk2,
+        "编辑器里四院休息室/宿舍是 8 个独立场景；游戏按学院投射底图与互动点，出口折算回逻辑房间，学院场景写的对话绑到逻辑 spot");
+    }catch(e){check("四学院独立房间投射",false,String(e&&e.stack||e))}
   }catch(e){
     check("自检执行异常",false,String(e&&e.stack||e));
   }finally{

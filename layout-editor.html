@@ -170,21 +170,53 @@ const DEFAULT = {
            {label:"教室",x:840,y:250,w:80,h:80},{label:"决斗俱乐部",x:120,y:390,w:100,h:70},
            {label:"画像走廊",x:430,y:510,w:100,h:38}],
     walls:[], bounds:{x0:40,y0:100,x1:920,y1:548}, fronts:[] },
-  common: { src:"assets/maps/格兰芬多公共休息室.png",
+  /* 四大学院各有自己的休息室和宿舍：编辑器里是 8 个独立场景，分别摆点/出口/写剧情。
+     游戏里按玩家所属学院把对应那套投射到逻辑房间 common/dorm，剧情/NPC/睡觉路线不受影响。 */
+  common_gryffindor:{src:"assets/maps/格兰芬多公共休息室.png",
     spots:[{label:"在壁炉边休息",x:480,y:330,r:40}],
     exits:[{label:"画像洞口 · 去画像走廊",x:432,y:100,w:96,h:26,to:"corridor"},
-           {label:"宿舍 · 睡觉",x:406,y:514,w:148,h:26,to:"dorm"}],
-    walls:[], bounds:{x0:50,y0:100,x1:910,y1:540}, fronts:[] },
-  dorm: { src:"assets/maps/格兰芬多寝室.png",
+           {label:"宿舍 · 睡觉",x:406,y:514,w:148,h:26,to:"dorm_gryffindor"}],
+    walls:[], bounds:{x0:50,y0:100,x1:910,y1:540}, fronts:[]},
+  common_slytherin:{src:"assets/maps/斯莱特林公共休息室.png",
+    spots:[{label:"在壁炉边休息",x:480,y:330,r:40}],
+    exits:[{label:"画像洞口 · 去画像走廊",x:432,y:100,w:96,h:26,to:"corridor"},
+           {label:"宿舍 · 睡觉",x:406,y:514,w:148,h:26,to:"dorm_slytherin"}],
+    walls:[], bounds:{x0:50,y0:100,x1:910,y1:540}, fronts:[]},
+  common_ravenclaw:{src:"assets/maps/拉文克劳公共休息室.png",
+    spots:[{label:"在壁炉边休息",x:480,y:330,r:40}],
+    exits:[{label:"画像洞口 · 去画像走廊",x:432,y:100,w:96,h:26,to:"corridor"},
+           {label:"宿舍 · 睡觉",x:406,y:514,w:148,h:26,to:"dorm_ravenclaw"}],
+    walls:[], bounds:{x0:50,y0:100,x1:910,y1:540}, fronts:[]},
+  common_hufflepuff:{src:"assets/maps/赫奇帕奇公共休息室.png",
+    spots:[{label:"在壁炉边休息",x:480,y:330,r:40}],
+    exits:[{label:"画像洞口 · 去画像走廊",x:432,y:100,w:96,h:26,to:"corridor"},
+           {label:"宿舍 · 睡觉",x:406,y:514,w:148,h:26,to:"dorm_hufflepuff"}],
+    walls:[], bounds:{x0:50,y0:100,x1:910,y1:540}, fronts:[]},
+  dorm_gryffindor:{src:"assets/maps/格兰芬多寝室.png",
     spots:[{label:"床 · 睡觉",x:200,y:320,r:38},{label:"床 · 睡觉",x:760,y:320,r:38}],
-    exits:[{label:"回公共休息室",x:406,y:514,w:148,h:26,to:"common"}],
-    walls:[], bounds:{x0:70,y0:120,x1:890,y1:540}, fronts:[] }
+    exits:[{label:"回公共休息室",x:406,y:514,w:148,h:26,to:"common_gryffindor"}],
+    walls:[], bounds:{x0:70,y0:120,x1:890,y1:540}, fronts:[]},
+  dorm_slytherin:{src:"assets/maps/斯莱特林寝室.png",
+    spots:[{label:"床 · 睡觉",x:200,y:320,r:38},{label:"床 · 睡觉",x:760,y:320,r:38}],
+    exits:[{label:"回公共休息室",x:406,y:514,w:148,h:26,to:"common_slytherin"}],
+    walls:[], bounds:{x0:70,y0:120,x1:890,y1:540}, fronts:[]},
+  dorm_ravenclaw:{src:"assets/maps/拉文克劳寝室.png",
+    spots:[{label:"床 · 睡觉",x:200,y:320,r:38},{label:"床 · 睡觉",x:760,y:320,r:38}],
+    exits:[{label:"回公共休息室",x:406,y:514,w:148,h:26,to:"common_ravenclaw"}],
+    walls:[], bounds:{x0:70,y0:120,x1:890,y1:540}, fronts:[]},
+  dorm_hufflepuff:{src:"assets/maps/赫奇帕奇寝室.png",
+    spots:[{label:"床 · 睡觉",x:200,y:320,r:38},{label:"床 · 睡觉",x:760,y:320,r:38}],
+    exits:[{label:"回公共休息室",x:406,y:514,w:148,h:26,to:"common_hufflepuff"}],
+    walls:[], bounds:{x0:70,y0:120,x1:890,y1:540}, fronts:[]}
 };
 const SCENE_NAME={diagon:"对角巷外街",platform:"九又四分之三站台",train:"霍格沃茨特快",
   gringotts_interior:"古灵阁 · 银行大厅",ollivanders_interior:"奥利凡德魔杖店",
   malkin_interior:"摩金夫人长袍店",flourish_interior:"丽痕书店",
   petshop_interior:"神奇动物商店",leaky_interior:"破釜酒吧",staircase:"霍格沃茨主楼梯",
-  common:"公共休息室",dorm:"宿舍"};
+  common_gryffindor:"公共休息室 · 格兰芬多",common_slytherin:"公共休息室 · 斯莱特林",
+  common_ravenclaw:"公共休息室 · 拉文克劳",common_hufflepuff:"公共休息室 · 赫奇帕奇",
+  dorm_gryffindor:"宿舍 · 格兰芬多",dorm_slytherin:"宿舍 · 斯莱特林",
+  dorm_ravenclaw:"宿舍 · 拉文克劳",dorm_hufflepuff:"宿舍 · 赫奇帕奇"};
 /* 底图：按场景分组，选场景时下拉只列这个场景能用的图，避免套错图。
    名字就是画面内容，不再写「原图 /（新）」这种没用的字样。 */
 const BG_GROUPS={
@@ -201,14 +233,38 @@ const BG_GROUPS={
    ["assets/maps/会动的楼梯.png","会动的楼梯 · 另一版"],
    ["assets/maps/1e9a4da1-ed8d-4500-990a-bf3f555cc3ea.png","楼梯俯瞰 A"],
    ["assets/maps/f0643804-0d93-42a4-b7a8-87522b19ae9f.png","楼梯俯瞰 B"]],
- common:[["assets/maps/格兰芬多公共休息室.png","格兰芬多公共休息室"],
+ common_gryffindor:[["assets/maps/格兰芬多公共休息室.png","格兰芬多公共休息室"],
    ["assets/maps/拉文克劳公共休息室.png","拉文克劳公共休息室"],
    ["assets/maps/斯莱特林公共休息室.png","斯莱特林公共休息室"],
    ["assets/maps/赫奇帕奇公共休息室.png","赫奇帕奇公共休息室"]],
- dorm:[["assets/maps/格兰芬多寝室.png","格兰芬多寝室"],
+ common_slytherin:[["assets/maps/斯莱特林公共休息室.png","斯莱特林公共休息室"],
+   ["assets/maps/格兰芬多公共休息室.png","格兰芬多公共休息室"],
+   ["assets/maps/拉文克劳公共休息室.png","拉文克劳公共休息室"],
+   ["assets/maps/赫奇帕奇公共休息室.png","赫奇帕奇公共休息室"]],
+ common_ravenclaw:[["assets/maps/拉文克劳公共休息室.png","拉文克劳公共休息室"],
+   ["assets/maps/格兰芬多公共休息室.png","格兰芬多公共休息室"],
+   ["assets/maps/斯莱特林公共休息室.png","斯莱特林公共休息室"],
+   ["assets/maps/赫奇帕奇公共休息室.png","赫奇帕奇公共休息室"]],
+ common_hufflepuff:[["assets/maps/赫奇帕奇公共休息室.png","赫奇帕奇公共休息室"],
+   ["assets/maps/格兰芬多公共休息室.png","格兰芬多公共休息室"],
+   ["assets/maps/拉文克劳公共休息室.png","拉文克劳公共休息室"],
+   ["assets/maps/斯莱特林公共休息室.png","斯莱特林公共休息室"]],
+ dorm_gryffindor:[["assets/maps/格兰芬多寝室.png","格兰芬多寝室"],
    ["assets/maps/拉文克劳寝室.png","拉文克劳寝室"],
    ["assets/maps/斯莱特林寝室.png","斯莱特林寝室"],
-   ["assets/maps/赫奇帕奇寝室.png","赫奇帕奇寝室"]]
+   ["assets/maps/赫奇帕奇寝室.png","赫奇帕奇寝室"]],
+ dorm_slytherin:[["assets/maps/斯莱特林寝室.png","斯莱特林寝室"],
+   ["assets/maps/格兰芬多寝室.png","格兰芬多寝室"],
+   ["assets/maps/拉文克劳寝室.png","拉文克劳寝室"],
+   ["assets/maps/赫奇帕奇寝室.png","赫奇帕奇寝室"]],
+ dorm_ravenclaw:[["assets/maps/拉文克劳寝室.png","拉文克劳寝室"],
+   ["assets/maps/格兰芬多寝室.png","格兰芬多寝室"],
+   ["assets/maps/斯莱特林寝室.png","斯莱特林寝室"],
+   ["assets/maps/赫奇帕奇寝室.png","赫奇帕奇寝室"]],
+ dorm_hufflepuff:[["assets/maps/赫奇帕奇寝室.png","赫奇帕奇寝室"],
+   ["assets/maps/格兰芬多寝室.png","格兰芬多寝室"],
+   ["assets/maps/拉文克劳寝室.png","拉文克劳寝室"],
+   ["assets/maps/斯莱特林寝室.png","斯莱特林寝室"]]
 };
 const ALL_BG=[].concat.apply([],Object.keys(BG_GROUPS).map(k=>BG_GROUPS[k]));
 /* 自定义场景没有专属分组，就给全部素材让它挑 */
@@ -259,8 +315,17 @@ function takeOne(id,c){
   if(Array.isArray(c.exits))data[id].exits=c.exits.map(e=>({label:e.label,key:e.key||e.label,x:+e.x||0,y:+e.y||0,w:+e.w||100,h:+e.h||40,to:e.to||"",hidden:!!e.hidden,add:!!e.add}));
   applyWalls(c,id);
 }
+const HOUSE_IDS=["gryffindor","slytherin","ravenclaw","hufflepuff"];
 function applyConfig(o){
   if(!o||typeof o!=="object")return;
+  /* 旧版只有通用 common/dorm：先把它铺到四院作为起点，用户之前摆的排版不丢；
+     若配置里已有 common_xxx/dorm_xxx，下面的逐项应用会以学院自己的配置覆盖。 */
+  if(o.common||o.dorm){
+    HOUSE_IDS.forEach(h=>{
+      if(o.common)takeOne("common_"+h,o.common);
+      if(o.dorm)takeOne("dorm_"+h,o.dorm);
+    });
+  }
   Object.keys(o).forEach(id=>{if(data[id])takeOne(id,o[id])});
 }
 function applySaved(){
