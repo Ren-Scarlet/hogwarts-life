@@ -236,13 +236,26 @@ function repairCopperBird(choice){
  currentAction=null;modal("发条铜鸟修复完成","<div style='text-align:center;font-size:42px'>🕊 ⚙</div><p class='lead'>铜鸟振翅飞上表盘。它的喙轻轻啄向主齿轮旁的定位槽——你终于知道钟楼为何会逆转。</p>");
 }
 
+/* 魔法史不再只有一道题：按存档种子稳定抽一题，同一天重考不会被随机刷分。
+   题库都围绕宾斯教授讲过的妖精叛乱年代线，答案与选项一一对应。 */
+const HISTORY_QUESTIONS=[
+ {q:"档案记载妖精叛乱在1612年爆发，之后应先查找哪一年事件？",opts:["1616年叛乱平息","1614年霍格莫德战役","1601年魔杖改革"],ok:1,why:"1614 年霍格莫德战役紧接 1612 年爆发，1616 年才最终平息。"},
+ {q:"宾斯教授要求你按年代排序，哪一份档案应该排在最后？",opts:["霍格莫德战役（1614）","巫师议会谈判（1615）","叛乱正式平息（1616）"],ok:2,why:"谈判在 1615 年，新的权利条款到 1616 年才生效，平息档案排最后。"},
+ {q:"妖精叛乱期间，古灵阁与巫师议会的关系恶化，直接引发了什么？",opts:["霍格莫德附近的叛乱力量集结","霍格沃茨建校","魔杖芯材质改革"],ok:0,why:"关系恶化后，叛乱力量在霍格莫德附近集结，随后才有谈判与平息。"},
+ {q:"叛乱平息后，哪一份档案记录了新条款的生效？",opts:["1612 年叛乱爆发","1616 年叛乱正式平息","1614 年霍格莫德战役"],ok:1,why:"1616 年的档案写明「新的财产与权利条款生效」。 "}
+];
+function historyQuestion(s){
+ /* 系数与题库长度 4 互质：连续几天重考会轮换题目，但同一天同一人永远抽到同一题 */
+ const seed=Number((s&&s.day)||1)*7+String((s&&s.name)||"").length*3+Number((s&&s.year)||1)*5;
+ return HISTORY_QUESTIONS[seed%HISTORY_QUESTIONS.length];
+}
 function examStart(a){
  const s=st();if(!s)return;currentAction=a;exam={step:0,scores:{},total:0};
  const subjects=[
  {name:"魔咒学",stat:"magic",dc:13,q:"一道基础咒语在空中偏转，羽毛即将落地。你应该先调整哪一项？",opts:["魔杖角度与发音节奏","提高音量连续挥杖","闭眼集中全部魔力"],ok:0,proctor:"弗立维教授",scene:"矮小的弗立维教授站在一摞高高的书本上，兴冲冲地要求你让木桌上的大凤梨跳一段踢踏舞。",win:"凤梨抖了抖绿叶子，长出两只虚幻小木鞋，在桌面哒哒跳出轻快节拍。弗立维教授拍手大笑：「妙极了！手腕抖动干脆利落——你的修复咒和悬浮手势明显练过不少！」",lose:"凤梨没跳舞，反而猛地膨胀滚下桌子，一头撞翻了教授脚下的书堆。弗立维教授扶着帽子爬起来，苦笑着挥杖定住凤梨：「太用力了孩子，念咒不是在劈柴！去揉揉手腕准备下一场吧。」",fxWin:[["魔咒","+1"]],fxLose:[["体力","-10"],["学识","+1"]]},
  {name:"变形术",stat:"insight",dc:14,q:"火柴变形时针尖总是弯曲。最合理的修正方式是？",opts:["稳定结构，再逐步改变长度","一次性注入更多魔力","不断更换目标物"],ok:0,proctor:"麦格教授",scene:"麦格教授严厉地把一只扭动白胡子的小白鼠放在你面前，要求它变成精致鼻烟盒，盒面绝不能留有鼠须。",win:"银光一闪，桌上出现一只雕着暗花的纯银小鼻烟盒。麦格教授翻来覆去看了三遍，嘴角难得上扬了一毫米：「毫无瑕疵。如果你能把这份专注全放在正课上，前途无量。」",lose:"盒子变出来了，可惜盒盖上毛茸茸的，还留着一条时不时抽搐的粉色老鼠尾巴。麦格教授捏起盒子叹了口气：「半吊子变形术比不会还危险。考完留下来把《基本变形原理》前两章抄完。」",fxWin:[["交际","+1"]],fxLose:[["体力","-10"]]},
  {name:"魔药学",stat:"knowledge",dc:14,q:"坩埚颜色突然变暗并出现沉淀。你应当？",opts:["立刻加入更多材料","检查火候与投料顺序","快速搅拌直到颜色变亮"],ok:1,proctor:"斯内普教授",scene:"阴冷的地窖里只听见坩埚冒泡声。斯内普教授黑袍拂过地面，在你桌边停下，目光盯着你正在熬制的健忘药水。",win:"坩埚冒出均匀的淡蓝色螺旋轻烟。斯内普教授盯着看了一会儿，极其罕见地没有讽刺，只冷冰冰地留下一句：「……勉强凑合。比上次那个只会炸锅的蠢货强了那么一丁点。」",lose:"你早了一秒丢入槲寄生浆果，药水瞬间煮成冒黑烟的焦糊沥青。斯内普教授挥杖清空坩埚：「愚蠢至极。如果这是解毒剂，你现在已经躺在圣芒戈了——滚出去前，把角落那桶渣滓倒了。」",fxWin:[["学识","+1"]],fxLose:[["体力","-15"]]},
- {name:"魔法史",stat:"knowledge",dc:13,q:"档案记载妖精叛乱在1612年爆发，之后应先查找哪一年事件？",opts:["1616年叛乱平息","1614年霍格莫德战役","1601年魔杖改革"],ok:1,proctor:"宾斯教授",scene:"羊皮纸卷子长达三英尺，窗外一只大黄蜂嗡嗡作响，整个礼堂都快被宾斯教授的催眠气场放倒了。",win:"平时积攒的知识派上了用场，你刷刷写满年份与法案条文，顺利交卷。",lose:"困得上下眼皮打架，你一不留神把《1612年妖精叛乱》的领袖写成了「皮皮鬼」。考后对答案时发现托比写了「海格的奶奶」，两人在走廊笑成一团。",fxWin:[["学识","+1"]],fxLose:[]}
+ {name:"魔法史",stat:"knowledge",dc:13,...historyQuestion(s),proctor:"宾斯教授",scene:"羊皮纸卷子长达三英尺，窗外一只大黄蜂嗡嗡作响，整个礼堂都快被宾斯教授的催眠气场放倒了。",win:"平时积攒的知识派上了用场，你刷刷写满年份与法案条文，顺利交卷。",lose:"困得上下眼皮打架，你一不留神把《1612年妖精叛乱》的领袖写成了「皮皮鬼」。考后对答案时发现托比写了「海格的奶奶」，两人在走廊笑成一团。",fxWin:[["学识","+1"]],fxLose:[]}
  ];
  exam.subjects=subjects;showExamQuestion();
 }
@@ -253,9 +266,12 @@ function showExamQuestion(){
 }
 function answerExam(i){
  const s=st(),e=exam;if(!s||!e)return;const q=e.subjects[e.step],r=roll(q.stat,q.dc),correct=i===q.ok;
- const score=(correct?55:20)+(r.ok?35:0)+Math.min(10,Math.floor(Number(s.stats[q.stat]||0)/15));
+ /* 计分规则固定且公开：答对 80，答错 40，再按该科属性每 15 点 +1、最多 +10。
+    属性检定只影响演出与线索，不再左右分数——同一份答案永远得到同样的成绩。 */
+ const statBonus=Math.min(10,Math.floor(Number(s.stats[q.stat]||0)/15));
+ const score=(correct?80:40)+statBonus;
  e.scores[q.name]=score;e.total+=score;
- const grade=score>=82?"O":score>=65?"E":"A";
+ const grade=score>=85?"O":score>=65?"E":"A";
  const perf=r.ok?q.win:q.lose;
  if(typeof applyFx==="function")applyFx(r.ok?q.fxWin:q.fxLose);
  let clueHtml="";
@@ -271,11 +287,14 @@ function answerExam(i){
   s.relations=s.relations||{};s.relations.toby=Math.min(100,(s.relations.toby||0)+5);
   clueHtml="<p class='small'>托比凑过来对答案，两人笑作一团。他记住了这次一起挂科的「光荣」。</p>";
  }
- const html="<p>"+q.name+" · "+(correct?"答案正确":"答案不正确")+"；属性检定 "+r.total+"/"+r.dc+"。</p><p><b>本科学分表现："+grade+"</b>（"+score+"分）</p><p class='lead'>"+perf+"</p>"+clueHtml;
+ const html="<p>"+q.name+" · "+(correct?"答案正确":"答案不正确")+"；正确选项："+q.opts[q.ok]+"。</p>"+
+  (q.why?"<p class='small'>解析："+q.why+"</p>":"")+
+  "<p class='small'>属性检定 "+r.total+"/"+r.dc+" 只影响现场演出与线索，不影响分数。</p>"+
+  "<p><b>本科学分表现："+grade+"</b>（"+score+" 分 = "+(correct?"答对 80":"答错 40")+" + 属性加成 "+statBonus+"）</p><p class='lead'>"+perf+"</p>"+clueHtml;
  e.step++;
  if(e.step<4){modal("考试反馈",html+"<button class='choice' onclick='HWYearOneCompletion.nextExam()'>下一科 →</button>");return}
- const grades=e.scores,points=Object.values(grades).reduce((n,v)=>n+(v>=82?8:v>=65?5:3),0);
- s.flags.year1ExamDone=true;s.flags.year1ExamInteractiveDone=true;s.flags.year1ExamGrades=Object.fromEntries(Object.entries(grades).map(([k,v])=>[k,v>=82?"O":v>=65?"E":"A"]));s.flags.year1ExamScores=grades;s.flags.year1ExamPoints=points;
+ const grades=e.scores,points=Object.values(grades).reduce((n,v)=>n+(v>=85?8:v>=65?5:3),0);
+ s.flags.year1ExamDone=true;s.flags.year1ExamInteractiveDone=true;s.flags.year1ExamGrades=Object.fromEntries(Object.entries(grades).map(([k,v])=>[k,v>=85?"O":v>=65?"E":"A"]));s.flags.year1ExamScores=grades;s.flags.year1ExamPoints=points;
  s.stats.points=Number(s.stats.points||0)+points;s.stats.knowledge=clamp(Number(s.stats.knowledge||0)+3,0,100);
  const report=Object.entries(s.flags.year1ExamGrades).map(([k,v])=>k+"："+v).join(" · ");
  journal("第一学年期末考试","四科独立考试完成。"+report+"。学院分 +"+points+"。");
@@ -312,5 +331,5 @@ if(typeof oldCheckEnding==="function")window.checkEnding=function(){
  return oldCheckEnding.apply(this,arguments);
 };
 function retryDungeon(){const s=st();if(!s)return;const a=action("final_dungeon","继续钟楼终局行动","继续当前副本阶段");currentAction=a;combat={type:"dungeon",stage:Number(s.flags.year1DungeonStage)||1};if(combat.stage===1){beginBattle("year1_cornish_pixies");applyDungeonTactic()}else if(combat.stage===2)beginBattle("year1_clock_guard");else{s.flags.year1ClockworkBattle=true;beginBattle("year1_final_automaton")}}
-window.HWYearOneCompletion={startStudioBattle:studioBattle,studioChoice:studioChoice,enterFinalDungeon:()=>dungeonStart(action("final_dungeon","钟楼终局副本","潜入钟楼内环并修复核心")),stealthChoice,startNextDungeonBattle,retryDungeon,answerExam,nextExam,answerFlight,searchCopperBird,searchAgainCopperBird,repairCopperBird,progress:()=>{const s=st();return s?{studioDone:!!s.flags.year1StudioDone,dungeonDone:!!s.flags.year1FinalDungeonDone,dungeonStage:Number(s.flags.year1DungeonStage)||0,examDone:!!s.flags.year1ExamDone,grades:s.flags.year1ExamGrades||{}}:null},test:()=>!!(typeof ENEMIES!=="undefined"&&ENEMIES.year1_patrol_knight_1&&ENEMIES.year1_patrol_knight_2&&ENEMIES.year1_patrol_knight_3&&ENEMIES.year1_patrol_knight_4&&ENEMIES.year1_ink_aberration&&ENEMIES.year1_silver_sentinel&&ENEMIES.year1_cornish_pixies&&ENEMIES.year1_clock_guard&&ENEMIES.year1_final_automaton&&typeof window.todaySchedule==="function"&&typeof window.doAction==="function"&&typeof startBattle==="function"&&typeof answerFlight==="function"&&typeof searchCopperBird==="function"&&typeof repairCopperBird==="function"&&SCENES.portrait_studio&&SCENES.clocktower)};
+window.HWYearOneCompletion={startStudioBattle:studioBattle,studioChoice:studioChoice,enterFinalDungeon:()=>dungeonStart(action("final_dungeon","钟楼终局副本","潜入钟楼内环并修复核心")),stealthChoice,startNextDungeonBattle,retryDungeon,answerExam,nextExam,answerFlight,searchCopperBird,searchAgainCopperBird,repairCopperBird,historyQuestions:HISTORY_QUESTIONS,historyQuestion:historyQuestion,examStart:examStart,examState:function(){return exam},progress:()=>{const s=st();return s?{studioDone:!!s.flags.year1StudioDone,dungeonDone:!!s.flags.year1FinalDungeonDone,dungeonStage:Number(s.flags.year1DungeonStage)||0,examDone:!!s.flags.year1ExamDone,grades:s.flags.year1ExamGrades||{}}:null},test:()=>!!(typeof ENEMIES!=="undefined"&&ENEMIES.year1_patrol_knight_1&&ENEMIES.year1_patrol_knight_2&&ENEMIES.year1_patrol_knight_3&&ENEMIES.year1_patrol_knight_4&&ENEMIES.year1_ink_aberration&&ENEMIES.year1_silver_sentinel&&ENEMIES.year1_cornish_pixies&&ENEMIES.year1_clock_guard&&ENEMIES.year1_final_automaton&&typeof window.todaySchedule==="function"&&typeof window.doAction==="function"&&typeof startBattle==="function"&&typeof answerFlight==="function"&&typeof searchCopperBird==="function"&&typeof repairCopperBird==="function"&&SCENES.portrait_studio&&SCENES.clocktower)};
 })();

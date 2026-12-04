@@ -351,10 +351,16 @@ function EXP_openMap(){
     h+="<details class='map-unknown'><summary>◇ 未探索的地点（"+unknown.length+"）· 走过就会点亮</summary><div class='map-legend-row'>"+
       unknown.map(id=>chip(EXP_place(id))).join("")+"</div></details>";
   }
-  const rooms=[["格兰芬多","map_room1_d47caa0.png"],["拉文克劳","map_room2_2f8afdf.png"],["赫奇帕奇","map_room3_6b9b5e3.png"],["斯莱特林","map_room4_b4fc393.png"]];
-  h+="<div class='common-rooms'><div class='common-title'>四大学院休息室 · 点击进入公共休息室</div><div class='common-grid'>"+
-    rooms.map(r=>"<button onclick='HWWorldExpansion.travel(\"common\")' title='前往"+r[0]+"公共休息室'><img src='assets/ui/"+encodeURIComponent(r[1])+"' alt='"+r[0]+"'></button>").join("")+
-    "</div></div>";
+  const rooms=[["gryffindor","格兰芬多","map_room1_d47caa0.png"],["ravenclaw","拉文克劳","map_room2_2f8afdf.png"],["hufflepuff","赫奇帕奇","map_room3_6b9b5e3.png"],["slytherin","斯莱特林","map_room4_b4fc393.png"]];
+  const mine=(S&&S.house)||"";
+  h+="<div class='common-rooms'><div class='common-title'>四大学院休息室 · 只有本学院能进入</div><div class='common-grid'>"+
+    rooms.map(r=>{
+      const own=mine===r[0];
+      const fn=own?'HWWorldExpansion.travel("common")':'HWWorldExpansion.otherRoom("'+r[0]+'")';
+      const tip=own?"进入我的公共休息室":r[1]+"休息室不对外开放 · 看看谁能在这里遇到";
+      return "<button onclick='"+fn+"' title='"+tip+"'"+(own?"":" style='opacity:.62'")+"><img src='assets/ui/"+encodeURIComponent(r[2])+"' alt='"+r[1]+"'></button>";
+    }).join("")+
+    "</div><div class='small' style='opacity:.7;margin-top:6px'>异院角色不会出现在你的休息室里，他们会在庭院等全院共用的地方。</div></div>";
   h+="<div style='margin-top:10px'><button class='choice' onclick='HWWorldExpansion.openNpcBook()'>♡ 找人 · 看谁现在在哪儿</button><button class='choice' onclick='HWWorldExpansion.openRumorBook()'>◈ 传闻与调查手记</button></div>";
   showModal("霍格沃茨 · 探索地图",h);
 }
@@ -552,12 +558,32 @@ function EXP_bindNav(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",EXP_bindNav);else EXP_bindNav();
 
+/* 异院休息室：不传送、不伪造入口，只解释规则并给出真正能找到人的地点 */
+function EXP_otherRoom(houseKey){
+ const names={gryffindor:"格兰芬多",ravenclaw:"拉文克劳",hufflepuff:"赫奇帕奇",slytherin:"斯莱特林"};
+ const name=names[houseKey]||houseKey||"其他学院";
+ if(S&&S.house===houseKey){EXP_travel("common");return}
+ const R=window.HWIdentity;
+ let residents=[];
+ if(R&&typeof R.ids==="function"&&typeof R.houseOf==="function"){
+  residents=R.ids().filter(function(id){return R.houseOf(id)===name}).map(function(id){
+   const p=(typeof R.currentPlace==="function")?R.currentPlace(id):null;
+   return (R.shortName&&R.shortName(id)||R.name(id)||id)+" · "+((p&&p.name)||"城堡里");
+  });
+ }
+ showModal(name+"公共休息室",
+  "<p class='lead'>"+name+"的公共休息室只对本学院学生开放。"+(S&&HOUSES&&S.house?HOUSES[S.house].name:"你")+"的口令打不开那扇门，硬闯只会惹上麻烦。</p>"+
+  "<p class='small'>你不会因为这点小事错过任何人："+(residents.length?"这些角色现在可以在全院通行的地方找到——"+residents.join("；")+"。":"这条线路暂时没有需要寻访的角色。")+"</p>"+
+  "<button class='choice' onclick='closeModal();HWWorldExpansion.travel(\"courtyard\")'>去庭院看看 →</button>"+
+  "<button class='choice' onclick='HWWorldExpansion.openNpcBook()'>打开找人手册</button>");
+}
+
 /* ================= 测试 API ================= */
 window.HWWorldExpansion={
   places:EXP_PLACES,rumors:EXP_RUMORS,goals:EXP_GOALS,term:EXP_term,weather:EXP_weather,
   whereIs:EXP_whereIs,state:EXP_state,activeRumor:EXP_activeRumor,hiddenReady:EXP_hiddenReady,
   pickGoal:EXP_pickGoal,goalCheck:EXP_goalCheck,openMap:EXP_openMap,travel:EXP_travel,showPlace:EXP_showPlace,
-  placeFixed:EXP_placeFixed,placeEvent:EXP_placeEvent,placeHidden:EXP_placeHidden,
+  placeFixed:EXP_placeFixed,placeEvent:EXP_placeEvent,placeHidden:EXP_placeHidden,otherRoom:EXP_otherRoom,
   investigate:EXP_investigate,findPerson:EXP_findPerson,openNpcBook:EXP_openNpcBook,
   openRumorBook:EXP_openRumorBook,renderStatus:EXP_renderStatus,
   test:function(){

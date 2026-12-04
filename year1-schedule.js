@@ -347,6 +347,12 @@ function ensureTrainEncounterOrder(){
  return s;
 }
 let pendingTrainEncounter=null;
+/* 长对话统一交给分段阅读器；没有阅读器时退回原来的整段弹窗，功能完全一致。
+   第三个参数是最后一段底部要保留的按钮（例如「继续交谈」），不会被分页拆散。 */
+function pagedTalk(title,html,foot){
+ if(window.HWPages&&typeof window.HWPages.show==="function"){window.HWPages.show(title,html,foot);return}
+ modal(title,html+(foot||""));
+}
 function finishTrainEncounter(id){
  const s=state(),c=TRAIN_ENCOUNTERS.find(x=>x.id===(id||(pendingTrainEncounter&&pendingTrainEncounter.id)));if(!s||!c||s.flags["trainMet_"+c.id])return;
  s.flags["trainMet_"+c.id]=true;s.flags["met_"+c.id]=true;
@@ -358,21 +364,21 @@ function finishTrainEncounter(id){
  const brief=String(c.text).replace(/<br\s*\/?>/g,"").replace(/[「」“”]/g,"");
  journal("霍格沃茨特快",c.name+"："+brief);
  pendingTrainEncounter=null;save();
- if(s.flags.trainEncounterIndex>=3)modal("列车上的三段相遇",`<p class='lead'>${TRAIN_ARRIVAL_TEXT}</p>`);
- else modal("下一节车厢",`<p class='lead'>${TRAIN_CONTINUE_TEXT}</p>`);
+ if(s.flags.trainEncounterIndex>=3)pagedTalk("列车上的三段相遇",`<p class='lead'>${TRAIN_ARRIVAL_TEXT}</p>`);
+ else pagedTalk("下一节车厢",`<p class='lead'>${TRAIN_CONTINUE_TEXT}</p>`);
 }
 function openTrainEncounter(id){
  const s=ensureTrainEncounterOrder();if(!s||s.flags["trainMet_"+id]||!trainNpcVisible(id))return false;
  const c=TRAIN_ENCOUNTERS.find(x=>x.id===id);if(!c)return false;
  pendingTrainEncounter=c;
- modal("列车偶遇 · "+c.name,`<p class='lead'>${c.text}</p><button class='choice' onclick='HWYearOneCalendar.finishTrainEncounter("${id}")'>继续交谈</button>`);
+ pagedTalk("列车偶遇 · "+c.name,`<p class='lead'>${c.text}</p>`,`<button class='choice' onclick='HWYearOneCalendar.finishTrainEncounter("${id}")'>继续交谈</button>`);
  return true;
 }
 function trainEncounter(){
  const s=ensureTrainEncounterOrder();if(!s)return;
  const next=(s.flags.trainActiveIds||[]).find(id=>!s.flags["trainMet_"+id]);
  if(next){openTrainEncounter(next);return;}
- modal("霍格沃茨特快",`<p class='lead'>你已经完成了三段车厢相遇。可以继续看窗外风景，或到车尾等待抵达。${TRAIN_ARRIVAL_TEXT}</p>`);
+ pagedTalk("霍格沃茨特快",`<p class='lead'>你已经完成了三段车厢相遇。可以继续看窗外风景，或到车尾等待抵达。${TRAIN_ARRIVAL_TEXT}</p>`);
 }
 const oldEncounterTalk=window.npcTalk;
 HWHooks.chain("npcTalk",function(id){
@@ -380,19 +386,19 @@ HWHooks.chain("npcTalk",function(id){
  if(shop&&s&&isFirst()&&!s.flags[shop.flag]){
   s.flags[shop.flag]=true;s.flags["met_"+id]=true;
   s.relations=s.relations||{};s.relations[shop.relation]=Math.min(100,(Number(s.relations[shop.relation])||0)+shop.delta);
-  journal(shop.tag,shop.journal);modal(shop.title,`<p class='lead'>${shop.text}</p>`);save();return;
+  journal(shop.tag,shop.journal);pagedTalk(shop.title,`<p class='lead'>${shop.text}</p>`);save();return;
  }
  const train=TRAIN_ENCOUNTERS.find(c=>"enc_"+c.id===id);
  if(train&&s&&isFirst()&&ensureTrainEncounterOrder()&&trainNpcVisible(train.id)&&!s.flags["trainMet_"+train.id])return openTrainEncounter(train.id);
  return oldEncounterTalk.apply(this,arguments);
 },"year1Talk");
 const oldChangeScene=window.changeScene;
-if(typeof oldChangeScene==="function")window.changeScene=function(id){
+if(typeof oldChangeScene==="function")HWHooks.chain("changeScene",function(id){
  const result=oldChangeScene.apply(this,arguments);
  const s=state();
  if(s&&id==="train")ensureTrainEncounterOrder();
  return result;
-};
+},"year1Scene");
 function forceExam(){
  const s=state();if(!s)return;
  s.done=(s.done||[]).filter(k=>k!==s.day+'-'+s.period);

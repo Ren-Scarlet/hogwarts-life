@@ -21,10 +21,24 @@ function getImg(src){
  if(!src)return null;
  if(!(src in cache)){
   let im=null;
-  try{im=new Image();im.src=src}catch(e){im=null}
+  try{im=new Image();im.decoding="async";im.src=src}catch(e){im=null}
   cache[src]=im;
  }
  return cache[src];
+}
+/* 提前把所有像素小人放进图片缓存：以前是走到角色面前才第一次 new Image()，
+   加载完成前只能画手绘占位，玩家就会看到「先手绘、过一会儿才变像素」的闪烁。 */
+function preload(){
+ const files=[];
+ Object.keys(FALLBACK).forEach(function(id){if(FALLBACK[id]&&FALLBACK[id].src)files.push(FALLBACK[id].src)});
+ const R=window.HWIdentity;
+ if(R&&typeof R.ids==="function")R.ids().forEach(function(id){
+  if(!R.isPixel||!R.isPixel(id))return;
+  const f=R.portrait&&R.portrait(id);
+  if(f)files.push("assets/ui/"+f);
+ });
+ files.filter(function(f,i){return files.indexOf(f)===i}).forEach(getImg);
+ return files.length;
 }
 function cfgFor(n){
  const R=window.HWIdentity;
@@ -94,6 +108,8 @@ window.HWNpcSprite={
  __installed:true,
  draw:draw,
  configFor:cfgFor,
+ preload:preload,
+ preloaded:preload(),
  test:function(){
   const R=window.HWIdentity;
   if(!R||!R.chars)return false;

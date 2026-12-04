@@ -72,11 +72,11 @@ function IC_once(key,title,text){
 
 /* 挂到安全的公开 API：上课小游戏、考试、学院杯 */
 const oldStart=(typeof window.startSchoolGame==="function")?window.startSchoolGame:null;
-if(oldStart)window.startSchoolGame=function(a,extra){
+if(oldStart)HWHooks.chain("startSchoolGame",function(a,extra){
   /* 用字幕条而非全屏过场，避免覆盖小游戏弹窗 */
   IC_once("class","第一堂课","钟声落下，教室安静下来。新的一课开始了。");
   return oldStart.apply(this,arguments);
-};
+},"immersiveCeremony");
 /* 考试与学院杯：挂到公开函数（若存在） */
 if(window.HWYearOneCompletion&&typeof window.HWYearOneCompletion.answerExam==="function"){
   const oldAnswer=window.HWYearOneCompletion.answerExam;

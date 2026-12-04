@@ -798,6 +798,78 @@ function runTests(){
       window.HWPlan&&window.HWPlan.test()&&window.HWAchievements&&window.HWAchievements.test());
     check("角色魅力与可玩性增量模块",depthInstallOk,
       "节庆/关系网/日历/成就四个入口与钩子均已安装，共 22 项成就、8 组角色互动、3 项每周轮换挑战");
+    /* ===== 六项修复的回归断言 ===== */
+    try{
+      const keep=S;
+      try{
+        S=freshState("分段自检");S.house="gryffindor";S.chapter=5;S.scene="hall";
+        const pages=window.HWPages?window.HWPages.show("测试","<p>甲。</p><p>乙。</p><p>丙。</p>"):0;
+        const paged=document.getElementById("modalFoot").innerHTML.indexOf("HWPages.next")>=0;
+        forceCloseModal();
+        check("NPC 长对话分段阅读",pages===3&&paged&&!!(window.HWPages&&window.HWPages.test()),
+          "三段台词一次显示一段，底部按钮逐段推进；短对话仍走普通弹窗");
+      }catch(e){check("NPC 长对话分段阅读",false,String(e&&e.message||e))}
+      try{
+        S=freshState("初遇自检");S.house="gryffindor";S.chapter=1;S.scene="gringotts_interior";
+        window.npcTalk("enc_evelyn");
+        const firstMeetPaged=document.getElementById("modalFoot").innerHTML.indexOf("HWPages.next")>=0;
+        forceCloseModal();
+        check("初遇长对话同样分段",firstMeetPaged,
+          "古灵阁/长袍店/列车初遇不再一整屏刷完，按「继续」逐段阅读");
+      }catch(e){check("初遇长对话同样分段",false,String(e&&e.message||e))}
+      try{
+        S=freshState("补习自检");S.house="gryffindor";S.chapter=5;S.scene="classroom";
+        startSchoolGame({id:"y1_spell_retake",n:"魔咒基础理论补习",subject:"charms",yearOneExtra:"spell_retake",fx:[]});
+        const rendered=document.getElementById("potCard").innerHTML.indexOf("羽毛轨迹")>=0;
+        SG.charms.seq.map(i=>SG.charms.symbols[i]).forEach(function(ch){
+          const btn=Array.prototype.slice.call(document.querySelectorAll("#potCard button.ov-btn"))
+            .filter(function(b){return b.textContent.trim()===ch})[0];
+          if(btn)btn.click();
+        });
+        const closed=document.getElementById("miniWrap").className.indexOf("on")<0;
+        check("魔咒基础理论补习不再卡住",rendered&&closed&&schoolGame===null&&!!(S.flags&&S.flags.year1BasicSpellsUnlocked),
+          "符文顺序正常显示、结算后遮罩关闭并解锁基础咒式");
+      }catch(e){check("魔咒基础理论补习不再卡住",false,String(e&&e.message||e))}
+      try{
+        S=freshState("考试自检");S.day=54;S.house="gryffindor";
+        const bank=window.HWYearOneCompletion&&window.HWYearOneCompletion.historyQuestions;
+        const one=window.HWYearOneCompletion.historyQuestion(S);
+        const same=window.HWYearOneCompletion.historyQuestion(S)===one;
+        S.day=55;const nextQuestion=window.HWYearOneCompletion.historyQuestion(S);
+        S.day=54;window.HWYearOneCompletion.examStart({id:"exam",n:"考试",fx:[]});
+        const ex=window.HWYearOneCompletion.examState();ex.subjects=[ex.subjects[3]];ex.step=0;
+        window.HWYearOneCompletion.answerExam(ex.subjects[0].ok);
+        const breakdown=document.getElementById("modalContent").innerHTML;
+        check("魔法史题目轮换与固定计分",
+          !!bank&&bank.length>=4&&same&&nextQuestion!==one&&breakdown.indexOf("答对 80")>=0&&breakdown.indexOf("正确选项")>=0,
+          "4 道题按日期轮换、同一天稳定；答对固定 80 分并显示解析与加成明细");
+      }catch(e){check("魔法史题目轮换与固定计分",false,String(e&&e.message||e))}
+      try{
+        const cfg=window.HWNpcSprite&&window.HWNpcSprite.configFor({id:"bond_violet",name:"维奥莱特"});
+        check("NPC 像素小人提前加载",!!cfg&&window.HWNpcSprite.preloaded>=4&&!!(window.HWNpcSprite&&window.HWNpcSprite.test()),
+          "进入场景前就把像素图放入缓存，不再出现先手绘后变像素的延迟");
+      }catch(e){check("NPC 像素小人提前加载",false,String(e&&e.message||e))}
+      try{
+        S=freshState("地图自检");S.house="gryffindor";S.chapter=5;
+        window.HWWorldExpansion.otherRoom("slytherin");
+        const body=document.getElementById("modalContent").innerHTML;
+        forceCloseModal();
+        check("异院休息室不再误导玩家",body.indexOf("庭院")>=0&&body.indexOf("维奥莱特")>=0&&body.indexOf("只对本学院")>=0,
+          "点击斯莱特林休息室不再进入自己的塔楼，而是给出真实寻访地点");
+      }catch(e){check("异院休息室不再误导玩家",false,String(e&&e.message||e))}
+      try{
+        S=freshState("HUD自检");S.house="gryffindor";S.day=3;S.stats.energy=42;S.stats.mana=67;
+        window.HWBattleHud.update();
+        const ap=document.getElementById("bhudAp"),en=document.getElementById("bhudEn"),ma=document.getElementById("bhudMa");
+        const ava=document.getElementById("bhudAva");
+        const style=document.getElementById("battleHudStyle");
+        check("右上角 HUD 四项生效",
+          !!ap&&ap.textContent.indexOf(" / ")>=0&&!!en&&en.textContent==="42/100"&&!!ma&&ma.textContent==="67/100"&&
+          !!ava&&ava.getAttribute("src")==="assets/ui/player_pixel.png"&&!!style&&style.textContent.indexOf("right:10px")>=0,
+          "行动点/体力/魔力/像素头像都从真实存档刷新，并固定在画面右上角");
+      }catch(e){check("右上角 HUD 四项生效",false,String(e&&e.message||e))}
+      S=keep;
+    }catch(e){check("六项修复回归",false,String(e&&e.stack||e))}
   }catch(e){
     check("自检执行异常",false,String(e&&e.stack||e));
   }finally{

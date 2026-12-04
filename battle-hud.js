@@ -1,5 +1,5 @@
-/* Hogwarts Life · 左上角常驻 HUD
- * 把「今日行动点 / 体力 / 魔力」常驻在画面左上角，头像用主角像素图（按学院）。
+/* Hogwarts Life · 右上角常驻 HUD
+ * 把「今日行动点 / 体力 / 魔力」常驻在画面右上角，头像用主角像素图（按学院）。
  * 纯增量：不改任何数值与判定，只在 renderHUD 时刷新显示。
  */
 (function(){
@@ -18,7 +18,7 @@ function style(){
   if(document.getElementById("battleHudStyle"))return;
   var s=document.createElement("style");s.id="battleHudStyle";
   s.textContent=
-   ".bhud{position:absolute;left:10px;top:10px;z-index:6;display:flex;align-items:center;gap:9px;"+
+   ".bhud{position:absolute;right:10px;top:10px;z-index:6;display:flex;align-items:center;gap:9px;"+
    " padding:7px 12px 7px 7px;border-radius:9px;pointer-events:none;"+
    " background:linear-gradient(135deg,rgba(14,20,36,.94),rgba(24,30,52,.9));"+
    " border:1px solid rgba(201,162,39,.55);box-shadow:0 4px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,235,180,.12)}"+
@@ -35,7 +35,7 @@ function style(){
    ".bhud-bar.ma i{background:linear-gradient(90deg,#3f6fb5,#79b6e8)}"+
    ".bhud-row .v{width:48px;text-align:right;font-variant-numeric:tabular-nums;color:#f2e6c8;flex:none}"+
    ".bhud-foot{display:flex;justify-content:space-between;font-size:10px;color:#a99c80;letter-spacing:.5px;margin-top:1px}"+
-   "@media(max-width:560px){.bhud{left:6px;top:6px;padding:5px 8px 5px 5px;gap:6px}.bhud-ava{width:36px;height:36px}.bhud-body{min-width:112px}.bhud-row{font-size:10px}.bhud-row .k{width:28px}.bhud-row .v{width:40px}}";
+   "@media(max-width:560px){.bhud{right:6px;top:6px;padding:5px 8px 5px 5px;gap:6px}.bhud-ava{width:36px;height:36px}.bhud-body{min-width:112px}.bhud-row{font-size:10px}.bhud-row .k{width:28px}.bhud-row .v{width:40px}}";
   document.head.appendChild(s);
 }
 
@@ -62,29 +62,32 @@ function pct(v){v=Number(v)||0;return Math.max(0,Math.min(100,v))}
 function update(){
   var box=ensureDom();if(!box)return;
   try{
-    var S=(typeof window.S!=="undefined")?window.S:null;
-    if(!S)return;
+    /* core-data.js 用 let S / const PERIODS 声明：它们是全局词法绑定，不是 window 的属性。
+       以前读 window.S 永远拿不到状态，HUD 建出来了却从不刷新——这是右上角不生效的根因。 */
+    var cur=(typeof S!=="undefined")?S:((typeof window.S!=="undefined")?window.S:null);
+    if(!cur)return;
     /* 头像：按学院取主角像素图 */
     var ava=box.querySelector("#bhudAva");
-    var src=AVATAR[S.house]||AVATAR.gryffindor;
+    var src=AVATAR[cur.house]||AVATAR.gryffindor;
     if(ava&&ava.getAttribute("src")!==src)ava.setAttribute("src",src);
     /* 行动点：今日剩余时段 = 总时段 - 今日已用 */
-    var total=(typeof window.PERIODS!=="undefined"&&window.PERIODS.length)?window.PERIODS.length:5;
-    var d=String(S.day||1)+"-";
-    var used=(Array.isArray(S.done)?S.done:[]).filter(function(k){return String(k).indexOf(d)===0}).length;
+    var periods=(typeof PERIODS!=="undefined")?PERIODS:null;
+    var total=(periods&&periods.length)?periods.length:5;
+    var d=String(cur.day||1)+"-";
+    var used=(Array.isArray(cur.done)?cur.done:[]).filter(function(k){return String(k).indexOf(d)===0}).length;
     var left=Math.max(0,total-used);
     var apBar=box.querySelector("#bhudApBar");
     if(apBar)apBar.style.width=(left/total*100)+"%";
     var ap=box.querySelector("#bhudAp");if(ap)ap.textContent=left+" / "+total;
     /* 体力 / 魔力 */
-    var en=(S.stats&&Number(S.stats.energy))||0,ma=(S.stats&&Number(S.stats.mana))||0;
+    var en=(cur.stats&&Number(cur.stats.energy))||0,ma=(cur.stats&&Number(cur.stats.mana))||0;
     var enBar=box.querySelector("#bhudEnBar");if(enBar)enBar.style.width=pct(en)+"%";
     var maBar=box.querySelector("#bhudMaBar");if(maBar)maBar.style.width=pct(ma)+"%";
     var enT=box.querySelector("#bhudEn");if(enT)enT.textContent=Math.round(en)+"/100";
     var maT=box.querySelector("#bhudMa");if(maT)maT.textContent=Math.round(ma)+"/100";
     /* 名字 / 天数 */
-    var nm=box.querySelector("#bhudName");if(nm)nm.textContent=S.name||"巫师";
-    var dy=box.querySelector("#bhudDay");if(dy)dy.textContent="第 "+(S.day||1)+" 天";
+    var nm=box.querySelector("#bhudName");if(nm)nm.textContent=cur.name||"巫师";
+    var dy=box.querySelector("#bhudDay");if(dy)dy.textContent="第 "+(cur.day||1)+" 天";
   }catch(e){HWSoft.warn("battle-hud",e)}
 }
 

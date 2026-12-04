@@ -15,12 +15,17 @@ herbology:{title:"草药学｜温室危机",intro:"照料曼德拉草幼苗。�
 {n:"移到遮阴处",d:"光照 -2，湿度 +1",v:[1,-2,0]},
 {n:"松土通气",d:"通气 +2，湿度 -1",v:[-1,0,2]},
 {n:"补充温热灯光",d:"光照 +2，湿度 -1",v:[-1,2,0]}]},
-history:{title:"魔法史｜妖精叛乱档案",intro:"四份档案被打乱了。根据年代把它们重新排列。",events:[
+history:{title:"魔法史｜妖精叛乱档案",intro:"四份档案被打乱了。根据年代把它们重新排列：每归位一份 +25 分，放错年代 -8 分（最低 0 分），四份全部归位即结算。",events:[
 {id:"a",date:"1612",n:"妖精叛乱爆发",d:"古灵阁与巫师议会关系恶化"},
 {id:"b",date:"1614",n:"霍格莫德战役",d:"叛乱力量在村庄附近集结"},
 {id:"c",date:"1615",n:"巫师议会谈判",d:"双方代表开始秘密接触"},
 {id:"d",date:"1616",n:"叛乱正式平息",d:"新的财产与权利条款生效"}]}}
-function startSchoolGame(a,extra){const sub=a.subject;schoolGame={a,extra:extra||"",sub,score:0,step:0,round:0,selected:[],moisture:5,light:5,air:5};if(sub==="charms")schoolGame.symbols=SG.charms.symbols.slice().sort(()=>Math.random()-.5);if(sub==="history")schoolGame.order=SG.history.events.map(e=>e.id).sort(()=>Math.random()-.5);$("miniWrap").classList.add("on");renderSchoolGame()}
+function startSchoolGame(a,extra){const sub=a.subject;schoolGame={a,extra:extra||"",sub,score:0,step:0,round:0,selected:[],moisture:5,light:5,air:5};
+ if(sub==="charms"){schoolGame.symbols=shuffle(SG.charms.symbols.slice());schoolGame.seq=SG.charms.seq.slice()}
+ if(sub==="history")schoolGame.order=shuffle(SG.history.events.map(e=>e.id));
+ $("miniWrap").classList.add("on");renderSchoolGame()}
+/* Fisher-Yates：原来的 sort(()=>Math.random()-.5) 有明显偏序，同一份档案常常排不出新顺序 */
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
 function sgGrid(p){return '<div style="display:grid;grid-template-columns:repeat(3,30px);gap:3px">'+p.map(v=>'<i style="width:30px;height:30px;border:1px solid #b8892b;background:'+(v?'#b88942':'#25272b')+'"></i>').join("")+'</div>'}
 function renderSchoolGame(){const g=schoolGame;if(!g)return;const d=SG[g.sub];let b="";
 if(g.sub==="charms"){b='<p class="small center">重现符文顺序（'+g.step+'/4）</p><div style="font-size:24px;text-align:center;color:#e5c47c;padding:10px">'+g.seq.map(i=>d.symbols[i]).join(" → ")+'</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:290px;margin:16px auto">'+g.symbols.map((v,i)=>'<button class="ov-btn" style="font-size:23px;padding:12px" onclick="sgCharm('+i+')">'+v+'</button>').join("")+'</div>'}

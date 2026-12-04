@@ -486,6 +486,11 @@ function profileHtml(id){const c=LORE[id];if(!c)return"";
    "<button class='choice' onclick='HWCharacterLore.openChatter(\""+id+"\")'>听听 · 最近的碎语</button>"+
    "<button class='choice' onclick='HWCharacterLore.openHighlight(\""+id+"\")'>专属事件 · "+esc(c.special)+"</button>"}
 
+/* 人物志里的长台词同样走分段阅读器；互动按钮放在最后一段，不会被分页拆走 */
+function loreTalk(title,html,foot){
+ if(window.HWPages&&typeof window.HWPages.show==="function"){window.HWPages.show(title,html,foot);return}
+ window.showModal(title,html+(foot||""));
+}
 function openIntro(id){const c=LORE[id];if(!c)return;
   /* 高度自洽：有游戏真实初遇脚本的角色，档案直接回放那一段，不再另写一套原创初识；
      有分段阅读器时分段落展示，避免一大段刷屏。没有独立初遇剧情的角色仍用自己的 intro。 */
@@ -493,22 +498,22 @@ function openIntro(id){const c=LORE[id];if(!c)return;
   if(real){
    const title="初识 · "+charName(id);
    const html="<p class='lead'>这是你在霍格沃茨生活里第一次见到她时的情形。</p>"+real;
-   if(window.HWPages&&typeof window.HWPages.show==="function"){window.HWPages.show(title,html);return}
-   window.showModal(title,html);return;
+   loreTalk(title,html);return;
   }
-  window.showModal("初识 · "+charName(id),"<p class='lead'>你还记得第一次见到她时的样子。</p>"+c.intro.map(lineHtml).join(""))}
+  loreTalk("初识 · "+charName(id),"<p class='lead'>你还记得第一次见到她时的样子。</p>"+c.intro.map(lineHtml).join(""))}
 function openChatter(id){const c=LORE[id];if(!c)return;
   const list=c.chatter.slice(),pick=list[Math.floor(Math.random()*list.length)];
-  window.showModal("闲谈 · "+charName(id),"<p class='small'>你和她最近说过的话，忽然浮上心头。</p>"+lineHtml(pick))}
+  loreTalk("闲谈 · "+charName(id),"<p class='small'>你和她最近说过的话，忽然浮上心头。</p>"+lineHtml(pick))}
 function openHighlight(id){const c=LORE[id];if(!c||!c.highlight)return;const h=c.highlight;
   if(year()<h.year){window.showModal("尚未到相识的年级","<p class='lead'>这段故事要到第"+h.year+"学年才会发生。</p>");return}
   const s=state();const done=s&&s.flags&&s.flags["lore_hl_"+id];
   if(done){window.showModal(h.title,"<p class='lead'>"+esc(h.done)+"</p>");return}
   if(rel(id)<h.need){window.showModal("还没有那么熟","<p class='lead'>与"+charName(id)+"的好感达到 "+h.need+" 之后，才会发生这段故事。（当前 "+rel(id)+"）</p>");return}
   let html="<p class='lead'>"+esc(h.text)+"</p>"+h.lines.map(lineHtml).join("")+"<div class='rule'></div>";
+  let foot="";
   h.opts.forEach((o,i)=>{const chk=o.stat?" · "+({magic:"魔力亲和",intellect:"智识",charm:"魅力",courage:"勇气",physique:"体魄"}[o.stat]||o.stat)+" 检定 DC "+o.dc:" · 无需检定";
-    html+="<button class='choice' onclick='HWCharacterLore.chooseHighlight(\""+id+"\","+i+")'>"+esc(o.label)+"<span class='small' style='display:block;opacity:.7'>"+chk+"</span></button>"});
-  window.showModal(h.title,html)}
+    foot+="<button class='choice' onclick='HWCharacterLore.chooseHighlight(\""+id+"\","+i+")'>"+esc(o.label)+"<span class='small' style='display:block;opacity:.7'>"+chk+"</span></button>"});
+  loreTalk(h.title,html,foot)}
 function chooseHighlight(id,index){const c=LORE[id];if(!c||!c.highlight)return;const h=c.highlight,o=h.opts[index];if(!o)return;
   const s=state();if(!s)return;s.flags=s.flags||{};if(s.flags["lore_hl_"+id])return;
   const r=loreRoll(o.stat,o.dc),fx=r.ok?o.fx:o.fail,result=r.ok?o.ok:o.bad;

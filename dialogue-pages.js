@@ -8,7 +8,7 @@
 "use strict";
 if(window.HWPages&&window.HWPages.__installed)return;
 
-var state={title:"",pages:[],i:0,active:false};
+var state={title:"",pages:[],i:0,active:false,foot:""};
 
 /* 把 html 切成段落：优先按 <p>/<div> 块切；再按双 <br> 切；最后按中文句子兜底 */
 function split(html){
@@ -42,14 +42,16 @@ function paint(){
   "<div style='font-size:14px;line-height:1.85'>"+p+"</div>"+
   "<div class='small' style='margin-top:8px;opacity:.55'>"+(state.i+1)+" / "+state.pages.length+"</div>";
  foot.innerHTML=last
-  ? '<button class="btn sm" onclick="HWPages.next()">结束对话 →</button>'
+  ? (state.foot||'<button class="btn sm" onclick="HWPages.next()">结束对话 →</button>')
   : '<button class="btn sm" onclick="HWPages.next()">继续 ▼</button><div class="small" style="margin-top:6px;opacity:.6">按 Esc 可结束</div>';
 }
 
-function show(title,html){
+function show(title,html,footHtml){
  var pages=split(html);
- if(pages.length<=1){if(typeof window.showModal==="function")window.showModal(title,html);return 1}
+ /* 只有一段且没有专属收尾按钮时，行为与原来的普通弹窗完全一致 */
+ if(pages.length<=1&&!footHtml){if(typeof window.showModal==="function")window.showModal(title,html);return 1}
  state.title=title||"";state.pages=pages;state.i=0;state.active=true;
+ state.foot=footHtml||'<button class="btn sm" onclick="HWPages.next()">结束对话 →</button>';
  /* 先走一次 showModal，让它建立 modalOpen / modalCb / modalBg 的正确状态 */
  window.showModal(title,pages[0]);
  paint();
