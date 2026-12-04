@@ -111,7 +111,7 @@ function stealthChoice(i){
  const s=st(),p=s&&s.flags.year1Stealth;if(!s||!p)return;
  const opts=stealthOptions[p.step];if(!opts||!opts[i])return;
  const o=opts[i],r=roll(o.stat,o.dc);r.key=o.stat;
- if(r.ok){p.success++;toast("潛入成功 · 没有惊动守卫")}else{p.alarm++;s.stats.energy=clamp(Number(s.stats.energy||0)-5,0,100);toast("潜入失误 · 警戒 +1，体力 -5")}
+ if(r.ok){p.success++;toast("潜入成功 · 没有惊动守卫")}else{p.alarm++;s.stats.energy=clamp(Number(s.stats.energy||0)-5,0,100);toast("潜入失误 · 警戒 +1，体力 -5")}
  p.step++;save();
  const result=checkHtml(r)+(r.ok?"<p class='lead'>你们抓住空隙，顺利通过这一段。</p>":"<p class='lead'>金属碰撞声在塔内回荡。巡逻守卫被惊动，但伙伴及时掩护，你们仍然抵达下一处通道。</p>");
  if(p.step<3){modal("潜入进度 · "+p.step+"/3",result+"<div class='rule'></div>"+stealthOptions[p.step].map((x,j)=>"<button class='choice' onclick='HWYearOneCompletion.stealthChoice("+j+")'>"+x.label+"<span class='small'>"+x.hint+"</span></button>").join(""));return}
