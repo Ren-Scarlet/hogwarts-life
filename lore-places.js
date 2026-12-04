@@ -169,9 +169,9 @@ function L_shop(key,sid){
 function L_bindNav(){
   const ref=document.getElementById("gemNavButton")||document.getElementById("rogueNavButton")||document.getElementById("questNavButton");
   if(!ref||document.getElementById("loreNavButton"))return;
-  const b=document.createElement("button");b.id="loreNavButton";b.className="btn ghost sm";b.textContent="店铺";b.title="对角巷与霍格莫德 · 原作店铺街";
+  const b=document.createElement("button");b.id="loreNavButton";b.className="btn ghost sm";b.textContent="店铺";b.title="你记住的店铺与地点";
   b.onclick=function(){
-    if(typeof showModal==="function")showModal("店铺街","<p class='lead'>按原作清单整理的两条街。</p><button class='choice' onclick='HWLore.street(\"diagon\")'>✦ 对角巷 · 7 家店铺</button><button class='choice' onclick='HWLore.street(\"hogsmeade\")'>❄ 霍格莫德 · 13 处地点</button>");
+    if(typeof showModal==="function")showModal("店铺街","<p class='lead'>去对角巷采购，还是趁周末去霍格莫德逛逛？</p><button class='choice' onclick='HWLore.street(\"diagon\")'>✦ 对角巷 · 7 家店铺</button><button class='choice' onclick='HWLore.street(\"hogsmeade\")'>❄ 霍格莫德 · 13 处地点</button>");
   };
   ref.insertAdjacentElement("afterend",b);
 }

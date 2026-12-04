@@ -11,6 +11,8 @@ window.__hwSpellExplorationLoaded=true;
 /* 已学咒语判定：兼容基础咒式与支线解锁的高阶咒 */
 function SE_hasSpell(id){
   if(!S||!Array.isArray(S.cards))return false;
+  /* 探索点用的是课堂上学过的咒语；没上过魔咒学就不能靠捡卡施法 */
+  if(!(S.flags&&S.flags.year1BasicSpellsUnlocked))return false;
   return S.cards.indexOf(id)>=0;
 }
 /* 一次性的咒语探索：用 flags 记录，避免反复刷奖励 */

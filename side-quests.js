@@ -64,7 +64,7 @@ const QUESTS=[
    {kind:"check",stat:"courage",dc:12,q:"要打开箱子当诱饵，把游走球引进铁网阵。你——",
      opts:[{label:"升空吸引它们，用飞来咒配合铁网收网",unlock:"impedimenta",ok:"两颗游走球撞进网里。伊芙琳挥着击球棒欢呼，队长在远处鼓掌。",bad:"你躲闪不及被撞下扫帚。伊芙琳接住你，你们换了个更稳的方案。"}],
      battle:{enemy:"bludger",win:"游走球被制服，涂装也擦干净了。",lose:"球撞散了网。你们先把它们锁回箱子，改日再试。"}},
-   {kind:"brew",text:"在草药工作台配好中和溶液，把残留涂层擦净。"}
+   {kind:"brew",place:"greenhouse",text:"在草药工作台配好中和溶液，把残留涂层擦净。"}
   ],
   reward:{gold:12,gem:2,stats:{courage:2},points:10,item:"训练扫帚借用券",perk:"flight_training",perkText:"放学后可借用训练扫帚低空练习（不进正式校队）",clue:"sq_bludger",card:"impedimenta"}},
 
@@ -119,7 +119,7 @@ const QUESTS=[
    {kind:"check",stat:"intellect",dc:12,q:"对照表指向黑湖岸边的石碑。秋夜去对齐星图时，沼泽里冒出幻象。",
      opts:[{label:"用强光（荧光闪烁）打破欣克庞克的幻象",ok:"幻象散去，你在石碑上找到第二段密码。",bad:"你被幻象困了一会儿，第二天才摸到石碑。"}],
      battle:{enemy:"ink_spirits",win:"黑影散去，石碑完整显现。",lose:"你退回城堡，记下位置再试。"}},
-   {kind:"go",place:"tower",text:"冬至雪夜：爬上天文塔，转动三具黄铜浑天仪对齐冬至星位。"},
+   {kind:"go",place:"astronomy",text:"冬至雪夜：爬上天文塔，转动三具黄铜浑天仪对齐冬至星位。"},
    {kind:"check",stat:"courage",dc:13,q:"满月夜，星图指向塔底一间伪装成砖墙的密室，门前是古老石像鬼守卫。",
      opts:[{label:"迎战石像鬼，推开密室门",ok:"石像鬼化为粉末。密室里，一瓶古代星露和一枚星象护符静静发光。",bad:"石像鬼把你挡在门外。你记下它的破绽，下次再来。"}],
      battle:{enemy:"year1_silver_sentinel",win:"守卫倒下，星象密室向你敞开。",lose:"你败下阵来，密室仍关着。"}}
@@ -153,7 +153,7 @@ const QUESTS=[
    {kind:"check",stat:"courage",dc:12,q:"十月：两只闻到血腥味的红帽子摸出禁林，扑向树洞。",
      opts:[{label:"挡在树洞前，用强光和嘲讽引开它们",ok:"你护住了幼兽，把它藏进灌木深处。",bad:"幼兽吓得一缩，你侧身挡住，被抓了一道。"}],
      battle:{enemy:"redcap",win:"红帽子被赶回林子，幼兽安然无恙。",lose:"你护住了幼兽，自己狼狈撤退。"}},
-   {kind:"brew",text:"十二月：攒够 15 加隆，在有求必应屋亲手熬一瓶温和的动物退热剂。"},
+   {kind:"brew",place:"roomreq",text:"十二月：攒够 15 加隆，在有求必应屋亲手熬一瓶温和的动物退热剂。"},
    {kind:"check",stat:"insight",dc:12,q:"次年五月满月，康复的月痴兽跳起月光之舞，然后随族群离去。",
      opts:[{label:"安静看着它回家，收好它留下的银毛",ok:"你静静看着那支极难一见的舞蹈，掌心留下一撮闪光的银毛。",bad:"你忍不住伸手，它受惊跑开。你只捡到几根银丝。"}]}
   ],
@@ -200,6 +200,8 @@ function QE_applyPerk(q){
 function QE_accept(id){
   const st=QE_ensure();if(!st){showModal("支线故事","先开始学年，故事才会展开。");return false}
   const q=QE_byId(id);if(!q)return false;
+  const found=QE_foundMark();
+  if(!(found&&found[id])){showModal("还没听说这件事","<p class='lead'>你还没有在任何地方听说过「"+q.name+"」。先去校园里走走，线索会在现场等你。</p>");return false}
   if(!QE_unlocked(q)){showModal("尚未解锁","<p class='lead'>这条故事要等到第 "+q.year+" 学年才会向你展开。</p>");return false}
   if(QE_done(id)){showModal("已经读完","<p class='lead'>「"+q.name+"」已经完成了。它成了你这一年里的一段回忆。</p>");return false}
   if(st.active[id]){QE_detail(id);return false}
@@ -211,11 +213,24 @@ function QE_accept(id){
   return true;
 }
 
-/* 事件钩子：步骤为 go/talk 时，用探索事件推进；每步每天只推进一次，跨天再做才算 */
+/* 现场调查点：go 步骤必须走到目标场景、走近标记按 E 才能推进。
+   「去哪里跑一趟就自动完成」是旧实现的假完成，已移除。坐标相对场景出生点计算，
+   避免写死坐标撞进墙里；同一个场景有多个支线时按 seed 错开。 */
+const SQ_SITE_SEED={silver_fork:0,owlery_parcel:1,gingerbread:2,bludger_strike:3,nameless_reagent:4,
+  ghost_ruff:5,runaway_quills:0,star_scroll:1,duel_circle:2,mooncalf:3};
+const SQ_SITE_OFF=[[0,-40],[-150,20],[150,20],[0,-100],[-90,-90],[90,-90]];
+function SQ_sitePos(place,seed){
+  const sc=(typeof SCENES!=="undefined"&&SCENES[place])||null,sp=(sc&&sc.spawn)||{x:480,y:300};
+  const o=SQ_SITE_OFF[seed%SQ_SITE_OFF.length];
+  return {x:Math.max(80,Math.min(880,sp.x+o[0])),y:Math.max(150,Math.min(500,sp.y+o[1]))};
+}
+function SQ_siteLabel(step){return "调查 · "+String(step.text||step.q||"现场").slice(0,14).replace(/[，。：；]/g,"")}
+
+/* 事件钩子：go 步骤不再吃 travel 事件，只认现场调查；talk 留给真实的 NPC 对话。 */
 function QE_matches(step,ev){
   if(!step||!ev)return false;
-  if(step.kind==="go"&&ev.type==="travel")return ev.place===step.place;
-  if(step.kind==="talk"&&ev.type==="talk")return ev.who===step.npc;
+  if(step.kind==="go")return ev.type==="site"&&ev.place===step.place;
+  if(step.kind==="talk")return ev.type==="talk"&&ev.who===step.npc;
   return false;
 }
 function QE_onEvent(ev){
@@ -255,26 +270,41 @@ function QE_choose(id,i,oi){
   /* 文本承诺的即时奖励必须同步发放：只有检定成功才给，失败不补发。 */
   const earned=[];
   if(r.ok&&opt.points&&typeof mod==="function"){mod("points",opt.points);earned.push("学院分 +"+opt.points)}
-  const next=i+1;
-  st.step[id]=next;
-  if(step.battle){
-    st.pendingBattle=st.pendingBattle||{};
-    st.pendingBattle[id]={win:step.battle.win,lose:step.battle.lose};
-  }
   const h="<div class='sq-result "+(r.ok?"ok":"bad")+"'><div class='sq-roll'>检定 "+SN[step.stat]+"：d20 "+r.roll+" + "+r.bonus+" = <b>"+r.total+"</b> vs DC "+dc+" → "+(r.ok?"成功":"失败")+"</div>"+
     "<p class='sq-scene'>"+resultText+"</p>"+(earned.length?"<p class='small'>本次奖励："+earned.join(" · ")+"</p>":"")+"</div>";
-  if(step.battle&&typeof startBattle==="function"){
-    const winText=r.ok?step.battle.win:step.battle.lose;
-    showModal(q.name+" · 交手",h+"<p class='lead'>"+winText+"</p><button class='btn' onclick='HWSideQuests.beginBattle(\""+id+"\",\""+step.battle.enemy+"\")'>⚔ 进入战斗</button>");
+  if(step.battle){
+    /* 带战斗的步骤：检定只决定叙事，推进统一交给战斗结束回调，避免步数被吃掉两步。 */
+    st.pendingBattle=st.pendingBattle||{};
+    st.pendingBattle[id]={win:step.battle.win,lose:step.battle.lose,step:i};
+    if(typeof startBattle==="function"){
+      showModal(q.name+" · 交手",h+"<p class='lead'>接下来是一场交手。胜负都会记录在故事里。</p><button class='btn' onclick='HWSideQuests.beginBattle(\""+id+"\",\""+step.battle.enemy+"\")'>⚔ 进入战斗</button>");
+    }else{
+      /* 无战斗能力的环境（自检）直接结算，仍然只推进一步 */
+      st.step[id]=i+1;
+      showModal(q.name,h+"<p class='lead'>"+(r.ok?step.battle.win:step.battle.lose)+"</p><button class='btn' onclick='HWSideQuests.advance(\""+id+"\")'>继续 →</button>");
+    }
   }else{
+    st.step[id]=i+1;
     showModal(q.name,h+"<button class='btn' onclick='HWSideQuests.advance(\""+id+"\")'>继续 →</button>");
   }
   if(typeof saveGame==="function")saveGame();
 }
 
+/* 熬制步骤的现场地点：优先读步骤自带 place，否则按支线固定归属。 */
+function QE_brewPlace(q,i){
+  const step=q.steps[i];
+  if(step&&step.place)return step.place;
+  return ({bludger_strike:"quidditch",mooncalf:"roomreq"})[q.id]||null;
+}
 function QE_brew(id,i){
   const st=QE_ensure(),q=QE_byId(id);if(!st||!q)return;
   const step=q.steps[i];if(!step||step.kind!=="brew")return;
+  /* 熬制也不能脱离现场白做：必须真正走到这一步说明的地点 */
+  const need=QE_brewPlace(q,i);
+  if(need&&S&&S.scene!==need){
+    const pn=(typeof SCENES!=="undefined"&&SCENES[need]&&SCENES[need].name)||need;
+    showModal("先到现场","<p class='lead'>熬制要在"+pn+"进行。先走过去，再回来熬药。</p>");return
+  }
   /* 复用魔药小游戏；无法直接判定成功时，给一次温和的属性检定占位 */
   const r=QE_roll("magic",10);
   st.step[id]=i+1;
@@ -301,12 +331,15 @@ function QE_onBattleFinish(win){
   const st=QE_ensure();if(!st||!st.battleQuest)return;
   const id=st.battleQuest;st.battleQuest=null;
   const q=QE_byId(id);if(!q||st.done[id])return;
-  const i=QE_step(id),step=q.steps[i];
-  /* 战斗结算后把该步标记为过（无论胜负都推进，胜者额外记一条） */
+  const pb=st.pendingBattle&&st.pendingBattle[id];
+  /* 只推进战斗所属的那一步一次，不再按当前步数二次 +1；没有记录时退回当前步。 */
+  const i=pb&&Number.isInteger(pb.step)?pb.step:QE_step(id);
+  const step=q.steps[i];
   st.step[id]=Math.min(q.steps.length,i+1);
-  if(typeof addJournal==="function")addJournal("支线 · "+q.name,(win?"战斗胜利。":"战斗结束。")+"："+(step&&step.text||q.name));
-  st.pendingBattle=null;
+  if(typeof addJournal==="function")addJournal("支线 · "+q.name,(win?"战斗胜利。":"战斗结束。")+"："+(step&&(step.text||step.q)||q.name));
+  if(st.pendingBattle)delete st.pendingBattle[id];
   if(typeof saveGame==="function")saveGame();
+  if(typeof renderHUD==="function")renderHUD();
 }
 
 function QE_finish(id){
@@ -342,14 +375,15 @@ function QE_detail(id){
     "<div class='sq-gate'><b>为什么一年级能参与：</b>"+q.gate+"</div>";
   if(done){h+="<p class='sq-done'>✓ 已完成</p>"}
   else if(step){
+    /* 不再一次列出所有步骤的做法与路线：只给当前这一步，走一步看一步。 */
     h+="<div class='sq-progress'>进度 "+i+" / "+q.steps.length+"</div>";
     h+="<div class='sq-steps'>";
     q.steps.forEach((s,k)=>{
       const cls=k<i?"done":k===i?"cur":"";
-      h+="<div class='sq-step "+cls+"'><span class='sq-dot'>"+(k<i?"✓":k+1)+"</span><span>"+(s.q||s.text)+"</span></div>";
+      h+="<div class='sq-step "+cls+"'><span class='sq-dot'>"+(k<i?"✓":k+1)+"</span><span>"+(k<i?"已完成":k===i?"进行中":"未揭晓")+"</span></div>";
     });
     h+="</div>";
-    h+="<div class='sq-current'>当前："+step.text+"</div>";
+    h+="<div class='sq-current'>当前："+(step.text||step.q||"继续调查")+"</div>";
     if(step.kind==="go"){
       const place=typeof SCENES!=="undefined"&&SCENES[step.place]?SCENES[step.place].name:step.place;
       h+="<button class='btn' onclick='HWSideQuests.travel(\""+id+"\",\""+step.place+"\")'>前往 "+place+" →</button>";
@@ -369,16 +403,37 @@ function QE_detail(id){
   const box=document.querySelector("#modalBg .modal");if(box){box.classList.add("sq-modal")}
 }
 function QE_travel(id,place){
+  const q=QE_byId(id);if(!q)return;
+  const step=q.steps[QE_step(id)];
+  if(!step||step.kind!=="go"||step.place!==place){showModal("支线","这一步不是去那里。");return}
   if(typeof closeModal==="function")closeModal();
-  if(typeof window.HWWorldExpansion!=="undefined"&&typeof window.HWWorldExpansion.travelRaw==="function")window.HWWorldExpansion.travelRaw(place);
-  else if(typeof changeScene==="function")changeScene(place);
-  QE_onEvent({type:"travel",place:place});
-  setTimeout(()=>{try{QE_detail(id)}catch(e){HWSoft.warn("side-quests",e)}},80);
+  if(typeof window.HWWorldExpansion!=="undefined"&&typeof window.HWWorldExpansion.travel==="function"){
+    window.HWWorldExpansion.travel(place);
+  }else if(typeof changeScene==="function"){changeScene(place)}
+  /* 到达后不自动完成：要走近场景里的调查标记按 E。 */
+  setTimeout(()=>{
+    const pn=(typeof SCENES!=="undefined"&&SCENES[place]&&SCENES[place].name)||place;
+    showModal("到达 · "+pn,"<p class='lead'>你已经到了"+pn+"。找到发光的调查标记，走近按 <b>E</b>，才算真正查到线索。</p><button class='btn' onclick='HWSideQuests.detail(\""+id+"\")'>返回支线</button>");
+  },80);
+}
+/* 现场互动：由场景里的调查点触发，只有当前步骤确实指向这里才生效。 */
+function QE_site(id,place,i){
+  const st=QE_ensure(),q=QE_byId(id);if(!st||!q||st.done[id])return false;
+  if(QE_step(id)!==i||!q.steps[i]||q.steps[i].kind!=="go"||q.steps[i].place!==place)return false;
+  QE_onEvent({type:"site",place:place});
+  if(typeof spendTime==="function")spendTime();
+  const step=q.steps[i];
+  showModal("调查 · "+q.name,"<p class='lead'>"+step.text+"</p><p class='small'>现场线索已经记下，继续下一步吧。</p><button class='btn' onclick='HWSideQuests.detail(\""+id+"\")'>继续 →</button>");
+  if(typeof saveGame==="function")saveGame();
+  return true;
 }
 function QE_findNpc(id,who){
+  const q=QE_byId(id);if(!q)return;
+  const step=q.steps[QE_step(id)];
+  if(!step||step.kind!=="talk"||step.npc!==who){showModal("支线","这一步不是去找这个人。");return}
   if(typeof closeModal==="function")closeModal();
   if(typeof window.HWWorldExpansion!=="undefined"&&typeof window.HWWorldExpansion.findPerson==="function")window.HWWorldExpansion.findPerson(who);
-  QE_onEvent({type:"talk",who:who});
+  /* 到人不自动算交谈：必须走近按 E 和本人对话，由 npcTalk 钩子推进。 */
   setTimeout(()=>{try{QE_detail(id)}catch(e){HWSoft.warn("side-quests",e)}},80);
 }
 
@@ -386,21 +441,25 @@ function QE_open(){
   if(!S){showModal("支线故事","<p class='lead'>先开始学年，故事才会展开。</p>");return}
   QE_ensure();
   const yr=QE_year();
-  let h="<p class='lead'>有些事不是委托，而是你在霍格沃茨真正度过的一段段日子。挑一条开始吧。</p>";
+  /* 没接过、也没完成的故事不在这里列名字：支线要靠在场景里 encountering 线索发现，
+     不能隔着面板直接点开。只有已接、已完成、以及已在现场发现过的才显示。 */
+  const seen=st.seen||{};
+  const visible=q=>QE_done(q.id)||QE_active(q.id)||!!(S.flags&&S.flags.sqFound&&S.flags.sqFound[q.id]);
+  let h="<p class='lead'>你在校园里遇到过的事，会记在这里。没遇见过的，还谈不上名字。</p>";
   ["校园奇闻","漫长羁绊"].forEach(tag=>{
     const list=QUESTS.filter(q=>q.tag===tag);
-    h+="<h3 class='sq-sec'>"+tag+" <small>（"+list.filter(q=>QE_done(q.id)).length+" / "+list.length+"）</small></h3>";
-    list.forEach(q=>{
-      const unlocked=QE_unlocked(q),done=QE_done(q),act=QE_active(q.id);
+    const shown=list.filter(visible);
+    h+="<h3 class='sq-sec'>"+tag+" <small>（"+list.filter(q=>QE_done(q.id)).length+" / "+list.length+" 完成 · 已发现 "+shown.length+"）</small></h3>";
+    if(!shown.length){h+="<p class='small' style='opacity:.7'>还没在这片校园里发现这一类的故事。去走廊、礼堂和图书馆走走。</p>";return}
+    shown.forEach(q=>{
+      const done=QE_done(q.id),act=QE_active(q.id);
       const season=({autumn:"秋",winter:"冬",spring:"春",any:"四季"})[q.season||"any"];
-      if(!unlocked){
-        h+="<div class='sq-card locked'><b>? "+q.name+"</b><span class='small'>第 "+q.year+" 学年解锁 · "+season+"</span></div>";
-      }else if(done){
+      if(done){
         h+="<button class='sq-card done' onclick='HWSideQuests.detail(\""+q.id+"\")'><b>✓ "+q.name+"</b><span class='small'>已完成 · 点击回顾</span></button>";
       }else if(act){
         h+="<button class='sq-card active' onclick='HWSideQuests.detail(\""+q.id+"\")'><b>"+q.name+"</b><span class='small'>进行中 · "+QE_step(q.id)+" / "+q.steps.length+"</span></button>";
       }else{
-        h+="<button class='sq-card' onclick='HWSideQuests.accept(\""+q.id+"\")'><b>✦ "+q.name+"</b><span class='small'>"+season+" · "+q.steps.length+" 段 · 点击开始</span></button>";
+        h+="<button class='sq-card' onclick='HWSideQuests.accept(\""+q.id+"\")'><b>✦ "+q.name+"</b><span class='small'>"+season+" · 已发现 · 点击开始</span></button>";
       }
     });
   });
@@ -457,26 +516,72 @@ function QE_style(){
   document.head.appendChild(s);
 }
 
-/* 发现解锁：走到公告板大厅/画像走廊才在顶部出现入口（与其它玩法一致，不一开始就全开） */
+/* 发现解锁：支线入口在顶部出现，但列表只显示你真的在场景里遇到过的那几条。
+   每条支线的发现地点取它第一步的现场（go 用 place，其它用相关 NPC 所在的场景）。 */
 const SQ_DISCOVER=["hall","corridor","common"];
 function QE_discovered(){return !!(S&&S.discoveries&&S.discoveries.sidequest)}
+function QE_foundMark(){if(!S)return null;S.flags=S.flags||{};S.flags.sqFound=S.flags.sqFound||{};return S.flags.sqFound}
 function QE_applyNav(){
   const b=document.getElementById("sideQuestNavButton");if(!b)return;
   const un=SQE_discoveredSafe();
   b.classList.toggle("fu-locked",!un);
-  b.title=un?"跨季支线 · 在霍格沃茨的日子":"在大礼堂或画像走廊探索后发现 · 支线故事";
+  b.title=un?"跨季支线 · 在霍格沃茨的日子":"在校园里遇到过线索之后 · 支线故事";
 }
 function SQE_discoveredSafe(){try{return QE_discovered()}catch(e){return false}}
+function QE_placeOf(q){
+  const s=q.steps&&q.steps[0];
+  if(s&&s.place&&typeof SCENES!=="undefined"&&SCENES[s.place])return s.place;
+  if(s&&s.npc&&typeof window.HWWorldExpansion!=="undefined"&&window.HWWorldExpansion.whereIs){
+    try{const p=window.HWWorldExpansion.whereIs(s.npc);if(p&&SCENES[p])return p}catch(e){}
+  }
+  return null;
+}
 function QE_checkDiscover(id){
-  if(!S||QE_discovered()||!SQ_DISCOVER.length)return;
-  if(SQ_DISCOVER.indexOf(id)<0)return;
-  if(!S.discoveries||typeof S.discoveries!=="object")S.discoveries={};
-  S.discoveries.sidequest=true;
-  if(typeof addJournal==="function")addJournal("新玩法 · 支线故事","你留意到公告板旁贴着几张泛黄的旧纸——有些故事，值得慢慢去经历。");
-  if(typeof toast==="function")toast("发现新玩法 · 支线故事");
-  if(typeof saveGame==="function")saveGame();
+  if(!S)return;
+  if(SQ_DISCOVER.indexOf(id)>=0&&!QE_discovered()){
+    if(!S.discoveries||typeof S.discoveries!=="object")S.discoveries={};
+    S.discoveries.sidequest=true;
+    if(typeof addJournal==="function")addJournal("新玩法 · 支线故事","你留意到公告板旁贴着几张泛黄的旧纸——有些故事，值得慢慢去经历。");
+    if(typeof toast==="function")toast("发现新玩法 · 支线故事");
+  }
+  /* 逐条发现：只有走到这条支线的现场，它才会出现在列表里 */
+  let news=null;
+  QUESTS.forEach(q=>{
+    if(QE_done(q.id)||QE_active(q.id))return;
+    if(QE_placeOf(q)!==id)return;
+    const m=QE_foundMark();if(!m||m[q.id])return;
+    m[q.id]=true;news=q;
+  });
+  if(news){if(typeof toast==="function")toast("发现支线线索 · "+news.name);if(typeof saveGame==="function")saveGame()}
   QE_applyNav();
 }
+/* 把 go 步骤的调查点挂进真实场景：只有在场的、当前正处于该步骤的支线才显示。 */
+function QE_bindSites(){
+  if(typeof SCENES==="undefined")return;
+  QUESTS.forEach(q=>{
+    q.steps.forEach((step,i)=>{
+      if(step.kind!=="go"||!SCENES[step.place])return;
+      const sc=SCENES[step.place];
+      if(!Array.isArray(sc.spots))sc.spots=[];
+      const key=q.id+":"+i;
+      if(sc.spots.some(s=>s.__hwSideSite===key))return;
+      const pos=SQ_sitePos(step.place,SQ_siteSeed(q.id,i));
+      sc.spots.push({
+        x:pos.x,y:pos.y,r:38,icon:"✦",__hwSideSite:key,
+        label:()=>{
+          const st=QE_ensure();
+          return st&&st.active[q.id]&&!st.done[q.id]&&QE_step(q.id)===i?SQ_siteLabel(step):null;
+        },
+        show:()=>{const st=QE_ensure();return !!(st&&st.active[q.id]&&!st.done[q.id]&&QE_step(q.id)===i)},
+        fn:()=>QE_site(q.id,step.place,i)
+      });
+    });
+  });
+}
+function SQ_siteSeed(id,index){
+  const base=SQ_SITE_SEED[id];return (Number.isInteger(base)?base:0)+index;
+}
+
 function QE_bindNav(){
   const ref=document.getElementById("bookNavButton")||document.getElementById("questNavButton")||document.getElementById("worldMapNavButton");
   if(!ref||document.getElementById("sideQuestNavButton"))return;
@@ -518,6 +623,7 @@ function QE_wrapDiscover(){
 }
 
 QE_style();
+QE_bindSites();
 QE_wrapBattle();
 QE_wrapDiscover();
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){QE_bindNav();try{if(S&&S.scene)QE_checkDiscover(S.scene)}catch(e){HWSoft.warn("side-quests",e)}});
@@ -526,7 +632,7 @@ else{QE_bindNav();try{if(S&&S.scene)QE_checkDiscover(S.scene)}catch(e){HWSoft.wa
 window.HWSideQuests={
   definitions:QUESTS,
   ensure:QE_ensure,open:QE_open,detail:QE_detail,accept:QE_accept,advance:QE_advance,
-  choose:QE_choose,brew:QE_brew,travel:QE_travel,findNpc:QE_findNpc,beginBattle:QE_beginBattle,
+  choose:QE_choose,brew:QE_brew,travel:QE_travel,findNpc:QE_findNpc,site:QE_site,beginBattle:QE_beginBattle,
   onEvent:QE_onEvent,onBattleFinish:QE_onBattleFinish,finish:QE_finish,statusChips:QE_statusChips,
   names:function(){const o={portrait:"画像骑士",finn:"奥利弗",hannah:"汉娜",evelyn:"伊芙琳",violet:"维奥莱特",selena:"赛琳娜",erin:"艾琳",nora:"诺拉",phoebe:"菲比"};return o},
   test:function(){

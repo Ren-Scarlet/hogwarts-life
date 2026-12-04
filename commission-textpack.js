@@ -1,7 +1,8 @@
 /* Hogwarts Life · 委托链剧情文本包（6 条委托链 / 12 张卡）
- * 把写定的场景对话、两种做法与回报写进 quest-system.js 的现有委托定义。
- * 委托本体依旧按「接下 → 达成条件 → 回去交付」推进，没有系统检定；
- * 两种做法只写进接取时的说明，不改变完成条件与奖励。注册表式，不包装全局函数。
+ * 只把接取口信（desc）与交付台词（finish）写进现有委托定义。
+ * intro 与 opts 是「这支线怎么完成」的设计稿，不注入游戏、不进对话：
+ * 它们写死了场景，而 NPC 会在不同地点游走，且两种做法并不改变完成条件与奖励。
+ * 委托本体依旧按「接下 → 达成条件 → 回去交付」推进。注册表式，不包装全局函数。
  */
 (function(){
 "use strict";
@@ -103,8 +104,6 @@ function apply(){
     (T[id]||[]).forEach((src,i)=>{
       const q=defs[id]&&defs[id][i];if(!q)return;
       if(src.desc)q.desc=src.desc;
-      if(src.intro)q.intro=src.intro;
-      if(src.opts)q.opts=src.opts;
       if(src.finish)q.finish=src.finish;
       n++;
     });

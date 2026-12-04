@@ -257,7 +257,7 @@ function addClocktower(){
   },spots:[],exits:[{x:410,y:514,w:140,h:28,label:"返回主楼梯",to:"staircase"}]};
  }
  if(!SCENES.staircase.exits)SCENES.staircase.exits=[];
- if(!SCENES.staircase.exits.some(e=>e.to==="clocktower"))SCENES.staircase.exits.push({x:830,y:410,w:80,h:90,label:"钟楼旧门",to:"clocktower"});
+ if(!SCENES.staircase.exits.some(e=>e.to==="clocktower"))SCENES.staircase.exits.push({x:700,y:470,w:100,h:40,label:"钟楼旧门",to:"clocktower"});
  if(!ROUTES.staircase)ROUTES.staircase=[];
  if(!ROUTES.staircase.includes("clocktower"))ROUTES.staircase.push("clocktower");
  if(!ROUTES.clocktower)ROUTES.clocktower=["staircase"];
@@ -297,8 +297,8 @@ function addSideScenes(){
  make("astronomy","天文塔","天文塔 · 夜空观测台","星图铺在石桌上，远处的黑湖映着月光。",{x:410,y:514,w:140,h:28,label:"返回主楼梯",to:"staircase"});
  make("dungeon","地窖走廊","地窖 · 魔药储藏区","潮湿石墙上挂着药剂标签，空气里有草药与坩埚的气味。",{x:410,y:514,w:140,h:28,label:"返回主楼梯",to:"staircase"});
  addExit("hall","kitchen",820,430,90,85,"厨房入口");
- addExit("staircase","astronomy",650,410,90,90,"天文塔");
- addExit("staircase","dungeon",155,410,90,90,"地窖");
+ addExit("staircase","astronomy",700,410,100,40,"天文塔");
+ addExit("staircase","dungeon",160,410,100,40,"地窖");
  const addSpot=(scene,id,label)=>{
   const sc=SCENES[scene];if(!sc||!Array.isArray(sc.spots)||sc.spots.some(x=>x.label===label))return;
   const p=scene==="clocktower"?[730,455]:scene==="duelroom"?[760,455]:[480,330];
@@ -375,7 +375,7 @@ function openBook(){
  if(q.done){
   html+="<div class='rule'></div><p style='color:#39734a'><b>✓ 调查完成</b></p><p class='small'>钟楼重新走时，画像里那位叫莱奥的学徒终于放下执念。但这件事只是一连串更大谜题的开头——顶部的「星穹主线」里还藏着六枚创始人信物，第一枚与钟楼有关，需要另行调查，不会随这次调查自动到手。</p><button class='btn sm' onclick='openSagaBook()'>查看星穹主线 →</button>";
  }else{
-  html+="<p class='small'>调查按阶段逐步开放，不会占满每天的行动。画像与盔甲的夜间异象只在夜晚时段（宵禁后）才能调查；未到线索窗口时，你可以自由安排课程、兼职、社交与探索。当前阶段最早开放：第 "+(STAGE_EARLIEST[q.stage]||1)+" 天。请在校园里亲自寻找线索，不会自动传送到调查现场。</p><button class='btn sm' onclick='HWYearOne.go()'>查看路线提示</button>";
+  html+="<p class='small'>调查按阶段逐步开放，不会占满每天的行动。画像与盔甲的夜间异象只在夜晚时段（宵禁后）才能调查；未亲眼见过异常之前，手记只记传闻，不写地点和日期。你可以自由安排课程、兼职、社交与探索，线索够了自己去查。想问路时再点下面的路线提示，不会自动传送到调查现场。</p><button class='btn sm' onclick='HWYearOne.go()'>查看路线提示</button>";
  }
  html+="<div class='rule'></div><button class='btn ghost sm' onclick='HWYearOne.sideStory()'>查看支线：《没有署名的日记》</button>";
  modal("第一学年主线",html);

@@ -411,8 +411,30 @@ function R_open(){
   }else{
     h+="<button class='choice' onclick='HWRogue.start()'>进入禁林 · 开始远征 →</button>";
   }
-  h+="<p class='small' style='margin-top:10px'>说明：战斗沿用你已掌握的咒语卡；体力和魔力不会在层与层之间重置。奖励只会是这一学年能够合理接触到的属性、咒语与物品。</p>";
+  /* 嗅嗅挖宝：复用现有小游戏外壳，不新建一套探索系统；每天一次，奖励走现有加隆通道。 */
+  if(window.HWCampusGames&&window.HWCampusGames.games&&window.HWCampusGames.games.niffler){
+    const once=st.sniffleDay===S.day;
+    h+="<button class='btn ghost sm' style='margin-top:8px' onclick='HWRogue.sniffle()' "+(once?"disabled":"")+">"+
+      (once?"嗅嗅挖宝 · 今天已经玩过":"嗅嗅挖宝 · 浅滩翻土（每日一次）")+"</button>";
+  }
+  h+="<p class='small' style='margin-top:10px'>越往里走越深。体力与魔力不会在层与层之间补满，进去前先想清楚。</p>";
   showModal("禁林远征 · 逐层深入",h);
+}
+function R_sniffle(){
+  const st=R_ensure();if(!st||!S)return;
+  if(st.sniffleDay===S.day){toast("今天已经和嗅嗅玩过挖宝了");return}
+  st.sniffleDay=S.day;saveGame();
+  window.HWCampusGames.open("niffler",{
+    rewardFor:function(score){
+      const gold=Math.max(1,Math.round(score/12));
+      return {fx:[["加隆","+"+gold]],text:"嗅嗅把翻出的碎金都推到你脚边。"};
+    },
+    onFinish:function(score,fx,note){
+      R_gold(Math.max(1,Math.round(score/12)));
+      if(typeof addJournal==="function")addJournal("禁林远征","和嗅嗅在"+R_stage().name+"的浅滩翻土："+note+"（加隆 +"+Math.max(1,Math.round(score/12))+"）");
+      saveGame();renderHUD();
+    }
+  });
 }
 function R_bindNav(){
   const ref=document.getElementById("questNavButton")||document.getElementById("worldMapNavButton");
@@ -437,7 +459,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.HWRogue={
   stages:STAGES,open:R_open,start:R_start,advance:R_advance,eventChoice:R_eventChoice,
   takeReward:R_takeReward,battleDone:R_battleDone,end:R_end,retreat:R_retreat,
-  play:R_play,endTurn:R_endTurn,ensure:R_ensure,
+  play:R_play,endTurn:R_endTurn,ensure:R_ensure,sniffle:R_sniffle,
   test:function(){
     const shaped=STAGES.length===7&&STAGES.every((s,i)=>s.year===i+1&&s.foes.length>=2&&s.boss&&s.events.length>=2&&s.spells.length>=3&&s.items.length>=3);
     return shaped&&typeof R_open==="function"&&!!document.getElementById("rogueNavButton");

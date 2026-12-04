@@ -411,7 +411,22 @@ SCENES.dorm={name:"新生宿舍",spawn:{x:480,y:500},hint:"走到床边按 E 睡
  exits:[{x:406,y:514,w:148,h:26,label:"回公共休息室",to:"common"}]
 };
 
-SCENES.library={name:"图书馆",spawn:{x:480,y:520},hint:"找到书架按 E 自习 · 有些旧书里藏着秘密",
+/* 图书馆「翻阅旧书」原本只调用 study()，和无名之书没有任何接线，
+   玩家按 E 只会加学识，永远打不开那本没有书名的书。这里补上真正的入口，
+   同时保留安静自习作为备选，不抢掉原来的用途。 */
+function openOldBook(){
+  try{const fu=window.HWFeatureUnlock;if(fu&&typeof fu.grant==="function")fu.grant("book","library")}catch(e){HWSoft.warn("openOldBook",e)}
+  if(typeof showModal!=="function"){study();return}
+  const book=window.HWBook;
+  if(book&&typeof book.open==="function"){
+    showModal("书架尽头","<p class='lead'>你从最里排抽出一本没有书名的旧书。封皮上没有题字，翻开时纸页像在等你落下手指。</p>"+
+      "<button class='btn' onclick='closeModal();HWBook.open()'>翻开无名之书</button>"+
+      "<button class='btn ghost' onclick='closeModal();study()'>先安静自习</button>");
+  }else{
+    showModal("书架尽头","<p class='lead'>这本旧书暂时没有可翻阅的内容。</p><button class='btn ghost' onclick='closeModal();study()'>先安静自习</button>");
+  }
+}
+SCENES.library={name:"图书馆",spawn:{x:480,y:520},hint:"找到书架按 E 自习 · 旧书里藏着另一本书",
  text:"书架一排排高到天花板，空气中是旧纸和蜡烛的味道。这里是城堡最安静的地方——连皮皮鬼都不敢在这里大声喧哗。",
  bounds:{x0:60,y0:110,x1:900,y1:540},walls:[],lights:[{x:250,y:250,r:150},{x:720,y:250,r:150},{x:480,y:450,r:140}],
  draw(ctx,t){
@@ -424,7 +439,7 @@ SCENES.library={name:"图书馆",spawn:{x:480,y:520},hint:"找到书架按 E 自
  },
  spots:[
   {x:300,y:260,r:32,label:"自习 · 提升学识",icon:"◈",fn:study},
-  {x:680,y:260,r:32,label:"翻阅旧书",icon:"✧",fn:study}
+  {x:680,y:260,r:32,label:"翻阅旧书",icon:"✧",fn:openOldBook}
  ],
  exits:[{x:406,y:514,w:148,h:26,label:"主楼梯",to:"staircase"}]
 };
@@ -612,18 +627,36 @@ SCENES.duelroom={name:"决斗俱乐部",spawn:{x:480,y:500},hint:"走到决斗�
   txt("✦ 决 斗 台 ✦",480,140,15,"rgba(240,225,190,.55)");
   ctx.fillStyle="rgba(255,200,140,.05)";ctx.fillRect(0,100,W,448);
  },
- spots:[{x:480,y:330,r:48,label:"发起一场咒语对决",icon:"⚔",fn:()=>startBattle("club")}],
+ spots:[{x:480,y:330,r:48,label:()=> (S&&S.flags&&S.flags.year1BasicSpellsUnlocked)?"发起一场咒语对决":"先去上魔咒学",icon:"⚔",fn:()=>startBattle("club")}],
  exits:[{x:406,y:514,w:148,h:26,label:"主楼梯",to:"staircase"}]
 };
 
 /* ===================== 输入与循环 ===================== */
 function canvasPos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*(W/r.width),y:(e.clientY-r.top)*(H/r.height)}}
-function blocked(x,y){const sc=SCENES[S.scene],r=12,b=sc.bounds;if(x<b.x0+r||x>b.x1-r||y<b.y0+r||y>b.y1-r)return true;for(const w of sc.walls||[]){if(x+r>w.x&&x-r<w.x+w.w&&y+r>w.y&&y-r<w.y+w.h)return true}return false}
+/* 点到线段距离：斜线碰撞体专用，编辑器里一条线就够，不用拼一排方块 */
+function segDist(px,py,x1,y1,x2,y2){const dx=x2-x1,dy=y2-y1,l=dx*dx+dy*dy;let t=l?((px-x1)*dx+(py-y1)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-(x1+t*dx),py-(y1+t*dy))}
+function blocked(x,y){const sc=SCENES[S.scene],r=12,b=sc.bounds;if(x<b.x0+r||x>b.x1-r||y<b.y0+r||y>b.y1-r)return true;for(const w of sc.walls||[]){if(w.diag){if(segDist(x,y,w.x1,w.y1,w.x2,w.y2)<r+(Number(w.t)||12)/2)return true;continue}if(x+r>w.x&&x-r<w.x+w.w&&y+r>w.y&&y-r<w.y+w.h)return true}return false}
 function spotCenter(s){return s.w!==undefined?{x:s.x+s.w/2,y:s.y+s.h/2}:{x:s.x,y:s.y}}
-function activeSpots(sc){return(sc.spots||[]).filter(s=>!s.show||s.show())}
+function activeSpots(sc){return(sc.spots||[]).filter(s=>!s.__hwHidden&&(!s.show||s.show()))}
 function spotLabel(s){return typeof s.label==="function"?s.label():(s.label||"前往 "+s.name)}
-function npcSpots(){return NPCS.filter(n=>n.scene===S.scene&&(!n.show||n.show())).map(n=>({x:n.x,y:n.y,r:30,label:"和"+n.name+"说话",icon:"❀",npc:n.id,fn:()=>npcTalk(n.id)}))}
-function findSpot(x,y){const sc=SCENES[S.scene];const near=activeSpots(sc).concat(npcSpots()).map(s=>({s,d:Math.hypot(s.x-x,s.y-y)})).filter(o=>o.d<(o.s.r||30)+12).sort((a,b)=>a.d-b.d);if(near.length)return near[0].s;for(const e of sc.exits||[]){if(x>=e.x-10&&x<=e.x+e.w+10&&y>=e.y-10&&y<=e.y+e.h+10)return e}return null}
+/* NPC 落点以导航用的行程表为准：走到导航指引的地点就该看见人。
+   行程表读不到的角色（羁绊人物等）仍用自身 scene，保证无人凭空消失。 */
+function npcWhere(id,fallback){
+  try{
+    const api=window.HWWorldExpansion;
+    if(api&&typeof api.whereIs==="function"){
+      let place=api.whereIs(id);
+      /* 羁绊人物在 NPCS 里登记为 bond_<id>，行程表用短名登记 */
+      if(!place&&typeof id==="string"&&id.indexOf("bond_")===0)place=api.whereIs(id.slice(5));
+      if(place&&SCENES[place])return place;
+    }
+  }catch(e){HWSoft.warn("npcSpots",e)}
+  return fallback;
+}
+function npcSpots(){return NPCS.filter(n=>npcWhere(n.id,n.scene)===S.scene&&(!n.show||n.show())).map(n=>({
+  x:n.x,y:n.y,r:30,label:"和"+n.name+"说话",icon:"❀",npc:n.id,fn:()=>npcTalk(n.id)
+}))}
+function findSpot(x,y){const sc=SCENES[S.scene];const near=activeSpots(sc).concat(npcSpots()).map(s=>({s,d:Math.hypot(s.x-x,s.y-y)})).filter(o=>o.d<(o.s.r||30)+12).sort((a,b)=>a.d-b.d);if(near.length)return near[0].s;for(const e of sc.exits||[]){if(e.__hwHidden)continue;if(x>=e.x-10&&x<=e.x+e.w+10&&y>=e.y-10&&y<=e.y+e.h+10)return e}return null}
 function interact(s){if(!s||interactCd>0)return;interactCd=.4;if(s.fn){s.fn();renderHUD()}else if(s.to){if(s.require&&!s.require())return;changeScene(s.to)}}
 function update(dt){
   interactCd=Math.max(0,interactCd-dt);

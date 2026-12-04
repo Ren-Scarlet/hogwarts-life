@@ -214,7 +214,7 @@ function openBondBook(){
       "<div class='mag-bar'><i style='width:"+v+"%'></i></div><div class='small' style='margin:5px 0 8px'>"+(locked?"第"+c.unlock+"年级登场":"Rank "+rank+" · 好感 "+v+"/100")+"</div>"+
       "<button class='btn sm ghost' onclick='openBondCharacter(\""+c.id+"\")'>"+(locked?"查看人物":"查看羁绊")+"</button></div>";
   });
-  html+="</div><div class='rule'></div><p class='small'>说明：一年级至五年级以友情、信任和共同成长为主；六年级起才开放明确的告白与关系选择，不包含成人化或性化描写。</p>";
+  html+="</div><div class='rule'></div><p class='small'>有些路要走到高年级才会明朗。现在先把眼前的日子过好。</p>";
   showModal("人物羁绊 · 12条路线",html);
 }
 function travelToCharacter(id){

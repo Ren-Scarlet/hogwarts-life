@@ -11,6 +11,14 @@ window.__hwDramaLoaded=true;
 function st(){return typeof S!=="undefined"&&S?S:(window.S||null)}
 function rel(id){const s=st();return (s&&s.relations&&Number(s.relations[id]||0))||0}
 function cname(id){return window.HWCharacterLore&&window.HWCharacterLore.charName?window.HWCharacterLore.charName(id):id}
+/* 关系网头像：优先用立绘注册表的像素小人，其余角色放占位（headUrl 返回空） */
+function headUrl(id){
+  try{
+    const p=window.HWPortraits;
+    if(p&&typeof p.url==="function")return p.url(id)||"";
+  }catch(e){}
+  return "";
+}
 function secretOf(id){
   const s=st(),p=s&&s.flags&&s.flags.echoChoices&&s.flags.echoChoices[id];
   return !!(p&&p.secret);
@@ -121,9 +129,16 @@ function openRelationshipWeb(){
     const ang=(Math.PI*2*i/chars.length)-Math.PI/2;
     const x=cx+Math.cos(ang)*R,y=cy+Math.sin(ang)*R;
     const v=rel(c.id),w=Math.max(.6,v/14);
-    dots+="<line x1='"+cx+"' y1='"+cy+"' x2='"+x.toFixed(1)+"' y2='"+y.toFixed(1)+"' stroke='"+(HOUSE_COLOR[c.house]||"#8a7c5a")+"' stroke-width='"+w.toFixed(2)+"' opacity='"+(v>0?.75:.2)+"'/>";
-    dots+="<circle cx='"+x.toFixed(1)+"' cy='"+y.toFixed(1)+"' r='"+(12+v/9).toFixed(1)+"' fill='rgba(20,18,26,.9)' stroke='"+(HOUSE_COLOR[c.house]||"#8a7c5a")+"' stroke-width='1.6'/>";
-    dots+="<text x='"+x.toFixed(1)+"' y='"+(y+4).toFixed(1)+"' text-anchor='middle' font-size='11' fill='#ead9b1'>"+esc(c.name.slice(0,2))+"</text>";
+    const hc=HOUSE_COLOR[c.house]||"#8a7c5a",px=(x-22).toFixed(1),py=(y-26).toFixed(1);
+    dots+="<line x1='"+cx+"' y1='"+cy+"' x2='"+x.toFixed(1)+"' y2='"+y.toFixed(1)+"' stroke='"+hc+"' stroke-width='"+w.toFixed(2)+"' opacity='"+(v>0?.75:.2)+"'/>";
+    /* 像素小人 + 全名：有立绘用立绘，没有的放占位（学院底色 + 名字首字） */
+    const pic=headUrl(c.id);
+    if(pic)dots+="<image href='"+esc(pic)+"' x='"+px+"' y='"+py+"' width='44' height='44' preserveAspectRatio='xMidYMid meet' style='image-rendering:pixelated'/>";
+    else{
+      dots+="<rect x='"+px+"' y='"+py+"' width='44' height='44' rx='5' fill='"+hc+"' opacity='.32' stroke='"+hc+"' stroke-width='1.4'/>";
+      dots+="<text x='"+x.toFixed(1)+"' y='"+(y+6).toFixed(1)+"' text-anchor='middle' font-size='20' fill='#ead9b1'>"+esc(c.name.slice(0,1))+"</text>";
+    }
+    dots+="<text x='"+x.toFixed(1)+"' y='"+(y+40).toFixed(1)+"' text-anchor='middle' font-size='10.5' fill='#ead9b1'>"+esc(c.name)+"</text>";
   });
   let html="<p class='lead'>线的粗细是亲密，徽章是你们之间的关系。你把她当成什么人，这张网会替你记着。</p>"+
     "<div style='display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap'>"+
@@ -132,9 +147,11 @@ function openRelationshipWeb(){
     "<text x='"+cx+"' y='"+(cy+5)+"' text-anchor='middle' font-size='12' fill='#f0dfb8'>你</text></svg>"+
     "<div style='flex:1;min-width:210px'><p class='small' style='color:var(--gold);letter-spacing:1px'>关系徽章</p>";
   chars.forEach(c=>{
-    const b=badge(c.id);
+    const b=badge(c.id),pic=headUrl(c.id),hc=HOUSE_COLOR[c.house]||"#8a7c5a";
+    const face=pic?("<img src='"+esc(pic)+"' alt='' style='width:30px;height:30px;object-fit:contain;image-rendering:pixelated;flex:none;border-radius:4px;background:"+hc+"33'>")
+      :("<span style='width:30px;height:30px;border-radius:4px;background:"+hc+"55;color:#ead9b1;display:flex;align-items:center;justify-content:center;font-size:14px;flex:none'>"+esc(c.name.slice(0,1))+"</span>");
     html+="<div style='display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line)'>"+
-      "<span style='width:8px;height:8px;border-radius:50%;background:"+(HOUSE_COLOR[c.house]||"#8a7c5a")+";flex:none'></span>"+
+      face+
       "<span style='font-size:11px;flex:1'>"+esc(c.name)+"</span>"+
       "<span style='font-size:10px;color:"+(b.final?"#c9a227":"#b7ab8d")+"'>"+b.bond+"</span>"+
       "<span style='font-size:10px;opacity:.75'>"+b.v+"</span></div>";

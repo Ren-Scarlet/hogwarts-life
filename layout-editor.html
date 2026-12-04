@@ -40,15 +40,19 @@
 </head>
 <body>
 <h1>场景布局可视化调整</h1>
-<div class="tip">拖青圈=互动点，金牌=出口，红块=碰撞区（不可走），蓝块=遮挡区（盖在玩家前面，让栏杆挡住小人），金色虚线=可走范围。选中方块后拖右下角白块可拉大小，也能在右侧输精确数字；上方按钮可增删。<br>改完点「保存布局」，回游戏刷新即可。本页要和游戏同源打开：<code>layout-editor.html</code>。</div>
+<div class="tip">青圈=互动点，金牌=出口，红块=矩形碰撞，红斜线=斜线碰撞，蓝块=遮挡区，金色虚线=可走范围。拖动移动；矩块拖右下角白块拉大小；斜线拖两端圆点调形状。右侧可改文字、出口目标、隐藏/显示，也能增互动点与出口。<br>灰色虚线的元素已被「隐藏」，游戏里不会出现。换底图选右上的素材下拉。改完点「保存布局」，回游戏刷新即可。</div>
 <div class="row">
   <div class="left">
     <div class="bar">
       <select id="scene"></select>
+      <select id="bgSel" title="切换本场景底图（新地图素材）"></select>
       <label><input type="checkbox" id="grid" checked> 网格</label>
       <label><input type="checkbox" id="walls" checked> 显示碰撞墙</label>
       <label><input type="checkbox" id="fronts" checked> 显示遮挡区</label>
+      <button id="addSpot">＋ 互动点</button>
+      <button id="addExit">＋ 出口</button>
       <button id="addWall">＋ 碰撞区</button>
+      <button id="addDiag">＋ 斜线墙</button>
       <button id="addFront">＋ 遮挡区</button>
       <button id="del">删除所选</button>
       <button id="sync">从游戏同步</button>
@@ -146,6 +150,25 @@ const SCENE_NAME={diagon:"对角巷外街",platform:"九又四分之三站台",t
   gringotts_interior:"古灵阁 · 银行大厅",ollivanders_interior:"奥利凡德魔杖店",
   malkin_interior:"摩金夫人长袍店",flourish_interior:"丽痕书店",
   petshop_interior:"神奇动物商店",leaky_interior:"破釜酒吧",staircase:"霍格沃茨主楼梯"};
+/* 可切换的底图：assets/maps 里已有的 + 你新放进来的素材 */
+const BG_ASSETS=[
+ ["assets/maps/diagon.png","对角巷（原图）"],["assets/maps/platform.png","九又四分之三站台"],
+ ["assets/maps/train.png","霍格沃茨特快"],["assets/maps/staircase.png","主楼梯（原图）"],
+ ["assets/maps/gringotts.png","古灵阁"],["assets/maps/ollivanders.png","奥利凡德魔杖店"],
+ ["assets/maps/malkin.png","摩金夫人长袍店"],["assets/maps/flourish.png","丽痕书店"],
+ ["assets/maps/petshop.png","神奇动物商店"],["assets/maps/leaky.png","破釜酒吧"],
+ ["assets/maps/会动的楼梯.png","会动的楼梯（新）"],
+ ["assets/maps/1e9a4da1-ed8d-4500-990a-bf3f555cc3ea.png","楼梯俯瞰 A（新）"],
+ ["assets/maps/f0643804-0d93-42a4-b7a8-87522b19ae9f.png","楼梯俯瞰 B（新）"],
+ ["assets/maps/格兰芬多公共休息室.png","格兰芬多公共休息室（新）"],
+ ["assets/maps/拉文克劳公共休息室.png","拉文克劳公共休息室（新）"],
+ ["assets/maps/斯莱特林公共休息室.png","斯莱特林公共休息室（新）"],
+ ["assets/maps/赫奇帕奇公共休息室.png","赫奇帕奇公共休息室（新）"],
+ ["assets/maps/格兰芬多寝室.png","格兰芬多寝室（新）"],
+ ["assets/maps/拉文克劳寝室.png","拉文克劳寝室（新）"],
+ ["assets/maps/斯莱特林寝室.png","斯莱特林寝室（新）"],
+ ["assets/maps/赫奇帕奇寝室.png","赫奇帕奇寝室（新）"]
+];
 const $=id=>document.getElementById(id);
 const cv=$("cv"),g=cv.getContext("2d");
 let data=JSON.parse(JSON.stringify(DEFAULT)), cur="diagon", sel=null, drag=null, img=null;
@@ -161,29 +184,27 @@ function getObj(s){
   if(s.kind==="bounds")return data[cur].bounds;
   return null;
 }
+function wallObj(w){
+  if(w.diag)return{diag:true,x1:+w.x1,y1:+w.y1,x2:+w.x2,y2:+w.y2,t:+w.t||12};
+  return{x:+w.x,y:+w.y,w:+w.w,h:+w.h};
+}
 function applyWalls(o,id){
   if(!data[id])return;
-  if(Array.isArray(o.walls))data[id].walls=o.walls.map(w=>({x:+w.x,y:+w.y,w:+w.w,h:+w.h}));
+  if(Array.isArray(o.walls))data[id].walls=o.walls.map(wallObj);
   if(o.bounds)data[id].bounds={x0:+o.bounds.x0,y0:+o.bounds.y0,x1:+o.bounds.x1,y1:+o.bounds.y1};
   if(Array.isArray(o.fronts))data[id].fronts=o.fronts.map(f=>({x:+f.x,y:+f.y,w:+f.w,h:+f.h}));
 }
 /* 同名标签（如两个「看窗外的风景」）按出现顺序对应 */
+function takeOne(id,c){
+  if(!data[id]||!c)return;
+  if(typeof c.src==="string"&&c.src.indexOf("assets/")===0)data[id].src=c.src;
+  if(Array.isArray(c.spots))data[id].spots=c.spots.map(s=>({label:s.label,key:s.key||s.label,x:+s.x||0,y:+s.y||0,r:+s.r||32,hidden:!!s.hidden,add:!!s.add,text:s.text||""}));
+  if(Array.isArray(c.exits))data[id].exits=c.exits.map(e=>({label:e.label,key:e.key||e.label,x:+e.x||0,y:+e.y||0,w:+e.w||100,h:+e.h||40,to:e.to||"",hidden:!!e.hidden,add:!!e.add}));
+  applyWalls(c,id);
+}
 function applyConfig(o){
   if(!o||typeof o!=="object")return;
-  Object.keys(o).forEach(id=>{
-      if(!data[id])return;
-      const sCount={};
-      (o[id].spots||[]).forEach(s=>{
-        const n=sCount[s.label]||0;sCount[s.label]=n+1;
-        const f=data[id].spots.filter(x=>x.label===s.label)[n];
-        if(f){f.x=+s.x;f.y=+s.y;if(s.r)f.r=+s.r}
-      });
-      (o[id].exits||[]).forEach(e=>{
-        const f=data[id].exits.find(x=>x.label===e.label);
-        if(f)Object.keys(e).forEach(k=>{if(k!=="label")f[k]=+e[k]||e[k]});
-      });
-      applyWalls(o[id],id);
-    });
+  Object.keys(o).forEach(id=>{if(data[id])takeOne(id,o[id])});
 }
 function applySaved(){
   try{applyConfig(JSON.parse(localStorage.getItem(KEY)||"null"))}catch(e){console.warn(e)}
@@ -191,12 +212,7 @@ function applySaved(){
 function syncFromGame(){
   try{
     const o=JSON.parse(localStorage.getItem(LIVE)||"null");if(!o){msg("游戏还没同步过布局，先进一次游戏");return}
-    Object.keys(o).forEach(id=>{
-      if(!data[id])return;
-      if(o[id].spots)data[id].spots=o[id].spots;
-      if(o[id].exits)data[id].exits=o[id].exits;
-      applyWalls(o[id],id);
-    });
+    Object.keys(o).forEach(id=>{if(data[id])takeOne(id,o[id])});
     sel=null;renderList();renderInputs();draw();msg("已从游戏同步（含剧情新加的互动点与碰撞区）");
   }catch(e){msg("同步失败："+e.message)}
 }
@@ -214,8 +230,13 @@ async function initScene(){
   }
   const s=$("scene");s.innerHTML=Object.keys(data).map(id=>`<option value="${id}">${SCENE_NAME[id]||id}</option>`).join("");
   if([...s.options].some(o=>o.value===cur))s.value=cur;
+  const bg=$("bgSel");bg.innerHTML=BG_ASSETS.map(([v,n])=>`<option value="${v}">${n}</option>`).join("");
+  if([...bg.options].some(o=>o.value===data[cur].src))bg.value=data[cur].src;
+  bg.onchange=()=>{data[cur].src=bg.value;loadImage();msg("底图已换："+bg.options[bg.selectedIndex].text+"（记得保存）")};
   loadImage();renderList();renderInputs();draw();
-  s.onchange=()=>{cur=s.value;sel=null;loadImage();renderList();renderInputs()};
+  s.onchange=()=>{cur=s.value;sel=null;
+    if([...bg.options].some(o=>o.value===data[cur].src))bg.value=data[cur].src;
+    loadImage();renderList();renderInputs()};
 }
 function loadImage(){img=new Image();img.src=data[cur].src;img.onload=draw}
 function paintBg(){
@@ -239,10 +260,18 @@ function draw(){
   }
   if($("walls").checked)(data[cur].walls||[]).forEach((w,i)=>{
     const on=sel&&sel.kind==="wall"&&sel.i===i;
-    g.fillStyle=on?"rgba(255,90,90,.28)":"rgba(220,40,40,.16)";
-    g.fillRect(w.x,w.y,w.w,w.h);
-    g.strokeStyle=on?"#fff":"rgba(255,80,80,.6)";g.lineWidth=on?2:1;g.strokeRect(w.x,w.y,w.w,w.h);
-    if(on){g.fillStyle="#fff";g.fillRect(w.x+w.w-6,w.y+w.h-6,12,12)}
+    g.strokeStyle=on?"#fff":"rgba(255,80,80,.7)";
+    if(w.diag){
+      g.lineWidth=w.t||12;g.beginPath();g.moveTo(w.x1,w.y1);g.lineTo(w.x2,w.y2);g.stroke();
+      g.fillStyle=on?"#fff":"#ffb4a8";
+      g.beginPath();g.arc(w.x1,w.y1,6,0,7);g.fill();
+      g.beginPath();g.arc(w.x2,w.y2,6,0,7);g.fill();
+    }else{
+      g.fillStyle=on?"rgba(255,90,90,.28)":"rgba(220,40,40,.16)";
+      g.fillRect(w.x,w.y,w.w,w.h);
+      g.lineWidth=on?2:1;g.strokeRect(w.x,w.y,w.w,w.h);
+      if(on){g.fillStyle="#fff";g.fillRect(w.x+w.w-6,w.y+w.h-6,12,12)}
+    }
   });
   if($("fronts").checked)(data[cur].fronts||[]).forEach((f,i)=>{
     const on=sel&&sel.kind==="front"&&sel.i===i;
@@ -254,27 +283,31 @@ function draw(){
     g.fillStyle="#bfe9ff";g.font="11px 'Microsoft YaHei'";g.fillText("遮挡 "+i,f.x+3,f.y+13);
   });
   (data[cur].exits||[]).forEach((e,i)=>{
+    g.globalAlpha=e.hidden?.35:1;g.setLineDash(e.hidden?[5,4]:[]);
     g.fillStyle="rgba(20,16,10,.72)";g.fillRect(e.x,e.y,e.w,e.h);
     g.strokeStyle=(sel&&sel.kind==="exit"&&sel.i===i)?"#fff":"rgba(226,187,92,.95)";
     g.lineWidth=2;g.strokeRect(e.x,e.y,e.w,e.h);
     g.fillStyle="#ffe9b0";g.font="12px 'Microsoft YaHei'";g.textAlign="center";
-    g.fillText(e.label,e.x+e.w/2,e.y+e.h/2+4);g.textAlign="left";
+    g.fillText(e.label+(e.to?" → "+e.to:""),e.x+e.w/2,e.y+e.h/2+4);g.textAlign="left";
+    g.globalAlpha=1;g.setLineDash([]);
   });
   (data[cur].spots||[]).forEach((s,i)=>{
     const on=sel&&sel.kind==="spot"&&sel.i===i;
+    g.globalAlpha=s.hidden?.35:1;g.setLineDash(s.hidden?[5,4]:[]);
     g.beginPath();g.arc(s.x,s.y,s.r||32,0,7);g.fillStyle="rgba(220,180,90,.12)";g.fill();
     g.setLineDash([5,4]);g.strokeStyle=on?"#fff":"rgba(0,230,255,.95)";g.lineWidth=on?3:2;g.stroke();g.setLineDash([]);
     const w=Math.max(52,s.label.length*13+12),ly=s.y+(s.r||32)+(data[cur].labelNear?-10:15);
     g.fillStyle="rgba(10,12,20,.78)";g.fillRect(s.x-w/2,ly-10,w,20);
     g.fillStyle="#ffe6a8";g.font="12px 'Microsoft YaHei'";g.textAlign="center";g.fillText(s.label,s.x,ly+4);g.textAlign="left";
+    g.globalAlpha=1;g.setLineDash([]);
   });
 }
 function renderList(){
   const box=$("list");let html="";
   const mark=(kind,i,text,cls)=>`<div class="item ${cls||""} ${sel&&sel.kind===kind&&sel.i===i?'sel':''}" data-k="${kind}" ${i===undefined?"":`data-i="${i}"`}>${text}</div>`;
-  (data[cur].spots||[]).forEach((s,i)=>{html+=mark("spot",i,`◉ ${s.label} · ${num(s.x)},${num(s.y)}`)});
-  (data[cur].exits||[]).forEach((e,i)=>{html+=mark("exit",i,`▣ ${e.label} · ${num(e.x)},${num(e.y)}`)});
-  (data[cur].walls||[]).forEach((w,i)=>{html+=mark("wall",i,`▨ 碰撞区 ${i+1} · ${num(w.w)}×${num(w.h)}`,"wall")});
+  (data[cur].spots||[]).forEach((s,i)=>{html+=mark("spot",i,`◉ ${s.label}${s.hidden?"（隐藏）":""} · ${num(s.x)},${num(s.y)}`)});
+  (data[cur].exits||[]).forEach((e,i)=>{html+=mark("exit",i,`▣ ${e.label}${e.hidden?"（隐藏）":""} → ${e.to||"未设"} · ${num(e.x)},${num(e.y)}`)});
+  (data[cur].walls||[]).forEach((w,i)=>{html+=mark("wall",i,w.diag?`╱ 斜线碰撞 ${i+1}`:`▨ 碰撞区 ${i+1} · ${num(w.w)}×${num(w.h)}`,"wall")});
   (data[cur].fronts||[]).forEach((f,i)=>{html+=mark("front",i,`▤ 遮挡区 ${i+1} · ${num(f.x)},${num(f.y)}`,"front")});
   html+=mark("bounds",undefined,"◇ 可走范围","bounds");
   box.innerHTML=html;
@@ -285,22 +318,38 @@ function renderList(){
 }
 function renderInputs(){
   const box=$("edit"),o=getObj(sel);
-  if(!o){box.innerHTML='<div class="hint">点画面上的图形，或点左侧列表选择元素。</div>';return}
-  let fields;
-  if(sel.kind==="bounds")fields=[["左","x0"],["上","y0"],["右","x1"],["下","y1"]];
-  else if(sel.kind==="spot")fields=[["X","x"],["Y","y"],["半径","r"]];
-  else fields=[["X","x"],["Y","y"],["宽","w"],["高","h"]];
-  box.innerHTML=fields.map(([lab,k])=>`<div class="coords"><span>${lab}</span><input type="number" data-f="${k}" value="${num(o[k]||0)}"></div>`).join("");
+  if(!o){box.innerHTML='<div class="hint">点画面上的图形，或点左侧列表选择元素。选中后这里可改文字、目标与显隐。</div>';return}
+  let fields=[];
+  if(sel.kind==="bounds")fields=[["左","x0","number"],["上","y0","number"],["右","x1","number"],["下","y1","number"]];
+  else if(sel.kind==="spot")fields=[["名称","label","text"],["X","x","number"],["Y","y","number"],["半径","r","number"]];
+  else if(sel.kind==="exit")fields=[["名称","label","text"],["目标场景","to","text"],["X","x","number"],["Y","y","number"],["宽","w","number"],["高","h","number"]];
+  else if(sel.kind==="wall"&&o.diag)fields=[["起点X","x1","number"],["起点Y","y1","number"],["终点X","x2","number"],["终点Y","y2","number"],["粗细","t","number"]];
+  else fields=[["X","x","number"],["Y","y","number"],["宽","w","number"],["高","h","number"]];
+  let html=fields.map(([lab,k,type])=>`<div class="coords"><span>${lab}</span><input type="${type}" data-f="${k}" value="${o[k]===undefined?"":o[k]}"></div>`).join("");
+  if(sel.kind==="spot"||sel.kind==="exit")html+=`<div class="coords"><span>隐藏</span><input type="checkbox" data-f="hidden" ${o.hidden?"checked":""}></div>`;
+  if(sel.kind==="spot"&&o.add)html+=`<div class="coords"><span>说明</span><input type="text" data-f="text" value="${o.text||""}"></div>`;
+  box.innerHTML=html;
   [...box.querySelectorAll("input")].forEach(inp=>inp.addEventListener("change",()=>{
-    const v=+inp.value;if(isFinite(v))getObj(sel)[inp.dataset.f]=v;
+    const k=inp.dataset.f;
+    if(inp.type==="checkbox")o[k]=inp.checked;
+    else if(inp.type==="number"){const v=+inp.value;if(isFinite(v))o[k]=v}
+    else o[k]=inp.value;
     renderList();draw();
   }));
 }
 function hit(x,y){
-  /* 先让选中矩形的右下角手柄优先，方便拉伸 */
+  /* 斜线墙的两个端点优先，拖它们就能改斜度 */
+  if(sel&&sel.kind==="wall"){
+    const w=(data[cur].walls||[])[sel.i];
+    if(w&&w.diag){
+      if(Math.hypot(x-w.x1,y-w.y1)<=14)return{kind:"wall",i:sel.i,end:1};
+      if(Math.hypot(x-w.x2,y-w.y2)<=14)return{kind:"wall",i:sel.i,end:2};
+    }
+  }
+  /* 再让选中矩形的右下角手柄优先，方便拉伸 */
   if(sel&&(sel.kind==="wall"||sel.kind==="front")){
     const arr=sel.kind==="wall"?(data[cur].walls||[]):(data[cur].fronts||[]),w=arr[sel.i];
-    if(w&&Math.abs(x-(w.x+w.w))<=12&&Math.abs(y-(w.y+w.h))<=12)return{kind:sel.kind,i:sel.i,resize:true};
+    if(w&&!w.diag&&Math.abs(x-(w.x+w.w))<=12&&Math.abs(y-(w.y+w.h))<=12)return{kind:sel.kind,i:sel.i,resize:true};
   }
   const sp=data[cur].spots||[];
   for(let i=sp.length-1;i>=0;i--){const s=sp[i];if(Math.hypot(s.x-x,s.y-y)<(s.r||32)+14)return{kind:"spot",i}}
@@ -309,7 +358,10 @@ function hit(x,y){
   const fr=data[cur].fronts||[];
   for(let i=fr.length-1;i>=0;i--){const w=fr[i];if(x>=w.x&&x<=w.x+w.w&&y>=w.y&&y<=w.y+w.h)return{kind:"front",i}}
   const wl=data[cur].walls||[];
-  for(let i=wl.length-1;i>=0;i--){const w=wl[i];if(x>=w.x&&x<=w.x+w.w&&y>=w.y&&y<=w.y+w.h)return{kind:"wall",i}}
+  for(let i=wl.length-1;i>=0;i--){const w=wl[i];
+    if(w.diag){const dx=w.x2-w.x1,dy=w.y2-w.y1,l=dx*dx+dy*dy;let t=l?((x-w.x1)*dx+(y-w.y1)*dy)/l:0;t=Math.max(0,Math.min(1,t));
+      if(Math.hypot(x-(w.x1+t*dx),y-(w.y1+t*dy))<=(w.t||12)/2+8)return{kind:"wall",i};continue}
+    if(x>=w.x&&x<=w.x+w.w&&y>=w.y&&y<=w.y+w.h)return{kind:"wall",i}}
   const b=data[cur].bounds;
   if(b){const d=10,x0=b.x0,y0=b.y0,x1=b.x1,y1=b.y1;
     const near=(x>=x0-d&&x<=x1+d&&Math.abs(y-y0)<=d)||(x>=x0-d&&x<=x1+d&&Math.abs(y-y1)<=d)||
@@ -323,8 +375,9 @@ const limit=(v,a,b)=>Math.max(a,Math.min(b,v));
 cv.addEventListener("pointerdown",e=>{
   const p=canvasPos(e);sel=hit(p.x,p.y);
   if(sel){
-    const o=getObj(sel),bx=sel.kind==="bounds"?o.x0:(o.x||0),by=sel.kind==="bounds"?o.y0:(o.y||0);
-    drag={resize:!!sel.resize,dx:p.x-bx,dy:p.y-by};
+    const o=getObj(sel),diag=sel.kind==="wall"&&o&&o.diag;
+    drag={resize:!!sel.resize,dx:p.x-(diag?o.x1:(sel.kind==="bounds"?o.x0:(o.x||0))),
+      dy:p.y-(diag?o.y1:(sel.kind==="bounds"?o.y0:(o.y||0)))};
     cv.classList.add("drag");cv.setPointerCapture(e.pointerId);
     renderList();renderInputs();draw();
   }
@@ -336,6 +389,10 @@ cv.addEventListener("pointermove",e=>{
     const w=o.x1-o.x0,h=o.y1-o.y0;
     const nx=limit(p.x-drag.dx,0,960-w),ny=limit(p.y-drag.dy,0,600-h);
     o.x0=nx;o.x1=nx+w;o.y0=ny;o.y1=ny+h;
+  }else if(o&&o.diag){
+    if(sel.end){o["x"+sel.end]=num(p.x);o["y"+sel.end]=num(p.y)}
+    else{const nx=limit(num(p.x-drag.dx),0,960),ny=limit(num(p.y-drag.dy),0,600);
+      const ox=nx-o.x1,oy=ny-o.y1;o.x1=nx;o.y1=ny;o.x2+=ox;o.y2+=oy}
   }else if(drag.resize){
     o.w=Math.max(8,num(p.x-o.x));o.h=Math.max(8,num(p.y-o.y));
   }else{
@@ -356,11 +413,33 @@ $("addFront").onclick=()=>{
   sel={kind:"front",i:data[cur].fronts.length-1};
   renderList();renderInputs();draw();msg("已新增遮挡区，拖到栏杆/横梁上盖住玩家；右下角白块可拉大小");
 };
+$("addSpot").onclick=()=>{
+  data[cur].spots=data[cur].spots||[];
+  const nm="新互动点"+(data[cur].spots.length+1);
+  data[cur].spots.push({label:nm,key:nm,x:480,y:400,r:34,add:true,hidden:false,text:"这里可以仔细看看。"});
+  sel={kind:"spot",i:data[cur].spots.length-1};
+  renderList();renderInputs();draw();msg("已新增互动点：右侧可改名称与说明，游戏里按 E 能触发");
+};
+$("addExit").onclick=()=>{
+  data[cur].exits=data[cur].exits||[];
+  data[cur].exits.push({label:"新出口",key:"新出口",x:420,y:520,w:100,h:40,to:"hall",add:true,hidden:false});
+  sel={kind:"exit",i:data[cur].exits.length-1};
+  renderList();renderInputs();draw();msg("已新增出口：在右侧「目标场景」填场景 id（如 library、hall）");
+};
+$("addDiag").onclick=()=>{
+  data[cur].walls=data[cur].walls||[];
+  data[cur].walls.push({diag:true,x1:220,y1:440,x2:740,y2:440,t:12});
+  sel={kind:"wall",i:data[cur].walls.length-1};
+  renderList();renderInputs();draw();msg("已新增斜线碰撞：拖两端圆点调方向，右侧可调粗细");
+};
 $("del").onclick=()=>{
-  if(!sel||!["wall","front","exit"].includes(sel.kind)){msg("只能删除碰撞区、遮挡区或出口牌");return}
-  const key=sel.kind==="wall"?"walls":sel.kind==="front"?"fronts":"exits";
-  data[cur][key].splice(sel.i,1);
-  sel=null;renderList();renderInputs();draw();msg("已删除，记得点保存布局");
+  if(!sel){msg("先选中一个元素");return}
+  if(sel.kind==="bounds"){msg("可走范围不能删除");return}
+  const key={spot:"spots",exit:"exits",wall:"walls",front:"fronts"}[sel.kind];
+  const arr=data[cur][key]||[],o=arr[sel.i];if(!o)return;
+  if((sel.kind==="spot"||sel.kind==="exit")&&!o.add){o.hidden=true;msg("剧情自带的元素不真删，已设为隐藏（游戏里不再出现）")}
+  else{arr.splice(sel.i,1);msg("已删除")}
+  sel=null;renderList();renderInputs();draw();
 };
 function pub(t,err){const el=$("pubMsg");el.textContent=t;el.className="saved"+(err?" err":"")}
 function b64(str){

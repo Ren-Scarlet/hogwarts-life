@@ -37,10 +37,18 @@ window.yearDay=function(){
 };
 
 const oldDateText=window.dateText;
+/* 真实日历：学年从 9 月 1 日起，一个学年日约五个自然日。HUD 同时显示真实月日与学年进度。 */
+const MONTH_LEN=[31,28,31,30,31,30,31,31,30,31,30,31];
+window.realDateOfDay=function(day){
+  let n=(Math.max(1,Number(day)||1)-1)*5,m=9,d=1;
+  while(n>0){const left=MONTH_LEN[m-1]-d+1;if(n<left){d+=n;break}n-=left;d=1;m=m%12+1}
+  return {m:m,d:d,text:m+"月"+d+"日"};
+};
 window.dateText=function(){
   if(!S)return oldDateText();
-  if(S.flags&&S.flags.holiday)return "暑假 · 第"+(Number(S.flags.holidayDays)||0)+"天 · "+oldDateText();
-  return YEAR_NAMES[yearNumber()-1]+" · 第"+yearDay()+"/"+YEAR_DAYS+"天 · "+oldDateText();
+  const rd=window.realDateOfDay(yearDay());
+  if(S.flags&&S.flags.holiday)return "暑假 · "+rd.text+" · "+oldDateText();
+  return YEAR_NAMES[yearNumber()-1]+" · "+rd.text+" · 第"+yearDay()+"/"+YEAR_DAYS+"天";
 };
 
 const oldStatsHtml=window.statsHtml;

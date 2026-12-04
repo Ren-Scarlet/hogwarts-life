@@ -206,23 +206,34 @@ function slytherinScoop(){
   "<div style='margin-top:12px'><button class='btn ghost sm' onclick='HWCampusPeople.houseLife()'>← 返回学院生活</button></div>");
 }
 
+/* 面板只负责指路：把玩家送到对应场景，事件由场景里的互动点按 E 触发，不在面板里远程代做。 */
+function goThere(place){
+ if(typeof closeModal==="function")closeModal();
+ if(typeof changeScene==="function")changeScene(place);
+ if(typeof toast==="function"){
+  const sc=(typeof SCENES!=="undefined"&&SCENES[place]&&SCENES[place].name)||place;
+  toast("到了"+sc+" · 找现场的人或牌子按 E");
+ }
+}
+
 /* ---------- 统一入口 ---------- */
 function open(){
  if(typeof showModal!=="function")return;
  if(!ensure())return;
  const seenDet=(S.flags.campusSeen&&S.flags.campusSeen.detention||[]).length;
  const seenInf=(S.flags.campusSeen&&S.flags.campusSeen.infirmary||[]).length;
- let h="<p class='lead'>课间走廊、早餐长桌与深夜禁闭室——这座学校真正活过来的地方。</p>";
+ let h="<p class='lead'>城堡里每天都有新动静。下面只记着该去哪儿——到了地方，自己按 E。</p>";
  h+="<div class='cp-grid'>";
- h+="<button class='cp-tile' onclick='HWCampusFlavor.gossip()'><b>早餐流言板</b><span>今天长桌上传什么</span></button>";
- h+="<button class='cp-tile' onclick='HWCampusFlavor.letter()'><b>猫头鹰家书</b><span>按出身寄来的信</span></button>";
- h+="<button class='cp-tile' onclick='HWCampusPeople.houseLife()'><b>学院生活</b><span>四院各自的日常</span></button>";
- h+="<button class='cp-tile' onclick='HWCampusFlavor.stand()'><b>魁地奇看台</b><span>风雨里的观赛日</span></button>";
- h+="<button class='cp-tile' onclick='HWCampusFlavor.riddle()'><b>青铜鹰环谜题</b><span>六道谜题随机抽</span></button>";
- h+="<button class='cp-tile' onclick='HWCampusPeople.market()'><b>加文的黑市</b><span>小抄、大粪蛋、密道图</span></button>";
- h+="<button class='cp-tile' onclick='HWCampusTheater.codex()'><b>禁闭与校医院</b><span>已看剧场 "+seenDet+" / 5+8 · "+seenInf+" / 5</span></button>";
+ const tile=(place,title,where)=>"<button class='cp-tile' onclick=\"HWCampusPeople.goThere(\'"+place+"\')\"><b>"+title+"</b><span>"+where+"</span></button>";
+ h+=tile("hall","早餐流言板","大礼堂 · 长桌");
+ h+=tile("common","猫头鹰家书","公共休息室 · 壁炉");
+ h+=tile("common","学院生活","公共休息室 · 四院壁炉");
+ h+=tile("quidditch","魁地奇看台","魁地奇球场 · 看台");
+ h+=tile("corridor","青铜鹰环谜题","画像走廊 · 鹰环");
+ h+=tile("diagon","加文的黑市","对角巷 · 拐角铺子");
+ h+=tile("dungeon","禁闭与校医院","地窖 · 禁闭室");
  h+="</div>";
- h+="<p class='small' style='margin-top:12px'>托比、巴纳比、加文与四位原创教授都在各自的场景里；走到他们面前按 E 就能说话，对话里可查看人物档案。</p>";
+ h+="<p class='small' style='margin-top:12px'>这些事不会因为你在这里点一下就发生。走到对应的地方，找那儿的人或牌子按 E。</p>";
  showModal("校园生活",h);
  const box=document.querySelector("#modalBg .modal");if(box)box.classList.add("cp-modal");
 }
@@ -290,7 +301,7 @@ style();wrapClass();wrapBattleFinish();
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){wrapClass();wrapBattleFinish()});
 
 window.HWCampusPeople={
- open:open,market:market,buy:buy,houseLife:houseLife,slytherinScoop:slytherinScoop,
+ open:open,goThere:goThere,market:market,buy:buy,houseLife:houseLife,slytherinScoop:slytherinScoop,
  npcs:NEW_NPCS,goods:GOODS,sickleToGold:SICKLE,
  hasItem:hasItem,addItem:addItem,
  test:function(){

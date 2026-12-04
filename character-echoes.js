@@ -71,8 +71,27 @@ const ECHO={
 };
 const KIND={};Object.keys(ECHO).forEach(id=>{ECHO[id].forEach((e,i)=>{KIND[id+":"+i]=!!e.secret})});
 
-/* 生日放在学年 55 天里，避开万圣(8)/圣诞(11)两个大节 */
-const BIRTH={evelyn:6,erin:14,selena:22,phoebe:30,vera:38,hannah:4,nora:12,violet:18,serina:26,chloe:34,gwen:42,ophelia:48};
+/* ---------- 真实日历 ----------
+   学年从 9 月 1 日开始，一个学年日约合五个自然日；55 天覆盖 9 月到次年 5 月底。
+   生日与节庆都用真实月日，不再出现「第 4 天」这种假日期。 */
+const MONTH_LEN=[31,28,31,30,31,30,31,31,30,31,30,31];
+function dayToReal(day){
+  let n=(Math.max(1,Number(day)||1)-1)*5,m=9,d=1;
+  while(n>0){const left=MONTH_LEN[m-1]-d+1;if(n<left){d+=n;break}n-=left;d=1;m=m%12+1}
+  return {m:m,d:d,text:m+"月"+d+"日"};
+}
+function realToDay(m,d){
+  let n=0,mm=9,dd=1;
+  while(!(mm===m&&dd===d)&&n<400){n++;dd++;if(dd>MONTH_LEN[mm-1]){dd=1;mm=mm%12+1}}
+  return Math.floor(n/5)+1;
+}
+function realLabel(v){return typeof v==="string"?v:(v.m+"月"+v.d+"日")}
+
+/* 真实生日（月/日），避开万圣与圣诞 */
+const BIRTH_REAL={hannah:"9月6日",evelyn:"10月12日",nora:"11月3日",erin:"12月9日",violet:"1月18日",
+  selena:"2月7日",serina:"3月2日",phoebe:"3月26日",chloe:"4月14日",vera:"5月8日",gwen:"5月22日",ophelia:"6月1日"};
+/* 兼容旧接口：HWEcho.birth 保留 id→学年日，实时由真实日期反算 */
+const BIRTH={};Object.keys(BIRTH_REAL).forEach(id=>{const p=BIRTH_REAL[id].match(/(\d+)月(\d+)日/);BIRTH[id]=realToDay(Number(p[1]),Number(p[2]))});
 /* 当天来找她时说的专属生日短对话（不带角色名前缀，由 installChatterEcho 统一加） */
 const BIRTHLINE={
  hannah:"（一大早端着个歪歪扭扭但这次彻底烤熟了的小纸杯蛋糕站在礼堂门口，脸颊红扑扑的）「今天……其实是我生日！我偷偷用了厨房最大的模具，第一块留给你——快咬一口看看有没有夹生！」",
@@ -116,7 +135,25 @@ const FEST={
    "奥菲莉娅｜（光着脚丫拎着一只鞋子从窗台边慢悠悠走过来，把一片夹在书里的四叶草放进你掌心）「楼梯今天安静了不少呢。……收拾箱子的时候别忘了把发带和旧笔记都检查一遍哦，九月回来时，钟楼的风还会吹过来的。」"
   ],ids:["gwen","ophelia"]}
 };
-function todayFestival(){return FEST[yDay()]||null}
+/* 节庆按真实日期。FEST 的键是真实日期反算的学年日，仍可按 yDay() 直接取。 */
+function festDay(m,d){return realToDay(m,d)}
+const FEST_KEYS=[
+  {m:10,d:31,key:festDay(10,31)},
+  {m:12,d:25,key:festDay(12,25)},
+  {m:4,d:1,key:festDay(4,1)},
+  {m:2,d:14,key:festDay(2,14)},
+  {m:5,d:29,key:festDay(5,29)}
+];
+/* 把旧键上的节庆文本迁移到真实日期对应的学年日，保证 FEST 与 FEST_KEYS 同源 */
+(function migrateFestivalKeys(){
+  const oldKeys=Object.keys(FEST).map(Number).sort((a,b)=>a-b);
+  FEST_KEYS.forEach((f,i)=>{
+    const src=FEST[oldKeys[i]];
+    if(src&&FEST[f.key]===undefined)FEST[f.key]=src;
+    if(src&&f.key!==oldKeys[i])delete FEST[oldKeys[i]];
+  });
+})();
+function todayFestival(){const d=yDay();return FEST[d]||null}
 function birthdayToday(){const d=yDay();return Object.keys(BIRTH).filter(id=>BIRTH[id]===d)}
 
 /* 记录选择：包住人物志的高光选择，不改它的检定、奖励与文本 */
@@ -171,7 +208,7 @@ function installProfileEcho(){
       html+="<div class='rule'></div><p class='small' style='color:var(--gold)'>◇ 你们之间的回响 · 第"+pick.year+"学年第"+pick.day+"天</p>"+
         "<p class='small'>"+ECHO[id][pick.index].text+"</p>";
     }
-    if(BIRTH[id])html+="<p class='small' style='margin-top:6px;opacity:.75'>生日：学年 第"+BIRTH[id]+" 天 · 当天来找她会有专属对话。</p>";
+    if(BIRTH_REAL[id])html+="<p class='small' style='margin-top:6px;opacity:.75'>生日："+BIRTH_REAL[id]+" · 当天来找她会有专属对话。</p>";
     return html;
   }
   Object.keys(old).forEach(k=>{try{wrapped[k]=old[k]}catch(e){HWSoft.warn("character-echoes",e)}});
@@ -220,14 +257,14 @@ function openFestivalBook(){
   if(bd.length)html+="<p class='lead' style='color:var(--gold)'>🎂 今天生日 · "+bd.map(cname).join("、")+"</p><p class='small'>去找她聊天，会收到一句只对你说的祝福。</p><div class='rule'></div>";
   if(!f&&!bd.length)html+="<p class='small'>今天没有节庆。下面看看接下来谁要过生日——记住日子，比送什么更重要。</p><div class='rule'></div>";
   html+="<p class='small' style='letter-spacing:1px;color:var(--gold)'>学年节庆表</p>";
-  Object.keys(FEST).sort((a,b)=>a-b).forEach(k=>{
-    const e=FEST[k],done=Number(k)<d,now=Number(k)===d;
-    html+="<div style='display:flex;gap:8px;padding:6px 2px;border-bottom:1px dashed var(--line);font-size:11px;opacity:"+(done?.62:1)+"'><span style='width:54px;color:"+(now?"#c9a227":"#9a7850")+"'>第"+k+"天</span><span>"+e.i+" "+e.n+"</span>"+(now?"<span style='margin-left:auto;color:#c9a227'>今天</span>":done?"<span style='margin-left:auto'>已过</span>":"")+"</div>";
+  FEST_KEYS.slice().sort((a,b)=>a.key-b.key).forEach(f=>{
+    const e=FEST[f.key],done=f.key<d,now=f.key===d,label=f.m+"月"+f.d+"日";
+    html+="<div style='display:flex;gap:8px;padding:6px 2px;border-bottom:1px dashed var(--line);font-size:11px;opacity:"+(done?.62:1)+"'><span style='width:62px;color:"+(now?"#c9a227":"#9a7850")+"'>"+label+"</span><span>"+e.i+" "+e.n+"</span>"+(now?"<span style='margin-left:auto;color:#c9a227'>今天</span>":done?"<span style='margin-left:auto'>已过</span>":"")+"</div>";
   });
   html+="<p class='small' style='margin-top:12px;letter-spacing:1px;color:var(--gold)'>伙伴生日</p><div style='display:flex;flex-wrap:wrap;gap:6px;margin-top:6px'>";
-  Object.keys(BIRTH).sort((a,b)=>BIRTH[a]-BIRTH[b]).forEach(id=>{
+  Object.keys(BIRTH_REAL).sort((a,b)=>BIRTH[a]-BIRTH[b]).forEach(id=>{
     const day=BIRTH[id],now=day===d,done=day<d;
-    html+="<span style='padding:5px 8px;border:1px solid "+(now?"#c9a227":"var(--line)")+";border-radius:12px;font-size:10px;opacity:"+(done?.6:1)+"'>"+cname(id)+" · 第"+day+"天"+(now?" 🎂":"")+"</span>";
+    html+="<span style='padding:5px 8px;border:1px solid "+(now?"#c9a227":"var(--line)")+";border-radius:12px;font-size:10px;opacity:"+(done?.6:1)+"'>"+cname(id)+" · "+BIRTH_REAL[id]+(now?" 🎂":"")+"</span>";
   });
   html+="</div>";
   if(window.showModal)window.showModal("节庆 · 生日与节日",html);

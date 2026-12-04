@@ -11,7 +11,8 @@ window.__hwFeatureUnlockLoaded=true;
 const FEATURES=[
   {id:"quest",btn:"questNavButton",scenes:["hall","corridor","common"],name:"委托板",desc:"你在公告板前停下，发现上面贴着几张学生写的委托。"},
   {id:"rogue",btn:"rogueNavButton",scenes:["forest"],name:"禁林远征",desc:"林缘的守林人告诉你，禁林深处有一条可以一层层深入的路。"},
-  {id:"book",btn:"bookNavButton",scenes:["library"],name:"无名之书",desc:"书架尽头那本没有书名的书自己翻开了——它愿意带你重历那些故事。"},
+  /* manual：不能靠「走进场景」自动发现。无名之书必须在图书馆按 E 亲手翻过才拿到。 */
+  {id:"book",btn:"bookNavButton",scenes:["library"],manual:true,name:"无名之书",desc:"你从书架最里排抽出了那本没有书名的旧书——它愿意让你重读那些故事。"},
   {id:"lore",btn:"loreNavButton",scenes:["hogsmeade","ollivanders_interior","malkin_interior","flourish_interior","gringotts_interior"],name:"店铺街",desc:"街边的招牌一块块亮起，你记住了这几条街上的店铺。"},
   {id:"gem",btn:"gemNavButton",scenes:["gringotts_interior","duelroom"],name:"宝石商",desc:"你听说古灵阁另有一处只收稀有宝石的柜台。"}
 ];
@@ -44,7 +45,7 @@ function FU_apply(){
 }
 function FU_checkScene(id){
   if(!S)return;
-  FEATURES.forEach(f=>{if(f.scenes.indexOf(id)>=0&&!FU_has(f.id))FU_grant(f.id,id)});
+  FEATURES.forEach(f=>{if(!f.manual&&f.scenes.indexOf(id)>=0&&!FU_has(f.id))FU_grant(f.id,id)});
 }
 function FU_style(){
   if(document.getElementById("fuStyle"))return;

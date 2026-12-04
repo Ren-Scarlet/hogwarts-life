@@ -67,10 +67,8 @@ function Q_accept(npcId){
   if(typeof addJournal==="function")addJournal("委托","接下"+Q_NAME[npcId]+"的委托：" + q.name);
   if(typeof saveGame==="function")saveGame();
   if(typeof renderHUD==="function")renderHUD();
-  /* 剧情文本包提供的现场描写与两种做法（只影响演出，不改变完成条件与奖励） */
-  const intro=q.intro?"<p class='lead'>"+q.intro+"</p>":"";
-  const opts=(q.opts&&q.opts.length)?"<p class='small'>你可以这么做："+q.opts.map(o=>"「"+o.label+"」→"+o.ok).join("；")+"</p>":"";
-  showModal("接下委托 · "+q.name,"<p class='lead'>"+Q_NAME[npcId]+"：『"+q.desc+"』</p>"+intro+opts+"<p class='small'>完成条件："+q.goal.label+"（"+q.goal.count+" 次）· 回到"+Q_NAME[npcId]+"身边交付即可领取报酬。</p>");
+  /* 接取时只显示委托人当下说的口信；完成方式属于设计稿，不写进对话，进度在「委托」面板查看 */
+  showModal("接下委托 · "+q.name,"<p class='lead'>"+Q_NAME[npcId]+"：『"+q.desc+"』</p><p class='small'>已记下。进度可随时在顶部「委托」查看。</p>");
   return true;
 }
 

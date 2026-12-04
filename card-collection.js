@@ -99,10 +99,12 @@ function collectCard(id,source){
  const bag=cardCollection();const already=bag.includes(id);
  if(already){if(c.kind==="advanced"&&(S.year||1)>=4&&!S.cards.includes(id)){S.cards.push(id);saveGame();return true;}return false;}
  bag.push(id);
+ /* 图鉴收藏不等于会施咒：没上过魔咒学的咒语只进图鉴，不进决斗牌库 */
+ var playable=false;
  if(c.kind==="spell"||(c.kind==="advanced"&&(S.year||1)>=4)){
-   if(!S.cards.includes(id))S.cards.push(id);
+   if(S.flags&&S.flags.year1BasicSpellsUnlocked&&!S.cards.includes(id)){S.cards.push(id);playable=true}
  }
- addJournal("咒语图鉴","获得收藏："+c.name+"（"+(source||"探索发现")+"）。");
+ addJournal("咒语图鉴","获得收藏："+c.name+"（"+(source||"探索发现")+"）"+(playable ? "，已记入咒语书。" : "，先收进图鉴；上课学会后才能用于决斗。"));
  saveGame();return true;
 }
 window.collectHogwartsCard=collectCard;
@@ -117,6 +119,8 @@ const lessonRewards={
 const oldUnlock=window.unlockCardForSubject;
 window.unlockCardForSubject=function(sub,score){
  if(oldUnlock)oldUnlock(sub);
+ /* 除魔咒学外的课堂奖励必须在学会基础咒式之后才发，否则学生还没上课就有咒语 */
+ if(sub!=="charms"&&!(S.flags&&S.flags.year1BasicSpellsUnlocked))return;
  const list=lessonRewards[sub]||[];
  const n=(Number(score)>=90)?2:1;
  list.slice(0,n).forEach(id=>{
@@ -164,7 +168,7 @@ if(typeof oldBattleRewards==="function"){
        const id=available[Math.floor(Math.random()*available.length)];
        collectCard(id,"决斗俱乐部双胜挑战");
        const card=CARDS[id];
-       reward.text+="<br><br><b>挑战奖励：</b>你在连续两场决斗中获胜，解锁咒语卡「"+card.n+"」。";
+       reward.text+="<br><br><b>挑战奖励：</b>你在连续两场决斗中获胜，"+(S.cards.includes(id)?("解锁咒语卡「"+card.n+"」。"):("把「"+card.n+"」收进图鉴，上课学会后才能打出。"));
      }
    }
    return reward;

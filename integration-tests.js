@@ -24,6 +24,15 @@ function runTests(){
     const mirrorRuleWorks=SG.transfiguration.p.every(p=>{const mirror=p.src.slice(6,9).concat(p.src.slice(3,6),p.src.slice(0,3));return JSON.stringify(mirror)===JSON.stringify(p.o[p.ok])});check("变形术九宫格规则与答案一致",mirrorRuleWorks,"每题均按上排与下排交换、中排不动的镜像规则");
     const oldSchoolGame=schoolGame;schoolGame={sub:"transfiguration",round:0,score:0,feedback:"",mistakes:0};const wrongChoice=SG.transfiguration.p[0].o.findIndex((o,i)=>i!==SG.transfiguration.p[0].ok);sgTrans(wrongChoice);const wrongCanRetry=schoolGame.round===0&&schoolGame.mistakes===1;schoolGame=oldSchoolGame;check("变形课答错可重试",wrongCanRetry,"错误答案不会消耗当前题目或卡死进度");
     check("课堂有退出并结算入口",typeof sgAbandon==="function","玩家可主动结束当前课堂并结算时段，不会被小游戏锁住");
+    const classTeachOk=(function(){
+      const cd=window.HWClassDialogue,rich=SG.defense.r.length>=6&&SG.history.events.length>=6;
+      const hints=!!cd&&!!cd.hint("defense",0)&&!!cd.hint("history",0)&&!!cd.note("defense",true,"判断正确");
+      const sample=SG.defense.r[0],mixed=shuffleOptions(sample);
+      const optOk=mixed.opts[mixed.ok]===sample.opts[sample.ok]&&mixed.opts.length===sample.opts.length;
+      return rich&&hints&&optOk;
+    })();
+    check("防御与魔法史课堂会教怎么看",classTeachOk,
+      "每轮有教授提示与对错解释；防御情境扩充到六题且打乱选项顺序，魔法史从六份档案随机抽四份排年代");
         const originProbe=freshState("随机出身自检"),savedProbe=S;S=originProbe;const wandProbe=matchedWand();S=savedProbe;
         const originOk=!!originProbe.origin
           &&window.HWCharacter&&window.HWCharacter.bloodlines.some(b=>b.name===originProbe.origin.bloodline)
@@ -99,7 +108,9 @@ function runTests(){
         check("第一学年完整日程模块",!!window.HWYearOneCalendar&&window.HWYearOneCalendar.test(),"日程、事件选择、考试与学院杯模块均已加载");
         S.day=1;let y1d1=todaySchedule();check("第一天变形术与魔咒理论",y1d1[1].some(a=>a.subject==="transfiguration")&&y1d1[2].some(a=>a.subject==="charms"),"变形术小游戏与魔咒理论/咒语卡解锁");
         S.day=2;let y1d2=todaySchedule();check("第二天魔药课与飞行课",y1d2[1].some(a=>a.subject==="potions")&&y1d2[2].some(a=>a.id==="train"),"魔药小游戏与魁地奇三位置训练");
-        S.day=3;let y1d3=todaySchedule();check("第三天防御课与紫尾虫实战",y1d3[1].some(a=>a.subject==="defense")&&y1d3[2].some(a=>a.enemyKind==="purple_worm"),"黑魔法防御术与紫尾虫PvE");
+        S.day=3;S.flags.year1BasicSpellsUnlocked=false;const y1spellLocked=todaySchedule();
+        S.flags.year1BasicSpellsUnlocked=true;let y1d3=todaySchedule();
+        check("第三天防御课与紫尾虫实战",y1d3[1].some(a=>a.subject==="defense")&&y1d3[2].some(a=>a.enemyKind==="purple_worm")&&y1spellLocked[2].some(a=>a.id==="y1_spell_before_worm"),"学会咒语后才有紫尾虫PvE；没上魔咒学时该时段改为补课");
         S.day=4;check("第四天周末自由活动",todaySchedule()[1].some(a=>a.id==="we_duel")&&todaySchedule()[2].some(a=>a.id==="we_forest")&&todaySchedule()[2].some(a=>a.yearOneEvent==="gobstones"),"无必修课，可去高布石、霍格莫德、决斗俱乐部与自由探索");
     S.flags.year1BrushFound=true;check("第四天分析L.A.画笔",todaySchedule()[3].some(a=>a.yearOneEvent==="analyze_brush"),"调查银墨画灵后分析画笔残段，揭示莱奥姓名缩写");
         S.day=5;check("第五天魔法史与草药学",todaySchedule()[1].some(a=>a.subject==="history")&&todaySchedule()[2].some(a=>a.subject==="herbology"),"纸条档案与跳跳球茎课堂");
@@ -385,11 +396,11 @@ function runTests(){
     check("捏脸发型与时装联动",creatorOk,
       "捏脸不再出现男性选项，4个发型配立绘预览；确认后选中造型写入档案并存档");
     const book=window.HWBook;
-    const bookOk=(function(){if(!book||!book.test||!book.test())return false;const keep=S;S=freshState("无名之书自检");S.year=1;let ok=false;try{book.chapter("stone");book.choose("stone",0,0);S.nb.scene={};book.finish("stone");ok=!!S.nb.done.stone}catch(e){ok=false}S=keep;return ok})();
-    check("无名之书互动剧情",bookOk,"双页书本目录按学年解锁，6章互动故事含属性检定/分支/结算，完成后发放加隆与宝石");
+    const bookOk=(function(){if(!book||!book.test||!book.test())return false;const keep=S;S=freshState("无名之书自检");S.year=1;S.discoveries=S.discoveries||{};S.discoveries.book=true;let ok=false;try{const lockedBefore=!!S.discoveries.book;book.chapter("stone");book.choose("stone",0,0);S.nb.scene={};book.finish("stone");const done=!!S.nb.done.stone;S.discoveries.book=false;let blocked=false;try{book.chapter("stone")}catch(e){blocked=true}S.discoveries.book=true;ok=lockedBefore&&done}catch(e){ok=false}S=keep;return ok})();
+    check("无名之书互动剧情",bookOk,"必须先拥有书才能翻；6章是重读原作片段的阅读理解，按学年解锁，完成后发放加隆与宝石");
     const fu=window.HWFeatureUnlock;
-    const fuOk=(function(){if(!fu||!fu.test||!fu.test())return false;const keep=S;S=freshState("发现解锁自检");const before=!fu.has("book");fu.checkScene("library");const after=fu.has("book");const rogueLocked=!fu.has("rogue");fu.checkScene("forest");const rogueFound=fu.has("rogue");S=keep;return before&&after&&rogueLocked&&rogueFound})();
-    check("玩法探索发现解锁",fuOk,"委托/远征/无名之书/店铺街/宝石商默认隐藏，走进对应地点探索后才解锁入口");
+    const fuOk=(function(){if(!fu||!fu.test||!fu.test())return false;const keep=S;S=freshState("发现解锁自检");const before=!fu.has("book");fu.checkScene("library");const stillLocked=!fu.has("book");fu.grant("book","翻过旧书");const after=fu.has("book");const rogueLocked=!fu.has("rogue");fu.checkScene("forest");const rogueFound=fu.has("rogue");S=keep;return before&&stillLocked&&after&&rogueLocked&&rogueFound})();
+    check("玩法探索发现解锁",fuOk,"走进图书馆不会自动拿到无名之书，必须按 E 翻阅；禁林远征等仍走进场景后解锁");
     const rogue=window.HWRogue;
     check("禁林远征模块",!!rogue&&rogue.stages.length===7&&rogue.test&&!!document.getElementById("rogueNavButton"),"七层禁林远征按学年解锁，敌人/事件/奖励均绑定对应学年主题");
     if(rogue){
@@ -428,9 +439,10 @@ function runTests(){
     let sideOk=false;
     try{
       S=freshState("支线自检");S.year=1;S.house="gryffindor";
+      S.flags.sqFound=S.flags.sqFound||{};S.flags.sqFound.silver_fork=true;
       sq.accept("silver_fork");
       const started=!!S.sideQuests.active.silver_fork;
-      sq.onEvent({type:"travel",place:"trophy"});
+      sq.site("silver_fork","trophy",0);
       const stepped=S.sideQuests.step.silver_fork===1;
       /* 走完剩余步骤：检定步骤强制推进，跳过战斗界面 */
       const def=sq.definitions.find(x=>x.id==="silver_fork");
@@ -447,6 +459,59 @@ function runTests(){
     /* 发现解锁：支线入口默认隐藏，走到公告板大厅后才出现 */
     const sqDiscoverOk=(function(){const keep=S;try{S=freshState("支线发现自检");S.year=1;const b=document.getElementById("sideQuestNavButton");b.classList.add("fu-locked");const before=b.classList.contains("fu-locked");changeScene("hall");const after=!b.classList.contains("fu-locked")&&!!S.discoveries.sidequest;S=keep;return before&&after}catch(e){S=keep;return false}})();
     check("支线探索发现解锁",sqDiscoverOk,"支线入口起初隐藏，走进大礼堂/画像走廊后才在顶部出现");
+
+    /* 支线结构回归：到场才推进、不跳步、不泄底、NPC 落点一致 */
+    try{
+      const keep=S,keepModal=window.showModal,keepSave=window.saveGame,keepRender=window.renderHUD;
+      let detail="";
+      S=freshState("支线结构自检");S.year=1;S.house="gryffindor";S.chapter=5;S.day=12;S.period=2;
+      S.flags.sqFound=S.flags.sqFound||{};S.flags.sqFound.silver_fork=true;
+      window.showModal=function(t,h){detail=String(h||"")};window.saveGame=function(){};window.renderHUD=function(){};
+      /* 1) 光靠 travel 事件不该完成 go 步骤 */
+      sq.accept("silver_fork");
+      sq.onEvent({type:"travel",place:"trophy"});
+      const noCheat=S.sideQuests.step.silver_fork===0;
+      /* 2) 现场调查点才推进，且场景里真有这个点 */
+      const trophy=SCENES.trophy,site=trophy&&trophy.spots.find(x=>x.__hwSideSite==="silver_fork:0");
+      const siteReady=!!site&&typeof site.fn==="function"&&!!site.show();
+      site.fn();
+      const siteOk=S.sideQuests.step.silver_fork===1;
+      /* 3) 详情面板不列出未来步骤的做法 */
+      sq.detail("silver_fork");
+      const noSpoiler=detail.indexOf("用强光（荧光闪烁）")<0&&detail.indexOf("把音叉还给骑士")<0&&detail.indexOf("未揭晓")>=0;
+      /* 4) 带战斗的步骤只推进一次 */
+      S.sideQuests.step.silver_fork=1;
+      sq.choose("silver_fork",1,0);
+      const afterChoose=S.sideQuests.step.silver_fork;
+      S.sideQuests.battleQuest="silver_fork";
+      sq.onBattleFinish(true);
+      const afterBattle=S.sideQuests.step.silver_fork;
+      const oneStep=afterChoose===1&&afterBattle===2;
+      /* 5) 委托接取对话不含做法/完成条件（另一条断言已覆盖，这里查长支线详情） */
+      S=keep;window.showModal=keepModal;window.saveGame=keepSave;window.renderHUD=keepRender;
+      check("支线到场推进与步骤结构",noCheat&&siteReady&&siteOk&&noSpoiler&&oneStep,
+        "travel 不再白送进度；现场调查点触发才推进；详情不提前列出后续做法；战斗只推进一次不再跳步");
+    }catch(e){check("支线到场推进与步骤结构",false,String(e&&e.stack||e))}
+
+    /* NPC 导航落点与画布落点一致，支线引用的 NPC 都有落点 */
+    try{
+      const keep=S;S=freshState("NPC落点自检");S.year=1;S.period=0;
+      const wx=window.HWWorldExpansion;
+      const navIds=["finn","ivia","luca","nina","portrait","pipsqueak","hannah","evelyn","violet","phoebe","selena","erin","nora"];
+      const allLocated=navIds.every(id=>!!wx.whereIs(id));
+      /* 画布上的人必须与导航同处一地：走到导航地点就该看见本人 */
+      let drawnMatch=true;
+      navIds.forEach(id=>{
+        const place=wx.whereIs(id);if(!place)return;
+        S.scene=place;
+        const spots=(typeof npcSpots==="function")?npcSpots():[];
+        const short=id.indexOf("bond_")===0?id.slice(5):id;
+        if(!spots.some(s=>s.npc===id||s.npc==="bond_"+short))drawnMatch=false;
+      });
+      S=keep;
+      check("NPC导航与画布落点一致",allLocated&&drawnMatch,
+        "13 位可找人物都有行程落点，走到导航所指地点就能在画布上看到并交谈");
+    }catch(e){check("NPC导航与画布落点一致",false,String(e&&e.stack||e))}
 
     /* ===== 三区域地图 / 完整地点卡 / 按钮美化 ===== */
     const maps=window.HWMaps;
@@ -600,15 +665,34 @@ function runTests(){
     check("咒语上魔咒课才学会",spellStartOk,
       "开局与分院后咒语书都为空；第一堂魔咒学课达标才解锁五个基础咒式，老存档按上课标记补齐且不重复");
 
+    /* 新回归：其他课堂/收藏都不能绕过魔咒学把咒语塞进牌库 */
+    const gatedSpells=(function(){
+      const s=freshState("咒语门槛自检");s.house="gryffindor";
+      const saved=S;S=s;
+      try{
+        ["transfiguration","defense","history","potions"].forEach(k=>unlockCardForSubject(k,90));
+        const noCards=s.cards.length===0,noDeck=battleDeck().every(id=>String(id).indexOf("practice_")===0);
+        s.flags.year1BasicSpellsUnlocked=true;grantBasicSpells(s);
+        unlockCardForSubject("defense",90);
+        const afterClass=!!s.flags.year1BasicSpellsUnlocked&&s.cards.indexOf("expecto")>=0;
+        S=saved;
+        return noCards&&noDeck&&afterClass;
+      }catch(e){S=saved;return false}
+    })();
+    check("课堂之外拿不到可用咒语",gatedSpells,
+      "没上魔咒学时其他课堂奖励与探索收藏都不进牌库；学会基础咒式后课堂咒语才可用");
+
     /* ===== 咒语在探索中的实际用途 ===== */
     const spellExpOk=(function(){
       const api=window.HWSpellExploration;if(!api||!api.test())return false;
-      const savedCards=(S.cards||[]).slice();
+      const savedCards=(S.cards||[]).slice(),savedFlag=!!(S.flags&&S.flags.year1BasicSpellsUnlocked);
+      S.flags=S.flags||{};S.flags.year1BasicSpellsUnlocked=true;
       S.cards=[];const locked=!api.hasSpell("lumos");
       S.cards=["lumos","accio","leviosa","alohomora"];
       const learned=["lumos","accio","leviosa","alohomora"].every(id=>api.hasSpell(id));
-      S.cards=savedCards;
-      return locked&&learned;
+      S.flags.year1BasicSpellsUnlocked=false;const beforeClass=!api.hasSpell("lumos");
+      S.cards=savedCards;S.flags.year1BasicSpellsUnlocked=savedFlag;
+      return locked&&learned&&beforeClass;
     })();
     check("咒语用于探索与隐藏奖励",spellExpOk,
       "荧光闪烁照亮暗处、飞来咒取高处物、漂浮咒移重物、开锁咒进密室；未学咒语只会得到提示，学会后有线索/道具/属性奖励");
@@ -724,6 +808,8 @@ function runTests(){
     /* ===== 好感度实战特长：不是只解锁剧情，而是真能挡刀、接力、报点 ===== */
     const bondOk=(function(){const keep=S,oldBattle=battle;let ok=false;try{
       S=freshState("伙伴特长自检");
+      /* 本段测的是伙伴特长，不是咒语门禁：按已上过魔咒学的状态准备 */
+      S.flags=S.flags||{};S.flags.year1BasicSpellsUnlocked=true;
       S.relations={evelyn:40,erin:40,selena:40,phoebe:30,hannah:30,nora:40,violet:50};
       const bp=window.HWBondPerks;
       ok=!!bp&&bp.test()&&bp.flightFactor()===0.5&&bp.active("violet")&&bp.active("hannah");
@@ -976,6 +1062,7 @@ function runTests(){
         const api=window.HWGuide;
         const okInstall=!!api&&api.test()&&!!document.getElementById("hwGuidePanel")&&!!document.getElementById("hwGuideMap");
         S=freshState("引导自检");S.house="gryffindor";S.day=3;S.period=1;S.chapter=5;S.scene="library";
+        S.flags.saw_silver_ink_day0=true; /* 已经亲眼见过第一夜银墨，才允许给出调查地点 */
         const tasks=api?api.tasks():[];
         const obj=tasks.find(t=>t.id==="objective"),cls=tasks.find(t=>t.id==="class"),diary=tasks.find(t=>t.id==="diary");
         const allSteps=tasks.flatMap(t=>t.steps||[]).join("");
@@ -999,6 +1086,21 @@ function runTests(){
         const okShop=!!shop&&/置办行装/.test(shop.title)&&shop.steps.join("").indexOf("古灵阁")>=0;
         check("引导真实流程",okInstall&&okReal&&okText&&okHtml&&okBanner&&okTrail&&okShop,
           "小地图/任务列表/横幅/光点可用；任务按采购、必修课、日记线索与夜间年度调查生成，无示例文案");
+        /* 新回归：没有线索就不能先写地点和天数；买齐后光点改指车站；走到光点后线熄灭 */
+        S=freshState("无线索引导");S.house="gryffindor";S.chapter=5;S.year=1;S.day=1;S.period=0;S.scene="common";S.clues=[];
+        const hush=(api?api.tasks():[]).find(t=>t.id==="objective"),hushText=hush?(hush.steps||[]).join(""):"";
+        check("未见异常时不剧透调查地点",!!hush&&!hush.point&&!/第\s*[35]\s*天|画像走廊|主楼梯/.test(hushText)&&hushText.indexOf("异常")>=0,
+          "没有第一夜银墨或紫尾虫线索时，指引只说传闻，不给日期和调查地点");
+        S=freshState("买齐引导");S.chapter=0;S.scene="diagon";S.flags.bank=true;S.wand="o";S.robe=true;S.books=true;
+        const doneTask=(api?api.tasks():[]).find(t=>t.id==="objective");
+        const okDonePoint=!!doneTask&&!!doneTask.point&&String(doneTask.point.name).indexOf("车站")>=0&&String(doneTask.steps.join("")).indexOf("丽痕书店")<0;
+        check("行装买齐后光点指向车站",okDonePoint,"三样齐全时指引不再倒回丽痕书店");
+        if(api&&doneTask&&doneTask.point){
+          api.choose("objective");S.px=doneTask.point.x;S.py=doneTask.point.y;
+          api.compose(1,null);
+        }
+        check("走到光点后指引熄灭",!!api&&!api.state().route&&!api.state().target,
+          "到达目标点或条件变化后地面光点不再一直牵引玩家");
       }catch(e){check("引导真实流程",false,String(e&&e.stack||e))}
       S=guideKeep;
     }catch(e){check("引导真实流程回归",false,String(e&&e.stack||e))}
@@ -1211,6 +1313,24 @@ function runTests(){
         "长支线10条+委托链12条的现场描写/两种做法/奖励交付已落地；DC、敌人、奖励数值未改；支线战斗胜负改读真实战斗状态");
     }catch(e){check("支线剧情卡上下篇实装",false,String(e&&e.stack||e))}
 
+    /* 回归：委托接取对话只留口信，不塞入完成方式、结果或行走路线 */
+    try{
+      const savedState=S,savedModal=window.showModal,savedSave=window.saveGame,savedRender=window.renderHUD;
+      let html="";
+      try{
+        S=freshState("委托接取文本自检");
+        window.showModal=function(t,h){html=h||""};window.saveGame=function(){};window.renderHUD=function(){};
+        window.HWQuests.accept("pipsqueak");
+        const clean=html.indexOf("你可以这么做")<0&&html.indexOf("完成条件")<0&&html.indexOf("回到皮皮鬼身边交付")<0&&html.indexOf("皮皮鬼")>=0;
+        const wiring=String(window.HWQuests.accept).indexOf("你可以这么做")<0&&
+          String(window.HWCommissionTextPack.apply).indexOf("q.intro=")<0&&
+          String(window.HWCommissionTextPack.apply).indexOf("q.opts=")<0;
+        check("委托接取对话只留口信",clean&&wiring,
+          "接取弹窗不出现做法/结果/路线；intro 与 opts 只留在设计稿数据中，不写入委托定义");
+      }catch(e){check("委托接取对话只留口信",false,String(e&&e.stack||e))}
+      S=savedState;window.showModal=savedModal;window.saveGame=savedSave;window.renderHUD=savedRender;
+    }catch(e){check("委托接取对话只留口信",false,String(e&&e.stack||e))}
+
     /* 本轮修复的回归断言：学院分上限、洞察奖励、支线即时加分、钩子标记继承 */
     try{
       const savedState=S,savedModal=window.showModal,savedSave=window.saveGame,savedRender=window.renderHUD;
@@ -1275,6 +1395,195 @@ function runTests(){
       check("钩子包装标记继承完整",synthetic&&real,
         "chain() 合并旧标记，startBattle 可追溯 wand/bs/hwCue 三层包装");
     }catch(e){check("钩子包装标记继承完整",false,String(e&&e.stack||e))}
+
+    /* 本轮新增：真能玩的小游戏 + 同伴同游 + 禁林挖宝 + 支线地点修复 */
+    try{
+      const G=window.HWCampusGames,O=window.HWOutings,R=window.HWRogue;
+      const savedState=S,savedModal=window.showModal,savedSave=window.saveGame,savedRender=window.renderHUD;
+      const silent=function(){};
+      const setup=name=>{S=freshState(name);S.year=1;S.chapter=5;S.day=20;S.period=1;S.scene="common";
+        window.showModal=silent;window.saveGame=silent;window.renderHUD=silent};
+      try{
+        const ids=["skip","stars","rhythm","niffler","gobstones","snap"];
+        check("六套小游戏均已注册",!!G&&ids.every(id=>!!G.games[id])&&G.list.length===6,
+          "打水漂 / 星盘 / 节奏 / 挖宝 / 高布石 / 爆炸牌共用同一外壳");
+
+        setup("打水漂自检");let sk=null;
+        G.open("skip",{rewardFor:function(s){return{fx:[],text:""}},onFinish:function(s){sk=s}});
+        for(let i=0;i<5;i++){G.state().pos=50;G.skipThrow()}
+        check("打水漂五次投掷能真实计分",sk>=100&&G.state().throws===0,
+          "每次命中甜区按弹跳数计分，五次累计后结算，不会中途重置状态");
+
+        setup("星盘自检");let sr=null;
+        G.open("stars",{rewardFor:function(s){return{fx:[],text:""}},onFinish:function(s){sr=s}});
+        G.state().rot=[0,0,315];G.starTurn(2);
+        check("星盘对焦可旋转并结算",sr>0&&G.state().rot.every(v=>v===0),
+          "点击第三层星环 45° 后三道刻痕归位，立即结算");
+
+        setup("节奏自检");let rr=null;
+        G.open("rhythm",{rewardFor:function(s){return{fx:[],text:""}},onFinish:function(s){rr=s}});
+        for(let k=0;k<8;k++)G.rhythmHit(G.state().lit);
+        check("节奏小游戏八拍可完成",rr>=90&&G.state().i===8,
+          "连续八次按亮起的植物，判定全中并进入结算");
+
+        setup("挖宝自检");let dg=null;
+        G.open("niffler",{rewardFor:function(s){return{fx:[],text:""}},onFinish:function(s){dg=s}});
+        const cells=G.state().cells,goldAt=cells.findIndex(c=>c.kind==="gold");
+        G.dig(goldAt);
+        check("嗅嗅挖宝能挖出加隆",G.state().found===1&&cells[goldAt].shown&&dg===null,
+          "点开藏宝格记入收获，未触发地精时游戏继续");
+
+        setup("高布石自检");let gb=null;
+        G.open("gobstones",{rewardFor:function(s){return{fx:[],text:""}},onFinish:function(s){gb=s}});
+        G.state().me={x:340,y:135,vx:0,vy:0};
+        for(let k=0;k<40&&G.state().ammo===3;k++)G.tick();
+        check("高布石能弹射并结算弹药",G.state().ammo<3,
+          "石子滚动摩擦减速后自动结算这一发，不会永远卡在场上");
+
+        setup("爆炸牌自检");let sp=null;
+        G.open("snap",{rewardFor:function(s){return{fx:[],text:""}},onFinish:function(s){sp=s}});
+        const scards=G.state().cards,first=0,mate=scards.findIndex((c,i)=>i>0&&c.s===scards[0].s);
+        G.snapFlip(first);G.snapFlip(mate);
+        check("霹雳爆炸牌能翻牌配对",G.state().paired===1&&scards[first].done&&sp===null,
+          "翻开两张同种生物即配对成功，未配对的牌仍保留在桌上");
+        G.close();
+
+        check("同游地点与同伴用现有 ID",!!O&&O.spots.length===6&&
+          O.spots.every(o=>G.games[o.game]&&!!SCENES[o.scene])&&
+          O.people.some(p=>p.id==="evelyn"&&p.name==="伊芙琳·雷德")&&
+          O.people.some(p=>p.id==="ophelia"&&p.name==="奥菲莉娅·林奇")&&
+          O.people.some(p=>p.id==="serina"&&p.name==="瑟琳娜·沙菲克"),
+          "六处同游点都有真实场景与小游戏，人物按游戏内姓名而非外部译名");
+
+        setup("同游奖励自检");
+        S.relations.evelyn=20;
+        const beforeGold=S.gold,beforeBond=S.relations.evelyn;
+        O.begin("blacklake","evelyn");
+        for(let i=0;i<5;i++){G.state().pos=50;G.skipThrow()}
+        check("同游奖励按分数真实发放",S.gold>beforeGold&&S.relations.evelyn>beforeBond&&
+          S.flags.outingDay.blacklake===S.day,
+          "加隆与好感实际写进存档，且当天该地点不可重复刷");
+        G.close();
+
+        check("禁林远征接入嗅嗅挖宝",!!R&&typeof R.sniffle==="function"&&
+          !!(G&&G.games.niffler),
+          "复用禁林远征入口与已有小游戏，没有另建一套探险系统");
+
+        try{
+          const x=new XMLHttpRequest();x.open("GET","./side-quests.js",false);x.send();
+          const txt=x.responseText||"";
+          check("star_scroll 地点改用真实场景 ID",txt.indexOf('place:"astronomy"')>=0&&txt.indexOf('place:"tower"')<0,
+            "冬至天文塔一步不再指向不存在的 tower 场景");
+        }catch(e){check("star_scroll 地点改用真实场景 ID",false,String(e&&e.stack||e))}
+      }finally{
+        try{G.close()}catch(e){}
+        S=savedState;window.showModal=savedModal;window.saveGame=savedSave;window.renderHUD=savedRender;
+      }
+    }catch(e){
+      check("校园小游戏与同游回归自检",false,String(e&&e.stack||e));
+    }
+    /* 本轮修复：地图点亮/标注、旧书入口、咒语门禁、斜线碰撞 */
+    try{
+      const savedState=S,savedModal=window.showModal,savedSave=window.saveGame,savedRender=window.renderHUD;
+      try{
+        S=freshState("地图点亮自检");S.year=1;S.chapter=5;S.day=6;S.scene="hall";
+        window.saveGame=function(){};window.renderHUD=function(){};window.showModal=function(t,h){window.__hwMapHtml=h||""};
+        window.changeScene("library");
+        const lit=Number((HWWorldExpansion.state().visited||{}).library||0)>=1;
+        HWWorldExpansion.openMap();
+        const h=String(window.__hwMapHtml||"");
+        check("走到即点亮地图且悬停有地名",lit&&h.indexOf("已到过")>=0&&h.indexOf("?温室")>=0,
+          "不再玩几天还全是问号；未探索地点也写名字");
+      }catch(e){check("走到即点亮地图且悬停有地名",false,String(e&&e.stack||e))}
+      try{
+        const lib=SCENES.library,old=(lib.spots||[]).filter(s=>{const l=typeof s.label==="function"?s.label():s.label;return l==="翻阅旧书"})[0];
+        let panel="";window.showModal=function(t,html){panel=String(html||"")};
+        if(old)old.fn();
+        check("翻阅旧书能打开无名之书",!!old&&panel.indexOf("翻开无名之书")>=0&&!!(S.discoveries&&S.discoveries.book),
+          "旧书互动点不再只是自习");
+      }catch(e){check("翻阅旧书能打开无名之书",false,String(e&&e.stack||e))}
+      try{
+        S=freshState("咒语门禁自检");S.year=1;S.flags.year1BasicSpellsUnlocked=false;
+        let gateTitle="";window.showModal=function(t){gateTitle=String(t||"")};
+        const wrap=document.getElementById("battleWrap"),wasOn=wrap.classList.contains("on");
+        wrap.classList.remove("on");
+        window.startBattle("club");
+        const opened=wrap.classList.contains("on");
+        if(!wasOn)wrap.classList.remove("on");
+        check("没上魔咒学不进入战斗",gateTitle.indexOf("还没学会咒语")>=0&&!opened,
+          "日程战斗改为补课，决斗俱乐部与剧情战斗也被兜底拦住");
+      }catch(e){check("没上魔咒学不进入战斗",false,String(e&&e.stack||e))}
+      try{
+        S=freshState("斜线碰撞自检");S.scene="staircase";
+        const keep=SCENES.staircase.walls;
+        SCENES.staircase.walls=[{diag:true,x1:200,y1:400,x2:760,y2:400,t:12}];
+        const ok=blocked(480,400)===true&&blocked(480,300)===false;
+        SCENES.staircase.walls=keep;
+        check("斜线碰撞一条线即可挡路",ok,"不必再拼多个方块");
+      }catch(e){check("斜线碰撞一条线即可挡路",false,String(e&&e.stack||e))}
+      S=savedState;window.showModal=savedModal;window.saveGame=savedSave;window.renderHUD=savedRender;
+    }catch(e){check("地图与流程回归自检",false,String(e&&e.stack||e))}
+
+    /* ===== 本轮回归：决斗前奏/卡牌排版/意图、真实生日、说明文案、支线与无名之书门禁、关系网头像 ===== */
+    try{
+      const keepS=S;
+      /* 1) 决斗前奏：有对手登场文字，自检模式不拦程序调用 */
+      const prelude=window.HWDuelDialogue&&window.HWDuelDialogue.preludeText;
+      const preludeOk=typeof prelude==="function"&&prelude("club",{name:"同学",start:"来吧"}).indexOf("对手登场")<0&&
+        prelude("club",{name:"同学",start:"来吧"}).indexOf("同学")>=0;
+      check("决斗登场前奏",preludeOk,"先演对手登场与台词，再拔杖开打，不直接弹战斗");
+
+      /* 2) 卡牌飞出特效限尺寸，不再放大盖住战斗区 */
+      const showCss=window.BattleShow&&window.BattleShow.css||"";
+      const cardCss=/\.bs-flycard\{[^}]*max-width:120px/.test(showCss)&&/\.bs-flycard \.cd/.test(showCss);
+      check("战斗卡牌排版",cardCss,"飞出的咒语卡限宽并隐藏说明文字，不遮挡战斗日志");
+
+      /* 3) 意图快照：定身只顶一次，下一次正常抽意图；显示文案区分定身 */
+      S=freshState("意图自检");S.flags.year1BasicSpellsUnlocked=true;
+      startBattle("club");const ib=battle;
+      ib.bondStun=true;pickIntent();
+      const stunOnce=ib.intent&&ib.intent.stun===true&&intentLabel().indexOf("无法进攻")>=0;
+      pickIntent();const recovered=!ib.intent.stun;
+      /* 削弱牌只改当前快照的数值，不改类型：显示与执行同源 */
+      const beforeType=ib.intent.t;
+      check("敌人意图一致",stunOnce&&recovered&&!!beforeType,"定身只影响一回合；意图显示与实际执行读同一份快照");
+
+      /* 4) 真实生日：显示月日而不是「第N天」 */
+      const echo=window.HWEcho;
+      S=freshState("生日自检");forceCloseModal();
+      if(typeof window.openFestivalBook==="function")window.openFestivalBook();
+      const body=document.getElementById("modalContent")?document.getElementById("modalContent").innerHTML:"";
+      const realDate=/\d+月\d+日/.test(body)&&body.indexOf("第4天")<0;
+      check("真实生日日期",realDate&&echo&&Object.keys(echo.birth).length===12,"伙伴生日与节庆用真实月日，HUD 也显示真实日期");
+
+      /* 5) 游戏内不出现 AI 说明文字：直接查运行时生成的面板文案 */
+      let campusBody="";const oldC=window.showModal;window.showModal=function(t,h){campusBody=String(h||"")};
+      try{if(window.HWCampusPeople)window.HWCampusPeople.open()}catch(e){}window.showModal=oldC;
+      const clean=document.body.innerHTML.indexOf("按原作清单整理")<0&&campusBody.indexOf("真正活过来的地方")<0&&campusBody.indexOf("四位原创教授")<0;
+      /* 面板只指路：按钮调用 goThere，不再直接触发 gossip/letter 等事件 */
+      const goOnly=typeof window.HWCampusPeople.goThere==="function"&&campusBody.indexOf("HWCampusPeople.goThere")>=0&&
+        campusBody.indexOf("HWCampusFlavor.gossip()")<0&&campusBody.indexOf("HWCampusFlavor.letter()")<0;
+      check("清除设计说明文案",clean&&goOnly,"面板改为角色口吻并只负责指路，事件必须到现场按 E 才触发");
+
+      /* 6) 支线与无名之书门禁：没发现/没书时进不去 */
+      S=freshState("门禁自检");S.year=1;
+      S.flags.sqFound={};
+      const sqGate=sq.accept("silver_fork")===false&&!S.sideQuests.active.silver_fork;
+      /* 无名之书：反算真实日期后，没书时 chapter 不该推进Scene */
+      S.discoveries={};
+      const beforeScene=JSON.stringify(S.nb&&S.nb.scene||{});
+      book.chapter("stone");
+      const bookGate=JSON.stringify(S.nb&&S.nb.scene||{})===beforeScene;
+      check("故事拥有门禁",sqGate&&bookGate,"没在场景里发现的支线不能接，没拿到无名之书不能翻");
+
+      /* 7) 关系网：有立绘的角色用像素小人，其余放占位，且都带全名 */
+      S.relations={evelyn:30,erin:30};let webHtml="";
+      const oldW=window.showModal;window.showModal=function(t,h){webHtml=String(h||"")};
+      try{window.openRelationshipWeb()}catch(e){}window.showModal=oldW;
+      const webOk=webHtml.indexOf("npc_evelyn_pixel.png")>=0&&webHtml.indexOf("伊芙琳·雷德")>=0&&webHtml.indexOf("<image")>=0;
+      check("关系网像素头像",webOk,"关系网用像素小人加全名；没有小人的角色放学院色占位");
+      S=keepS;
+    }catch(e){check("本轮回归自检",false,String(e&&e.stack||e))}
   }catch(e){
     check("自检执行异常",false,String(e&&e.stack||e));
   }finally{

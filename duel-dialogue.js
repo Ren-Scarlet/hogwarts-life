@@ -138,11 +138,62 @@
     });
   }
 
+  /* ---------- 登场前奏 ----------
+     点「发起对决」后不直接开打：先给一段对手走入场地的演出与台词，
+     玩家读完再按「拔杖」。只做演出，不碰战斗对象、抽牌与奖励。 */
+  var PRELUDE_SCENE = {
+    club: "决斗俱乐部的石厅里腾出了一块空地，四面的看台安静下来。",
+    club2: "更高年级的看台也站满了人，石厅里的烛火被穿堂风压低了一截。",
+    newbie: "训练场只点了两支蜡烛，对面那个人握杖的手还不太稳。",
+    duelroom: "决斗教室里，课桌被推到墙边，中间空出一条粉笔线。"
+  };
+  function preludeText(kind, d) {
+    var scene = PRELUDE_SCENE[kind] || "魔杖尖相向之前，四周的声音慢慢退远。";
+    var who = d && d.name ? d.name : "对手";
+    var line = d && d.start ? d.start : "（对方举起了魔杖。）";
+    return "<p class='lead'>" + scene + "</p>" +
+      "<p class='lead' style='color:#8a5a2b'>" + who + "：</p>" +
+      "<p style='font-size:14px;line-height:1.9'>「" + line + "」</p>" +
+      "<p class='small' style='opacity:.75'>看清对方的起手，再决定先出哪张牌。</p>";
+  }
+  function installPrelude() {
+    if (typeof window.startBattle !== "function" || window.startBattle.__duelPrelude) return;
+    var old = window.startBattle;
+    var wrapped = function () {
+      var kind = arguments[0];
+      /* 没上过魔咒学时，原函数会拒绝开战；让它先判，前奏只在真要打的时候出现。 */
+      var canFight = true;
+      try {
+        var s = (typeof S !== "undefined" && S) ? S : (window.S || null);
+        if (s && (Number(s.year) || 1) === 1 && !(s.flags && s.flags.year1BasicSpellsUnlocked)) canFight = false;
+      } catch (e) {}
+      /* 自检模式下不演前奏，避免拦住程序化的战斗调用 */
+      var debug = false;
+      try { debug = /debug=1/.test(window.location.search); } catch (e) {}
+      if (!canFight || debug || typeof window.showModal !== "function") return old.apply(this, arguments);
+      var a = arguments[1];
+      var d = get((a && (a.opponentId || a.npcId)) || KIND_MAP[kind] || "", (typeof S !== "undefined" && S && S.house));
+      var self = this, args = arguments;
+      window.showModal("决斗 · 对手登场", preludeText(kind, d) +
+        "<div style='display:flex;gap:8px;margin-top:14px;flex-wrap:wrap'>" +
+        "<button class='btn' id='duelPreludeGo'>拔杖 →</button>" +
+        "<button class='btn ghost' id='duelPreludeBack'>再等等</button></div>");
+      var go = document.getElementById("duelPreludeGo"), back = document.getElementById("duelPreludeBack");
+      if (go) go.onclick = function () { if (typeof window.closeModal === "function") window.closeModal(); return old.apply(self, args); };
+      if (back) back.onclick = function () { if (typeof window.closeModal === "function") window.closeModal(); };
+      return true;
+    };
+    HWHooks.chain("startBattle", wrapped, "duelPrelude");
+  }
+  installPrelude();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", installPrelude);
+
   W.HWDuelDialogue = {
     __installed: true,
     lines: LINES,
     get: get,
     resolve: resolve,
+    preludeText: preludeText,
     test: test
   };
 })();

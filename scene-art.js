@@ -137,22 +137,51 @@
     if (!o || typeof o !== "object") return false;
     Object.keys(o).forEach(function (id) {
       var sc = SCENES[id]; if (!sc || !o[id]) return;
+      /* 编辑器里换的底图：改 ART.src，绘制时按当前 src 取图，刷新即生效 */
+      if (typeof o[id].src === "string" && /^assets\//.test(o[id].src) && ART[id]) ART[id].src = o[id].src;
       var counts = {};
       (o[id].spots || []).forEach(function (s) {
-        var n = counts[s.label] || 0; counts[s.label] = n + 1;
-        var matches = (sc.spots || []).filter(function (x) { return spotLabelSafe(x) === s.label; });
+        /* key 是元素原来的名字：编辑器里改了显示文字，也还能对回场景里那个点 */
+        var key = s.key || s.label;
+        var n = counts[key] || 0; counts[key] = n + 1;
+        var matches = (sc.spots || []).filter(function (x) { return spotLabelSafe(x) === key; });
         var f = matches[n];
-        if (f && typeof s.x === "number" && typeof s.y === "number") { f.x = s.x; f.y = s.y; }
+        if (f && typeof s.label === "string" && typeof f.label !== "function") f.label = s.label;
+        if (s.hidden === true) { if (f) f.__hwHidden = true; return; }
+        if (!f && s.add === true) {
+          f = { label: s.label, x: +s.x || 480, y: +s.y || 400, r: +s.r || 34, __hwAdded: true,
+                fn: function () { if (typeof showModal === "function") showModal(s.label, "<p class='lead'>" + (s.text || "这里可以仔细看看。") + "</p>"); } };
+          (sc.spots = sc.spots || []).push(f);
+        }
+        if (!f) return;
+        delete f.__hwHidden;
+        if (typeof s.x === "number" && typeof s.y === "number") { f.x = s.x; f.y = s.y; }
+        if (typeof s.r === "number") f.r = s.r;
       });
       (o[id].exits || []).forEach(function (e) {
-        var f = (sc.exits || []).filter(function (x) { return x.label === e.label; })[0];
-        if (f) ["x", "y", "w", "h"].forEach(function (k) { if (typeof e[k] === "number") f[k] = e[k]; });
+        var f = (sc.exits || []).filter(function (x) { return x.label === (e.key || e.label); })[0];
+        if (f && typeof e.label === "string") f.label = e.label;
+        if (e.hidden === true) { if (f) f.__hwHidden = true; return; }
+        if (!f && e.add === true) {
+          f = { label: e.label, x: +e.x || 400, y: +e.y || 500, w: +e.w || 100, h: +e.h || 40,
+                to: e.to || "hall", __hwAdded: true };
+          (sc.exits = sc.exits || []).push(f);
+        }
+        if (!f) return;
+        delete f.__hwHidden;
+        ["x", "y", "w", "h"].forEach(function (k) { if (typeof e[k] === "number") f[k] = e[k]; });
+        if (typeof e.to === "string" && SCENES[e.to]) f.to = e.to;
       });
-      /* 玩家在 layout-editor.html 里拖出来的碰撞区和可走范围，游戏直接照用 */
+      /* 玩家在 layout-editor.html 里拖出来的碰撞区和可走范围，游戏直接照用。
+         斜线段用 {diag:true,x1,y1,x2,y2,t}，不用再拼一排小方块。 */
       if (Array.isArray(o[id].walls)) {
         sc.walls = o[id].walls.map(function (w) {
+          if (w.diag) {
+            return { diag: true, x1: +w.x1, y1: +w.y1, x2: +w.x2, y2: +w.y2, t: +w.t || 12 };
+          }
           return { x: +w.x, y: +w.y, w: +w.w, h: +w.h };
         }).filter(function (w) {
+          if (w.diag) return [w.x1, w.y1, w.x2, w.y2].every(function (n) { return isFinite(n); });
           return [w.x, w.y, w.w, w.h].every(function (n) { return isFinite(n); }) && w.w > 0 && w.h > 0;
         });
       }
@@ -233,9 +262,24 @@
       Object.keys(ART).forEach(function (id) {
         var sc = SCENES[id]; if (!sc) return;
         out[id] = {
-          spots: (sc.spots || []).map(function (s) { return { label: spotLabelSafe(s), x: s.x, y: s.y, r: s.r || 32 }; }),
-          exits: (sc.exits || []).map(function (e) { return { label: e.label, x: e.x, y: e.y, w: e.w, h: e.h }; }),
-          walls: (sc.walls || []).map(function (w) { return { x: w.x, y: w.y, w: w.w, h: w.h }; }),
+          src: (ART[id] && ART[id].src) || undefined,
+          spots: (sc.spots || []).map(function (s) {
+            var o = { label: spotLabelSafe(s), key: spotLabelSafe(s), x: s.x, y: s.y, r: s.r || 32 };
+            if (s.__hwHidden) o.hidden = true;
+            if (s.__hwAdded) o.add = true;
+            return o;
+          }),
+          exits: (sc.exits || []).map(function (e) {
+            var o = { label: e.label, key: e.label, x: e.x, y: e.y, w: e.w, h: e.h };
+            if (e.to) o.to = e.to;
+            if (e.__hwHidden) o.hidden = true;
+            if (e.__hwAdded) o.add = true;
+            return o;
+          }),
+          walls: (sc.walls || []).map(function (w) {
+            if (w.diag) return { diag: true, x1: w.x1, y1: w.y1, x2: w.x2, y2: w.y2, t: w.t || 12 };
+            return { x: w.x, y: w.y, w: w.w, h: w.h };
+          }),
           bounds: sc.bounds ? { x0: sc.bounds.x0, y0: sc.bounds.y0, x1: sc.bounds.x1, y1: sc.bounds.y1 } : null,
           fronts: (userFronts[id] || (ART[id].foreground ? (ART[id].foreground.rects || []).map(function (r) {
             return { x: r[0], y: r[1], w: r[2], h: r[3] };
@@ -359,8 +403,10 @@
       sc.__sceneArtBase = orig;
       sc.draw = function (g, t) {
         var drawn = false;
-        if (ready(img)) {
-          try { drawn = paint(g, img); } catch (e) { warn("paint " + id, e); }
+        /* 每次按当前配置取底图：编辑器里换过素材后刷新游戏就能看到新图 */
+        var curImg = getImage((ART[id] && ART[id].src) || cfg.src);
+        if (ready(curImg)) {
+          try { drawn = paint(g, curImg); } catch (e) { warn("paint " + id, e); }
         }
         if (!drawn) { try { orig.call(this, g, t); } catch (e) { warn("原场景绘制失败 " + id, e); } }
         /* 列车原来在场景绘制末尾额外补画一次玩家，保留这层保险（内部按帧去重，不会画两遍） */

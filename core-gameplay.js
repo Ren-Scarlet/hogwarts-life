@@ -351,14 +351,16 @@ const CARDS={
 const CARD_UNLOCK={charms:"leviosa",potions:"smoke",defense:"expecto",transfiguration:"transfig",herbology:"bind",history:"memory"};
 function unlockCardForSubject(sub){
   const id=CARD_UNLOCK[sub];if(!id)return;
+  /* 没上过魔咒学就不能把咒语带进牌库；其他课堂也必须先学会基础咒式才有咒语卡 */
+  if(sub!=="charms"&&!(S.flags&&S.flags.year1BasicSpellsUnlocked))return;
   if(!S.cards)S.cards=[];if(S.cards.indexOf(id)>=0)return;
   S.cards.push(id);addJournal("咒语书","在"+SUBJECTS[sub].name+"课上学会了新咒语：「"+CARDS[id].n+"」。它已经加入我的决斗卡牌。");
   toast("✦ 解锁咒语卡 · "+CARDS[id].n);
 }
 function battleDeck(){
   if(!S.cards)S.cards=[];
-  /* 咒语须上魔咒课才学会：没学之前用练习招式兜底，绝不给真咒语，避免"没上课就有咒语" */
-  const learned=S.cards.slice().filter(c=>CARDS[c]&&!CARDS[c].hidden);
+  /* 咒语须上魔咒课才学会：没上过魔咒学一律只有练习招式，已持有的卡也不会提前混入牌库 */
+  const learned=(S.flags&&S.flags.year1BasicSpellsUnlocked)?S.cards.slice().filter(c=>CARDS[c]&&!CARDS[c].hidden):[];
   const d=learned.length?learned.slice():["practice_strike","practice_strike","practice_guard","practice_focus","practice_strike"];
   FRIENDS.forEach(f=>{if((S.relations[f.id]||0)>=25&&CARDS["friend_"+f.id])d.push("friend_"+f.id)});
   for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
@@ -403,6 +405,16 @@ function tickStatus(unit,label){
 }
 let battle=null;
 function startBattle(kind,a){
+  /* 咒语只能上课学会：一年级没上过魔咒学，任何入口都不许开打。
+     日程里的实战已改成先上课；这里是兜底，挡住决斗俱乐部、支线与剧情调用的战斗。 */
+  if(S&&(Number(S.year)||1)===1&&!(S.flags&&S.flags.year1BasicSpellsUnlocked)){
+    if(typeof closeModal==="function")closeModal();
+    if(typeof showModal==="function")showModal("还没学会咒语",
+      "<p class='lead'>你还没上过魔咒学课，手里只有练习招式。没有咒语，就不该被拉进真正的决斗。</p>"+
+      "<p class='small'>先去教室上「魔咒基础理论」，达标后咒语才会进咒语书；缺了课，每天的自由时段还有补习入口。</p>"+
+      "<button class='btn' onclick='closeModal();changeScene(\"classroom\")'>去上魔咒学</button>");
+    return false;
+  }
   const e=ENEMIES[kind]||ENEMIES.club;
   const maxhp=32+Math.round(S.stats.courage/3);
   battle={kind:kind,a:a||null,enemy:{n:e.n,hp:e.hp,maxhp:e.hp,block:0,moves:e.moves,status:newStatus()},
@@ -413,12 +425,21 @@ function startBattle(kind,a){
   if(window.HWBondPerks)window.HWBondPerks.onBattleStart(battle);
   if(window.HWDuelEchoes)window.HWDuelEchoes.onBattleStart(battle);
   pickIntent();drawCards(5);
-  if(window.HWBondPerks)window.HWBondPerks.afterIntent(battle);
+  /* 定身道具的影响已在 pickIntent 里并入意图快照；这里不再二次改写，避免显示的盾与实际动作对不上。 */
   blog("决斗开始。对手是「"+e.n+"」。",true);
+  if(!(S.flags&&S.flags.year1BasicSpellsUnlocked))blog("你还没在魔咒学课上学会咒语，手里只有练习招式——先去上魔咒学。",true);
   if(battle.dialogue)blog(battle.dialogue.start,true);
   $("battleWrap").classList.add("on");renderBattle();
 }
 function pickIntent(){
+  /* 定身（粘性气弹/胡椒粉甜点）只顶掉开场这一次意图，结算后立刻恢复下一次的正常抽取。 */
+  if(battle.bondStun){
+    battle.intent={t:"defend",v:0,boost:1,stun:true};
+    battle.bondStun=false;
+    if(S&&S.flags){S.flags.bondStunNext=false;S.flags.bondStunText=""}
+    battle.boost=1;
+    return;
+  }
   const m=pick(battle.enemy.moves);
   battle.intent={t:m.t,v:m.v||0,boost:battle.boost,status:m.status||null};battle.boost=1;
 }
@@ -430,7 +451,7 @@ function intentLabel(){
     s="⚔ 意图：攻击 "+raw+(i.boost>1?"（蓄力 ×"+i.boost+"）":"");
     if(battle.enemy.status&&battle.enemy.status.weak>0)s+=" · 虚弱中，实际伤害降低";
   }
-  else if(i.t==="defend")s="🛡 意图：架起护盾 +"+i.v;
+  else if(i.t==="defend")s=i.stun?"🛡 意图：被定住，这一回合无法进攻":"🛡 意图：架起护盾 +"+i.v;
   else s="⚡ 意图：正在蓄力，下回合攻势更猛";
   if(i.status){const bits=[];for(const k of ["poison","weak","vulnerable"])if(i.status[k]>0)bits.push(STATUS_INFO[k].n+" "+i.status[k]);if(bits.length)s+=" · 附带"+bits.join("、")}
   return s;

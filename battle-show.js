@@ -84,8 +84,10 @@
 @keyframes bsRing{0%{opacity:.9;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.4)}}
 .bs-charge-aura{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,120,60,.28),transparent 70%);animation:bsCharge .8s ease-out forwards}
 @keyframes bsCharge{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}50%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}}
-.bs-flycard{position:fixed;width:170px;pointer-events:none;z-index:9;animation:bsFly .9s cubic-bezier(.2,.8,.3,1) forwards}
-@keyframes bsFly{0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(-9deg)}28%{opacity:1;transform:translate(-50%,-50%) scale(1.35) rotate(0)}68%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-95%) scale(1.4)}}
+.bs-flycard{position:fixed;width:120px;max-width:120px;height:auto;max-height:150px;pointer-events:none;z-index:2;overflow:hidden;animation:bsFly .55s cubic-bezier(.2,.8,.3,1) forwards}
+.bs-flycard .art{width:100%!important;height:56px!important;margin:0!important;object-fit:contain}
+.bs-flycard .cd,.bs-flycard .ct,.bs-flycard .bs-glyph{display:none!important}
+@keyframes bsFly{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}30%{opacity:.95;transform:translate(-50%,-50%) scale(1)}70%{opacity:.9;transform:translate(-50%,-60%) scale(.9)}100%{opacity:0;transform:translate(-50%,-140%) scale(.6)}}
 .bs-dust{position:fixed;width:3px;height:3px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 8px #ffcf6a;animation:bsDust linear infinite;opacity:.5}
 @keyframes bsDust{0%{transform:translateY(0) translateX(0);opacity:0}10%{opacity:.6}90%{opacity:.6}100%{transform:translateY(-150px) translateX(18px);opacity:0}}
 `;

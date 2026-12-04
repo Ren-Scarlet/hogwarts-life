@@ -42,7 +42,13 @@ window.todaySchedule=function(){
  if(d===1){
   replaceClass(1,classAction("transfiguration","class_trans","变形术","麦格教授指导你把火柴变成银针，注意控制形态与长度","✧"));
   replaceClass(2,classAction("charms","class_charms","魔咒基础理论","学习魔杖握法、发音与荧光闪烁的基础控制","✦"));
-  base[3]=base[3]||[];base[3].push(battleAction("year1_tutorial_duel","新生决斗实战教学","duelroom","newbie","在安全训练场与同级新生进行第一场咒语实战"));
+  base[3]=base[3]||[];
+  /* 没上过魔咒学就不能安排任何咒语实战：换成先去上课的引导，不生成战斗 */
+  if(s.flags&&s.flags.year1BasicSpellsUnlocked){
+    base[3].push(battleAction("year1_tutorial_duel","新生决斗实战教学","duelroom","newbie","在安全训练场与同级新生进行第一场咒语实战"));
+  }else{
+    base[3].push(classAction("charms","y1_spell_first","魔咒基础理论 · 先学会咒语","先在课堂上学会荧光闪烁与除你武器，之后才有实战","✦"));
+  }
  }
  if(d===2){
   replaceClass(1,classAction("potions","class_potions","魔药学","豪猪刺加入过早导致坩埚炸锅，学习控制火候与投料顺序","⚗"));
@@ -50,9 +56,15 @@ window.todaySchedule=function(){
  }
  if(d===3){
   replaceClass(1,classAction("defense","class_defense","黑魔法防御术","学习识别基础攻击咒与防御姿态","⚔"));
-  if(!s.flags.year1PurpleWormDefeated)base[2]=[battleAction("year1_purple_worm","紫尾虫课堂实战","classroom","purple_worm","紫尾虫从防护笼中逃出。先观察它的蓄力，再用控制咒限制它")].concat((base[2]||[]).filter(a=>a.id!=="year1_purple_worm"));
+  if(!s.flags.year1PurpleWormDefeated){
+    const worm=(s.flags&&s.flags.year1BasicSpellsUnlocked)
+      ?battleAction("year1_purple_worm","紫尾虫课堂实战","classroom","purple_worm","紫尾虫从防护笼中逃出。先观察它的蓄力，再用控制咒限制它")
+      :classAction("charms","y1_spell_before_worm","魔咒基础理论 · 控制咒","先学会控制咒，才能制服逃出防护笼的紫尾虫","✦");
+    base[2]=[worm].concat((base[2]||[]).filter(a=>a.id!=="year1_purple_worm"));
+  }
  }
- if(d>3&&!s.flags.year1PurpleWormDefeated)base[3]=(base[3]||[]).concat([battleAction("year1_purple_worm_retry","紫尾虫补充实战","classroom","purple_worm","紫尾虫仍未被制服，可以在自由时段再次挑战")]);
+ /* 补充实战同理：咒语没学会前不排战斗，只留补习入口 */
+ if(d>3&&!s.flags.year1PurpleWormDefeated&&s.flags&&s.flags.year1BasicSpellsUnlocked)base[3]=(base[3]||[]).concat([battleAction("year1_purple_worm_retry","紫尾虫补充实战","classroom","purple_worm","紫尾虫仍未被制服，可以在自由时段再次挑战")]);
  if(d===4&&!s.flags.year1GobstonesDone)base[2]=(base[2]||[]).concat([eventAction("gobstones","高布石俱乐部","courtyard","和同学进行一局高布石，比较精准度、胆识与策略")]);
  if(d>=4&&s.flags.year1BrushFound&&!s.flags.year1BrushAnalyzed)base[3]=(base[3]||[]).concat([eventAction("analyze_brush","分析古代画笔残段","library","检查木柄上的L.A.缩写，寻找画像学徒的身份线索")]);
  if(d===5&&!s.flags.year1HerbologyLessonDone){

@@ -106,9 +106,18 @@ const EXP_NPC_TIME={
  luca:["courtyard","classroom","courtyard","corridor","dorm"],
  nina:["greenhouse","greenhouse","courtyard","common","dorm"],
  portrait:["hall","hall","corridor","corridor","corridor"],
- pipsqueak:["staircase","corridor","hall","staircase","dorm"]
+ pipsqueak:["staircase","corridor","hall","staircase","dorm"],
+ /* 支线引用的人物也必须有真实落点，否则找人会显示「现在找不到这个人」 */
+ hannah:["common","kitchen","common","common","dorm"],
+ evelyn:["quidditch","classroom","courtyard","quidditch","dorm"],
+ violet:["common","classroom","common","courtyard","dorm"],
+ phoebe:["greenhouse","classroom","library","greenhouse","dorm"],
+ selena:["library","library","astronomy","library","dorm"],
+ erin:["duelroom","classroom","duelroom","courtyard","dorm"],
+ nora:["greenhouse","greenhouse","courtyard","greenhouse","dorm"]
 };
-const EXP_NPC_NAME={finn:"奥利弗·雷德",ivia:"艾薇·索恩",luca:"卢卡·布雷斯",nina:"妮娜·奥格登",portrait:"画像骑士",pipsqueak:"皮皮鬼"};
+const EXP_NPC_NAME={finn:"奥利弗·雷德",ivia:"艾薇·索恩",luca:"卢卡·布雷斯",nina:"妮娜·奥格登",portrait:"画像骑士",pipsqueak:"皮皮鬼",
+ hannah:"汉娜·米勒",evelyn:"伊芙琳·雷德",violet:"维奥莱特·卡文迪许",phoebe:"菲比·克洛弗",selena:"赛琳娜·弗利",erin:"艾琳·韦斯特",nora:"诺拉·芬奇"};
 
 /* ================= 寒假日程：有节庆但不上课 ================= */
 const EXP_WINTER_SCHEDULE=[
@@ -180,6 +189,14 @@ function EXP_hiddenReady(p){
 function EXP_markVisited(id){
   const e=EXP_state();if(!e||!EXP_place(id))return;
   e.visited[id]=(Number(e.visited[id])||0)+1;
+}
+/* 真正走到就算到过：原来的 visited 只在「点地图按钮」时写，
+   玩家靠场景出口一步步走过去永远点不亮，地图才会玩了几天还全是问号。
+   这里只在第一次抵达时记 1，不叠加次数，避免走两趟就提前解锁隐藏发现。 */
+function EXP_noteVisit(id){
+  const e=EXP_state();if(!e||!EXP_place(id))return false;
+  if(e.visited[id])return false;
+  e.visited[id]=1;return true;
 }
 function EXP_goalCheck(ev){
   /* 委托系统共享同一批事件：移动 / 交谈 / 上课 / 传闻 / 发现 */
@@ -294,20 +311,23 @@ function EXP_mapSvg(){
   const nodes=EXP_PLACES.map(p=>{
     const known=!!e.visited[p.id],here=S&&S.scene===p.id,rumor=r&&r.place===p.id;
     const fill=here?"#c9a227":(rumor?"#a0523c":known?"#7f2f28":"#4b4a46");
-    const label=known?p.name:"？";
+    /* 地图要能用：就算没去过，也写出地点名，前面加 ? 提示尚未探明；
+       悬停提示写清「已到过 / 未探明 · 点击前往」，不再是一串看不懂的问号。 */
+    const label=(known||here?p.name:"?"+p.name);
+    const tip=p.name+" · "+(known||here?"已到过":"尚未探明，点击前往");
     const art=EXP_artUrl(p.id);
     const rings=(here?"<circle cx='"+p.x+"' cy='"+p.y+"' r='22' fill='none' stroke='#c9a227' stroke-width='1.5' opacity='.85'/>":"")+
       (rumor?"<circle cx='"+p.x+"' cy='"+p.y+"' r='21' fill='none' stroke='#a0523c' stroke-width='1.5'/>":"");
     if(art){
       const w=p.id==="common"?66:72,h=p.id==="common"?42:50;
       return "<g data-p='"+p.id+"' onclick='HWWorldExpansion.travel(this.getAttribute(\"data-p\"))' style='cursor:pointer'>"+
-        "<title>"+p.name+"</title>"+rings+
+        "<title>"+tip+"</title>"+rings+
         "<image href='"+art+"' x='"+(p.x-w/2)+"' y='"+(p.y-h/2)+"' width='"+w+"' height='"+h+"' preserveAspectRatio='xMidYMid meet' "+
         "opacity='"+(known||here?1:.55)+"' style='filter:drop-shadow(0 2px 4px rgba(0,0,0,.55))"+(known||here?"":";filter:grayscale(.8) drop-shadow(0 2px 4px rgba(0,0,0,.5))")+"'/>"+
-        (known||here?"":"<text x='"+p.x+"' y='"+(p.y+34)+"' text-anchor='middle' font-size='10' fill='#f0dfb8'>？</text>")+"</g>";
+        "<text x='"+p.x+"' y='"+(p.y+34)+"' text-anchor='middle' font-size='10' fill='#f0dfb8'>"+label+"</text></g>";
     }
     return "<g data-p='"+p.id+"' onclick='HWWorldExpansion.travel(this.getAttribute(\"data-p\"))' style='cursor:pointer'>"+
-      rings+
+      "<title>"+tip+"</title>"+rings+
       "<circle cx='"+p.x+"' cy='"+p.y+"' r='"+(here?16:12)+"' fill='"+fill+"' stroke='#e8d9b1' stroke-width='1.5'/>"+
       "<text x='"+p.x+"' y='"+(p.y+4)+"' text-anchor='middle' font-size='12' fill='#fff4d8'>"+(known||here?p.icon:"?")+"</text>"+
       "<text x='"+p.x+"' y='"+(p.y+30)+"' text-anchor='middle' font-size='11' fill='#f0dfb8'>"+label+"</text></g>";
@@ -319,6 +339,8 @@ function EXP_mapSvg(){
 }
 function EXP_openMap(){
   if(!S){showModal("城堡地图","<p>先开始学年，地图才会点亮。</p>");return}
+  /* 老存档补记：开局所在的大礼堂没走过 changeScene，不该一直是问号 */
+  if(S.scene)EXP_noteVisit(S.scene);
   const e=EXP_state();
   let h="<div class='map-banner'><img src='assets/ui/"+encodeURIComponent("map_title_08ec46e.png")+"' alt='城堡地图'><img src='assets/ui/"+encodeURIComponent("map_tips_28b0f59.png")+"' alt='点击探索魔法世界'></div>";
   h+="<p class='small'>点地图上的地点，或用下方图标前往；路远的要先走到下一站。移动会花掉一个时段。</p>";
@@ -334,8 +356,8 @@ function EXP_openMap(){
     if(!p)return"";
     const known=!!e.visited[p.id],art=EXP_artUrl(p.id);
     const mark=art?"<img class='mi-art' src='"+art+"' alt=''>":"<span class='mi'>"+(known?p.icon:"?")+"</span>";
-    return "<button class='map-entry mini"+(known?"":" unknown")+"' onclick='HWWorldExpansion.travel(\""+p.id+"\")' title='"+(known?p.name:"尚未探索")+"'>"+
-      mark+"<span class='mn'>"+(known?p.name:"？")+"</span></button>";
+    return "<button class='map-entry mini"+(known?"":" unknown")+"' onclick='HWWorldExpansion.travel(\""+p.id+"\")' title='"+p.name+(known?" · 已到过":" · 尚未探明，点击前往")+"'>"+
+      mark+"<span class='mn'>"+(known?p.name:"?"+p.name)+"</span></button>";
   };
   const unknown=[];
   h+="<div class='map-legend'>";
@@ -583,6 +605,7 @@ window.HWWorldExpansion={
   places:EXP_PLACES,rumors:EXP_RUMORS,goals:EXP_GOALS,term:EXP_term,weather:EXP_weather,
   whereIs:EXP_whereIs,state:EXP_state,activeRumor:EXP_activeRumor,hiddenReady:EXP_hiddenReady,
   pickGoal:EXP_pickGoal,goalCheck:EXP_goalCheck,openMap:EXP_openMap,travel:EXP_travel,showPlace:EXP_showPlace,
+  noteVisit:EXP_noteVisit,markVisited:EXP_markVisited,
   placeFixed:EXP_placeFixed,placeEvent:EXP_placeEvent,placeHidden:EXP_placeHidden,otherRoom:EXP_otherRoom,
   investigate:EXP_investigate,findPerson:EXP_findPerson,openNpcBook:EXP_openNpcBook,
   openRumorBook:EXP_openRumorBook,renderStatus:EXP_renderStatus,

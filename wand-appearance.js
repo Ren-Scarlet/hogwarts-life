@@ -222,6 +222,8 @@ window.HWWands={
   let battleHook=false;
   try{
     const keep=S;S=freshState("魔杖钩子自检");
+    /* 本段只测外观加成，按已学会咒语的状态准备，避开咒语门禁 */
+    S.flags=S.flags||{};S.flags.year1BasicSpellsUnlocked=true;
     grant("serenity","自检");setActive("serenity");
     if(typeof window.startBattle==="function"){
       const oldSM=window.showModal;window.showModal=function(){};

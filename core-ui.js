@@ -1,6 +1,6 @@
 /* Hogwarts Life · core-ui.js */
 "use strict";
-function changeScene(id,silent){const sc=SCENES[id];if(!sc)return;syncDormGender();S.scene=id;const sp=sc.spawn||{x:480,y:300};S.px=sp.x;S.py=sp.y;target=null;pending=null;renderHUD();if(!silent)toast("到达 · "+sc.name);saveGame()}
+function changeScene(id,silent){const sc=SCENES[id];if(!sc)return;syncDormGender();S.scene=id;/* 真正走到就点亮地图：不再只有点地图按钮才算到过 */try{const wx=window.HWWorldExpansion;if(wx&&typeof wx.noteVisit==="function")wx.noteVisit(id)}catch(e){HWSoft.warn("changeScene",e)}const sp=sc.spawn||{x:480,y:300};S.px=sp.x;S.py=sp.y;target=null;pending=null;renderHUD();if(!silent)toast("到达 · "+sc.name);saveGame()}
 /* 弹窗净化：清除上一个弹窗留在 .modal 容器上的专用 class 与注入节点。
  * 之前地图/无名之书/地点卡会给 .modal 加 rm-modal/nb-modal/pcard-full-modal 并
  * insertAdjacentHTML 塞"三大区域"按钮；showModal 只清 #modalContent，导致这些

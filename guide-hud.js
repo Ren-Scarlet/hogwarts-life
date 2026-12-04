@@ -64,17 +64,18 @@ function guideTasks(){
   var s=cur();if(!s)return [];
   var list=[],ch=Number(s.chapter)||0,obj={name:"当前目标",text:"继续游戏"};
   try{if(typeof currentObjective==="function")obj=currentObjective()||obj}catch(e){}
-  function add(id,tag,title,point,steps){if(point&&steps.length)list.push({id:id,tag:tag,title:title,point:point,steps:steps})}
+  function add(id,tag,title,point,steps,textOnly){if((point||textOnly)&&steps.length)list.push({id:id,tag:tag,title:title,point:point,steps:steps,textOnly:!!textOnly})}
 
   if(ch===0){
     var need=[!s.wand&&"魔杖",!s.robe&&"长袍",!s.books&&"课本"].filter(Boolean);
+    /* 光点必须跟着真实进度：买齐后指向车站出口，不再倒回书店 */
     var shop=!s.flags.bank?"gringotts":(!s.wand?"ollivander":(!s.robe?"malkin":"flourish"));
     var label={gringotts:"古灵阁",ollivander:"奥利凡德魔杖",malkin:"摩金夫人长袍",flourish:"丽痕书店"}[shop];
-    var sp=spotPoint("diagon",function(l){return l===label})||scenePoint("diagon");
+    var sp=need.length?(spotPoint("diagon",function(l){return l===label})||scenePoint("diagon")):(exitPoint("diagon",function(l){return l==="前往车站"})||scenePoint("diagon"));
     add("objective","入学准备",need.length?("置办行装 · 还差"+need.join("、")):"行装齐了 · 前往站台",sp,[
-      "先用<b class='kw'>"+safeHtml(label)+"</b>的 ✦ 标记按 E：古灵阁取钱后，才能去店里买东西。",
-      "奥利凡德会替你挑一根与出身、天赋相合的魔杖（10 加隆）；摩金夫人量长袍（15 加隆）；丽痕书店买课本（20 加隆）。",
-      need.length?("当前还差：<b class='kw'>"+safeHtml(need.join("、"))+"</b>。"):"三样齐了，从对角巷右侧「前往车站」出口去九又四分之三站台。"
+      need.length?("先用<b class='kw'>"+safeHtml(label)+"</b>的 ✦ 标记按 E：古灵阁取钱后，才能去店里买东西。"):"三样行装已经齐了，光点指向对角巷右侧的出口。",
+      need.length?"奥利凡德会替你挑一根与出身、天赋相合的魔杖（10 加隆）；摩金夫人量长袍（15 加隆）；丽痕书店买课本（20 加隆）。":"走到<b class='kw'>前往车站</b>的出口，按 E 去九又四分之三站台。",
+      need.length?("当前还差：<b class='kw'>"+safeHtml(need.join("、"))+"</b>。"):"车站出口就在对角巷右侧。"
     ]);
   }else if(ch===1){
     var plate=exitPoint("train",function(l){return l.indexOf("到站")>=0})||scenePoint("train");
@@ -107,23 +108,34 @@ function guideTasks(){
   }else{
     var prog=mainProgress(),mst=prog&&!prog.done?Number(prog.stage):-1;
     var firstYear=(typeof yearNumber==="function"?yearNumber()===1:Number(s.year||1)===1);
-    var dest=mst<0||!firstYear?null:(mst===0||mst===5?"corridor":mst===1?"staircase":(mst===2&&!s.flags.year1LeoRecordFound?"library":"clocktower"));
-    var mp=dest?((dest==="clocktower")?spotPoint(dest,function(l){return l==="检查钟楼机关"}):spotPoint(dest,function(l){return mst===5?l==="与画像中的学徒告别":l==="调查银墨画像"||l==="观察列队巡逻"})):null;
-    if(dest&&!mp)mp=scenePoint(dest);
-    if(!mp)mp=scenePoint("library");
-    var msteps=[
-      mst===0?"第 3 天起，<b class='kw'>夜晚时段</b>去画像走廊，按 E 点「调查银墨画像」。白天画像不会开口。":
-      mst===1?"第 5 天起，<b class='kw'>夜晚时段</b>去主楼梯，按 E 点「观察列队巡逻」，盔甲正堵住去钟楼的路。":
-      mst===2?(!s.flags.year1LeoRecordFound?"第 6 天起，在图书馆的<b class='kw'>傍晚行动</b>里选「图书馆 · 四百年前的失踪记录」，查到莱奥的档案后再进钟楼。":"进钟楼按 E 点「检查钟楼机关」，对照倒转的齿轮与巡逻节拍。"):
-      mst===3?"在钟楼底层找到修缮总图与「L.A.」印章，读完再从对话里选下一步。":
-      mst===4?"按建筑图纸复位定位销；若齿轮偶苏醒，先用昏昏倒地打断蓄力，打赢终局副本再校准。":
-      mst===5?"回到东翼画像走廊，按 E 点「与画像中的学徒告别」，钟声会告诉他时间已经向前。":
-      "年度调查已完成。可以从顶部「调查手记」回看，也可以继续上课、做支线与委托。"
-    ];
-    var mtag=mst<0||!firstYear?"当前目标":"年度主线";
-    var mtitle=(prog&&prog.done)?"调查完成 · 自由安排":(mst>=0?[
-      "调查银墨画像","查明盔甲巡逻","查阅档案并进钟楼","拼出学徒的真相","修复逆转的齿轮","向学徒告别"][mst]:obj.text);
-    add("objective",mtag,mtitle,mp,[msteps[0],"打开顶部「调查手记」能看到已经查到的线索；下一步只在对应时段与地点开放。","光点只指路，不会替你开始事件——到了地点还要自己按 E 。"+safeHtml(obj.text)]);
+    /* 线索到位前只说现象不说地点/天数：第一夜亲眼见过银墨逆流、或紫尾虫事件后看到封锁线里的墨迹，才点亮调查点 */
+    var sawInk=!!(s.flags&&s.flags.saw_silver_ink_day0)||hasClue("silver_ink_reverse")||hasClue("silver_ink_spirit")||!!(s.flags&&s.flags.year1PurpleWormDefeated);
+    var known=!!(mst>=0&&firstYear)&&(mst>0||sawInk);
+    if(!known){
+      add("objective","校园传闻","留意异常的痕迹",null,[
+        "最近城堡里有些说不清的怪事：有人说某幅旧画像在夜里渗出银墨，也有人说楼梯上有不属于活人的脚步声。",
+        "先照常上课、和同学说话、夜里在走廊里走走。亲眼见过异常后，指引才会标出可以调查的地方。",
+        "顶部「调查手记」只记你已经查到的事；没查到的部分不会提前写出答案。"
+      ],true);
+    }else{
+      var dest=mst===0||mst===5?"corridor":mst===1?"staircase":(mst===2&&!s.flags.year1LeoRecordFound?"library":"clocktower");
+      var mp=dest?((dest==="clocktower")?spotPoint(dest,function(l){return l==="检查钟楼机关"}):spotPoint(dest,function(l){return mst===5?l==="与画像中的学徒告别":l==="调查银墨画像"||l==="观察列队巡逻"})):null;
+      if(dest&&!mp)mp=scenePoint(dest);
+      if(!mp)mp=scenePoint("library");
+      var msteps=[
+        mst===0?"夜里去画像走廊，按 E 点「调查银墨画像」。白天画像不会开口。":
+        mst===1?"宵禁后去主楼梯，按 E 点「观察列队巡逻」，盔甲正堵住去钟楼的路。":
+        mst===2?(!s.flags.year1LeoRecordFound?"带着画笔去图书馆的傍晚行动里选「图书馆 · 四百年前的失踪记录」，查到档案后再进钟楼。":"进钟楼按 E 点「检查钟楼机关」，对照倒转的齿轮与巡逻节拍。"):
+        mst===3?"在钟楼底层找到修缮总图与「L.A.」印章，读完再从对话里选下一步。":
+        mst===4?"按建筑图纸复位定位销；若齿轮偶苏醒，先用昏昏倒地打断蓄力，打赢终局副本再校准。":
+        mst===5?"回到东翼画像走廊，按 E 点「与画像中的学徒告别」，钟声会告诉他时间已经向前。":
+        "年度调查已完成。可以从顶部「调查手记」回看，也可以继续上课、做支线与委托。"
+      ];
+      var mtag=(prog&&prog.done)?"年度主线":(mst<0?"当前目标":"年度主线");
+      var mtitle=(prog&&prog.done)?"调查完成 · 自由安排":(mst>=0?[
+        "调查银墨画像","查明盔甲巡逻","查阅档案并进钟楼","拼出学徒的真相","修复逆转的齿轮","向学徒告别"][mst]:obj.text);
+      add("objective",mtag,mtitle,mp,[msteps[0],"打开顶部「调查手记」能看到已经查到的线索；下一步只在对应时段与地点开放。","光点只指路，不会替你开始事件——到了地点还要自己按 E 。"+safeHtml(obj.text)]);
+    }
   }
 
   if(ch>=5){
@@ -170,6 +182,7 @@ function guideTasks(){
   }
 
   return list.filter(function(t){
+    if(t.textOnly)return true;
     if(!t.point)return false;
     var rp=routeList(s.scene,t.point.scene);
     return !!rp; /* 只列出此刻真的走得过去的任务 */
@@ -274,12 +287,18 @@ function drawMap(){
   var b=sc.bounds||{x0:30,y0:80,x1:930,y1:560};
   g.fillStyle="rgba(70,62,48,.72)";g.fillRect(px(b.x0),py(b.y0),(b.x1-b.x0)*k,(b.y1-b.y0)*k);
   g.strokeStyle="rgba(201,162,39,.38)";g.lineWidth=1;g.strokeRect(px(b.x0),py(b.y0),(b.x1-b.x0)*k,(b.y1-b.y0)*k);
-  (sc.walls||[]).forEach(function(w){g.fillStyle="rgba(20,20,28,.95)";g.fillRect(px(w.x),py(w.y),w.w*k,w.h*k)});
+  (sc.walls||[]).forEach(function(w){
+    g.fillStyle="rgba(20,20,28,.95)";
+    if(w.diag){g.strokeStyle="rgba(20,20,28,.95)";g.lineWidth=Math.max(1,(w.t||12)*k);g.beginPath();g.moveTo(px(w.x1),py(w.y1));g.lineTo(px(w.x2),py(w.y2));g.stroke()}
+    else g.fillRect(px(w.x),py(w.y),w.w*k,w.h*k);
+  });
   (sc.exits||[]).forEach(function(e){
+    if(e.__hwHidden)return;
     g.fillStyle="rgba(90,200,190,.85)";
     g.fillRect(px(e.x),py(e.y),Math.max(4,e.w*k),Math.max(3,e.h*k));
   });
   (sc.spots||[]).forEach(function(sp){
+    if(sp.__hwHidden)return;
     if(sp.show&&!sp.show())return;
     g.fillStyle="#ffd98a";g.beginPath();g.arc(px(sp.x),py(sp.y),2.6,0,Math.PI*2);g.fill();
   });
@@ -349,7 +368,7 @@ function showRoute(sceneId){
   state.route=p;state.step=0;state.open=true;paintBanner();
 }
 function maybeIntro(){
-  var s=cur();if(!s||!s.flags||s.flags.hwgIntroSeen||(s.chapter||0)<3)return;
+  var s=cur();if(!s||!s.flags||s.flags.hwgIntroSeen)return;
   s.flags.hwgIntroSeen=true;
   state.active={id:"intro",tag:"新功能",title:"指引面板上线了",steps:[
     "左上角是<b class='kw'>圆形小地图</b>：蓝点是出口、金点是可互动的东西、白点是别人、箭头是你。",
@@ -360,6 +379,21 @@ function maybeIntro(){
 }
 
 /* ---------- 地面光点 ---------- */
+/* 到达目标、任务条件变化或横幅关闭后就熄掉地面光点，不再永远牵着玩家走 */
+function clearRoute(){
+  if(!state.route)return false;
+  state.route=null;
+  paintBanner();
+  return true;
+}
+function routeIsStale(){
+  var r=state.route;if(!r)return false;
+  if(!state.open)return true;
+  var a=state.active;if(!a||!/^objective$|^class$|^diary$|^friend$/.test(a.id||""))return false;
+  var t=state.tasks.filter(function(x){return x.id===a.id})[0];
+  if(!t||!t.point)return true;
+  return t.point.scene!==r.scene||t.point.x!==r.x||t.point.y!==r.y;
+}
 function trailPoint(){
   var s=cur(),r=state.route;if(!s||!r||!s.scene)return null;
   if(r.scene===s.scene)return r;
@@ -370,13 +404,16 @@ function trailPoint(){
   return {x:ex.x+(ex.w||0)/2,y:ex.y+(ex.h||0)/2,name:r.name};
 }
 function compose(t,g2){
-  var s=cur(),p=trailPoint();if(!s||!p)return;
+  var s=cur();if(!s)return;
+  if(routeIsStale())clearRoute();
+  var p=trailPoint();if(!p)return;
   var g=g2;
   if(!g){try{g=(typeof ctx!=="undefined")?ctx:(document.getElementById("cv")||{}).getContext("2d")}catch(e){return}}
   if(!g||!g.save)return;
   try{
     if(typeof modalOpen!=="undefined"&&modalOpen)return;
     var x0=s.px||480,y0=s.py||470,dx=p.x-x0,dy=p.y-y0,d=Math.hypot(dx,dy);
+    if(state.route&&state.route.scene===s.scene&&d<30){clearRoute();return}
     if(d<12)return;
     g.save();g.globalCompositeOperation="lighter";
     var n=Math.max(5,Math.min(28,Math.floor(d/26)));
@@ -418,7 +455,7 @@ function hook(){
 }
 
 window.HWGuide={
-  choose:choose,stepAct:stepAct,close:closeBanner,showRoute:showRoute,toggle:toggle,teach:teach,
+  choose:choose,stepAct:stepAct,close:closeBanner,showRoute:showRoute,toggle:toggle,teach:teach,clearRoute:clearRoute,
   tasks:function(){refreshTasks();return state.tasks.slice()},
   state:function(){return {open:state.open,step:state.step,active:state.active&&state.active.id,route:state.route&&state.route.scene,target:trailPoint()}},
   compose:compose,drawMap:drawMap,refresh:refreshTasks,
