@@ -122,8 +122,8 @@ function C_bindNav(){
 function C_wrapApi(obj,key,fn){
   if(!obj||typeof obj[key]!=="function"||obj[key].__costume)return;
   const old=obj[key];
-  const w=function(){const r=old.apply(this,arguments);try{fn(r,arguments)}catch(e){}return r};
-  w.__costume=true;obj[key]=w;
+  const w=function(){const r=old.apply(this,arguments);try{fn(r,arguments)}catch(e){HWSoft.warn("costume-system",e)}return r};
+  w.__costume=true;if(window.HWHooks&&typeof window.HWHooks.chainOn==="function")HWHooks.chainOn(obj,key,w,"costume");else obj[key]=w;
 }
 function C_installUnlocks(){
   /* NPC 委托交付 → 解锁「动议禁止」 */

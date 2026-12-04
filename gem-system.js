@@ -110,7 +110,7 @@ function G_bindHud(){
   G_refreshHud();
   const old=window.renderHUD;
   if(old&&!old.__gem){
-    const w=function(){const r=old.apply(this,arguments);G_refreshHud();return r};w.__gem=true;window.renderHUD=w;
+    const w=function(){const r=old.apply(this,arguments);G_refreshHud();return r};HWHooks.chain("renderHUD",w,"gem");
   }
 }
 function G_refreshHud(){
@@ -129,7 +129,7 @@ function G_bindNav(){
 function G_wrapApi(obj,key,fn){
   if(!obj||typeof obj[key]!=="function"||obj[key].__gem)return;
   const old=obj[key];
-  const w=function(){const r=old.apply(this,arguments);try{fn(r,arguments)}catch(e){}return r};
+  const w=function(){const r=old.apply(this,arguments);try{fn(r,arguments)}catch(e){HWSoft.warn("gem-system",e)}return r};
   w.__gem=true;obj[key]=w;
 }
 function G_installYields(){

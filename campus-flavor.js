@@ -77,7 +77,7 @@ function wrapBreakfast(){
    if(String(title||"").indexOf("早餐")>=0&&typeof h==="string"&&h.indexOf("fl-rumor")<0){
     h+="<div class='fl-rumor' style='margin-top:10px'>"+esc(todaysGossip())+"</div>";
    }
-  }catch(e){}
+  }catch(e){HWSoft.warn("campus-flavor",e)}
   return old.call(this,title,h,arguments[2],arguments[3]);
  };
  w.__flBreakfast=true;window.showModal=w;
@@ -173,7 +173,7 @@ function wrapNewDay(){
     S.flags.letters[phase+"-"+y]=true;grantLetter(phase);
     setTimeout(function(){letter(phase)},700);
    }
-  }catch(e){}
+  }catch(e){HWSoft.warn("campus-flavor",e)}
   return r;
  };
  w.__flDay=true;window.newDay=w;

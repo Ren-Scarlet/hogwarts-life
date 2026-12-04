@@ -251,7 +251,10 @@
       <button class="btn" onclick="startLetter()">拆开那封信</button>
       <button class="btn ghost sm" id="continueBtn" style="display:none;margin:8px 0 0 8px" onclick="continueGame()">继续我的学年</button>
       <button class="btn ghost sm" style="margin:8px 0 0 8px" onclick="restartGame()">重新入学 · 重抽出身</button>
-    </div><p class="small center" style="margin-top:12px;opacity:.75">刷新页面会读取旧存档；想换随机出身请点「重新入学」。</p>
+      <button class="btn ghost sm" style="margin:8px 0 0 8px" onclick="exportSave()">导出存档</button>
+      <button class="btn ghost sm" style="margin:8px 0 0 8px" onclick="document.getElementById('importSaveInput').click()">导入存档</button>
+      <input type="file" id="importSaveInput" accept="application/json,.json" style="display:none" onchange="importSave(this.files[0]);this.value=''">
+    </div><p class="small center" style="margin-top:12px;opacity:.75">刷新页面会读取旧存档；换设备或清浏览器数据前，请先「导出存档」保存一份。旧版本存档打开时会自动补齐。</p>
   </div><div class="footnote">WASD / 方向键走动 · 点击地面自动寻路 · E 互动</div>
 </div></section>
 
@@ -324,68 +327,69 @@
 <div class="overlay" id="miniWrap"><div class="ov-card" id="potCard"></div></div>
 <div class="overlay" id="battleWrap"><div class="ov-card" id="btCard"></div></div>
 
-<script src="./npc-identity-registry.js?v=20261203-91"></script>
-<script src="./core-data.js?v=20261203-78"></script>
-<script src="./core-story.js?v=20261203-77"></script>
-<script src="./core-ui.js?v=20261203-78"></script>
+<script src="./hw-utils.js?v=20261204-01"></script>
+<script src="./npc-identity-registry.js?v=20261204-01"></script>
+<script src="./core-data.js?v=20261204-01"></script>
+<script src="./core-story.js?v=20261204-01"></script>
+<script src="./core-ui.js?v=20261204-01"></script>
 <script src="./dialogue-pages.js?v=20261203-89"></script>
-<script src="./core-gameplay.js?v=20261203-91"></script>
-<script src="./core-world.js?v=20261203-87"></script>
+<script src="./core-gameplay.js?v=20261204-01"></script>
+<script src="./core-world.js?v=20261204-01"></script>
 <script src="./player-sprite.js?v=20261203-87"></script>
 <script src="./npc-sprite.js?v=20261203-85"></script>
 <script src="./character-system.js?v=20261203-77"></script>
-<script src="./seven-year-system.js?v=20261203-74"></script>
-<script src="./bonds-and-saga.js?v=20261203-91"></script>
+<script src="./seven-year-system.js?v=20261204-01"></script>
+<script src="./bonds-and-saga.js?v=20261204-01"></script>
 <script src="./character-lore.js?v=20261203-90"></script>
 <script src="./integration-tests.js?v=20261203-82"></script>
-<script src="./world-and-music.js?v=20261203-74"></script>
+<script src="./world-and-music.js?v=20261204-01"></script>
 <script src="./spell-exploration.js?v=20261203-78"></script>
 <script src="./living-castle.js?v=20261203-78"></script>
-<script src="./npc-memory.js?v=20261203-78"></script>
+<script src="./npc-memory.js?v=20261204-01"></script>
 <script src="./class-minigames.js?v=20261203-78"></script>
 <script src="./card-collection.js?v=20261203-77"></script>
 <script src="./quidditch-training.js?v=20261203-74"></script>
 <script src="./random-events.js?v=20261203-76"></script>
-<script src="./story-events.js?v=20261203-88"></script>
+<script src="./story-events.js?v=20261204-01"></script>
 <script src="./train-journey.js?v=20261203-87"></script>
 <script src="./year1-main-story.js?v=20261203-88"></script>
-<script src="./year1-schedule.js?v=20261203-91"></script>
+<script src="./year1-schedule.js?v=20261204-01"></script>
 <script src="./year1-finale.js?v=20261203-74"></script>
-<script src="./hogwarts-world-expansion.js?v=20261203-91"></script>
-<script src="./visual-atmosphere.js?v=20261203-74"></script>
-<script src="./weather-events.js?v=20261203-91"></script>
-<script src="./character-profile.js?v=20261203-89"></script>
-<script src="./ui-asset-skin.js?v=20261203-74"></script>
-<script src="./quest-system.js?v=20261203-74"></script>
-<script src="./rogue-expedition.js?v=20261203-74"></script>
+<script src="./hogwarts-world-expansion.js?v=20261204-01"></script>
+<script src="./visual-atmosphere.js?v=20261204-01"></script>
+<script src="./weather-events.js?v=20261204-01"></script>
+<script src="./character-profile.js?v=20261204-01"></script>
+<script src="./ui-asset-skin.js?v=20261204-01"></script>
+<script src="./quest-system.js?v=20261204-01"></script>
+<script src="./rogue-expedition.js?v=20261204-01"></script>
 <script src="./place-cards.js?v=20261203-74"></script>
-<script src="./hud-asset-icons.js?v=20261203-74"></script>
-<script src="./battle-hud.js?v=20261203-91"></script>
-<script src="./potion-ui-skin.js?v=20261203-74"></script>
-<script src="./gem-system.js?v=20261203-74"></script>
-<script src="./costume-system.js?v=20261203-74"></script>
-<script src="./lore-places.js?v=20261203-74"></script>
+<script src="./hud-asset-icons.js?v=20261204-01"></script>
+<script src="./battle-hud.js?v=20261204-01"></script>
+<script src="./potion-ui-skin.js?v=20261204-01"></script>
+<script src="./gem-system.js?v=20261204-01"></script>
+<script src="./costume-system.js?v=20261204-01"></script>
+<script src="./lore-places.js?v=20261204-01"></script>
 <script src="./nameless-book.js?v=20261203-74"></script>
-<script src="./feature-unlock.js?v=20261203-74"></script>
-<script src="./side-quest-world.js?v=20261203-74"></script>
-<script src="./side-quests.js?v=20261203-74"></script>
-<script src="./region-map.js?v=20261203-74"></script>
+<script src="./feature-unlock.js?v=20261204-01"></script>
+<script src="./side-quest-world.js?v=20261204-01"></script>
+<script src="./side-quests.js?v=20261204-01"></script>
+<script src="./region-map.js?v=20261204-01"></script>
 <script src="./button-polish.js?v=20261203-74"></script>
 <script src="./hogwarts-ui-refresh.js?v=20261203-74"></script>
 <script src="./scene-entry.js?v=20261203-74"></script>
 <script src="./hogwarts-original-map.js?v=20261203-74"></script>
-<script src="./wand-appearance.js?v=20261203-74"></script>
-<script src="./npc-identity.js?v=20261203-85"></script>
-<script src="./campus-people.js?v=20261203-74"></script>
-<script src="./campus-theater.js?v=20261203-88"></script>
-<script src="./campus-flavor.js?v=20261203-74"></script>
-<script src="./npc-portraits.js?v=20261203-85"></script>
+<script src="./wand-appearance.js?v=20261204-01"></script>
+<script src="./npc-identity.js?v=20261204-01"></script>
+<script src="./campus-people.js?v=20261204-01"></script>
+<script src="./campus-theater.js?v=20261204-01"></script>
+<script src="./campus-flavor.js?v=20261204-01"></script>
+<script src="./npc-portraits.js?v=20261204-01"></script>
 <script src="./immersive-ceremony.js?v=20261203-78"></script>
-<script src="./battle-show.js?v=20261203-79"></script>
+<script src="./battle-show.js?v=20261204-01"></script>
 <script src="./quidditch-chase.js?v=20261203-81"></script>
-<script src="./character-echoes.js?v=20261203-84"></script>
-<script src="./character-drama.js?v=20261203-84"></script>
-<script src="./school-planner.js?v=20261203-82"></script>
-<script src="./achievement-system.js?v=20261203-82"></script>
+<script src="./character-echoes.js?v=20261204-01"></script>
+<script src="./character-drama.js?v=20261204-01"></script>
+<script src="./school-planner.js?v=20261204-01"></script>
+<script src="./achievement-system.js?v=20261204-01"></script>
 </body>
 </html>

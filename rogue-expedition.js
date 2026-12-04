@@ -169,7 +169,7 @@ function R_renderBattle(){
    "<div class='bt-unit'><div class='nm'><b>"+F.n+"</b><span class='small'>"+F.hp+" / "+F.maxhp+"</span></div>"+
     "<div class='hpbar'><i style='width:"+Math.max(0,F.hp/F.maxhp*100)+"%'></i></div>"+
     "<div class='bt-stat'><span>护盾 <b>"+F.block+"</b></span></div><div class='bt-intent'>"+R_intentLabel()+"</div></div>"+
-   "<div class='bt-unit'><div class='nm'><b>"+S.name+"</b><span class='small'>"+M.hp+" / "+M.maxhp+"</span></div>"+
+   "<div class='bt-unit'><div class='nm'><b>"+escHtml(S.name)+"</b><span class='small'>"+M.hp+" / "+M.maxhp+"</span></div>"+
     "<div class='hpbar me'><i style='width:"+Math.max(0,M.hp/M.maxhp*100)+"%'></i></div>"+
     "<div class='bt-stat'><span>魔力 <b>"+M.mana+" / "+M.maxmana+"</b></span><span>护盾 <b>"+M.block+"</b></span></div>"+
     "<div class='small' style='margin-top:6px;opacity:.7'>战斗中的体力会带入下一层 · 护盾每回合清空</div></div></div>";

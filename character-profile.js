@@ -164,7 +164,7 @@ function PF_open(){
   const secs=[
     ["身份",PF_identity],["五维与资源",PF_stats],["检定对照",PF_traits],["装备与物品",PF_gear],["学会的咒语",PF_spells],["好友",PF_relations],["线索",PF_clues]
   ];
-  let h="<div class='pf-top'>"+PF_portraitHtml()+"<div class='pf-top-info'><p class='lead'>"+S.name+" · "+(S.house?HOUSES[S.house].name+"学院":"尚未分院")+" · 入学第 "+S.day+" 天</p><p class='small' style='opacity:.7'>"+(window.HWCostume?"点立绘下方的「换装」挑选造型，解锁与选择会自动保存。":"点立绘下方的 A / B / C 可随时切换形象，选择会自动保存。")+"</p></div></div>";
+  let h="<div class='pf-top'>"+PF_portraitHtml()+"<div class='pf-top-info'><p class='lead'>"+escHtml(S.name)+" · "+(S.house?HOUSES[S.house].name+"学院":"尚未分院")+" · 入学第 "+S.day+" 天</p><p class='small' style='opacity:.7'>"+(window.HWCostume?"点立绘下方的「换装」挑选造型，解锁与选择会自动保存。":"点立绘下方的 A / B / C 可随时切换形象，选择会自动保存。")+"</p></div></div>";
   secs.forEach((s,i)=>{
     h+="<details class='pf-sec'"+(i<2?" open":"")+"><summary>"+s[0]+"</summary><div class='pf-body'>"+s[1]()+"</div></details>";
   });
@@ -234,11 +234,11 @@ window.addEventListener("keydown",function(e){
     if(tag==="INPUT"||tag==="TEXTAREA")return;
     e.preventDefault();
     if(typeof modalOpen!=="undefined"&&modalOpen&&typeof closeModal==="function")closeModal();
-    try{PF_open()}catch(err){}
+    try{PF_open()}catch(err){HWSoft.warn("character-profile",err)}
   }
 });
 
-try{PF_style()}catch(e){}
+try{PF_style()}catch(e){HWSoft.warn("character-profile",e)}
 
 window.HWCharacterProfile={
   traits:PF_TRAIT_MAP,stats:PF_STATS,ensure:PF_ensure,open:PF_open,statsHtml:PF_statsHtml,
@@ -249,5 +249,5 @@ window.HWCharacterProfile={
     return PF_TRAIT_MAP.length===5&&PF_TRAIT_MAP.every(m=>typeof S.traits[m.trait]==="number")&&PF_STATS.every(d=>typeof S.stats[d[0]]==="number")&&typeof window.openProfile==="function";
   }
 };
-try{if(typeof renderHUD==="function")renderHUD()}catch(e){}
+if(typeof S!=="undefined"&&S){try{if(typeof renderHUD==="function")renderHUD()}catch(e){HWSoft.warn("character-profile",e)}}
 })();

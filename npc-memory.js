@@ -59,7 +59,7 @@ const MEMORY={
 function HWNpcMemory(id,npc){
   if(!S||S.chapter<2)return "";
   const list=MEMORY[id];if(!Array.isArray(list))return "";
-  for(const m of list){try{if(m.when()&&m.line)return "<span class='small' style='color:var(--house2)'>"+m.line+"</span>"}catch(e){}}
+  for(const m of list){try{if(m.when()&&m.line)return "<span class='small' style='color:var(--house2)'>"+m.line+"</span>"}catch(e){HWSoft.warn("npc-memory",e)}}
   return "";
 }
 

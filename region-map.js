@@ -151,7 +151,7 @@ function RM_goRegion(id){
  if(typeof changeScene==="function")changeScene(id,true);
  if(typeof spendTime==="function")spendTime();
  if(window.HWWorldExpansion&&typeof HWWorldExpansion.markVisited==="function"){
-   try{HWWorldExpansion.markVisited(id)}catch(e){}
+   try{HWWorldExpansion.markVisited(id)}catch(e){HWSoft.warn("region-map",e)}
  }
  if(typeof toast==="function")toast("到达 · "+name);
  if(typeof saveGame==="function")saveGame();

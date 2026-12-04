@@ -271,7 +271,7 @@ function wrapBattleFinish(){
  const wrapped=function(){
   let lost=false;
   window.__cpDungUsed=false;
-  try{lost=!!(window.battle&&window.battle.win===false)}catch(e){}
+  try{lost=!!(window.battle&&window.battle.win===false)}catch(e){HWSoft.warn("campus-people",e)}
   const r=old.apply(this,arguments);
   if(lost&&ensure()&&hasItem("大粪蛋")){
    window.__cpDungUsed=true;

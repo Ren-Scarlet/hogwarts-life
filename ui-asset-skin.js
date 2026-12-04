@@ -179,7 +179,7 @@ function wrapModal(){
         else if(/继续|下一步|下一页|进入|前往/.test(t))b.classList.add("ui-next");
         else if(/关闭/.test(t))b.classList.add("ui-closebtn");
       });
-    }catch(e){}
+    }catch(e){HWSoft.warn("ui-asset-skin",e)}
     return r;
   };
   wrapped.__hwAssetSkin=true;window.showModal=wrapped;

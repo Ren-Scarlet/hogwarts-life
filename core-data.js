@@ -175,16 +175,88 @@ function freshState(name){return{name:name,gender:"女",appearance:{hair:"short"
   journal:[],todayLog:[],story:0,flags:{},subjects:{},items:[],done:[],nextGoal:"",
   once:{},socialDay:0,socialCount:0,attendance:{},warnings:0,clues:[],storyChapter:0,storyDone:[],cards:[],deck:[],potionBook:{},duels:0,year:1}}
 function periodName(){return PERIODS[S.period].n}
-function hasSave(){try{return!!localStorage.getItem("hw_save")}catch(e){return false}}
-function saveGame(manual){try{localStorage.setItem("hw_save",JSON.stringify(S));if(manual)toast("进度已记入日记")}catch(e){}}
-function loadGame(){try{const d=JSON.parse(localStorage.getItem("hw_save"));if(!d)return null;
-  if(d.chapter===undefined)d.chapter=d.house?5:0;if(d.gender!=="女")d.gender="女";if(!d.appearance)d.appearance={hair:"short",hairColor:"#3a2a1c",skin:"#e9c8a0"};if(!Array.isArray(d.items))d.items=[];
-  const def={once:{},socialDay:0,socialCount:0,attendance:{},warnings:0,clues:[],storyChapter:0,storyDone:[],cards:[],deck:[],potionBook:{},duels:0,year:1,done:[],items:[],subjects:{},flags:{},relations:{finn:10,ivia:10,luca:5,nina:10}};
-  for(const k in def)if(d[k]===undefined)d[k]=def[k];
-  if(d.stats.points===undefined)d.stats.points=30;
+
+/* ===== 存档：版本号 + 字段体检 + 导入导出 =====
+   旧存档（直接存状态对象）会被识别为 v0 并自动补齐，不需要玩家手动迁移。 */
+const SAVE_KEY="hw_save",SAVE_VERSION=2;
+function hasSave(){try{return!!localStorage.getItem(SAVE_KEY)}catch(e){return false}}
+let lastSaveError=0;
+function fillDefaults(obj,def){
+  for(const k in def){
+    const dv=def[k],ov=obj[k];
+    const bad=ov===undefined||ov===null||
+      (Array.isArray(dv)&&!Array.isArray(ov))||
+      (!Array.isArray(dv)&&dv&&typeof dv==="object"&&(typeof ov!=="object"||Array.isArray(ov)));
+    if(bad)obj[k]=Array.isArray(dv)?dv.slice():JSON.parse(JSON.stringify(dv));
+    else if(dv&&typeof dv==="object"&&!Array.isArray(dv))fillDefaults(ov,dv);
+  }
+  return obj;
+}
+function normalizeSave(raw){
+  if(!raw||typeof raw!=="object"||Array.isArray(raw))return null;
+  let version=0,data=raw;
+  if(typeof raw._saveVersion==="number"&&raw.data&&typeof raw.data==="object"&&!Array.isArray(raw.data)){
+    version=raw._saveVersion;data=raw.data;
+  }
+  if(!data||typeof data!=="object"||Array.isArray(data))return null;
+  const base=freshState(typeof data.name==="string"&&data.name?data.name:"新生");
+  data=fillDefaults(data,base);
+  if(typeof data.name!=="string"||!data.name)data.name=base.name;
+  for(const k in base.stats){if(typeof data.stats[k]!=="number"||!isFinite(data.stats[k]))data.stats[k]=base.stats[k]}
+  data.day=Math.max(1,Math.floor(Number(data.day)||1));
+  data.period=clamp(Math.floor(Number(data.period)||0),0,PERIODS.length-1);
+  data.year=Math.max(1,Math.floor(Number(data.year)||1));
+  data.gender="女";
+  data._saveVersion=SAVE_VERSION;
+  if(version<SAVE_VERSION)window.__hwSaveUpgraded=true;
   /* 咒语要上魔咒课才会：仅当老存档已上过魔咒课（或已持有咒语）才补齐，避免读档后凭空学会 */
-  if((d.flags&&d.flags.year1BasicSpellsUnlocked)||(Array.isArray(d.cards)&&d.cards.length))grantBasicSpells(d);
-  return d}catch(e){return null}}
+  if((data.flags&&data.flags.year1BasicSpellsUnlocked)||(Array.isArray(data.cards)&&data.cards.length))grantBasicSpells(data);
+  return data;
+}
+function saveGame(manual){
+  try{
+    localStorage.setItem(SAVE_KEY,JSON.stringify({_saveVersion:SAVE_VERSION,_savedAt:new Date().toISOString(),data:S}));
+    window.__hwSaveError=false;
+    if(manual)toast("进度已记入日记");
+    return true;
+  }catch(e){
+    window.__hwSaveError=true;
+    const now=Date.now();
+    if(now-lastSaveError>30000){lastSaveError=now;try{toast("存档失败：浏览器存储不可用或已满，请到首页导出存档备份")}catch(_){HWSoft.warn("core-data",_)}}
+    return false;
+  }
+}
+function loadGame(){
+  try{
+    const raw=localStorage.getItem(SAVE_KEY);if(!raw)return null;
+    return normalizeSave(JSON.parse(raw));
+  }catch(e){window.__hwSaveError=true;return null}
+}
+window.exportSave=function(){
+  try{
+    const raw=localStorage.getItem(SAVE_KEY);
+    if(!raw){toast("还没有存档可以导出");return}
+    const blob=new Blob([raw],{type:"application/json"});
+    const url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download="hogwarts-life-"+new Date().toISOString().slice(0,10)+".json";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);toast("存档已导出");
+  }catch(e){toast("导出失败，请换一个浏览器试试")}
+};
+window.importSave=function(file){
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(){
+    try{
+      const data=normalizeSave(JSON.parse(String(reader.result)));
+      if(!data)throw new Error("bad save");
+      localStorage.setItem(SAVE_KEY,JSON.stringify({_saveVersion:SAVE_VERSION,_savedAt:new Date().toISOString(),data:data}));
+      toast("存档已导入，正在重新载入");setTimeout(()=>location.reload(),600);
+    }catch(e){toast("这个文件不是有效的游戏存档")}
+  };
+  reader.onerror=function(){toast("读取文件失败")};
+  reader.readAsText(file);
+};
 /* 每日一次：同一天同一个互动只结算一次收益 */
 function dailyOnce(key){if(!S.once)S.once={};const k=S.day+"-"+key;if(S.once[k])return false;S.once[k]=1;return true}
 /* 每天最多三次「深聊」能带来属性成长，防止跑遍全城堡刷一圈 */

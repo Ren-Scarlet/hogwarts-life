@@ -322,7 +322,7 @@ SCENES.train={name:"霍格沃茨特快",spawn:{x:480,y:470},hint:"窗外风景�
   /* 车厢里再保险画一次玩家：过去偶发进车厢后主循环绘制被状态吞掉，玩家看起来凭空消失。
      HWPlayerSprite 内部按帧去重，这里不会和主循环重复画两遍。 */
   if(window.HWPlayerSprite&&typeof window.HWPlayerSprite.draw==="function"){
-   try{window.HWPlayerSprite.draw(ctx,S,t)}catch(e){}
+   try{window.HWPlayerSprite.draw(ctx,S,t)}catch(e){HWSoft.warn("core-world",e)}
   }
  },
  spots:[
@@ -669,7 +669,7 @@ function render(t){
   else if(p===2){ctx.fillStyle="rgba(255,160,90,.06)";ctx.fillRect(0,0,W,H)}
   const near=findSpot(S.px,S.py);if(near&&!modalOpen){const label=spotLabel(near);ctx.font="13px Georgia,serif";const w=ctx.measureText("E · "+label).width+24;rr(W/2-w/2,H-64,w,28,14,"rgba(10,12,20,.85)","rgba(235,200,120,.8)",1);txt("E · "+label,W/2,H-50,13,"#ffe9b8")}
   /* 视觉氛围层：天气、光照、微尘、暗角（在所有场景元素之后叠加，不影响互动） */
-  try{if(window.HWAtmosphere&&typeof window.HWAtmosphere.compose==="function")window.HWAtmosphere.compose(ctx,t)}catch(e){}
+  try{if(window.HWAtmosphere&&typeof window.HWAtmosphere.compose==="function")window.HWAtmosphere.compose(ctx,t)}catch(e){HWSoft.warn("core-world",e)}
 }
 let last=0;function frame(ts){
  try{
@@ -678,7 +678,7 @@ let last=0;function frame(ts){
   render(ts/1000);
  }catch(e){
   // 单个绘制异常不应冻结整个游戏循环：记录一次并继续下一帧。
-  if(!frame.__warned){frame.__warned=true;try{console.warn("render frame error",e)}catch(_){}}
+  if(!frame.__warned){frame.__warned=true;try{console.warn("render frame error",e)}catch(_){HWSoft.warn("core-world",_)}}
  }
  requestAnimationFrame(frame);
 }

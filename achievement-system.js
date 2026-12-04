@@ -63,7 +63,7 @@ function unlocked(id){
   return ok;
 }
 function scan(){
-  const s=st();if(!s||!s.house)return 0;
+  const s=ensure();if(!s||!s.house)return 0;
   let n=0;ACHIEVEMENTS.forEach(a=>{if(unlocked(a.id))n++});
   if(typeof saveGame==="function")saveGame();
   return n;
@@ -74,11 +74,11 @@ function installScan(){
   const old=window.renderHUD;
   function wrapped(){
     const r=old.apply(this,arguments);
-    try{scan()}catch(e){}
+    if(typeof S!=="undefined"&&S&&S.house&&S.year){try{scan()}catch(e){HWSoft.warn("achievement-system",e)}}
     return r;
   }
-  Object.keys(old).forEach(k=>{try{wrapped[k]=old[k]}catch(e){}});
-  wrapped.__hwAch=true;window.renderHUD=wrapped;
+  Object.keys(old).forEach(k=>{try{wrapped[k]=old[k]}catch(e){HWSoft.warn("achievement-system",e)}});
+  HWHooks.chain("renderHUD",wrapped,"hwAch");
 }
 function collectionStats(){
   const lib=window.HWCardLibrary&&window.HWCardLibrary.all||[];

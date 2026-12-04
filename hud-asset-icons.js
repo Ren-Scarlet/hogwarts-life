@@ -26,8 +26,8 @@ function install(){
     const wrap=function renderHUD(){const r=old.apply(this,arguments);try{
       const g=document.getElementById("hudGold");
       if(g&&!g.querySelector(".hud-coin")){const i=document.createElement("img");i.className="hud-coin";i.src=A("coin_galleon.png");i.alt="";g.insertBefore(i,g.firstChild)}
-    }catch(e){}return r};
-    wrap.__hudIc=true;window.renderHUD=wrap;
+    }catch(e){HWSoft.warn("hud-asset-icons",e)}return r};
+    HWHooks.chain("renderHUD",wrap,"hudIc");
   }
 }
 function style(){

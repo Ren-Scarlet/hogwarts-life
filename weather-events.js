@@ -101,7 +101,8 @@ const WX_BAD=["小雨","雪","阴雪","薄雾"];
 const WX_INDOOR={courtyard:"common",quidditch:"common",forest:"greenhouse",hall:"common"};
 
 function WX_weather(){
-  try{if(WX&&typeof WX.weather==="function")return WX.weather()||"晴"}catch(e){}
+  if(typeof S==="undefined"||!S)return "晴";
+  try{if(WX&&typeof WX.weather==="function")return WX.weather()||"晴"}catch(e){HWSoft.warn("weather-events",e)}
   return "晴";
 }
 function WX_holiday(){
@@ -198,7 +199,7 @@ function WX_status(){
     if(el&&!/天气影响/.test(el.innerHTML)){
       const d=document.createElement("div");d.className="exp-rumor";d.textContent=WX_tip();el.appendChild(d);
     }
-  }catch(e){}
+  }catch(e){HWSoft.warn("weather-events",e)}
   return r;
 }
 
@@ -220,5 +221,5 @@ window.HWWeatherEvents={
     return !!(WX&&wOk&&fxOk&&npcOk&&WX_BAD.length===4&&WX_INDOOR.courtyard==="common");
   }
 };
-try{if(typeof renderHUD==="function")renderHUD()}catch(e){}
+if(typeof S!=="undefined"&&S){try{if(typeof renderHUD==="function")renderHUD()}catch(e){HWSoft.warn("weather-events",e)}}
 })();

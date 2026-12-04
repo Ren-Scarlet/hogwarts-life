@@ -23,7 +23,7 @@ function ensureStore(){
  return S.npcPortraits;
 }
 function look(n){
- try{if(typeof NPC_look==="function")return NPC_look(n)}catch(e){}
+ try{if(typeof NPC_look==="function")return NPC_look(n)}catch(e){HWSoft.warn("npc-identity",e)}
  return {role:"城堡里的人",tone:"#e6c46a",robe:"#4a5a6b"};
 }
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -145,7 +145,7 @@ function wrapNpcTalk(){
   },0);
   return r;
  };
- wrapped.__nciWrapped=true;window.npcTalk=wrapped;
+ HWHooks.chain("npcTalk",wrapped,"nciWrapped");
 }
 
 /* 给委托面板与支线面板套上任务纸底纹 */

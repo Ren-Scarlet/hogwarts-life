@@ -85,7 +85,7 @@ function update(){
     /* 名字 / 天数 */
     var nm=box.querySelector("#bhudName");if(nm)nm.textContent=S.name||"巫师";
     var dy=box.querySelector("#bhudDay");if(dy)dy.textContent="第 "+(S.day||1)+" 天";
-  }catch(e){}
+  }catch(e){HWSoft.warn("battle-hud",e)}
 }
 
 window.HWBattleHud={update:update,test:function(){return !!document.getElementById("battleHud")}};
@@ -94,8 +94,8 @@ window.HWBattleHud={update:update,test:function(){return !!document.getElementBy
 function hook(){
   if(typeof window.renderHUD==="function"&&!window.renderHUD.__bhud){
     var old=window.renderHUD;
-    var wrap=function(){var r=old.apply(this,arguments);try{update()}catch(e){}return r};
-    wrap.__bhud=true;window.renderHUD=wrap;
+    var wrap=function(){var r=old.apply(this,arguments);try{update()}catch(e){HWSoft.warn("battle-hud",e)}return r};
+    HWHooks.chain("renderHUD",wrap,"bhud");
   }
   update();
 }

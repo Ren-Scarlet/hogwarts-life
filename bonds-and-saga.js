@@ -179,7 +179,7 @@ function openBondCharacter(id){
   /* 地点按剧情阶段动态计算：分院前显示初遇地点，入学后显示常驻地点。
      绝不能再写死 c.scene——那会让还在对角巷的玩家看到「当前地点：魁地奇球场」。 */
   let place=null;
-  try{if(window.HWIdentity&&typeof window.HWIdentity.currentPlace==="function")place=window.HWIdentity.currentPlace(id)}catch(e){}
+  try{if(window.HWIdentity&&typeof window.HWIdentity.currentPlace==="function")place=window.HWIdentity.currentPlace(id)}catch(e){HWSoft.warn("bonds-and-saga",e)}
   const placeName=place?place.name:((SCENES[c.scene]&&SCENES[c.scene].name)||c.scene);
   const placeTag=place?(place.before?"初遇地点":"常在地点"):"常在地点";
   let html="<p class='lead'>"+c.name+" · "+c.role+"</p><p class='small'>"+c.desc+"</p><div class='rule'></div>"+
@@ -227,7 +227,7 @@ function travelToCharacter(id){
      （例：一年级还在对角巷就跳到魁地奇球场）。现改为——
      1) 用统一身份表算出角色此刻真正所在的场景；2) 走正常路线系统逐站前往。 */
   let place=null;
-  try{if(window.HWIdentity&&typeof window.HWIdentity.currentPlace==="function")place=window.HWIdentity.currentPlace(id)}catch(e){}
+  try{if(window.HWIdentity&&typeof window.HWIdentity.currentPlace==="function")place=window.HWIdentity.currentPlace(id)}catch(e){HWSoft.warn("bonds-and-saga",e)}
   const target=(place&&place.scene)||c.scene;
   const via=(place&&place.via)||target;           /* 店铺要先到对角巷枢纽 */
   const isShop=!!(place&&place.isShop);
@@ -282,10 +282,10 @@ window.openBondCharacter=openBondCharacter;
 window.travelToCharacter=travelToCharacter;
 window.finishBond=finishBond;
 const oldNpcTalk=window.npcTalk;
-window.npcTalk=function(id){
+HWHooks.chain("npcTalk",function(id){
   if(id&&id.indexOf("bond_")===0){talkToCharacter(id.slice(5));return;}
   return oldNpcTalk(id);
-};
+},"bondSagaTalk");
 
 const SAGA=[
 {year:1,id:"y1a",kind:"A线",title:"哭泣的银墨画像 & 钟楼异变",relic:null,text:"城堡东翼走廊的古画渗出冰冷银墨，深夜的石像与盔甲开始无意识列队巡逻，连钟楼齿轮都出现倒转失控。新生小队在宵禁后夜游探查，发现一位几百年前因建筑事故被封进画中的学徒残影。修复钟楼、解开画像执念后，你们赢得第一份学院荣誉。"},
@@ -423,7 +423,7 @@ window.advanceSaga=advanceSaga;
 window.finishSagaEnding=finishSagaEnding;
 
 const oldRenderHUD=window.renderHUD;
-window.renderHUD=function(){
+HWHooks.chain("renderHUD",function(){
   if(S)stateReady();
   oldRenderHUD();
   if(!S||!$("sideBox"))return;
@@ -439,7 +439,7 @@ window.renderHUD=function(){
     "<div class='hw-social-line'>创始人信物 "+relics+" / 6 · "+(S.flags.sagaEnding?"最终结局已完成":"七年主线进行中")+"</div>"+
     "<button onclick='openSagaBook()'>查看七年主线与调查进度 →</button>";
   $("sideBox").appendChild(panel);
-};
+},"bondSagaHUD");
 const oldCheckStory=window.checkStory;
 window.checkStory=function(){
   oldCheckStory();

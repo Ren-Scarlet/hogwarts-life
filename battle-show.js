@@ -443,7 +443,7 @@
         } catch (e) {}
         return r;
       };
-      W.startBattle = carry(oldStart, ws);
+      W.startBattle = HWHooks.chain("startBattle", carry(oldStart, ws), "bsWrapped");
       state.wrapped.start = true;
     }
     if (typeof W.renderBattle === "function") {
@@ -470,7 +470,7 @@
         try { playFx(c, before, snap(), clone); } catch (e) {}
         return r;
       };
-      W.battlePlay = carry(oldPlay, wp);
+      W.battlePlay = HWHooks.chain("battlePlay", carry(oldPlay, wp), "bsWrapped");
       state.wrapped.play = true;
     }
     if (typeof W.battleEndTurn === "function") {

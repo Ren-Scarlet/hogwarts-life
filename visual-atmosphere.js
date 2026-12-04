@@ -9,13 +9,13 @@ function ATM_hash(n){const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.fl
 
 /* ---------- 当前天气 / 时段（读取已有探索系统的判定，缺省安全） ---------- */
 function ATM_weather(){
-  try{if(window.HWWorldExpansion&&typeof window.HWWorldExpansion.weather==="function")return window.HWWorldExpansion.weather()||"晴"}catch(e){}
+  try{if(window.HWWorldExpansion&&typeof window.HWWorldExpansion.weather==="function")return window.HWWorldExpansion.weather()||"晴"}catch(e){HWSoft.warn("visual-atmosphere",e)}
   return "晴";
 }
 function ATM_period(){return (typeof S!=="undefined"&&S&&typeof S.period==="number")?S.period:1}
 function ATM_night(){return ATM_period()>=3||/星夜|夜/.test(ATM_weather())}
 function ATM_term(){
-  try{if(window.HWWorldExpansion&&typeof window.HWWorldExpansion.term==="function")return window.HWWorldExpansion.term()}catch(e){}
+  try{if(window.HWWorldExpansion&&typeof window.HWWorldExpansion.term==="function")return window.HWWorldExpansion.term()}catch(e){HWSoft.warn("visual-atmosphere",e)}
   return "";
 }
 
@@ -149,18 +149,18 @@ function ATM_ambient(){
 try{
   if(typeof window.renderHUD==="function"){
     const oldHUD=window.renderHUD;
-    window.renderHUD=function(){
+    HWHooks.chain("renderHUD",function(){
       const r=oldHUD.apply(this,arguments);
       try{
         const el=document.getElementById("narrative");
         if(el&&el.innerHTML&&!/atm-ambient/.test(el.innerHTML)){
           el.innerHTML+="<div class='atm-ambient' style='margin-top:8px;padding-top:8px;border-top:1px dashed rgba(201,162,39,.25);color:#9fb4cf;font-style:italic'>"+ATM_ambient()+"</div>";
         }
-      }catch(e){}
+      }catch(e){HWSoft.warn("visual-atmosphere",e)}
       return r;
-    };
+    },"atmHUD");
   }
-}catch(e){}
+}catch(e){HWSoft.warn("visual-atmosphere",e)}
 
 /* ---------- 测试 API ---------- */
 window.HWAtmosphere={

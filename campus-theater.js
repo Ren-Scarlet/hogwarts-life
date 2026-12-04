@@ -327,7 +327,7 @@ function wrapPotion(){
    if(after!==before&&window.HWCampusPeople&&typeof window.HWCampusPeople.open==="function"){
     /* 只在实际结算出「失败」成绩时触发；用 toast 文本无法可靠读取，改用分数快照 */
    }
-  }catch(e){}
+  }catch(e){HWSoft.warn("campus-theater",e)}
   return r;
  };
  wrapped.__thPotion=true;window.potionFinish=wrapped;
@@ -344,7 +344,7 @@ function wrapPotionResult(){
    if(false&&String(title||"").indexOf("魔药")>=0&&String(html||"").indexOf("失败")>=0&&window.HWCampusTheater&&!window.__thPotionDirect){
     setTimeout(function(){window.HWCampusTheater.detention("魔药课把坩埚煮炸了，布莱克伍德教授点了你的名字。")},80);
    }
-  }catch(e){}
+  }catch(e){HWSoft.warn("campus-theater",e)}
   return r;
  };
  wrapped.__thPotionResult=true;window.showModal=wrapped;
@@ -366,7 +366,7 @@ function wrapNightCatch(){
      setTimeout(function(){window.__thNightPending=false;window.HWCampusTheater.detention("夜游时被巡夜抓住，记了名字。")},120);
     }
    }
-  }catch(e){}
+  }catch(e){HWSoft.warn("campus-theater",e)}
   return r;
  };
  watcher.__thNightWatcher=true;window.showModal=watcher;
@@ -379,7 +379,7 @@ function wrapBattleInfirmary(){
  const old=window.battleFinish;
  const wrapped=function(){
   let lost=false;
-  try{lost=!!(window.battle&&window.battle.win===false)}catch(e){}
+  try{lost=!!(window.battle&&window.battle.win===false)}catch(e){HWSoft.warn("campus-theater",e)}
   const r=old.apply(this,arguments);
   /* 大粪蛋已经脱身时不再送医院 */
   if(lost&&!window.__cpDungUsed&&window.HWCampusTheater){

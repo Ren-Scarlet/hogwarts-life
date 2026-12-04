@@ -119,7 +119,7 @@ function wrapNpcTalk(){
   },0);
   return r;
  };
- wrapped.__hwPortraitWrapped=true;window.npcTalk=wrapped;
+ HWHooks.chain("npcTalk",wrapped,"hwPortraitWrapped");
 }
 
 style();

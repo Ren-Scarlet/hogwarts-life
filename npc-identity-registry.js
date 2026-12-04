@@ -137,7 +137,7 @@ function currentPlace(id){
 function openProfile(id){
  const bare=canon(id);
  if(CHARS[bare]&&typeof window.openBondCharacter==="function"){
-   try{window.openBondCharacter(bare);return true}catch(e){}
+   try{window.openBondCharacter(bare);return true}catch(e){HWSoft.warn("npc-identity-registry",e)}
  }
  const api=window.HWNPCIdentity;
  if(api&&typeof api.openRaw==="function"){api.openRaw(bare);return true}

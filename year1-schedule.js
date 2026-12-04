@@ -375,7 +375,7 @@ function trainEncounter(){
  modal("霍格沃茨特快",`<p class='lead'>你已经完成了三段车厢相遇。可以继续看窗外风景，或到车尾等待抵达。${TRAIN_ARRIVAL_TEXT}</p>`);
 }
 const oldEncounterTalk=window.npcTalk;
-window.npcTalk=function(id){
+HWHooks.chain("npcTalk",function(id){
  const s=state(),shop=SHOP_ENCOUNTERS[id];
  if(shop&&s&&isFirst()&&!s.flags[shop.flag]){
   s.flags[shop.flag]=true;s.flags["met_"+id]=true;
@@ -385,7 +385,7 @@ window.npcTalk=function(id){
  const train=TRAIN_ENCOUNTERS.find(c=>"enc_"+c.id===id);
  if(train&&s&&isFirst()&&ensureTrainEncounterOrder()&&trainNpcVisible(train.id)&&!s.flags["trainMet_"+train.id])return openTrainEncounter(train.id);
  return oldEncounterTalk.apply(this,arguments);
-};
+},"year1Talk");
 const oldChangeScene=window.changeScene;
 if(typeof oldChangeScene==="function")window.changeScene=function(id){
  const result=oldChangeScene.apply(this,arguments);

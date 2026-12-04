@@ -132,7 +132,7 @@ function installEchoChoice(){
     }
     return old.apply(this,arguments);
   }
-  Object.keys(old).forEach(k=>{try{wrapped[k]=old[k]}catch(e){}});
+  Object.keys(old).forEach(k=>{try{wrapped[k]=old[k]}catch(e){HWSoft.warn("character-echoes",e)}});
   wrapped.__echoWrapped=true;
   api.chooseHighlight=wrapped;
 }
@@ -174,7 +174,7 @@ function installProfileEcho(){
     if(BIRTH[id])html+="<p class='small' style='margin-top:6px;opacity:.75'>生日：学年 第"+BIRTH[id]+" 天 · 当天来找她会有专属对话。</p>";
     return html;
   }
-  Object.keys(old).forEach(k=>{try{wrapped[k]=old[k]}catch(e){}});
+  Object.keys(old).forEach(k=>{try{wrapped[k]=old[k]}catch(e){HWSoft.warn("character-echoes",e)}});
   wrapped.__echoProfile=true;
   api.profileHtml=wrapped;
 }
@@ -202,10 +202,10 @@ function installDayNotice(){
         if(typeof toast==="function")toast("🎂 今天是 "+nm+" 的生日");
       }
       if(typeof saveGame==="function")saveGame();
-    }catch(e){}
+    }catch(e){HWSoft.warn("character-echoes",e)}
     return r;
   }
-  Object.keys(old).forEach(k=>{try{wrapped[k]=old[k]}catch(e){}});
+  Object.keys(old).forEach(k=>{try{wrapped[k]=old[k]}catch(e){HWSoft.warn("character-echoes",e)}});
   wrapped.__echoDay=true;window.newDay=wrapped;
 }
 

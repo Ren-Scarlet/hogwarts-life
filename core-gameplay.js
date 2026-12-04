@@ -2,7 +2,7 @@
 "use strict";
 function buyShop(shop){
   if(shop==="gringotts"){
-    if(S.flags.bank){showModal("古灵阁",`<p class="lead">“${S.name} ${S.gender==="女"?"小姐":S.gender==="男"?"先生":"同学"}，你的金库已经取空了，要省着点花啊。”</p>`);return}
+    if(S.flags.bank){showModal("古灵阁",`<p class="lead">“${escHtml(S.name)} ${S.gender==="女"?"小姐":S.gender==="男"?"先生":"同学"}，你的金库已经取空了，要省着点花啊。”</p>`);return}
     const homeGold=Math.max(1,Number(S.origin&&S.origin.bankBalance)||75);
     /* 入学最低保障：魔杖10+长袍15+课本20=45。家境再拮据也保证买得起这三样，
        差额由霍格沃茨入学基金垫付；富余家庭仍按原存款发放，家境差异保留在余钱上。 */
@@ -13,7 +13,7 @@ function buyShop(shop){
     addJournal("对角巷","在古灵阁取出家庭存款 "+homeGold+" 加隆"+(aid>0?"，另由入学基金垫付 "+aid+" 加隆":"")+"。");renderHUD();saveGame();return;
   }
   if(shop==="ollivander"){
-    if(S.wand){showModal("奥利凡德魔杖店",`<p class="lead">“你的魔杖已经选定了你，${S.name}。好好待它。”</p>`);return}
+    if(S.wand){showModal("奥利凡德魔杖店",`<p class="lead">“你的魔杖已经选定了你，${escHtml(S.name)}。好好待它。”</p>`);return}
     if(!S.flags.bank){showModal("奥利凡德魔杖店",`<p class="lead">“哦，你还没有钱吗？先去街那头的古灵阁取些加隆吧。”</p>`);return}
     const w=matchedWand();
     let html=`<p class="lead">“魔杖会选择它的主人。”奥利凡德先生看过你的手掌与施法反应，又听你谈起自己的天赋。</p><p>他从架上取下一根魔杖，轻轻递给你：<b>${w.name}</b>。</p><p class="small">${w.desc}</p><p class="small">这不是供你挑选的一排商品，而是与你的出身、天赋和五项能力相呼应的唯一匹配。</p><button class="choice" onclick='chooseWand("${w.id}")'>接受这根魔杖（10 加隆）</button>`;
@@ -39,7 +39,7 @@ function buyShop(shop){
 function buyRobe(){if(S.gold<15){toast("加隆不够");return}S.gold-=15;S.robe=true;S.items.push("礼服长袍");addJournal("对角巷","在摩金夫人那里定做了一套长袍。");closeModal();toast("长袍已备好")}
 function buyBooks(){if(S.gold<20){toast("加隆不够");return}S.gold-=20;S.books=true;S.items.push("一年级课本套装");addJournal("对角巷","在丽痕书店买齐了课本。");closeModal();toast("课本已备好")}
 function chooseWand(id){if(S.gold<10){toast("加隆不够");return}S.gold-=10;S.wand=id;const w=(window.HWCharacter?window.HWCharacter.wands:WANDS).find(x=>x.id===id);S.wandCore=w&&w.coreId;for(const k in w.fx)mod(k,w.fx[k]);S.items.push(w.name);
-  showModal("魔杖选择了你",`<p class="lead">你握住${w.name}的一瞬，指尖涌起一阵温暖的刺痛。奥利凡德先生笑了：“果然如此。这根魔杖会跟着你很久，${S.name}。”</p>${fxHtml(Object.keys(w.fx).map(k=>[({energy:"体力",mana:"魔力",magic:"魔咒",knowledge:"学识",insight:"洞察",charm:"魅力",courage:"勇气"})[k],"+"+w.fx[k]]))}`);
+  showModal("魔杖选择了你",`<p class="lead">你握住${w.name}的一瞬，指尖涌起一阵温暖的刺痛。奥利凡德先生笑了：“果然如此。这根魔杖会跟着你很久，${escHtml(S.name)}。”</p>${fxHtml(Object.keys(w.fx).map(k=>[({energy:"体力",mana:"魔力",magic:"魔咒",knowledge:"学识",insight:"洞察",charm:"魅力",courage:"勇气"})[k],"+"+w.fx[k]]))}`);
   addJournal("对角巷","奥利凡德的魔杖选择了我："+w.name+"。");renderHUD();saveGame()}
 function choosePet(id){const p=PETS.find(x=>x.id===id);if(S.gold<p.price){toast("加隆不够");return}S.gold-=p.price;S.pet=id;S.items.push(p.name);
   showModal("新的伙伴",`<p class="lead">你把它抱在怀里。从现在起，它就是你入学行装的一部分了——也会是你在城堡里第一个真正意义上的朋友。</p>`);
@@ -97,7 +97,7 @@ function doAction(i){
     const cutWrap=$("cutWrap"),modalBg=$("modalBg");
     if(cut&&cutWrap&&!cutWrap.classList.contains("on")){cut=null;if(typeof clearInterval==="function")clearInterval(cutTimer)}
     if(modalOpen&&modalBg&&!modalBg.classList.contains("on")){modalOpen=false;modalLocked=false;modalCb=null}
-  }catch(e){}
+  }catch(e){HWSoft.warn("core-gameplay",e)}
   if(modalOpen||cut)return;
   const a=todaySchedule()[S.period][i];if(!a)return;
   if(periodDone()&&a.id!=="sleep"){showModal("这个时段已经过去了",`<p class="lead">${periodName()}已经做过了。选择下方下一件日程吧。</p>`);return}
@@ -409,7 +409,7 @@ function renderBattle(){
       '<div class="hpbar"><i style="width:'+Math.max(0,E.hp/E.maxhp*100)+'%"></i></div>'+
       '<div class="bt-stat"><span>护盾 <b>'+E.block+'</b></span></div>'+
       '<div class="bt-intent">'+intentLabel()+'</div></div>'+
-    '<div class="bt-unit"><div class="nm"><b>'+S.name+'</b><span class="small">'+M.hp+' / '+M.maxhp+'</span></div>'+
+    '<div class="bt-unit"><div class="nm"><b>'+escHtml(S.name)+'</b><span class="small">'+M.hp+' / '+M.maxhp+'</span></div>'+
       '<div class="hpbar me"><i style="width:'+Math.max(0,M.hp/M.maxhp*100)+'%"></i></div>'+
       '<div class="bt-stat"><span>魔力 <b>'+M.mana+' / '+M.maxmana+'</b></span><span>护盾 <b>'+M.block+'</b></span></div>'+
       '<div class="small" style="margin-top:6px;opacity:.7">护盾每回合清空 · 魔力每回合回满</div></div></div>';
@@ -543,7 +543,7 @@ function npcTalk(id){
   }
   /* 记忆钩子：增量层可根据玩家已做的事追加一句「他记得你」的台词，不改变任何数值 */
   if(typeof window.HWNpcMemory==="function"){
-    try{const memo=window.HWNpcMemory(id,n);if(memo)line+="<br><br>"+memo}catch(e){}
+    try{const memo=window.HWNpcMemory(id,n);if(memo)line+="<br><br>"+memo}catch(e){HWSoft.warn("core-gameplay",e)}
   }
   var dlg="<p class='lead'>"+line+"</p>"+(fx.length?fxHtml(fx):(fresh?"":"<p class='small center' style='margin-top:10px;opacity:.7'>（今天已经打过招呼了 · 明天再来）</p>"));
   /* 长对话分段推进：一次看一段，点“继续”翻页；只有一段时退回普通弹窗 */
@@ -792,6 +792,6 @@ function useInventoryItem(name){const i=S.items.indexOf(name);if(i<0){toast("物
 function openDiary(){openDiaryPage(0)}
 function openDiaryPage(page){const all=(Array.isArray(S.journal)?S.journal:[]).slice().reverse(),size=25,total=Math.max(1,Math.ceil(all.length/size));page=clamp(Number(page)||0,0,total-1);const items=all.slice(page*size,(page+1)*size);const html=`<p class='small' style='margin-bottom:12px'>共记录 ${all.length} 件往事 · 按时间倒序排列 · 第 ${page+1}/${total} 页</p>`+(items.length?items.map(j=>`<div style='border-left:2px solid var(--gold);padding:3px 0 9px 13px;margin-left:5px;font-size:12px;line-height:1.7;color:var(--ink2)'><div style='color:var(--gold);font-size:11px'>第${j.year||1}学年 · ${j.date||"旧记录"} · ${j.tag}</div>${j.text}</div>`).join(""):"<p class='lead'>日记还是空白的。你的霍格沃茨生活还没留下记录。</p>")+`<div style='display:flex;justify-content:space-between;align-items:center;margin-top:12px'><button class='btn sm ghost' onclick='openDiaryPage(${Math.max(0,page-1)})' ${page===0?"disabled":""}>← 更新的记录</button><span class='small'>${page+1} / ${total}</span><button class='btn sm ghost' onclick='openDiaryPage(${Math.min(total-1,page+1)})' ${page>=total-1?"disabled":""}>更早的记录 →</button></div>`;showModal("我的魔法日记",html)}
 function openProfile(){const subj=Object.keys(S.subjects).map(k=>SUBJECTS[k].name+" ×"+S.subjects[k]).join(" · ")||"还没有上过课";
-  showModal("档案",`<p class="lead">${S.name} · ${S.house?HOUSES[S.house].name+"学院":"尚未分院"} · 入学第 ${S.day} 天</p><div class='rule'></div><p class='small'>血统：${S.origin?.bloodline||"未记录"} · 家境：${S.origin?.family||"未记录"} · 天赋：${S.origin?(window.HWCharacter&&window.HWCharacter.talentHintHtml?window.HWCharacter.talentHintHtml(S.origin.talent):S.origin.talent):"未记录"}</p><p class='small'>魔杖：${((window.HWCharacter&&window.HWCharacter.wands||WANDS).find(w=>w.id===S.wand)||{}).name||"尚未匹配"}</p><p class='small'>课程：${subj}</p><p class='small' style='margin-top:8px'>随身物品：${S.items.join(" · ")||"无"}</p><p class='small' style='margin-top:8px'>学院分 ${S.stats.points} ｜ 加隆 ${S.gold}</p><div class='rule'></div><button class='btn sm ghost' onclick='if(confirm("重新开始？当前进度将清除。")){localStorage.removeItem("hw_save");location.reload()}'>重新入学</button>`)}
+  showModal("档案",`<p class="lead">${escHtml(S.name)} · ${S.house?HOUSES[S.house].name+"学院":"尚未分院"} · 入学第 ${S.day} 天</p><div class='rule'></div><p class='small'>血统：${S.origin?.bloodline||"未记录"} · 家境：${S.origin?.family||"未记录"} · 天赋：${S.origin?(window.HWCharacter&&window.HWCharacter.talentHintHtml?window.HWCharacter.talentHintHtml(S.origin.talent):S.origin.talent):"未记录"}</p><p class='small'>魔杖：${((window.HWCharacter&&window.HWCharacter.wands||WANDS).find(w=>w.id===S.wand)||{}).name||"尚未匹配"}</p><p class='small'>课程：${subj}</p><p class='small' style='margin-top:8px'>随身物品：${S.items.join(" · ")||"无"}</p><p class='small' style='margin-top:8px'>学院分 ${S.stats.points} ｜ 加隆 ${S.gold}</p><div class='rule'></div><button class='btn sm ghost' onclick='if(confirm("重新开始？当前进度将清除。")){localStorage.removeItem("hw_save");location.reload()}'>重新入学</button>`)}
 
 /* ===================== 绘画工具 ===================== */

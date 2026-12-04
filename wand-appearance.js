@@ -77,10 +77,10 @@ function installBattle(){
     blog("魔杖「"+(active()?active().name:"")+"」生效"+(f.dmg?" · 攻击咒 +"+f.dmg+" 伤害":"")+(f.block?" · 护盾 +"+f.block:"")+(f.draw?" · 多抽 "+f.draw+" 张":"")+"。");
     if(typeof renderBattle==="function")renderBattle();
    }
-  }catch(e){}
+  }catch(e){HWSoft.warn("wand-appearance",e)}
   return r;
  };
- ws.__wandWrapped=true;window.startBattle=ws;
+ HWHooks.chain("startBattle",ws,"wandWrapped");
 
  if(typeof window.battlePlay!=="function"||window.battlePlay.__wandWrapped)return;
  const oldPlay=window.battlePlay;
@@ -94,12 +94,12 @@ function installBattle(){
      if(battle.enemy.hp<=0){battle.enemy.hp=0;battle.over=true;battle.win=true;if(typeof renderBattleResult==="function"){renderBattleResult();return}}
     }
    }
-  }catch(e){}
+  }catch(e){HWSoft.warn("wand-appearance",e)}
   const r=oldPlay.apply(this,arguments);
   if(typeof renderBattle==="function")renderBattle();
   return r;
  };
- wp.__wandWrapped=true;window.battlePlay=wp;
+ HWHooks.chain("battlePlay",wp,"wandWrapped");
 }
 
 /* ---------- 奖励钩子：支线完成任务、禁林远征通关 ---------- */
@@ -183,7 +183,7 @@ function installGemShop(){
      box.parentNode.appendChild(wrap);
     }
    }
-  }catch(e){}
+  }catch(e){HWSoft.warn("wand-appearance",e)}
   return r;
  };
  w.__wandWrapped=true;window.HWGems.shop=w;window.HWGems.__wandWrapped=true;

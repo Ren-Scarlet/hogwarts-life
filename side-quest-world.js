@@ -39,22 +39,7 @@ const ROOMS=[
 ];
 ROOMS[0].desc="高塔顶层的棚屋里，猫头鹰在横梁上挤成一排。风从四面灌进来，信件与包裹都悬在半空。";
 
-function W_scene(r){
-  if(typeof SCENES==="undefined"||SCENES[r.id])return;
-  const back=SCENES[r.exitTo]?SCENES[r.exitTo].name:"走廊";
-  SCENES[r.id]={name:r.name,spawn:{x:480,y:470},hint:r.desc,text:r.desc,
-    bounds:{x0:36,y0:100,x1:924,y1:548},walls:[],lights:[{x:480,y:280,r:220}],
-    draw:function(c,t){c.fillStyle="#161a26";c.fillRect(0,90,960,460);c.globalAlpha=.12;c.fillStyle="#c9a227";c.fillRect(60,150,840,300);c.globalAlpha=1;
-      c.strokeStyle="#c9a227";c.lineWidth=3;c.strokeRect(60,150,840,300);c.fillStyle="#efe0bd";c.font="22px Georgia,serif";c.textAlign="center";c.fillText(r.name,480,132);
-      c.globalAlpha=.3;c.fillStyle="#c9a227";c.beginPath();c.arc(480,330,54+Math.sin(t*1.6)*4,0,Math.PI*2);c.fill();c.globalAlpha=1;
-      c.fillStyle="#fff2cf";c.font="42px Georgia,serif";c.fillText(r.icon,480,346)},
-    spots:[{x:480,y:330,r:44,label:r.name+" · 查看",icon:"✦",fn:function(){if(typeof showModal==="function")showModal(r.name,"<p class='lead'>"+r.desc+"</p><p class='small'>"+r.tips+"</p>")}}],
-    exits:[{x:406,y:514,w:148,h:26,label:"返回"+back,to:r.exitTo}]};
-  if(typeof ROUTES!=="undefined"){
-    if(!ROUTES[r.id])ROUTES[r.id]=[r.exitTo];else if(ROUTES[r.id].indexOf(r.exitTo)<0)ROUTES[r.id].push(r.exitTo);
-    if(ROUTES[r.exitTo]&&ROUTES[r.exitTo].indexOf(r.id)<0)ROUTES[r.exitTo].push(r.id);
-  }
-}
+function W_scene(r){if(window.HWShared&&window.HWShared.scene)window.HWShared.scene(r)}
 function W_install(){
   const api=window.HWWorldExpansion;if(!api||!api.places)return;
   ROOMS.forEach(r=>{

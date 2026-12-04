@@ -100,7 +100,7 @@ function installProfile(){
     }
     return html;
   }
-  Object.keys(old).forEach(k=>{try{wrapped[k]=old[k]}catch(e){}});
+  Object.keys(old).forEach(k=>{try{wrapped[k]=old[k]}catch(e){HWSoft.warn("character-drama",e)}});
   wrapped.__dramaProfile=true;api.profileHtml=wrapped;
 }
 

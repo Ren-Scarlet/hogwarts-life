@@ -183,7 +183,7 @@ function EXP_markVisited(id){
 }
 function EXP_goalCheck(ev){
   /* 委托系统共享同一批事件：移动 / 交谈 / 上课 / 传闻 / 发现 */
-  try{if(window.HWQuests&&typeof window.HWQuests.onEvent==="function")window.HWQuests.onEvent(ev)}catch(e){}
+  try{if(window.HWQuests&&typeof window.HWQuests.onEvent==="function")window.HWQuests.onEvent(ev)}catch(e){HWSoft.warn("hogwarts-world-expansion",e)}
   const e=EXP_state();if(!e||e.goal.picked<0||e.goal.done)return false;
   const g=e.goal.choices[e.goal.picked];if(!g)return false;
   let ok=false;
@@ -207,7 +207,7 @@ function EXP_exploreAction(){
   return {id:"exp_explore",n:"探索城堡",i:"➤",place:S.scene||"hall",d:"打开地图 · 前往地点 / 找人 / 调查传闻",fx:[],explore:true};
 }
 function EXP_cue(key){
-  try{if(window.HWMusic&&typeof window.HWMusic.playCue==="function")window.HWMusic.playCue(key)}catch(e){}
+  try{if(window.HWMusic&&typeof window.HWMusic.playCue==="function")window.HWMusic.playCue(key)}catch(e){HWSoft.warn("hogwarts-world-expansion",e)}
 }
 
 /* ================= 顶部状态条 ================= */
@@ -234,7 +234,7 @@ function EXP_renderStatus(){
   const r=Number(S.chapter||0)<5?null:EXP_activeRumor();
   if(r)h+="<div class='exp-rumor'>传闻 · "+r.name+"（在"+(SCENES[r.place]?SCENES[r.place].name:r.place)+"调查）</div>";
   h+="</div>";
-  try{if(window.HWQuests&&typeof window.HWQuests.statusChips==="function")h+=window.HWQuests.statusChips()}catch(e){}
+  try{if(window.HWQuests&&typeof window.HWQuests.statusChips==="function")h+=window.HWQuests.statusChips()}catch(e){HWSoft.warn("hogwarts-world-expansion",e)}
   el.innerHTML=h;
 }
 function EXP_pickGoal(i){
@@ -463,7 +463,7 @@ function EXP_whereIs(id){
     if(place&&window.HWWeatherEvents&&typeof window.HWWeatherEvents.indoorAdjust==="function"){
       place=window.HWWeatherEvents.indoorAdjust(place)||place;
     }
-  }catch(e){}
+  }catch(e){HWSoft.warn("hogwarts-world-expansion",e)}
   return place;
 }
 function EXP_openNpcBook(){
@@ -519,9 +519,9 @@ window.doAction=function(i){
   return r;
 };
 const EXP_oldHUD=window.renderHUD;
-window.renderHUD=function(){const r=EXP_oldHUD?EXP_oldHUD.apply(this,arguments):undefined;try{EXP_renderStatus()}catch(e){}return r};
+HWHooks.chain("renderHUD",function(){const r=EXP_oldHUD?EXP_oldHUD.apply(this,arguments):undefined;try{EXP_renderStatus()}catch(e){HWSoft.warn("hogwarts-world-expansion",e)}return r},"expHUD");
 const EXP_oldNewDay=window.newDay;
-window.newDay=function(){const r=EXP_oldNewDay?EXP_oldNewDay.apply(this,arguments):undefined;try{EXP_state();EXP_renderStatus()}catch(e){}return r};
+window.newDay=function(){const r=EXP_oldNewDay?EXP_oldNewDay.apply(this,arguments):undefined;try{EXP_state();EXP_renderStatus()}catch(e){HWSoft.warn("hogwarts-world-expansion",e)}return r};
 const EXP_oldDate=window.dateText;
 window.dateText=function(){
   if(!S)return EXP_oldDate?EXP_oldDate.apply(this,arguments):"";
@@ -541,7 +541,7 @@ try{
     if(!window.HWMusic.cues.discover)window.HWMusic.cues.discover=window.HWMusic.cues.collection||"Yeah-Sir - 场景 - 收藏室.mp3";
     if(!window.HWMusic.cues.rumor)window.HWMusic.cues.rumor=window.HWMusic.cues.namelessBook||"Yeah-Sir - 场景 - 无名之书.mp3";
   }
-}catch(e){}
+}catch(e){HWSoft.warn("hogwarts-world-expansion",e)}
 
 /* 顶部地图入口改为可探索的城堡地图 */
 function EXP_bindNav(){
@@ -571,5 +571,5 @@ window.HWWorldExpansion={
     return placesOk&&rumorOk&&goalOk&&npcOk&&winterOk&&termOk&&musicOk;
   }
 };
-try{EXP_renderStatus()}catch(e){}
+try{EXP_renderStatus()}catch(e){HWSoft.warn("hogwarts-world-expansion",e)}
 })();

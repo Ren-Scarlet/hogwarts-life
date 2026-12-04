@@ -57,21 +57,21 @@ function FU_install(){
   FU_apply();
   const old=window.changeScene;
   if(old&&!old.__fu){
-    const w=function changeScene(){const r=old.apply(this,arguments);try{const id=arguments[0];FU_checkScene(id);FU_apply()}catch(e){}return r};
-    w.__fu=true;window.changeScene=w;
+    const w=function changeScene(){const r=old.apply(this,arguments);try{const id=arguments[0];FU_checkScene(id);FU_apply()}catch(e){HWSoft.warn("feature-unlock",e)}return r};
+    HWHooks.chain("changeScene",w,"fu");
   }
   /* 重新渲染 HUD 时也同步一次可见性（读档、新游戏后） */
   const rh=window.renderHUD;
   if(rh&&!rh.__fu){
-    const w=function renderHUD(){const r=rh.apply(this,arguments);try{if(S&&S.scene)FU_checkScene(S.scene);FU_apply()}catch(e){}return r};
-    w.__fu=true;window.renderHUD=w;
+    const w=function renderHUD(){const r=rh.apply(this,arguments);try{if(S&&S.scene)FU_checkScene(S.scene);FU_apply()}catch(e){HWSoft.warn("feature-unlock",e)}return r};
+    HWHooks.chain("renderHUD",w,"fu");
   }
   /* 玩家可能读档时已在对应场景：进入即补发现 */
-  try{if(S&&S.scene)FU_checkScene(S.scene)}catch(e){}
+  try{if(S&&S.scene)FU_checkScene(S.scene)}catch(e){HWSoft.warn("feature-unlock",e)}
 }
 FU_install();
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){FU_apply();try{if(S&&S.scene)FU_checkScene(S.scene)}catch(e){}});
-else{FU_apply();try{if(S&&S.scene)FU_checkScene(S.scene)}catch(e){}}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){FU_apply();try{if(S&&S.scene)FU_checkScene(S.scene)}catch(e){HWSoft.warn("feature-unlock",e)}});
+else{FU_apply();try{if(S&&S.scene)FU_checkScene(S.scene)}catch(e){HWSoft.warn("feature-unlock",e)}}
 
 window.HWFeatureUnlock={
   features:FEATURES,ensure:FU_ensure,has:FU_has,grant:FU_grant,checkScene:FU_checkScene,apply:FU_apply,

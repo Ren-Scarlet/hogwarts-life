@@ -33,7 +33,7 @@ function closeModal(){
 function forceCloseModal(){
   modalLocked=false;modalCb=null;modalOpen=false;
   $("modalBg").classList.remove("on");
-  try{renderHUD();saveGame()}catch(e){}
+  try{renderHUD();saveGame()}catch(e){HWSoft.warn("core-ui",e)}
 }
 $("modalBg").addEventListener("click",e=>{if(e.target===$("modalBg"))closeModal()});
 window.addEventListener("keydown",e=>{
@@ -94,7 +94,7 @@ function renderGuide(){
   }
   /* 时间压力钩子：增量层可追加「临近上课/夜深」等软提示，不改变任何判定 */
   let pressure="";
-  if(typeof window.HWTimePressure==="function"){try{pressure=window.HWTimePressure()||""}catch(e){}}
+  if(typeof window.HWTimePressure==="function"){try{pressure=window.HWTimePressure()||""}catch(e){HWSoft.warn("core-ui",e)}}
   g.innerHTML="<span class='lab'>▸ 指引</span>"+label+routeTxt+(typeof storyHintText==="function"?storyHintText():"")+pressure;
 }
 function renderActions(){

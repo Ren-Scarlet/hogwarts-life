@@ -266,13 +266,13 @@ if(diary&&!document.getElementById("musicStatusButton")){const b=document.create
 }
 function wrapSceneChange(){
 if(typeof window.changeScene!=="function"||window.changeScene.__hwWrapped)return;
-const old=window.changeScene;const wrapped=function(id,silent){const r=old.apply(this,arguments);window.HWMusic.playScene(id);return r};wrapped.__hwWrapped=true;window.changeScene=wrapped;
+const old=window.changeScene;const wrapped=function(id,silent){const r=old.apply(this,arguments);window.HWMusic.playScene(id);return r};HWHooks.chain("changeScene",wrapped,"hwWrapped");
 }
 function wrapCues(){
   const wrapOnce=(name,fn)=>{
     if(typeof window[name]!=="function"||window[name].__hwCueWrapped)return;
-    const old=window[name];const wrapped=function(){const r=old.apply(this,arguments);try{fn.apply(this,arguments)}catch(e){}return r};
-    wrapped.__hwCueWrapped=true;window[name]=wrapped;
+    const old=window[name];const wrapped=function(){const r=old.apply(this,arguments);try{fn.apply(this,arguments)}catch(e){HWSoft.warn("world-and-music",e)}return r};
+    HWHooks.chain(name,wrapped,"hwCueWrapped");
   };
   /* 战斗开始：按对手切换战斗曲 */
   wrapOnce("startBattle",function(kind){
@@ -282,8 +282,8 @@ function wrapCues(){
   /* 战斗结束：battleFinish 会清空 battle，需在调用前读取胜负 */
   if(typeof window.battleFinish==="function"&&!window.battleFinish.__hwCueWrapped){
     const oldFinish=window.battleFinish;
-    const finishWrap=function(){const won=typeof battle!=="undefined"&&battle&&!!battle.win;const r=oldFinish.apply(this,arguments);try{window.HWMusic.playCue(won?"battleWin":"battleLose")}catch(e){}return r};
-    finishWrap.__hwCueWrapped=true;window.battleFinish=finishWrap;
+    const finishWrap=function(){const won=typeof battle!=="undefined"&&battle&&!!battle.win;const r=oldFinish.apply(this,arguments);try{window.HWMusic.playCue(won?"battleWin":"battleLose")}catch(e){HWSoft.warn("world-and-music",e)}return r};
+    HWHooks.chain("battleFinish",finishWrap,"hwCueWrapped");
   }
   /* 课堂开始/图鉴/手记/魔药等界面事件音 */
   wrapOnce("startSchoolGame",function(){window.HWMusic.playCue("classPrepare")});

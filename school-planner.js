@@ -84,12 +84,12 @@ function installPressure(){
   const old=window.HWTimePressure;
   function wrapped(){
     let text="";
-    try{text=old.apply(this,arguments)||""}catch(e){}
+    try{text=old.apply(this,arguments)||""}catch(e){HWSoft.warn("school-planner",e)}
     const s=st();if(!s||!s.house||s.chapter<5)return text;
     const ch=challengeThisWeek(),done=challengeDone();
     return text+" <span class='small' style='color:"+(done?"#3a7a4a":"#a98b6a")+"'> · 本周挑战："+ch.icon+" "+esc(ch.name)+" "+challengeProgress()+"/"+ch.goal+(done?"（可领取）":"")+"</span>";
   }
-  Object.keys(old).forEach(k=>{try{wrapped[k]=old[k]}catch(e){}});
+  Object.keys(old).forEach(k=>{try{wrapped[k]=old[k]}catch(e){HWSoft.warn("school-planner",e)}});
   wrapped.__hwPlan=true;window.HWTimePressure=wrapped;
 }
 

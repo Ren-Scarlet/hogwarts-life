@@ -370,13 +370,13 @@ function QE_travel(id,place){
   if(typeof window.HWWorldExpansion!=="undefined"&&typeof window.HWWorldExpansion.travelRaw==="function")window.HWWorldExpansion.travelRaw(place);
   else if(typeof changeScene==="function")changeScene(place);
   QE_onEvent({type:"travel",place:place});
-  setTimeout(()=>{try{QE_detail(id)}catch(e){}},80);
+  setTimeout(()=>{try{QE_detail(id)}catch(e){HWSoft.warn("side-quests",e)}},80);
 }
 function QE_findNpc(id,who){
   if(typeof closeModal==="function")closeModal();
   if(typeof window.HWWorldExpansion!=="undefined"&&typeof window.HWWorldExpansion.findPerson==="function")window.HWWorldExpansion.findPerson(who);
   QE_onEvent({type:"talk",who:who});
-  setTimeout(()=>{try{QE_detail(id)}catch(e){}},80);
+  setTimeout(()=>{try{QE_detail(id)}catch(e){HWSoft.warn("side-quests",e)}},80);
 }
 
 function QE_open(){
@@ -490,9 +490,9 @@ function QE_wrapBattle(){
   const old=window.battleFinish;
   const w=function battleFinish(){
     const st=QE_ensure();let win=false;
-    try{win=!!(window.battle&&window.battle.win)}catch(e){}
+    try{win=!!(window.battle&&window.battle.win)}catch(e){HWSoft.warn("side-quests",e)}
     const r=old.apply(this,arguments);
-    try{QE_onBattleFinish(win)}catch(e){}
+    try{QE_onBattleFinish(win)}catch(e){HWSoft.warn("side-quests",e)}
     return r;
   };
   w.__sq=true;window.battleFinish=w;
@@ -502,21 +502,21 @@ function QE_wrapBattle(){
 function QE_wrapDiscover(){
   const oc=window.changeScene;
   if(oc&&!oc.__sqdisc){
-    const w=function changeScene(){const r=oc.apply(this,arguments);try{QE_checkDiscover(arguments[0]);QE_applyNav()}catch(e){}return r};
-    w.__sqdisc=true;window.changeScene=w;
+    const w=function changeScene(){const r=oc.apply(this,arguments);try{QE_checkDiscover(arguments[0]);QE_applyNav()}catch(e){HWSoft.warn("side-quests",e)}return r};
+    HWHooks.chain("changeScene",w,"sqdisc");
   }
   const rh=window.renderHUD;
   if(rh&&!rh.__sqdisc){
-    const w=function renderHUD(){const r=rh.apply(this,arguments);try{if(S&&S.scene)QE_checkDiscover(S.scene);QE_applyNav()}catch(e){}return r};
-    w.__sqdisc=true;window.renderHUD=w;
+    const w=function renderHUD(){const r=rh.apply(this,arguments);try{if(S&&S.scene)QE_checkDiscover(S.scene);QE_applyNav()}catch(e){HWSoft.warn("side-quests",e)}return r};
+    HWHooks.chain("renderHUD",w,"sqdisc");
   }
 }
 
 QE_style();
 QE_wrapBattle();
 QE_wrapDiscover();
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){QE_bindNav();try{if(S&&S.scene)QE_checkDiscover(S.scene)}catch(e){}});
-else{QE_bindNav();try{if(S&&S.scene)QE_checkDiscover(S.scene)}catch(e){}}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){QE_bindNav();try{if(S&&S.scene)QE_checkDiscover(S.scene)}catch(e){HWSoft.warn("side-quests",e)}});
+else{QE_bindNav();try{if(S&&S.scene)QE_checkDiscover(S.scene)}catch(e){HWSoft.warn("side-quests",e)}}
 
 window.HWSideQuests={
   definitions:QUESTS,

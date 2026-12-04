@@ -191,10 +191,10 @@ function Q_wrapNpcTalk(){
   const wrapped=function(){
     const r=old.apply(this,arguments);
     if(arguments[0]&&QUESTS[arguments[0]])Q_onEvent({type:"talk",who:arguments[0]});
-    try{Q_appendTalk(arguments[0])}catch(e){}
+    try{Q_appendTalk(arguments[0])}catch(e){HWSoft.warn("quest-system",e)}
     return r;
   };
-  wrapped.__hwQuest=true;window.npcTalk=wrapped;
+  HWHooks.chain("npcTalk",wrapped,"hwQuest");
 }
 
 Q_wrapNpcTalk();

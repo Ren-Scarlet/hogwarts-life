@@ -138,7 +138,7 @@ function install(){
   const old=window.renderPotion;
   const wrap=function renderPotion(){
     const r=old.apply(this,arguments);
-    try{renderNew()}catch(e){}
+    try{renderNew()}catch(e){HWSoft.warn("potion-ui-skin",e)}
     return r;
   };
   wrap.__potSkin=true;window.renderPotion=wrap;
