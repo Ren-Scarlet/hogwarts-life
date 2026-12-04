@@ -665,7 +665,21 @@ function npcPool(){
   const R=window.HWRoster;
   return (R&&typeof R.allNpcs==="function")?R.allNpcs():NPCS;
 }
-function npcSpots(){return npcPool().filter(n=>npcWhere(n.id,n.scene)===S.scene&&(!n.show||n.show())).map(n=>{
+/* 当前场景真正可见的 NPC：绘制和交互共用这一份，避免「画出来的人点不到、点到的人没画出来」。
+   同一身份只留一条：优先保留带原稿/行程的正式记录，去掉只用来标记初遇的重复影子。 */
+function visibleNpcs(){
+  const list=npcPool().filter(n=>npcWhere(n.id,n.scene)===S.scene&&(!n.show||n.show()));
+  const R=window.HWIdentity;
+  const canon=n=>(R&&typeof R.canon==="function"?R.canon(n.id):String(n.id||"").replace(/^(enc_|bond_|friend_)/,""));
+  const best={};
+  list.forEach(n=>{
+    const k=canon(n),id=String(n.id||"");
+    const rank=(n.profileId?3:0)+(id.indexOf("enc_")===0?0:1)+(Array.isArray(n.lines)&&n.lines.length>1?1:0);
+    if(!best[k]||rank>best[k].rank)best[k]={n:n,rank:rank};
+  });
+  return Object.keys(best).map(k=>best[k].n);
+}
+function npcSpots(){return visibleNpcs().map(n=>{
   /* 店主只有一个入口：点本人即打开柜台对话，不再额外生成「和XX说话」与柜台光点重叠。 */
   if(n.shopKind&&window.HWWorld&&typeof window.HWWorld.shopAction==="function"){
     return {x:n.x,y:n.y,r:34,label:"与店主交谈",icon:"✦",npc:n.id,fn:()=>window.HWWorld.shopAction(n.shopKind,"talk")};
@@ -693,7 +707,7 @@ function render(t){
   ctx.clearRect(0,0,W,H);sc.draw(ctx,t);
   (sc.exits||[]).forEach(doorMark);
   activeSpots(sc).forEach(s=>spotMark(s,t,Math.hypot(s.x-S.px,s.y-S.py)<(s.r||30)+14));
-  npcPool().filter(n=>n.scene===S.scene&&(!n.show||n.show())).forEach(n=>{
+  visibleNpcs().forEach(n=>{
     const near=Math.hypot(n.x-S.px,n.y-S.py)<44;
     const look=NPC_look(n);
     ctx.save();ctx.strokeStyle=near?"rgba(255,225,140,.95)":"rgba(235,200,120,.32)";ctx.lineWidth=near?2:1;ctx.setLineDash([3,4]);
