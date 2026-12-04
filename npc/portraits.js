@@ -18,7 +18,10 @@ const MAP={
  violet:{file:"npc_violet_pixel.png",name:"维奥莱特·卡文迪许",pixel:true},
  erin:{file:"npc_erin_pixel.png",name:"艾琳·韦斯特",pixel:true},
  selena:{file:"npc_selena.webp",name:"赛琳娜·弗利"},
- phoebe:{file:"npc_phoebe_pixel.png",name:"菲比·克洛弗",pixel:true}
+ phoebe:{file:"npc_phoebe_pixel.png",name:"菲比·克洛弗",pixel:true},
+ hannah:{file:"npc_hannah_pixel.png",name:"汉娜·米勒",pixel:true},
+ gwen:{file:"npc_gwen_pixel.png",name:"格温·马科托",pixel:true},
+ ophelia:{file:"npc_ophelia_pixel.png",name:"奥菲莉娅·林奇",pixel:true}
 };
 /* 若注册表已加载，以注册表为唯一数据源补齐/覆盖，确保两边永不脱节 */
 (function syncFromRegistry(){
@@ -138,7 +141,7 @@ window.HWPortraits={
   const ids=Object.keys(MAP);
   const imgs=ids.every(function(id){var u=url(id);return u&&u.indexOf("npc_")>=0&&/\.(webp|png)$/.test(u)});
   const cards=ids.every(function(id){return cardHtml(id).indexOf("<img")>=0});
-  const pxOk=["evelyn","erin","violet","phoebe"].every(function(id){return isPixel(id)&&MAP[id].file.indexOf("_pixel.png")>0});
+  const pxOk=["evelyn","erin","violet","phoebe","hannah","gwen","ophelia"].every(function(id){return isPixel(id)&&MAP[id].file.indexOf("_pixel.png")>0});
   return !!document.getElementById("hwPortraitStyle")&&imgs&&cards&&pxOk&&
     typeof window.HWNPCIdentity.portraitHtml==="function"&&!!window.HWNPCIdentity.portraitHtml.__hwPortraitWrapped&&
     typeof window.HWCharacterLore.profileHtml==="function"&&!!window.HWCharacterLore.profileHtml.__hwPortraitWrapped;

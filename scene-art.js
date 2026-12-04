@@ -121,6 +121,18 @@
       }
     },
 
+    /* ===== 图书馆 / 庭院：玩家新画的手绘底图；互动点与出口沿用已调好的坐标 ===== */
+    library: {
+      src: "assets/maps/图书馆.png", labelNear: true,
+      bounds: { x0: 60, y0: 110, x1: 900, y1: 540 },
+      spawn: [480, 520]
+    },
+    courtyard: {
+      src: "assets/maps/庭园.png", labelNear: true,
+      bounds: { x0: 40, y0: 110, x1: 920, y1: 545 },
+      spawn: [480, 500]
+    },
+
     /* ===== 公共休息室 / 宿舍：可在布局工具里换四院底图，互动点与出口按手绘图摆 ===== */
     common: {
       src: "assets/maps/格兰芬多公共休息室.png",

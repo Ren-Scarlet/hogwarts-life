@@ -13,7 +13,18 @@ const FALLBACK={
  evelyn:{src:"assets/ui/npc_evelyn_pixel.png",source:1024,divisor:16},
  erin:{src:"assets/ui/npc_erin_pixel.png",source:1024,divisor:16},
  violet:{src:"assets/ui/npc_violet_pixel.png",source:1024,divisor:16},
- phoebe:{src:"assets/ui/npc_phoebe_pixel.png",source:1024,divisor:16}
+ phoebe:{src:"assets/ui/npc_phoebe_pixel.png",source:1024,divisor:16},
+ hannah:{src:"assets/ui/npc_hannah_pixel.png",source:1024,divisor:16},
+ gwen:{src:"assets/ui/npc_gwen_pixel.png",source:1024,divisor:16},
+ ophelia:{src:"assets/ui/npc_ophelia_pixel.png",source:1024,divisor:16}
+};
+/* 非主角 NPC（对角巷店主）：不在 HWIdentity 的 12 人档案里，
+   但有统一档案记录和像素图。查身份表之前先查这里，命中即按像素小人绘制。 */
+const KEEPER={
+ keeper_gringotts:{src:"assets/ui/npc_keeper_gringotts_pixel.png",source:1024,divisor:16},
+ keeper_ollivanders:{src:"assets/ui/npc_keeper_ollivanders_pixel.png",source:1024,divisor:16},
+ keeper_malkin:{src:"assets/ui/npc_keeper_malkin_pixel.png",source:1024,divisor:16},
+ keeper_flourish:{src:"assets/ui/npc_keeper_flourish_pixel.png",source:1024,divisor:16}
 };
 
 const cache={};
@@ -31,6 +42,7 @@ function getImg(src){
 function preload(){
  const files=[];
  Object.keys(FALLBACK).forEach(function(id){if(FALLBACK[id]&&FALLBACK[id].src)files.push(FALLBACK[id].src)});
+ Object.keys(KEEPER).forEach(function(id){if(KEEPER[id]&&KEEPER[id].src)files.push(KEEPER[id].src)});
  const R=window.HWIdentity;
  if(R&&typeof R.ids==="function")R.ids().forEach(function(id){
   if(!R.isPixel||!R.isPixel(id))return;
@@ -44,6 +56,9 @@ function cfgFor(n){
  const R=window.HWIdentity;
  const id=R&&typeof R.canon==="function"?R.canon(n&&n.id):"";
  if(!id)return null;
+ /* 店主等非主角 NPC：不在身份表里，但有自己的像素图 */
+ const k=KEEPER[id];
+ if(k)return {src:k.src,source:k.source||1024,divisor:k.divisor||16,name:n.name,id:id};
  /* 必须是像素小人才替换；webp 半身立绘不适合当地图小人 */
  const pixel=R.isPixel&&R.isPixel(id);
  if(!pixel)return null;

@@ -642,6 +642,10 @@ function npcTalk(id){
   const R=window.HWRoster;
   const pool=(R&&typeof R.allNpcs==="function")?R.allNpcs():NPCS;
   const n=pool.find(x=>x.id===id);if(!n)return;
+  /* 店主：对话仍归原柜台流程，台词只读 world-and-music.js 的原处，不在档案里复制一份 */
+  if(n.shopKind&&typeof window.HWWorld==="object"&&typeof window.HWWorld.shopAction==="function"){
+    window.HWWorld.shopAction(n.shopKind,"talk");return;
+  }
   /* 台词走档案台词池：老台词 + extend 追加的台词（未扩展时等于老台词） */
   const talkLines=(R&&typeof R.linesFor==="function")?R.linesFor(n,"lines"):n.lines;
   const talkClose=(R&&typeof R.linesFor==="function")?R.linesFor(n,"close"):n.close;

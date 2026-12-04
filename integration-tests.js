@@ -1183,7 +1183,7 @@ function runTests(){
       const ids=art?art.ids:[];
       const ALL_ART_IDS=["diagon","platform","train","gringotts_interior","ollivanders_interior",
         "malkin_interior","flourish_interior","petshop_interior","leaky_interior","staircase",
-        "common","dorm"];
+        "library","courtyard","common","dorm"];
       const okArt=!!art&&art.test()&&ids.join(",")===ALL_ART_IDS.join(",")&&
         ids.every(id=>/assets\/maps\//.test(art.src(id))&&!!SCENES[id].__sceneArtBase);
       /* 七个新场景：互动点/出口都落在可走范围内，NPC 站到画出来的柜台旁 */

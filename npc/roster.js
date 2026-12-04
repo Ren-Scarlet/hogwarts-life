@@ -36,7 +36,18 @@ const EXTENDS={};
 /* 自定义新 NPC 区：加全新人物时写这里。默认空。
  * HWRoster.define({ id:"xxx", name:"名字", scene:"hall", x:400, y:300, lines:[...] });
  */
-const DEFINED={};
+const DEFINED={
+ /* 对角巷四位店主：统一档案里的一条完整记录（坐标/台词/像素立绘都在这里）。
+    原「与店主交谈」柜台入口与台词保持不动，这里只让店主本人真正出现在店里、可被点说话。 */
+ keeper_gringotts:{id:"keeper_gringotts",name:"古灵阁妖精",scene:"gringotts_interior",x:430,y:322,
+   portrait:"npc_keeper_gringotts_pixel.png",pixel:true,shopKind:"gringotts"},
+ keeper_ollivanders:{id:"keeper_ollivanders",name:"奥利凡德先生",scene:"ollivanders_interior",x:430,y:366,
+   portrait:"npc_keeper_ollivanders_pixel.png",pixel:true,shopKind:"ollivanders"},
+ keeper_malkin:{id:"keeper_malkin",name:"摩金夫人",scene:"malkin_interior",x:390,y:360,
+   portrait:"npc_keeper_malkin_pixel.png",pixel:true,shopKind:"malkin"},
+ keeper_flourish:{id:"keeper_flourish",name:"丽痕书店店员",scene:"flourish_interior",x:430,y:440,
+   portrait:"npc_keeper_flourish_pixel.png",pixel:true,shopKind:"flourish"}
+};
 
 /* ---------- 内部工具：都做防御式读取，任何一个源没加载都不报错 ---------- */
 function idOf(id){
@@ -189,6 +200,9 @@ function allNpcs(){
       lines:arr(d.lines),
       close:arr(d.close),
       show:d.show,
+      shopKind:d.shopKind,
+      portrait:d.portrait,
+      pixel:d.pixel,
       __hwDefined:true
     });
   });

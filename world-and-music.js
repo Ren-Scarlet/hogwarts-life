@@ -197,6 +197,14 @@ ctx.fillStyle="#2b1a11";ctx.fillRect(110,300,740,160);ctx.fillStyle="#6b4024";ct
 ctx.fillStyle=cfg.gold;ctx.fillRect(0,92,960,3);ctx.fillRect(0,476,960,3);ctx.fillStyle="#f0dfb8";ctx.font="28px Georgia,serif";ctx.textAlign="center";ctx.fillText(cfg.name,480,70);ctx.fillStyle="rgba(240,223,184,.6)";ctx.font="13px Georgia,serif";ctx.fillText("✦ "+cfg.subtitle+" ✦",480,510);
 if(typeof window.drawChar==="function")window.drawChar(480,335,cfg.gold,t,false,"店主",false,{hair:"#3a2a1c",hairStyle:"short"});
 }
+/* 店主像素小人：与店主交谈的弹窗顶部显示对应店主，图与场景里站着的同一张。
+   只做展示，不改变任何台词、购买、剧情分支。 */
+const KEEPER_FILE={gringotts:"npc_keeper_gringotts_pixel.png",ollivanders:"npc_keeper_ollivanders_pixel.png",malkin:"npc_keeper_malkin_pixel.png",flourish:"npc_keeper_flourish_pixel.png"};
+function keeperStrip(kind){
+const file=KEEPER_FILE[kind];if(!file)return "";
+const name=({gringotts:"古灵阁妖精",ollivanders:"奥利凡德先生",malkin:"摩金夫人",flourish:"丽痕书店店员"})[kind]||"店主";
+return "<div class='hw-portrait-strip'><img class='hw-portrait-thumb px' src='assets/ui/"+file+"' alt='"+name+"' title='点击查看大图' onclick='window.open(this.src,\"_blank\")'><span class='hw-portrait-tag'>"+name+"</span></div>";
+}
 function shopAction(kind,action){
 const cfg=shops[kind];if(!cfg)return;
 if(action==="buy"){if(kind==="leaky"){window.showModal("破釜酒吧","<p class='lead'>老板娘端来一杯南瓜汁。你在炉火旁坐了一会儿，听着巫师们谈论伦敦的天气。</p><button class='choice' onclick='window.HWWorld.shopAction(\"leaky\",\"meal\")'>喝一杯南瓜汁（2加隆）</button>");return}if(typeof window.buyShop==="function")window.buyShop(cfg.shop);return}
@@ -214,7 +222,7 @@ leaky:"酒吧老板擦着杯子：「伦敦有两种人会来这里：知道门�
 if(action==="talk"&&kind==="malkin"&&window.HWDiagonDialogue&&typeof window.HWDiagonDialogue.playRobe==="function"){
 let dbg=false;try{dbg=/debug=1/.test(location.search)}catch(_){}
 if(!dbg&&S&&(Number(S.year)||1)===1&&(Number(S.chapter)||0)<=4&&!(S.flags&&S.flags.violet_diagon_met)){
-window.showModal(cfg.name,"<p class='lead'>"+lore.malkin+"</p>",function(){window.HWDiagonDialogue.playRobe()});return;
+window.showModal(cfg.name,keeperStrip(kind)+"<p class='lead'>"+lore.malkin+"</p>",function(){window.HWDiagonDialogue.playRobe()});return;
 }}
 if(action==="rumor"){
 const rumors={gringotts:"「最近有几个金库的门锁自己响了起来。妖精们不喜欢谈这件事。」",ollivanders:"「有位客人说，某根旧魔杖在夜里发出过星光。也许只是月光。」",malkin:"「最近不少学生订做了旅行斗篷。听说学校周边的天气不太安稳。」",flourish:"「一本旧校史被人借走后再也没还。借阅记录上没有名字。」",pet:"「猫头鹰最近总绕着禁林飞，像是在躲避什么。」",leaky:"「有人在谈论一间会移动的房间，还有夜里从城堡地下传来的敲击声。」"};
@@ -228,7 +236,7 @@ const noticeBtn=storyPlace&&window.HWStorylets?"<button class='choice' onclick='
 const scriptMap={ollivanders:["prologue_ollivanders_box","请奥利凡德先生讲讲那只木盒"]};
 const sc=scriptMap[kind];
 const scriptBtn=sc&&window.HWStorylets&&typeof window.HWStorylets.openById==="function"?"<button class='choice' onclick='window.HWStorylets.openById(\""+sc[0]+"\")'>"+sc[1]+"</button>":"";
-window.showModal(cfg.name+" · 闲谈","<p class='lead'>"+lore[kind]+"</p><button class='choice' onclick='window.HWWorld.shopAction(\""+kind+"\",\"buy\")'>继续办理 / 选购</button><button class='choice' onclick='window.HWWorld.shopAction(\""+kind+"\",\"rumor\")'>打听最近的传闻</button>"+scriptBtn+noticeBtn);
+window.showModal(cfg.name+" · 闲谈",keeperStrip(kind)+"<p class='lead'>"+lore[kind]+"</p><button class='choice' onclick='window.HWWorld.shopAction(\""+kind+"\",\"buy\")'>继续办理 / 选购</button><button class='choice' onclick='window.HWWorld.shopAction(\""+kind+"\",\"rumor\")'>打听最近的传闻</button>"+scriptBtn+noticeBtn);
 }
 let shopReturnPoint=null;
 function enterShop(kind){const cfg=shops[kind];if(!cfg||!window.changeScene)return;if(S)shopReturnPoint={x:S.px,y:S.py};window.changeScene(cfg.scene)}
