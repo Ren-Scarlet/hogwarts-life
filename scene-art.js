@@ -173,6 +173,38 @@
     return true;
   }
 
+  /* 代码内置默认坐标，供自检临时还原现场：玩家用调整工具改过的坐标不该让结构断言失败 */
+  function defaultLayout() {
+    var out = {};
+    Object.keys(ART).forEach(function (id) {
+      var a = ART[id], r = {};
+      if (a.spots) {
+        r.spots = [];
+        Object.keys(a.spots).forEach(function (label) {
+          var v = a.spots[label];
+          (Array.isArray(v[0]) ? v : [v]).forEach(function (p) {
+            r.spots.push({ label: label, x: p[0], y: p[1] });
+          });
+        });
+      }
+      if (a.exit) {
+        r.exits = [];
+        Object.keys(a.exit).forEach(function (label) {
+          var v = a.exit[label];
+          if (typeof v === "number") r.exits.push({ label: label, y: v });
+          else r.exits.push({ label: label, x: v.x, y: v.y, w: v.w, h: v.h });
+        });
+      }
+      if (a.walls) r.walls = a.walls.map(function (w) { return { x: w.x, y: w.y, w: w.w, h: w.h }; });
+      if (a.bounds) r.bounds = { x0: a.bounds.x0, y0: a.bounds.y0, x1: a.bounds.x1, y1: a.bounds.y1 };
+      if (a.foreground && a.foreground.rects) {
+        r.fronts = a.foreground.rects.map(function (q) { return { x: q[0], y: q[1], w: q[2], h: q[3] }; });
+      }
+      out[id] = r;
+    });
+    return out;
+  }
+
   /* 本机在 layout-editor.html 拖好的配置优先 */
   function applyUserLayout() {
     var o = null;
@@ -352,6 +384,7 @@
     applyUserLayout: applyUserLayout,
     applyRemoteLayout: applyRemoteLayout,
     applyLayout: applyLayout,
+    defaultLayout: defaultLayout,
     publish: publishLiveLayout,
     editorUrl: "layout-editor.html",
     remoteUrl: REMOTE_URL,

@@ -897,6 +897,19 @@ function runTests(){
     try{
       const artKeep=S;
       const art=window.HWSceneArt;
+      /* 玩家用调整工具改过的坐标属于正常玩法；结构断言前套用代码默认布局，验完恢复现场 */
+      const layoutSnap={};
+      if(art&&typeof art.defaultLayout==="function"){
+        art.ids.forEach(id=>{
+          const sc=SCENES[id];if(!sc)return;
+          layoutSnap[id]={spots:(sc.spots||[]).map(s=>({label:(typeof s.label==="function"?s.label():s.label),x:s.x,y:s.y,r:s.r,labelNear:s.labelNear})),
+            exits:(sc.exits||[]).map(e=>({label:e.label,x:e.x,y:e.y,w:e.w,h:e.h})),
+            walls:(sc.walls||[]).map(w=>({x:w.x,y:w.y,w:w.w,h:w.h})),
+            bounds:sc.bounds?{x0:sc.bounds.x0,y0:sc.bounds.y0,x1:sc.bounds.x1,y1:sc.bounds.y1}:null};
+          if(id==="platform"&&art.foreground(id))layoutSnap[id].fronts=art.foreground(id).rects.map(r=>({x:r.x,y:r.y,w:r.w,h:r.h}));
+        });
+        art.applyLayout(art.defaultLayout());
+      }
       const ids=art?art.ids:[];
       const ALL_ART_IDS=["diagon","platform","train","gringotts_interior","ollivanders_interior",
         "malkin_interior","flourish_interior","petshop_interior","leaky_interior","staircase"];
@@ -987,6 +1000,7 @@ function runTests(){
         okEntry=!!se&&["diagon","platform","train"].every(id=>!se.mapFor(id));
         okDoor=typeof DOOR_SIGN!=="undefined"&&Object.keys(DOOR_SIGN).every(k=>!DOOR_SIGN[k].img);
       }catch(e){}
+      if(Object.keys(layoutSnap).length&&art)art.applyLayout(layoutSnap);
       check("手绘场景底图",okArt&&okMap&&interiorsOk&&okEntry&&okDoor,
         "十张手绘地图：对角巷外街/站台/列车 + 六家店铺室内 + 主楼梯；招牌贴门、柜台货架不可走、NPC 站在画出的柜台旁、站台栏杆前景遮挡；互动点/碰撞区/可走范围可用 layout-editor.html 拖动保存并一键发布；入口门不带截图背景");
       S=artKeep;
