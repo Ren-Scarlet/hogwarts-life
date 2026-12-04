@@ -18,14 +18,14 @@ const CHARS={
  erin:{name:"艾琳·韦斯特",short:"艾琳",portrait:"npc_erin_pixel.png",pixel:true},
  selena:{name:"赛琳娜·弗利",short:"赛琳娜",portrait:"npc_selena.webp",pixel:false},
  phoebe:{name:"菲比·克洛弗",short:"菲比",portrait:"npc_phoebe_pixel.png",pixel:true},
- vera:{name:"维拉·霍尔特",short:"维拉",portrait:"",pixel:false},
+ vera:{name:"维拉·林奇",short:"维拉",portrait:"",pixel:false},
  hannah:{name:"汉娜·米勒",short:"汉娜",portrait:"",pixel:false},
  nora:{name:"诺拉·芬奇",short:"诺拉",portrait:"",pixel:false},
  violet:{name:"维奥莱特·卡文迪许",short:"维奥莱特",portrait:"npc_violet_pixel.png",pixel:true},
  serina:{name:"瑟琳娜·沙菲克",short:"瑟琳娜",portrait:"npc_serina.webp",pixel:false},
- chloe:{name:"克洛伊·莫罗",short:"克洛伊",portrait:"",pixel:false},
+ chloe:{name:"克洛伊·德拉库尔",short:"克洛伊",portrait:"",pixel:false},
  gwen:{name:"格温·马科托",short:"格温",portrait:"",pixel:false},
- ophelia:{name:"奥菲莉娅·塞尔温",short:"奥菲莉娅",portrait:"",pixel:false}
+ ophelia:{name:"奥菲莉亚·林奇",short:"奥菲莉娅",portrait:"",pixel:false}
 };
 
 /* 归一化：剥掉一切身份前缀，得到裸 id。这是全游戏唯一的认人规则。 */
@@ -48,7 +48,7 @@ function ids(){return Object.keys(CHARS)}
  * 关键教训：绝不能把 CHARACTERS 里的常驻 scene（如伊芙琳=quidditch）当成「当前地点」。
  * 入学前她还在对角巷/列车初遇，城堡球场那时根本不存在这个角色；一键 changeScene 过去
  * 会从对角巷瞬移到未解锁的球场，是严重 bug。这里按剧情阶段算出真正能找到她的地方。 */
-/* 初遇地点：一年级分院前，角色出现在哪（与 year1-schedule.js 的 encounterNpcs 对齐） */
+/* 入学前的短暂照面地点；正式认识与羁绊常驻地点由 HOME_SCENE 决定。 */
 const MEET_SCENE={
  evelyn:"gringotts_interior",   /* 古灵阁柜台 */
  violet:"malkin_interior",      /* 摩金夫人长袍店 */
