@@ -25,7 +25,7 @@ const CHARS={
  serina:{name:"瑟琳娜·沙菲克",short:"瑟琳娜",portrait:"npc_serina.webp",pixel:false},
  chloe:{name:"克洛伊·莫罗",short:"克洛伊",portrait:"",pixel:false},
  gwen:{name:"格温·马科托",short:"格温",portrait:"",pixel:false},
- ophelia:{name:"奥菲莉娅·塞尔温",short:"奥菲莉娅",portrait:"",pixel:false}
+ ophelia:{name:"奥菲莉娅·林奇",short:"奥菲莉娅",portrait:"",pixel:false}
 };
 
 /* 归一化：剥掉一切身份前缀，得到裸 id。这是全游戏唯一的认人规则。 */

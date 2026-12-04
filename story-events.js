@@ -788,5 +788,18 @@ const oldNpcTalk=window.npcTalk;if(typeof oldNpcTalk==="function")HWHooks.chain(
 function addYearOneSpots(){if(!SCENES)return;const map={train:"train",hall:"hall",library:"library",classroom:"classroom",courtyard:"courtyard",common:"common",staircase:"staircase",dorm:"dorm",forest:"forest",hogsmeade:"hogsmeade",quidditch:"quidditch",corridor:"corridor",greenhouse:"greenhouse"};Object.keys(map).forEach(place=>{const sc=SCENES[map[place]];if(!sc||!Array.isArray(sc.spots)||sc.spots.some(x=>x.label==="留意校园里的插曲"))return;const coords={train:[840,470],hall:[470,500],library:[820,500],classroom:[820,490],courtyard:[510,500],common:[820,470],staircase:[850,480],dorm:[800,470],forest:[820,480],hogsmeade:[830,470],quidditch:[850,480],corridor:[820,470],greenhouse:[820,470]}[place];sc.spots.push({x:coords[0],y:coords[1],r:34,label:"留意校园里的插曲",icon:"✦",show:()=>{const z=state();if(!z||z.year!==1||(z.chapter<2&&place!=="train"))return false;const st=ensure(),g=st.encounters;const core=candidates(place).some(e=>e.core);if(g.day===(z.day||1)&&!core&&(g.places[place]||g.count>=3))return false;return candidates(place).length>0||!!MATRIX_PLACES[place]},fn:()=>open(place)})})}
 function addStreetSpot(){const sc=SCENES&&SCENES.diagon;if(!sc||!Array.isArray(sc.spots)||sc.spots.some(x=>x.label==="留意街上的动静"))return;sc.spots.push({x:430,y:365,r:32,label:"留意街上的动静",icon:"✦",fn:()=>open("street")})}
 addYearOneNpcs();addStreetSpot();addYearOneSpots();
-window.HWStorylets={open,choose,reopen,effectSummary,events(){return EVENTS.length},npcs(){return YEAR_ONE_NPCS.length},coreEvents(){return EVENTS.filter(e=>e.core).length},remaining(){const s=state();ensure();return EVENTS.filter(e=>!s.storylets.seen[e.id]).length},matrixStats(){const pairs=MATRIX_ROLES.reduce((n,r)=>n+r.places.length,0);return{places:Object.keys(MATRIX_PLACES).length,incidents:MATRIX_INCIDENTS.length,roles:MATRIX_ROLES.length,validRolePlacePairs:pairs,validCombinations:pairs*MATRIX_INCIDENTS.length,rawCombinations:Object.keys(MATRIX_PLACES).length*MATRIX_INCIDENTS.length*MATRIX_ROLES.length}},test(){return EVENTS.every(e=>e.id&&e.opts&&e.opts.length>=2)&&MATRIX_INCIDENTS.length>=20}};
+/* 数据注册入口：新剧情只往表里加事件，不包装任何全局函数。 */
+function addEvents(list){
+  if(!Array.isArray(list))return 0;
+  let n=0;
+  list.forEach(e=>{
+    if(!e||!e.id||!Array.isArray(e.opts)||e.opts.length<2)return;
+    if(EVENTS.some(x=>x.id===e.id))return;
+    EVENTS.push(e);n++;
+    e.opts.forEach(o=>{const f=o.fx||o.fail||o.success;if(f&&f.clue&&!CLUE_TITLE[f.clue])CLUE_TITLE[f.clue]=e.title});
+  });
+  return n;
+}
+function openById(id){const e=EVENTS.find(x=>x.id===id);if(e){ensure();showEvent(e);return true}return false}
+window.HWStorylets={open,choose,reopen,addEvents,openById,effectSummary,events(){return EVENTS.length},npcs(){return YEAR_ONE_NPCS.length},coreEvents(){return EVENTS.filter(e=>e.core).length},remaining(){const s=state();ensure();return EVENTS.filter(e=>!s.storylets.seen[e.id]).length},matrixStats(){const pairs=MATRIX_ROLES.reduce((n,r)=>n+r.places.length,0);return{places:Object.keys(MATRIX_PLACES).length,incidents:MATRIX_INCIDENTS.length,roles:MATRIX_ROLES.length,validRolePlacePairs:pairs,validCombinations:pairs*MATRIX_INCIDENTS.length,rawCombinations:Object.keys(MATRIX_PLACES).length*MATRIX_INCIDENTS.length*MATRIX_ROLES.length}},test(){return EVENTS.every(e=>e.id&&e.opts&&e.opts.length>=2)&&MATRIX_INCIDENTS.length>=20}};
 })();

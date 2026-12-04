@@ -8,7 +8,7 @@ if(window.__hwQuestLoaded)return;
 window.__hwQuestLoaded=true;
 
 const Q_NAME={
-  finn:"奥利弗·瑞德",ivia:"艾薇·索恩",luca:"卢卡·布雷斯",
+  finn:"奥利弗·雷德",ivia:"艾薇·索恩",luca:"卢卡·布雷斯",
   nina:"妮娜·奥格登",portrait:"画像骑士",pipsqueak:"皮皮鬼"
 };
 const STAT_LABEL={energy:"体力",mana:"魔力",knowledge:"学识",insight:"洞察",charm:"魅力",courage:"胆识",fame:"名气",points:"学院分"};

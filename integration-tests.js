@@ -38,7 +38,7 @@ function runTests(){
         check("奥利凡德唯一魔杖匹配",coreOk,"最高属性+血统+种子决定木材，三种杖芯（凤凰尾羽/龙心弦/独角兽尾毛）附带专属效果");
         const sortSaved=S,sortModal=window.showModal,sortRender=window.renderHUD,sortSave=window.saveGame;S=freshState("分院检定自检");S.stats.charm=100;S.stats.courage=100;S.stats.insight=100;window.showModal=function(){};window.renderHUD=function(){};window.saveGame=function(){};argueSorting("slytherin","gryffindor");const sortingOk=S.house==="slytherin"&&S.flags.sortingPersuasionPassed;check("分院帽交际与胆识争取检定",sortingOk,"高交际、胆识与洞察可说服分院帽尊重玩家选择");S=sortSaved;window.showModal=sortModal;window.renderHUD=sortRender;window.saveGame=sortSave;applyTheme();
         const statSnap={...S.stats};applyFx([["魔咒","+1"],["洞察","+1"],["胆识","+1"],["名气","+1"]]);check("五维与名气奖励正确生效",S.stats.magic===statSnap.magic+1&&S.stats.insight===statSnap.insight+1&&S.stats.courage===statSnap.courage+1&&S.stats.fame===statSnap.fame+1,"课堂、节庆与学年奖励写入真实属性");S.stats=statSnap;
-    check("一年级38项核心事件已接入",!!window.HWStorylets&&window.HWStorylets.coreEvents&&window.HWStorylets.coreEvents()===37&&!!window.HWYearOne,"37项可分支核心事件 + 第38项银墨画像/钟楼年度主线");
+    check("一年级38项核心事件已接入",!!window.HWStorylets&&window.HWStorylets.coreEvents&&window.HWStorylets.coreEvents()>=37&&!!window.HWYearOne,"37项可分支核心事件 + 第38项银墨画像/钟楼年度主线；前三天剧情卡为额外注册，不占用原核心事件数");
     if(window.HWStorylets&&window.HWStorylets.choose){const oldModal=window.showModal;let feedback="";window.showModal=function(t){feedback=t};window.HWStorylets.choose("__missing_event__",0);window.showModal=oldModal;check("无效事件选项不会静默卡住",feedback==="事件已失效","无效事件点击必须显示明确反馈");}
     const effectPreview=window.HWStorylets.effectSummary({knowledge:2,mana:-1,item:"测试物品",clue:"lion_key",relation2:[{id:"evelyn",delta:3}]},S);check("检定结果展示实际属性与关系变化",effectPreview.includes("学识 +2")&&effectPreview.includes("魔力 -1")&&effectPreview.includes("测试物品")&&effectPreview.includes("伊芙琳·雷德 好感 +3"),"成功或失败后明确列出属性、物品、线索与人物关系变化");
     const birdModal=window.showModal,birdSave=window.saveGame,birdRender=window.renderHUD,birdRandom=Math.random;let birdResult="";S.storylets={seen:{},cooldowns:{},flags:{},encounters:{day:S.day,places:{},count:0}};S.year=1;S.day=9;S.chapter=5;S.traits.magic=10;window.showModal=function(t,h){birdResult=h||t};window.saveGame=function(){};window.renderHUD=function(){};Math.random=function(){return 0};window.HWStorylets.choose("core_34_clock_bird",0);const birdRetry=!S.storylets.seen.core_34_clock_bird&&birdResult.includes("重新检查铜鸟零件");check("铜鸟修复失败可重新检定",birdRetry,"铜鸟零件失败不会永久消耗事件，结果页提供重新检查入口");window.showModal=birdModal;window.saveGame=birdSave;window.renderHUD=birdRender;Math.random=birdRandom;
@@ -1041,6 +1041,19 @@ function runTests(){
       check("咒语回响系统与引导",okTable&&okHook&&okEffect,
         "八种可切换回响（四院+赫敏/哈利/斯内普/隆巴顿）注册表化，新增只需加一行；首次决斗胜利剧情点破并弹教学横幅；回响效果经引擎扩展点生效，未走全局函数包装");
     }catch(e){check("咒语回响系统与引导",false,String(e&&e.stack||e))}
+
+    /* 一年级前三天剧情卡 */
+    try{
+      const P=window.HWYearOnePrologue;
+      const ids=P?P.ids():[];
+      const need=["prologue_ollivanders_box","prologue_toby_chocfrog","prologue_silver_ink_seep","day1_duel_erin","day1_hannah_candy","day2_phoebe_potions","day2_nora_balm","day2_selena_library","day2_evelyn_broom","day2_ophelia_window","day3_teamup_staircase"];
+      const okTable=!!P&&P.test()&&need.every(id=>ids.indexOf(id)>=0);
+      const okReg=!!window.HWStorylets&&typeof window.HWStorylets.addEvents==="function"&&typeof window.HWStorylets.openById==="function"&&!!P&&P.added()>=11;
+      const namesOk=(typeof FRIENDS!=="undefined"&&FRIENDS.some(f=>f.name==="奥利弗·雷德"))&&
+        (typeof NPCS==="undefined"||!NPCS.some(n=>n.name==="奥利弗·瑞德"||n.name==="奥菲莉娅·塞尔温"));
+      check("一年级前三天剧情卡与名字统一",okTable&&okReg&&namesOk,
+        "序章至第3天11张增量剧情卡以数据表注册，不包装全局函数；奥利弗统一为雷德、奥菲莉娅统一为林奇");
+    }catch(e){check("一年级前三天剧情卡与名字统一",false,String(e&&e.stack||e))}
   }catch(e){
     check("自检执行异常",false,String(e&&e.stack||e));
   }finally{

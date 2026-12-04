@@ -604,7 +604,7 @@ function trainWindow(){
   addJournal("列车上",t);showModal("车窗外","<p class='lead'>"+t+"</p>"+(fresh?fxHtml([["魅力","+1"]]):"<p class='small center' style='margin-top:10px;opacity:.7'>（景色还是那片景色，今天已经看过了）</p>"));saveGame();
 }
 function train(){if(!spendOrBlock())return;mod("courage",8);mod("energy",-16);S.relations.finn=clamp(S.relations.finn+2,0,100);
-  const t=pick(["扫帚在风里发抖。你俯身冲刺，抓住飞贼的一瞬间，整个球场都在欢呼。","你从半空摔下来，膝盖青了一块，但笑着爬了起来——训练嘛，哪有不摔的。","奥利弗·瑞德冲你喊：“再快一点！”你咬紧牙关，风从耳边呼啸而过。"]);
+  const t=pick(["扫帚在风里发抖。你俯身冲刺，抓住飞贼的一瞬间，整个球场都在欢呼。","你从半空摔下来，膝盖青了一块，但笑着爬了起来——训练嘛，哪有不摔的。","奥利弗·雷德冲你喊：“再快一点！”你咬紧牙关，风从耳边呼啸而过。"]);
   addJournal("魁地奇",t);showModal("魁地奇训练",`<p class="lead">${t}</p>${fxHtml([["勇气","+8"],["体力","-16"]])}`);spendTime()}
 function forest(){if(!spendOrBlock())return;mod("courage",5);mod("energy",-12);mod("mana",3);
   let t,fx=[["勇气","+5"],["体力","-12"],["魔力","+3"]];

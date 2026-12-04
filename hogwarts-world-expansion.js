@@ -108,7 +108,7 @@ const EXP_NPC_TIME={
  portrait:["hall","hall","corridor","corridor","corridor"],
  pipsqueak:["staircase","corridor","hall","staircase","dorm"]
 };
-const EXP_NPC_NAME={finn:"奥利弗·瑞德",ivia:"艾薇·索恩",luca:"卢卡·布雷斯",nina:"妮娜·奥格登",portrait:"画像骑士",pipsqueak:"皮皮鬼"};
+const EXP_NPC_NAME={finn:"奥利弗·雷德",ivia:"艾薇·索恩",luca:"卢卡·布雷斯",nina:"妮娜·奥格登",portrait:"画像骑士",pipsqueak:"皮皮鬼"};
 
 /* ================= 寒假日程：有节庆但不上课 ================= */
 const EXP_WINTER_SCHEDULE=[

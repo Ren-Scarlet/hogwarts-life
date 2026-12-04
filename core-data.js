@@ -13,9 +13,9 @@ const QUIZ=[
  {q:"朋友被当众刁难，而你并不确定自己能赢。你会——",o:[["立刻站到他身边","gryffindor"],["找出对方破绽，一击制胜","slytherin"],["用机智的话让对方自讨没趣","ravenclaw"],["拉住朋友的手，一起离开","hufflepuff"]]},
  {q:"学期结束，你最希望别人这样评价你——",o:[["你很勇敢，从不退缩","gryffindor"],["你注定要做大事","slytherin"],["你的学识甚至超过教授","ravenclaw"],["和你在一起，总是安心","hufflepuff"]]}
 ];
-const FRIENDS=[{id:"finn",name:"奥利弗·瑞德",init:"奥",desc:"魁地奇追球手"},{id:"ivia",name:"艾薇·索恩",init:"艾",desc:"图书馆的常客"},{id:"luca",name:"卢卡·布雷斯",init:"卢",desc:"言辞锋利的高年级"},{id:"nina",name:"妮娜·奥格登",init:"妮",desc:"总带着草药香"}];
+const FRIENDS=[{id:"finn",name:"奥利弗·雷德",init:"奥",desc:"魁地奇追球手"},{id:"ivia",name:"艾薇·索恩",init:"艾",desc:"图书馆的常客"},{id:"luca",name:"卢卡·布雷斯",init:"卢",desc:"言辞锋利的高年级"},{id:"nina",name:"妮娜·奥格登",init:"妮",desc:"总带着草药香"}];
 const NPCS=[
- {id:"finn",name:"奥利弗·瑞德",scene:"hall",x:680,y:250,color:"#7f2f28",hair:"#4a2c1a",hairStyle:"short",friend:true,
+ {id:"finn",name:"奥利弗·雷德",scene:"hall",x:680,y:250,color:"#7f2f28",hair:"#4a2c1a",hairStyle:"short",friend:true,
   lines:["“等天气好，我带你去球场转转。扫帚这东西，得亲自骑上才知道。”","奥利弗一边擦扫帚一边说：“格兰芬多今年有戏，真的。”","“你的魔杖是什么芯？龙心弦？那可配得上球场上的风。”"],
   close:["“上次那次配合你记得吧？我早想找个这样的队友。”","奥利弗把一副手套塞给你：“拿着，训练时用。”"]},
  {id:"portrait",name:"画像骑士",scene:"hall",x:250,y:245,color:"#6b5a3a",hair:"#2a2420",hairStyle:"long",
