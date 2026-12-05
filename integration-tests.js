@@ -2238,6 +2238,24 @@ function runTests(){
       check("第二章原文四处补齐",!!W&&bedOk&&phOk&&vwOk&&dfOk,
         "补第1天深夜四院睡前对话、菲比地下室环境描写、维奥莱特学院分支台词；防御术两选项统一走同一段实战触发");
     }catch(e){check("第二章原文四处补齐",false,String(e&&e.stack||e))}
+    try{
+      const pre=window.HWClassPrelude&&typeof window.HWClassPrelude.raw==="function"?window.HWClassPrelude.raw():null;
+      const df=pre&&pre.defense;
+      const okText=df?df.opts.map(o=>String(o.ok||"")).join(""):"";
+      const wardNotice=/在正式决斗俱乐部对低年级开放之前/.test(okText)&&
+        /放学自己滚去四楼找我加练基础站姿/.test(okText)&&
+        /我放学就会去四楼——你要是真想把这手「红火花」练稳，放学自己上来/.test(okText);
+      const bothOpts=!!df&&df.opts.every(o=>/在正式决斗俱乐部对低年级开放之前/.test(String(o.ok||"")));
+      const ev=id=>window.HWStorylets&&typeof window.HWStorylets.getEvent==="function"
+        ?window.HWStorylets.getEvent(id):null;
+      const duel=ev("y1c2_duel_erin"),dark=ev("y1c3_dark_circles");
+      const textOf=e=>!e?"":(typeof e.text==="function"?e.text({house:"gryffindor",name:"测试"}):String(e.text||""));
+      const climb=/逆着人流独自爬上四楼/.test(textOf(duel))&&/还算准时/.test(textOf(duel))&&
+        /白粉笔规规矩矩画了好几道决斗站位线/.test(textOf(duel));
+      const clubDay6=/决斗俱乐部今天起放开给低年级自由对战切磋了/.test(textOf(dark));
+      check("四楼加练与自由对战分阶段",wardNotice&&bothOpts&&climb&&clubDay6,
+        "第1天沃德亲口通知四楼只练基础站姿、艾琳邀约同去；第6天卡13才宣布决斗俱乐部开放自由对战");
+    }catch(e){check("四楼加练与自由对战分阶段",false,String(e&&e.stack||e))}
   return {passed:results.filter(x=>x.ok).length,failed:results.filter(x=>!x.ok).length,results:results};
 }
 window.runHogwartsIntegrationTests=runTests;
