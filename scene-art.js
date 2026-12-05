@@ -157,6 +157,11 @@
       exit: { "主楼梯 · 上层": { x: 400, y: 528, w: 160, h: 40 } }
     },
 
+    /* ===== 画像走廊：四院休息室入口手绘底图。互动点/出口/NPC 坐标沿用已调好的，不覆盖 ===== */
+    corridor: {
+      src: "assets/maps/各个休息室入口.png", labelNear: true
+    },
+
     /* ===== 大礼堂：玩家新画的四院长桌底图。矢量角色层（教授席/分院帽/级长）单独叠加保留 ===== */
     hall: {
       src: "assets/maps/大礼堂.png", labelNear: true, overlayActors: true,
@@ -498,11 +503,25 @@
       sc.draw = function (g, t) {
         var drawn = false;
         /* 每次按当前配置取底图：编辑器里换过素材后刷新游戏就能看到新图 */
-        var curImg = getImage((ART[id] && ART[id].src) || cfg.src);
+        var curSrc = (ART[id] && ART[id].src) || cfg.src;
+        var curImg = getImage(curSrc);
         if (ready(curImg)) {
           try { drawn = paint(g, curImg); } catch (e) { warn("paint " + id, e); }
         }
-        if (!drawn) { try { orig.call(this, g, t); } catch (e) { warn("原场景绘制失败 " + id, e); } }
+        if (!drawn) {
+          /* 底图还在下载时先铺中性底色，别把旧矢量场景闪出来。
+             只有图片确实加载失败（complete 但没宽高，或.onerror 报过）才回退矢量场景。 */
+          var failed = !!(curImg && curImg.complete && !(curImg.naturalWidth || curImg.width)) ||
+            imageErrors.indexOf(curSrc) >= 0 || imageErrors.indexOf(cfg.src) >= 0;
+          if (failed) {
+            try { orig.call(this, g, t); } catch (e) { warn("原场景绘制失败 " + id, e); }
+          } else if (g && typeof g.fillRect === "function") {
+            try {
+              var LW = (typeof W !== "undefined" ? W : 960), LH = (typeof H !== "undefined" ? H : 600);
+              g.fillStyle = "#201a14"; g.fillRect(0, 0, LW, LH);
+            } catch (e) { warn("占位底 " + id, e); }
+          }
+        }
         /* 底图盖住了矢量背景里的角色：大礼堂要把教授席/分院帽/级长单独叠回来 */
         if (drawn && cfg.overlayActors && typeof SCENES[id].drawActors === "function") {
           try { SCENES[id].drawActors(g, t, true); } catch (e) { warn("角色层 " + id, e); }

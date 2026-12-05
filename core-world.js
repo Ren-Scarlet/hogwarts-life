@@ -651,7 +651,7 @@ SCENES.corridor={name:"画像走廊",spawn:{x:480,y:490},
   ctx.fillStyle="#d8b890";ctx.beginPath();ctx.ellipse(480,384,22,26,0,0,7);ctx.fill();
   txt(((HOUSES[S.house]||{}).name||"学院")+"塔楼",480,446,13,"#e8d4a4");
  },
- spots:[{x:480,y:390,r:38,label:()=>"胖夫人画像 · 说口令",icon:"✦",fn:()=>{
+ spots:[{x:480,y:390,r:38,key:"胖夫人画像 · 说口令",label:()=>"胖夫人画像 · 说口令",icon:"✦",fn:()=>{
    if(!S.house){showModal("胖夫人","<p class='lead'>「口令？」她问。可你还没被分院，不知道自己属于哪座塔楼。</p>");return}
    const pw=PASSWORDS[S.house]||"龙焰";
    showModal("胖夫人画像",`<p class='lead'>胖夫人抱着双臂：「口令？」<br><br>你深吸一口气：「<b style='color:var(--house2)'>${pw}</b>」。<br><br>她满意地点点头，画像向前旋开，露出一个圆形的洞口。</p>`,()=>changeScene("common"));

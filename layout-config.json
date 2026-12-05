@@ -2487,6 +2487,48 @@
     },
     "fronts": []
   },
+  "corridor": {
+    "src": "assets/maps/各个休息室入口.png",
+    "spots": [
+      {
+        "label": "胖夫人画像 · 说口令",
+        "key": "胖夫人画像 · 说口令",
+        "x": 480,
+        "y": 390,
+        "r": 38,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      }
+    ],
+    "exits": [
+      {
+        "label": "主楼梯 · 上层",
+        "key": "主楼梯 · 上层",
+        "x": 406,
+        "y": 114,
+        "w": 148,
+        "h": 26,
+        "to": "staircase_upper",
+        "hidden": false,
+        "add": false
+      },
+      {
+        "label": "钻过画像洞口 · 公共休息室",
+        "key": "钻过画像洞口 · 公共休息室",
+        "x": 406,
+        "y": 514,
+        "w": 148,
+        "h": 26,
+        "to": "common",
+        "hidden": false,
+        "add": false
+      }
+    ],
+    "walls": [],
+    "bounds": { "x0": 40, "y0": 100, "x1": 920, "y1": 548 },
+    "fronts": []
+  },
   "duelroom": {
     "src": "assets/maps/决斗俱乐部.png",
     "spots": [

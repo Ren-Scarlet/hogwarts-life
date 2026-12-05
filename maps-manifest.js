@@ -16,6 +16,7 @@ window.HW_MAP_FILES = [
   "staircase.png",
   "train.png",
   "会动的楼梯.png",
+  "各个休息室入口.png",
   "决斗俱乐部.png",
   "图书馆.png",
   "大礼堂.png",

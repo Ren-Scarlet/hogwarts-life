@@ -1481,6 +1481,25 @@ function runTests(){
         "决斗俱乐部与三楼魔咒/二楼防御教室换上手绘底图；决斗点移到台前空地、讲台与中央台不可走，出口对准画面拱门；地图清单、工作台内置表与线上布局配置三处同步");
     }catch(e){check("三张新场景手绘底图",false,String(e&&e.stack||e))}
 
+    /* 画像走廊换四院入口底图；底图加载期间不闪旧矢量场景 */
+    try{
+      const src=f=>{try{const x=new XMLHttpRequest();x.open("GET","./"+f,false);x.send();return x.responseText||""}catch(e){return ""}};
+      const art=window.HWSceneArt,artSrc=src("scene-art.js");
+      const manifest=src("maps-manifest.js"),editor=src("layout-editor.html"),shared=src("layout-config.json");
+      const corridorSrc=art&&art.src("corridor");
+      const corridorOk=corridorSrc==="assets/maps/各个休息室入口.png"&&
+        !!SCENES.corridor&&!!SCENES.corridor.__sceneArt&&
+        SCENES.corridor.spots.some(s=>s.key==="胖夫人画像 · 说口令"&&s.x===480&&s.y===390)&&
+        SCENES.corridor.exits.some(e=>e.label==="钻过画像洞口 · 公共休息室"&&e.to==="common")&&
+        manifest.indexOf("各个休息室入口.png")>=0&&editor.indexOf("corridor:{src:")>=0&&
+        shared.indexOf('"corridor"')>=0;
+      const noFlash=artSrc.indexOf("底图还在下载时先铺中性底色")>=0&&
+        artSrc.indexOf("var failed = !!(curImg && curImg.complete")>=0&&
+        artSrc.indexOf('g.fillStyle = "#201a14"')>=0;
+      check("画像走廊底图与加载占位",corridorOk&&noFlash,
+        "画像走廊换四院入口手绘图，互动点/出口坐标不动；底图未下载完先铺中性底，加载失败才回退矢量场景，刷新不再先闪旧地图");
+    }catch(e){check("画像走廊底图与加载占位",false,String(e&&e.stack||e))}
+
     /* 战斗：回蓝牌一次性 + 状态效果 + 意图预告 */
     try{
       const okNoLoop=["memory","lumos","friend_ivia"].every(id=>CARDS[id]&&CARDS[id].exhaust===true)&&
