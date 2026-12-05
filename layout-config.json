@@ -238,8 +238,8 @@
       {
         "label": "留意车厢里的动静",
         "key": "留意车厢里的动静",
-        "x": 36,
-        "y": 415,
+        "x": 854,
+        "y": 329,
         "r": 34,
         "hidden": false,
         "add": false,
@@ -258,8 +258,8 @@
       {
         "label": "查看车厢连接处",
         "key": "查看车厢连接处",
-        "x": 923,
-        "y": 427,
+        "x": 31,
+        "y": 423,
         "r": 34,
         "hidden": false,
         "add": false,
@@ -280,8 +280,8 @@
       {
         "label": "到站 · 进入城堡",
         "key": "到站 · 进入城堡",
-        "x": 408,
-        "y": 428,
+        "x": 820,
+        "y": 433,
         "w": 148,
         "h": 26,
         "to": "",
@@ -994,27 +994,37 @@
     "spots": [
       {
         "label": "在壁炉边休息",
+        "key": "在壁炉边休息",
         "x": 480,
         "y": 330,
-        "r": 40
+        "r": 40,
+        "hidden": false,
+        "add": false,
+        "text": ""
       }
     ],
     "exits": [
       {
         "label": "画像洞口 · 去画像走廊",
+        "key": "画像洞口 · 去画像走廊",
         "x": 432,
         "y": 100,
         "w": 96,
         "h": 26,
-        "to": "corridor"
+        "to": "corridor",
+        "hidden": false,
+        "add": false
       },
       {
         "label": "宿舍 · 睡觉",
+        "key": "宿舍 · 睡觉",
         "x": 406,
         "y": 514,
         "w": 148,
         "h": 26,
-        "to": "dorm_gryffindor"
+        "to": "dorm_gryffindor",
+        "hidden": false,
+        "add": false
       }
     ],
     "walls": [],
@@ -1031,27 +1041,37 @@
     "spots": [
       {
         "label": "在壁炉边休息",
+        "key": "在壁炉边休息",
         "x": 480,
         "y": 330,
-        "r": 40
+        "r": 40,
+        "hidden": false,
+        "add": false,
+        "text": ""
       }
     ],
     "exits": [
       {
         "label": "画像洞口 · 去画像走廊",
+        "key": "画像洞口 · 去画像走廊",
         "x": 432,
         "y": 100,
         "w": 96,
         "h": 26,
-        "to": "corridor"
+        "to": "corridor",
+        "hidden": false,
+        "add": false
       },
       {
         "label": "宿舍 · 睡觉",
+        "key": "宿舍 · 睡觉",
         "x": 406,
         "y": 514,
         "w": 148,
         "h": 26,
-        "to": "dorm_slytherin"
+        "to": "dorm_slytherin",
+        "hidden": false,
+        "add": false
       }
     ],
     "walls": [],
@@ -1068,27 +1088,37 @@
     "spots": [
       {
         "label": "在壁炉边休息",
+        "key": "在壁炉边休息",
         "x": 480,
         "y": 330,
-        "r": 40
+        "r": 40,
+        "hidden": false,
+        "add": false,
+        "text": ""
       }
     ],
     "exits": [
       {
         "label": "画像洞口 · 去画像走廊",
+        "key": "画像洞口 · 去画像走廊",
         "x": 432,
         "y": 100,
         "w": 96,
         "h": 26,
-        "to": "corridor"
+        "to": "corridor",
+        "hidden": false,
+        "add": false
       },
       {
         "label": "宿舍 · 睡觉",
+        "key": "宿舍 · 睡觉",
         "x": 406,
         "y": 514,
         "w": 148,
         "h": 26,
-        "to": "dorm_ravenclaw"
+        "to": "dorm_ravenclaw",
+        "hidden": false,
+        "add": false
       }
     ],
     "walls": [],
@@ -1105,27 +1135,37 @@
     "spots": [
       {
         "label": "在壁炉边休息",
+        "key": "在壁炉边休息",
         "x": 480,
         "y": 330,
-        "r": 40
+        "r": 40,
+        "hidden": false,
+        "add": false,
+        "text": ""
       }
     ],
     "exits": [
       {
         "label": "画像洞口 · 去画像走廊",
+        "key": "画像洞口 · 去画像走廊",
         "x": 432,
         "y": 100,
         "w": 96,
         "h": 26,
-        "to": "corridor"
+        "to": "corridor",
+        "hidden": false,
+        "add": false
       },
       {
         "label": "宿舍 · 睡觉",
+        "key": "宿舍 · 睡觉",
         "x": 406,
         "y": 514,
         "w": 148,
         "h": 26,
-        "to": "dorm_hufflepuff"
+        "to": "dorm_hufflepuff",
+        "hidden": false,
+        "add": false
       }
     ],
     "walls": [],
@@ -1142,25 +1182,36 @@
     "spots": [
       {
         "label": "床 · 睡觉",
+        "key": "床 · 睡觉",
         "x": 200,
         "y": 320,
-        "r": 38
+        "r": 38,
+        "hidden": false,
+        "add": false,
+        "text": ""
       },
       {
         "label": "床 · 睡觉",
+        "key": "床 · 睡觉",
         "x": 760,
         "y": 320,
-        "r": 38
+        "r": 38,
+        "hidden": false,
+        "add": false,
+        "text": ""
       }
     ],
     "exits": [
       {
         "label": "回公共休息室",
+        "key": "回公共休息室",
         "x": 406,
         "y": 514,
         "w": 148,
         "h": 26,
-        "to": "common_gryffindor"
+        "to": "common_gryffindor",
+        "hidden": false,
+        "add": false
       }
     ],
     "walls": [],
@@ -1177,25 +1228,36 @@
     "spots": [
       {
         "label": "床 · 睡觉",
+        "key": "床 · 睡觉",
         "x": 200,
         "y": 320,
-        "r": 38
+        "r": 38,
+        "hidden": false,
+        "add": false,
+        "text": ""
       },
       {
         "label": "床 · 睡觉",
+        "key": "床 · 睡觉",
         "x": 760,
         "y": 320,
-        "r": 38
+        "r": 38,
+        "hidden": false,
+        "add": false,
+        "text": ""
       }
     ],
     "exits": [
       {
         "label": "回公共休息室",
+        "key": "回公共休息室",
         "x": 406,
         "y": 514,
         "w": 148,
         "h": 26,
-        "to": "common_slytherin"
+        "to": "common_slytherin",
+        "hidden": false,
+        "add": false
       }
     ],
     "walls": [],
@@ -1212,25 +1274,36 @@
     "spots": [
       {
         "label": "床 · 睡觉",
+        "key": "床 · 睡觉",
         "x": 200,
         "y": 320,
-        "r": 38
+        "r": 38,
+        "hidden": false,
+        "add": false,
+        "text": ""
       },
       {
         "label": "床 · 睡觉",
+        "key": "床 · 睡觉",
         "x": 760,
         "y": 320,
-        "r": 38
+        "r": 38,
+        "hidden": false,
+        "add": false,
+        "text": ""
       }
     ],
     "exits": [
       {
         "label": "回公共休息室",
+        "key": "回公共休息室",
         "x": 406,
         "y": 514,
         "w": 148,
         "h": 26,
-        "to": "common_ravenclaw"
+        "to": "common_ravenclaw",
+        "hidden": false,
+        "add": false
       }
     ],
     "walls": [],
@@ -1247,25 +1320,36 @@
     "spots": [
       {
         "label": "床 · 睡觉",
+        "key": "床 · 睡觉",
         "x": 200,
         "y": 320,
-        "r": 38
+        "r": 38,
+        "hidden": false,
+        "add": false,
+        "text": ""
       },
       {
         "label": "床 · 睡觉",
+        "key": "床 · 睡觉",
         "x": 760,
         "y": 320,
-        "r": 38
+        "r": 38,
+        "hidden": false,
+        "add": false,
+        "text": ""
       }
     ],
     "exits": [
       {
         "label": "回公共休息室",
+        "key": "回公共休息室",
         "x": 406,
         "y": 514,
         "w": 148,
         "h": 26,
-        "to": "common_hufflepuff"
+        "to": "common_hufflepuff",
+        "hidden": false,
+        "add": false
       }
     ],
     "walls": [],
