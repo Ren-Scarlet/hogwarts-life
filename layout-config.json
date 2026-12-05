@@ -58,7 +58,27 @@
         "key": "破釜酒吧",
         "x": 815,
         "y": 559,
+        "r": 34,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      },
+      {
+        "label": "留意街上的动静",
+        "key": "留意街上的动静",
+        "x": 430,
+        "y": 365,
         "r": 32,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      },
+      {
+        "label": "街口的清单与金钥匙",
+        "key": "街口的清单与金钥匙",
+        "x": 300,
+        "y": 300,
+        "r": 38,
         "hidden": false,
         "add": false,
         "text": ""
@@ -68,11 +88,11 @@
       {
         "label": "前往车站",
         "key": "前往车站",
-        "x": 911,
-        "y": 285,
+        "x": 907,
+        "y": 284,
         "w": 48,
         "h": 92,
-        "to": "",
+        "to": "platform",
         "hidden": false,
         "add": false
       }
@@ -103,8 +123,8 @@
         "h": 173
       },
       {
-        "x": 300,
-        "y": 564,
+        "x": 298,
+        "y": 566,
         "w": 81,
         "h": 35
       },
@@ -113,6 +133,12 @@
         "y": 499,
         "w": 90,
         "h": 52
+      },
+      {
+        "x": 581,
+        "y": 566,
+        "w": 81,
+        "h": 34
       }
     ],
     "bounds": {
@@ -158,7 +184,7 @@
         "y": 250,
         "w": 60,
         "h": 130,
-        "to": "",
+        "to": "diagon",
         "hidden": false,
         "add": false
       }
@@ -208,14 +234,54 @@
         "hidden": false,
         "add": false,
         "text": ""
+      },
+      {
+        "label": "留意车厢里的动静",
+        "key": "留意车厢里的动静",
+        "x": 36,
+        "y": 415,
+        "r": 34,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      },
+      {
+        "label": "检查晃动的行李架",
+        "key": "检查晃动的行李架",
+        "x": 849,
+        "y": 170,
+        "r": 34,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      },
+      {
+        "label": "查看车厢连接处",
+        "key": "查看车厢连接处",
+        "x": 923,
+        "y": 427,
+        "r": 34,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      },
+      {
+        "label": "拜访隔壁包厢",
+        "key": "拜访隔壁包厢",
+        "x": 357,
+        "y": 323,
+        "r": 34,
+        "hidden": false,
+        "add": false,
+        "text": ""
       }
     ],
     "exits": [
       {
         "label": "到站 · 进入城堡",
         "key": "到站 · 进入城堡",
-        "x": 73,
-        "y": 404,
+        "x": 408,
+        "y": 428,
         "w": 148,
         "h": 26,
         "to": "",
@@ -244,28 +310,17 @@
       }
     ],
     "bounds": {
-      "x0": 65.02092050209205,
-      "y0": 279.86577181208054,
-      "x1": 905.020920502092,
-      "y1": 439.86577181208054
+      "x0": 0,
+      "y0": 237.3951342281879,
+      "x1": 960,
+      "y1": 473.9723154362416
     },
     "fronts": []
   },
   "gringotts_interior": {
     "src": "assets/maps/gringotts.png",
     "labelNear": true,
-    "spots": [
-      {
-        "label": "与店主交谈",
-        "key": "与店主交谈",
-        "x": 351,
-        "y": 293,
-        "r": 44,
-        "hidden": false,
-        "add": false,
-        "text": ""
-      }
-    ],
+    "spots": [],
     "exits": [
       {
         "label": "返回对角巷",
@@ -304,18 +359,7 @@
   "ollivanders_interior": {
     "src": "assets/maps/ollivanders.png",
     "labelNear": true,
-    "spots": [
-      {
-        "label": "与店主交谈",
-        "key": "与店主交谈",
-        "x": 485,
-        "y": 349,
-        "r": 44,
-        "hidden": false,
-        "add": false,
-        "text": ""
-      }
-    ],
+    "spots": [],
     "exits": [
       {
         "label": "返回对角巷",
@@ -379,18 +423,7 @@
   "malkin_interior": {
     "src": "assets/maps/malkin.png",
     "labelNear": true,
-    "spots": [
-      {
-        "label": "与店主交谈",
-        "key": "与店主交谈",
-        "x": 477,
-        "y": 267,
-        "r": 44,
-        "hidden": false,
-        "add": false,
-        "text": ""
-      }
-    ],
+    "spots": [],
     "exits": [
       {
         "label": "返回对角巷",
@@ -460,18 +493,7 @@
   "flourish_interior": {
     "src": "assets/maps/flourish.png",
     "labelNear": true,
-    "spots": [
-      {
-        "label": "与店主交谈",
-        "key": "与店主交谈",
-        "x": 480,
-        "y": 407,
-        "r": 44,
-        "hidden": false,
-        "add": false,
-        "text": ""
-      }
-    ],
+    "spots": [],
     "exits": [
       {
         "label": "返回对角巷",
@@ -731,7 +753,58 @@
   },
   "staircase": {
     "src": "assets/maps/staircase.png",
-    "spots": [],
+    "spots": [
+      {
+        "label": "挡路的沉重木箱（需要咒语）",
+        "key": "挡路的沉重木箱（需要咒语）",
+        "x": 120,
+        "y": 470,
+        "r": 32,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      },
+      {
+        "label": "观察旋转的楼梯",
+        "key": "观察旋转的楼梯",
+        "x": 478,
+        "y": 335,
+        "r": 32,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      },
+      {
+        "label": "留意校园里的插曲",
+        "key": "留意校园里的插曲",
+        "x": 578,
+        "y": 516,
+        "r": 34,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      },
+      {
+        "label": "楼梯拐角的冷脸",
+        "key": "楼梯拐角的冷脸",
+        "x": 720,
+        "y": 350,
+        "r": 36,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      },
+      {
+        "label": "观察列队巡逻",
+        "key": "观察列队巡逻",
+        "x": 480,
+        "y": 300,
+        "r": 42,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      }
+    ],
     "exits": [
       {
         "label": "门厅 · 下楼",
@@ -740,7 +813,7 @@
         "y": 555,
         "w": 100,
         "h": 40,
-        "to": "",
+        "to": "entrance",
         "hidden": false,
         "add": false
       },
@@ -751,7 +824,7 @@
         "y": 142,
         "w": 80,
         "h": 80,
-        "to": "",
+        "to": "library",
         "hidden": false,
         "add": false
       },
@@ -762,7 +835,7 @@
         "y": 231,
         "w": 80,
         "h": 80,
-        "to": "",
+        "to": "classroom",
         "hidden": false,
         "add": false
       },
@@ -773,7 +846,7 @@
         "y": 260,
         "w": 100,
         "h": 70,
-        "to": "",
+        "to": "duelroom",
         "hidden": false,
         "add": false
       },
@@ -784,7 +857,40 @@
         "y": 80,
         "w": 100,
         "h": 38,
-        "to": "",
+        "to": "corridor",
+        "hidden": false,
+        "add": false
+      },
+      {
+        "label": "钟楼旧门",
+        "key": "钟楼旧门",
+        "x": 700,
+        "y": 470,
+        "w": 100,
+        "h": 40,
+        "to": "clocktower",
+        "hidden": false,
+        "add": false
+      },
+      {
+        "label": "天文塔",
+        "key": "天文塔",
+        "x": 700,
+        "y": 410,
+        "w": 100,
+        "h": 40,
+        "to": "astronomy",
+        "hidden": false,
+        "add": false
+      },
+      {
+        "label": "地窖",
+        "key": "地窖",
+        "x": 160,
+        "y": 410,
+        "w": 100,
+        "h": 40,
+        "to": "dungeon",
         "hidden": false,
         "add": false
       }
@@ -888,8 +994,8 @@
     "spots": [
       {
         "label": "在壁炉边休息",
-        "x": 556,
-        "y": 264,
+        "x": 480,
+        "y": 330,
         "r": 40
       }
     ],
@@ -926,7 +1032,7 @@
       {
         "label": "在壁炉边休息",
         "x": 480,
-        "y": 231,
+        "y": 330,
         "r": 40
       }
     ],
@@ -958,12 +1064,12 @@
     "fronts": []
   },
   "common_ravenclaw": {
-    "src": "assets/maps/赫奇帕奇公共休息室.png",
+    "src": "assets/maps/拉文克劳公共休息室.png",
     "spots": [
       {
         "label": "在壁炉边休息",
-        "x": 294,
-        "y": 215,
+        "x": 480,
+        "y": 330,
         "r": 40
       }
     ],
@@ -1036,8 +1142,8 @@
     "spots": [
       {
         "label": "床 · 睡觉",
-        "x": 188,
-        "y": 317,
+        "x": 200,
+        "y": 320,
         "r": 38
       },
       {
