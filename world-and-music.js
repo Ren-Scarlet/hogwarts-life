@@ -299,8 +299,9 @@ if(diary&&!document.getElementById("worldMapNavButton")){const b=document.create
 if(diary&&!document.getElementById("musicStatusButton")){const b=document.createElement("button");b.id="musicStatusButton";b.className="btn ghost sm";b.textContent="音乐曲库";b.onclick=showMusicStatus;diary.insertAdjacentElement("afterend",b)}
 }
 function wrapSceneChange(){
-if(typeof window.changeScene!=="function"||window.changeScene.__hwWrapped)return;
-const old=window.changeScene;const wrapped=function(id,silent){const r=old.apply(this,arguments);if(r===false)return r;/* 门禁拦下时不要给进不去的房间放音乐 */window.HWMusic.playScene(id);return r};HWHooks.chain("changeScene",wrapped,"hwWrapped");
+if(!window.HWScene||typeof HWScene.on!=="function")return;
+/* 只有真正进入场景才换 BGM；被门禁拦下的场景不会收到这个事件。 */
+HWScene.on("entered",function(ctx){window.HWMusic.playScene(ctx.id)});
 }
 function wrapCues(){
   const wrapOnce=(name,fn)=>{

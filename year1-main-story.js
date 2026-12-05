@@ -430,7 +430,7 @@ const oldBook=window.openStoryBook;
 function sideStory(){if(typeof oldBook==="function")oldBook()}
 function install(){
  addClocktower();addSideScenes();addVisuals();addSpots();
- const originalChange=window.changeScene;if(typeof originalChange==="function")window.changeScene=function(id){if(id==="dorm")ensureRoommate();return originalChange.apply(this,arguments)};
+ if(window.HWScene&&typeof HWScene.guard==="function")HWScene.guard(function(id){if(id==="dorm")ensureRoommate();return true;});
  if(state()&&state().scene==="dorm")ensureRoommate();
  const btn=document.querySelector('button[onclick="openStoryBook()"]');
  if(btn){btn.textContent="调查手记";btn.title="查看年度调查进度与线索提示，不会自动传送"}

@@ -657,10 +657,8 @@ function QE_wrapBattle(){
 
 /* 包装 changeScene / renderHUD：走到对应场景即发现支线入口 */
 function QE_wrapDiscover(){
-  const oc=window.changeScene;
-  if(oc&&!oc.__sqdisc){
-    const w=function changeScene(){const r=oc.apply(this,arguments);if(r===false)return r;try{QE_checkDiscover(arguments[0]);QE_applyNav()}catch(e){HWSoft.warn("side-quests",e)}return r};
-    HWHooks.chain("changeScene",w,"sqdisc");
+  if(window.HWScene&&typeof HWScene.on==="function"){
+    HWScene.on("entered",function(ctx){try{QE_checkDiscover(ctx.id);QE_applyNav()}catch(e){HWSoft.warn("side-quests",e)}});
   }
   const rh=window.renderHUD;
   if(rh&&!rh.__sqdisc){

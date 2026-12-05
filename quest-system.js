@@ -309,10 +309,8 @@ function Q_wrapNpcTalk(){
 }
 /* 走进场景也完成 travel 分镜：地图点与步行出口都不会漏 */
 function Q_wrapScene(){
-  if(typeof window.changeScene!=="function"||window.changeScene.__hwQuestScene)return;
-  const old=window.changeScene;
-  const w=function(id){const r=old.apply(this,arguments);if(r===false)return r;try{Q_onEvent({type:"travel",place:id})}catch(e){HWSoft.warn("quest-scene",e)}return r};
-  w.__hwQuestScene=true;HWHooks.chain("changeScene",w,"hwQuestScene");
+  if(!window.HWScene||typeof HWScene.on!=="function")return;
+  HWScene.on("entered",function(ctx){try{Q_onEvent({type:"travel",place:ctx.id})}catch(e){HWSoft.warn("quest-scene",e)}});
 }
 function Q_installSites(){
   if(typeof SCENES==="undefined")return;

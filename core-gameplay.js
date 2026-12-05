@@ -683,8 +683,9 @@ function npcTalk(id){
   /* 台词走档案台词池：老台词 + extend 追加的台词（未扩展时等于老台词）。
      同一角色在不同地点说不同的话：有 scene 专属台词时优先用它，
      避免"人在大礼堂，台词却写夜晚的魁地奇球场 / 温室"。 */
+  const contentLines=(window.HWContent&&typeof HWContent.linesFor==="function")?HWContent.linesFor(id,S.scene):null;
   const sceneLines=(R&&typeof R.linesFor==="function")?R.linesFor(n,"linesByScene"):n.linesByScene;
-  const scenePick=(sceneLines&&S.scene&&sceneLines[S.scene])?sceneLines[S.scene]:null;
+  const scenePick=(contentLines&&contentLines.length)?contentLines:((sceneLines&&S.scene&&sceneLines[S.scene])?sceneLines[S.scene]:null);
   const talkLines=(scenePick&&scenePick.length)?scenePick:((R&&typeof R.linesFor==="function")?R.linesFor(n,"lines"):n.lines);
   const talkClose=(R&&typeof R.linesFor==="function")?R.linesFor(n,"close"):n.close;
   const fresh=dailyOnce("talk-"+id);

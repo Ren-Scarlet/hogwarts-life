@@ -98,47 +98,49 @@ function reciprocalSpawn(from,to){
  const px=x+dx/len*30,py=y+dy/len*30;
  return {x:Math.max(b.x0+18,Math.min(b.x1-18,px)),y:Math.max(b.y0+18,Math.min(b.y1-18,py))};
 }
-const oldChange=window.changeScene;
-if(typeof oldChange==="function"){
- const wrapped=function(id,silent){
-  const s=state();if(!s)return oldChange.apply(this,arguments);
-  const from=s.scene;
-  if(!gateMessage(id,s))return false;
+/* 列车流程只做两件事：进车前判断能不能上/能不能下，进车后修坐标与写日记。
+   不再包装 changeScene，走场景总线的 guard / entered 事件。 */
+if(window.HWScene&&typeof HWScene.guard==="function"){
+ HWScene.guard(function(id,ctx,s){
+  if(!gateMessage(id,s))return {ok:false,reason:"行程尚未允许"};
+  if(id==="train"&&!ensureJourney().active&&ctx.from!=="train"){
+   if(ctx.from!=="platform"||s.chapter!==0&&s.chapter!==1){
+    say("先从站台登车","<p class='lead'>霍格沃茨特快只能从九又四分之三站台登上。先完成对角巷的入学采购，再从站台上车。</p>");
+    return {ok:false,reason:"请先从站台登车"};
+   }
+  }
+  if(ctx.from==="train"&&id!=="train"&&s.journeyTrain&&s.journeyTrain.active&&!s.journeyTrain.allowArrival){
+   say("不能中途下车","<p class='lead'>列车还没有到达霍格沃茨。车厢门被锁住了，不能在行驶途中离开。</p>");
+   return {ok:false,reason:"列车尚未到站"};
+  }
   if(id==="train"&&!ensureJourney().active){
-   if(from==="train"){
-    s.journeyTrain.active=true;
-   }else{
-    if(from!=="platform"||s.chapter!==0&&s.chapter!==1){
-     say("先从站台登车","<p class='lead'>霍格沃茨特快只能从九又四分之三站台登上。先完成对角巷的入学采购，再从站台上车。</p>");return false;
-    }
+   if(ctx.from==="train")s.journeyTrain.active=true;
+   else{
     s.journeyTrain={active:true,visited:{},progress:0,arrived:false,allowArrival:false,startedDay:s.day||1};
     s.chapter=1;
     if(typeof window.addJournal==="function")window.addJournal("启程","我登上霍格沃茨特快。列车缓缓驶离站台，接下来要在车厢里度过一段旅程。");
    }
   }
-  if(from==="train"&&id!=="train"&&s.journeyTrain&&s.journeyTrain.active&&!s.journeyTrain.allowArrival){
-   say("不能中途下车","<p class='lead'>列车还没有到达霍格沃茨。车厢门被锁住了，不能在行驶途中离开。</p>");return false;
-  }
-  const entry=reciprocalSpawn(from,id);
-  const result=oldChange.apply(this,arguments);
-  if(result===false)return result;
-  if(id==="train")setArrivalDoorVisible(trainReady());
-  if(entry){s.px=entry.x;s.py=entry.y;if(typeof window.renderHUD==="function")window.renderHUD();if(typeof window.saveGame==="function")window.saveGame()}
+  ctx.entry=reciprocalSpawn(ctx.from,id);
+  return true;
+ });
+ HWScene.on("entered",function(ctx){
+  const s=state();if(!s)return;
+  if(ctx.id==="train")setArrivalDoorVisible(trainReady());
+  if(ctx.entry){s.px=ctx.entry.x;s.py=ctx.entry.y;if(typeof window.renderHUD==="function")window.renderHUD();if(typeof window.saveGame==="function")window.saveGame()}
   /* 上车厢后把玩家稳稳放在车厢过道中间：过去偶发坐标落在出口边缘或 NaN，
      像素小人会整个画不出来，看着像「进入列车后玩家消失」。 */
-  if(id==="train"&&SCENES.train&&SCENES.train.spawn){
+  if(ctx.id==="train"&&SCENES.train&&SCENES.train.spawn){
    const sp=SCENES.train.spawn;
    s.px=sp.x;s.py=sp.y;s.moving=false;
    if(typeof window.saveGame==="function")window.saveGame();
   }
-  if(from==="train"&&id==="entrance"&&s.journeyTrain){
+  if(ctx.from==="train"&&ctx.id==="entrance"&&s.journeyTrain){
    s.journeyTrain.active=false;s.journeyTrain.allowArrival=false;s.journeyTrain.arrived=true;
    if(typeof window.addJournal==="function")window.addJournal("抵达","列车终于停靠在霍格沃茨站。我完成了旅途中的几次探索，跟随新生们下车。");
    if(typeof window.saveGame==="function")window.saveGame();
   }
-  return result;
- };
- wrapped.__hwJourneyWrapped=true;window.changeScene=wrapped;
+ });
 }
 const oldCut=window.playCut;
 if(typeof oldCut==="function")window.playCut=function(key,onDone){

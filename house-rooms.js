@@ -126,12 +126,11 @@
 
   /* 进入 common / dorm 之前先投射，保证出口/对话用的是当前学院那套。
      闭包先抓住原函数，再用 chain 包装，保住旧标记的继承。 */
-  if (typeof window.HWHooks === "object" && typeof HWHooks.chain === "function" && typeof window.changeScene === "function") {
-    var origChange = window.changeScene;
-    HWHooks.chain("changeScene", function (id, silent) {
+  if (window.HWScene && typeof HWScene.guard === "function") {
+    HWScene.guard(function (id) {
       if (id === "common" || id === "dorm") { if (!loaded) load(); else project(); }
-      return origChange.apply(this, arguments);
-    }, "houseRooms");
+      return true;
+    });
   }
 
   window.HWHouseRooms = {

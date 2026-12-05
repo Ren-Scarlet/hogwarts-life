@@ -78,19 +78,12 @@ function SE_show(id){
   if(closeTimer)clearTimeout(closeTimer);
   closeTimer=setTimeout(function(){wrap.classList.remove("on")},1900);
 }
+let seSubscribed=false;
 function SE_install(){
-  const old=window.changeScene;
-  if(typeof old!=="function"||old.__seWrapped)return;
-  const w=function changeScene(id,silent){
-    const r=old.apply(this,arguments);
-    /* 被门禁挡下时没有真正入场：不要弹地点门牌/画面 */
-    if(r===false)return r;
-    if(!silent)SE_show(id);
-    return r;
-  };
-  w.__seWrapped=true;
-  if(typeof HWHooks!=="undefined"&&typeof HWHooks.chain==="function")HWHooks.chain("changeScene",w,"sceneEntry");
-  else window.changeScene=w;
+  if(seSubscribed||!window.HWScene||typeof HWScene.on!=="function")return;
+  seSubscribed=true;
+  /* 只有真正进入场景才弹门牌；被门禁挡下的场景不会收到 entered。 */
+  HWScene.on("entered",function(ctx){if(!ctx.silent)SE_show(ctx.id)});
 }
 SE_style();
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",SE_install);
@@ -103,8 +96,7 @@ window.HWSceneEntry={
   test:function(){
     const s=document.getElementById("seStyle");
     return !!s&&s.textContent.indexOf("se-cn")>=0&&s.textContent.indexOf("se-door")>=0&&
-      typeof SE_show==="function"&&EN.diagon==="DIAGON ALLEY"&&
-      !!(window.changeScene&&window.changeScene.__seWrapped);
+      typeof SE_show==="function"&&EN.diagon==="DIAGON ALLEY"&&seSubscribed;
   }
 };
 })();

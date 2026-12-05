@@ -746,22 +746,18 @@ function npcWhere(id,fallback){
 }
 /* NPC 来源统一走档案层：老 NPCS + 档案里 define 的新 NPC（未定义时等于 NPCS） */
 function npcPool(){
-  const R=window.HWRoster;
-  return (R&&typeof R.allNpcs==="function")?R.allNpcs():NPCS;
+  const R=window.HWRoster,C=window.HWContent;
+  const list=(R&&typeof R.allNpcs==="function")?R.allNpcs():NPCS;
+  if(!C||typeof C.npcOverride!=="function")return list;
+  /* 内容表只覆盖台词等表现字段，不改坐标/场景等玩法字段。 */
+  return list.map(function(n){const ov=C.npcOverride(n.id);return ov?Object.assign({},n,ov):n});
 }
 /* 地图换成手绘底图后，老坐标会落在新画的桌椅/长桌上。
    这里按场景给"不要站人"的区域，把落进去的 NPC 推到最近的空地：
    绘制、点击、指引共用同一份坐标，不会出现"看得见却点不到"。 */
-const NPC_FURNITURE={
- hall:[[170,225,310,465],[355,225,500,465],[540,225,680,465],[720,225,865,465],[380,120,580,205]],
- library:[[20,390,135,530],[255,390,355,530],[435,390,540,530],[645,390,740,530],[805,390,905,530]],
- common:[[210,250,560,430],[560,390,800,500]],
- greenhouse:[[180,300,420,470],[520,300,780,470]],
- classroom:[[120,260,840,470]],
- duelroom:[[200,260,760,440]]
-};
 function npcFloorPos(scene,x,y){
-  const rects=NPC_FURNITURE[scene];if(!rects||!isFinite(x)||!isFinite(y))return{x:x,y:y};
+  const C=window.HWContent,rects=(C&&C.furniture&&C.furniture[scene])||[];
+  if(!rects.length||!isFinite(x)||!isFinite(y))return{x:x,y:y};
   const b=(SCENES[scene]&&SCENES[scene].bounds)||{x0:40,y0:90,x1:920,y1:550};
   let px=x,py=y;
   rects.forEach(function(r){

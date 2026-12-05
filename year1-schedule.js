@@ -418,13 +418,9 @@ HWHooks.chain("npcTalk",function(id){
  if(train&&s&&isFirst()&&ensureTrainEncounterOrder()&&trainNpcVisible(train.id)&&!s.flags["trainMet_"+train.id])return openTrainEncounter(train.id);
  return oldEncounterTalk.apply(this,arguments);
 },"year1Talk");
-const oldChangeScene=window.changeScene;
-if(typeof oldChangeScene==="function")HWHooks.chain("changeScene",function(id){
- const result=oldChangeScene.apply(this,arguments);
- const s=state();
- if(s&&id==="train")ensureTrainEncounterOrder();
- return result;
-},"year1Scene");
+if(window.HWScene&&typeof HWScene.on==="function")HWScene.on("entered",function(ctx){
+ if(ctx.id==="train"&&state())ensureTrainEncounterOrder();
+});
 function forceExam(){
  const s=state();if(!s)return;
  s.done=(s.done||[]).filter(k=>k!==s.day+'-'+s.period);

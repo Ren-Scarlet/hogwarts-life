@@ -46,10 +46,6 @@ final:"艾琳终于放下了总要证明自己的习惯。她告诉你，和你�
 9:"她邀请你在塔楼看一次黎明前的星空，说那是她最喜欢的时刻。她把一张亲手绘制的双人星图交给你。"},
 final:"赛琳娜说，她曾以为所有关系都能被计算。你让她明白，有些未来不需要提前算出答案。"},
 {id:"phoebe",name:"菲比·克洛弗",house:"拉文克劳",role:"爆炸头发明家",scene:"greenhouse",x:720,y:350,unlock:1,color:"#a35c42",hair:"#d2a04b",hairStyle:"curly",desc:"脑洞大、动手能力强，发明常常伴随爆炸。她希望别人喜欢她的作品，而不只是觉得她有趣。",
- linesByScene:{
-  charms:["菲比把一小截铜线缠在魔杖上：“我在给杖尖做个自动稳手势的小零件——别担心，这次最多冒一点烟。”","她压低声音问：“弗立维教授说符文要按顺序点亮，你说要是反过来点，会不会炸出一朵花？”","“今天不提浇水装置，”菲比飞快把口袋里的喷头塞回去，“那事儿已经过去了。”"],
-  greenhouse:["菲比举着滴水的铜喷头：“放心，我把自动浇水装置的阀门拧到最小了——大概吧。”","“你看这株草，我给它接了个会唱歌的小风车。”菲比指着花盆，眼睛亮得吓人。"]
- },
  moments:{
 1:"菲比的自动浇水装置把半间温室淋成了雨林。她尴尬地笑着问你要不要帮她把零件捡回来，你发现她已经准备了三种改良方案。",
 3:"她把一只会记笔记的机械甲虫藏在袖口里。她坦白自己害怕作品失败后，大家就不再愿意和她一起玩。",
@@ -137,8 +133,7 @@ function addCharacterNpcs(){
       const pos=ID.homePos&&ID.homePos(c.id);
       if(pos){x=pos.x;y=pos.y}
     }
-    NPCS.push({id:"bond_"+c.id,name:c.name,scene:scene,x:x,y:y,color:c.color,hair:c.hair,hairStyle:c.hairStyle,friend:false,
-      linesByScene:c.linesByScene||null});
+    NPCS.push({id:"bond_"+c.id,name:c.name,scene:scene,x:x,y:y,color:c.color,hair:c.hair,hairStyle:c.hairStyle,friend:false});
   });
 }
 function characterEventText(c,rank){

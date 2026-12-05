@@ -1952,10 +1952,11 @@ function runTests(){
     check("门禁拦截不再触发入场画面",gateRejected,"被剧情门禁挡住时 changeScene 返回 false，外层包装器可跳过音乐与门牌");
     const fresh=freshState("开局好感自检");
     check("开局不预设熟人好感",fresh.relations.finn===0&&fresh.relations.ivia===0,"好感要靠真实相处获得");
-    const phoebe=(typeof NPCS!=="undefined"?NPCS:[]).find(n=>n.id==="bond_phoebe");
-    check("角色台词跟随所在地点",!!phoebe&&!!(phoebe.linesByScene&&phoebe.linesByScene.charms&&phoebe.linesByScene.greenhouse),"菲比在魔咒课教室不再说温室浇水装置");
-    const finn=(typeof NPCS!=="undefined"?NPCS:[]).find(n=>n.id==="finn");
-    check("礼堂角色有礼堂台词",!!finn&&!!(finn.linesByScene&&finn.linesByScene.hall&&finn.linesByScene.quidditch),"奥利弗与画像骑士按地点切换台词");
+    const C=window.HWContent;
+    check("角色台词跟随所在地点",!!C&&!!(C.linesFor("bond_phoebe","charms")&&C.linesFor("bond_phoebe","greenhouse")&&C.linesFor("finn","hall")&&C.linesFor("finn","quidditch")),"台词只在内容表定义，绘制与对话共用");
+    check("NPC 内容表结构有效",!!C&&typeof C.validate==="function"&&C.validate()===true,C&&C.errors?C.errors.join(";"):"内容表缺失");
+    const bus=window.HWScene,bs=bus&&typeof bus.stats==="function"?bus.stats():{};
+    check("场景切换只有一个入口",!!bus&&typeof bus.enter==="function"&&/bus\.enter|HWScene\.enter/.test(String(changeScene))&&bs.guards>=3,"其它模块只注册守卫/订阅，不再包装 changeScene（守卫 "+bs.guards+" 个）");
     const cd=window.HWClassDialogue;
     check("课堂分数不超过 100",!!cd&&cd.result("transfiguration",99).points===5&&cd.result("potions",99).points===5,
       "变形术/魔药课补齐教授台词，学院分承诺与实际结算一致");

@@ -427,14 +427,14 @@ window.newDay=function(){
   }
   return result;
 };
-const oldRequirementChange=window.changeScene;
-window.changeScene=function(id){
+/* 有求必应屋门禁：只判断"能不能进"，进入动作交给场景总线。 */
+if(window.HWScene&&typeof HWScene.guard==="function")HWScene.guard(function(id){
   if(id==="requirement"&&S&&yearNumber()===1&&!S.flags.roomOfRequirementUnlocked){
     showModal("墙后的空白","<p class='lead'>你在八楼挂毯对面来回走了几次，却没有看见任何门。也许还不到它出现的时候。</p>");
-    return false;
+    return {ok:false,reason:"有求必应屋尚未出现"};
   }
-  return oldRequirementChange.apply(this,arguments);
-};
+  return true;
+});
 
 const oldRenderTimeBar=window.renderTimeBar;
 window.renderTimeBar=function(){

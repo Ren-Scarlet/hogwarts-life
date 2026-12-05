@@ -1,0 +1,9 @@
+{
+  "name": "hogwarts-life",
+  "version": "1.0.0",
+  "private": true,
+  "description": "霍格沃茨生活 · 浏览器文字冒险游戏",
+  "scripts": {
+    "test": "node tools/run-tests.js"
+  }
+}
