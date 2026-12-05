@@ -34,14 +34,10 @@ function PF_talentHtml(raw){
 }
 function PF_ensure(){
   if(!S)return;
-  if(!S.traits||typeof S.traits!=="object")S.traits={};
-  /* 旧存档可能缺 traits：按五维补齐，不覆盖已存在的值 */
-  const t=S.traits,m=PF_num(S.stats.magic),k=PF_num(S.stats.knowledge),i=PF_num(S.stats.insight),c=PF_num(S.stats.charm),v=PF_num(S.stats.courage);
-  if(t.physique===undefined)t.physique=6+v;
-  if(t.magic===undefined)t.magic=6+m;
-  if(t.intellect===undefined)t.intellect=6+Math.round((k+i)/2);
-  if(t.charm===undefined)t.charm=6+c;
-  if(t.courage===undefined)t.courage=6+v;
+  /* 检定属性统一由 core-data.js 的 syncTraits 按五维换算（含旧存档迁移与事件加成），
+     这里不再只补缺失值——否则面板显示的检定属性会与实际检定用的数值脱节。 */
+  if(typeof syncTraits==="function")syncTraits();
+  else if(!S.traits||typeof S.traits!=="object")S.traits={};
   /* 老存档缺五维字段时补 0，避免显示 NaN */
   PF_STATS.forEach(d=>{if(S.stats[d[0]]===undefined)S.stats[d[0]]=0});
   ["fame"].forEach(k2=>{if(S.stats[k2]===undefined)S.stats[k2]=0});

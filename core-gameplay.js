@@ -151,7 +151,10 @@ function doAction(i){
 function completeAction(a,opts){
   opts=opts||{};
   applyFx(a.fx);if(opts.fx)applyFx(opts.fx);
-  const fx=a.fx.concat(opts.fx||[]);
+  /* 支线永久加成（如「永久密道」「速记羽毛笔」）：必须和 perkText 一致，并且显示在结算面板里 */
+  const perkFx=(window.HWQuestPerks&&typeof window.HWQuestPerks.actionBonus==="function")?window.HWQuestPerks.actionBonus(a.id):[];
+  if(perkFx.length)applyFx(perkFx);
+  const fx=a.fx.concat(opts.fx||[],perkFx);
   const t=(opts.text||ACTION_TEXT[a.id]||a.d)+(opts.extra||"");
   addJournal(periodName(),a.n+"："+String(t).replace(/<[^>]+>/g,""));
   if(!S.done)S.done=[];S.done.push(S.day+"-"+S.period);S.nextGoal="";
@@ -172,7 +175,12 @@ function markAttendance(subject,status){
   if(S.warnings===3){mod("points",-10);extra+="<br><br><b style='color:#a03228'>这已经是第三次了。院长助理在走廊叫住你，说明天要去办公室谈话。</b>";S.flags.headTalk=true}
   return extra;
 }
-function applyFx(fx){(fx||[]).forEach(f=>{const k=({"体力":"energy","魔力":"mana","魔咒":"magic","学识":"knowledge","洞察":"insight","魅力":"charm","勇气":"courage","胆识":"courage","名气":"fame","加隆":"gold","学院分":"points"})[f[0]];const v=parseInt(String(f[1]).replace(/[^-\d]/g,""));if(isNaN(v))return;if(k==="gold")S.gold=Math.max(0,S.gold+v);else if(k)mod(k,v)})}
+/* 效果标签 → 真实属性键。交际与魅力同为 charm（界面统一显示「交际」），勇气与胆识同为 courage。
+   任何写进 fx 的标签都必须在这里登记，否则文本承诺会静默失效。 */
+const FX_LABEL_MAP={"体力":"energy","魔力":"mana","魔咒":"magic","学识":"knowledge","洞察":"insight","魅力":"charm","交际":"charm","勇气":"courage","胆识":"courage","名气":"fame","加隆":"gold","学院分":"points"};
+/* 只写在 fx 里给玩家看、不参与结算的说明性标签 */
+const FX_DISPLAY_ONLY={"醒脑剂副作用":1,"好感":1};
+function applyFx(fx){(fx||[]).forEach(f=>{if(!f)return;const label=f[0],raw=String(f[1]);const k=FX_LABEL_MAP[label];const v=parseInt(raw.replace(/[^-\d]/g,""));if(isNaN(v))return;if(k==="gold")S.gold=Math.max(0,S.gold+v);else if(k)mod(k,v);else if(!FX_DISPLAY_ONLY[label]&&!/[\u4e00-\u9fa5]/.test(raw)){try{if(window.HWSoft&&HWSoft.warn)HWSoft.warn("applyFx","未登记的效果标签「"+label+"」，文本承诺不会生效");else console.warn("[applyFx] 未登记的效果标签「"+label+"」")}catch(e){}}})}
 const ACTION_TEXT={
  breakfast:"银盘里凭空堆满了烤牛肉、约克郡布丁和南瓜汁。你和新认识的同学边吃边聊，把早晨吃得很饱。",
  morningwalk:"喷泉的水珠溅在手背上，凉丝丝的。几个高年级从你身边走过，长袍下摆扫过石板路。",
@@ -548,7 +556,7 @@ function battlePlay(i){
   if(window.HWDuelEchoes)window.HWDuelEchoes.onPlay(battle,id,c);
   const E=battle.enemy,M=battle.me;
   if(window.HWBondPerks)window.HWBondPerks.beforePlay(battle);
-  if(c.dmg){let dmg=c.dmg;if((battle.kind==="armor_patrol"||battle.kind.indexOf("year1_patrol_knight_")===0||battle.kind==="year1_silver_sentinel"||battle.kind==="year1_clock_guard")&&!battle.armorDisarmed&&id!=="expelliarmus"){dmg=0;blog("白银盔甲的护板挡住了攻击。必须先用除你武器解除它们的武装。",true)}if((battle.kind==="armor_patrol"||battle.kind.indexOf("year1_patrol_knight_")===0||battle.kind==="year1_silver_sentinel"||battle.kind==="year1_clock_guard")&&id==="expelliarmus"){battle.armorDisarmed=true;E.block=0;blog("除你武器击飞盔甲的武器！队列失去防御阵形。",true)}if((battle.kind==="clockwork"||battle.kind==="year1_final_automaton")&&id==="bombarda"){if(battle.clockCoreExposed){dmg+=18;battle.clockCoreExposed=false;blog("霹雳爆炸击中暴露的齿轮核心，造成额外 18 点伤害！",true)}else{blog("核心仍被齿轮护板遮挡。先用昏昏倒地打断蓄力，再攻击核心。")}}dmg=hitDamage(M,E,dmg);if(window.HWDuelEchoes)dmg=window.HWDuelEchoes.adjustDamage(battle,"me",c,dmg);if(E.block>0){const ab=Math.min(E.block,dmg);E.block-=ab;dmg-=ab}E.hp-=dmg;blog("「"+c.n+"」命中，造成 "+dmg+" 点伤害。")}
+  if(c.dmg){let dmg=c.dmg;if((battle.kind==="armor_patrol"||battle.kind.indexOf("year1_patrol_knight_")===0||battle.kind==="year1_silver_sentinel"||battle.kind==="year1_clock_guard")&&!battle.armorDisarmed&&id!=="expelliarmus"){dmg=0;blog("白银盔甲的护板挡住了攻击。必须先用除你武器解除它们的武装。",true)}if((battle.kind==="armor_patrol"||battle.kind.indexOf("year1_patrol_knight_")===0||battle.kind==="year1_silver_sentinel"||battle.kind==="year1_clock_guard")&&id==="expelliarmus"){battle.armorDisarmed=true;E.block=0;blog("除你武器击飞盔甲的武器！队列失去防御阵形。",true)}if((battle.kind==="clockwork"||battle.kind==="year1_final_automaton")&&id==="bombarda"){if(battle.clockCoreExposed){dmg+=18;battle.clockCoreExposed=false;blog("霹雳爆炸击中暴露的齿轮核心，造成额外 18 点伤害！",true)}else{blog("核心仍被齿轮护板遮挡。先用昏昏倒地打断蓄力，再攻击核心。")}}if(c.dmg&&window.HWLuck&&window.HWLuck.peek()>0){window.HWLuck.take();dmg=Math.round(dmg*(1+window.HWLuck.DUEL_BONUS));blog("福灵剂生效：这一击伤害 +50%。",true)}dmg=hitDamage(M,E,dmg);if(window.HWDuelEchoes)dmg=window.HWDuelEchoes.adjustDamage(battle,"me",c,dmg);if(E.block>0){const ab=Math.min(E.block,dmg);E.block-=ab;dmg-=ab}E.hp-=dmg;blog("「"+c.n+"」命中，造成 "+dmg+" 点伤害。")}
   if(c.block){M.block+=c.block;blog("「"+c.n+"」撑起护盾 +"+c.block+"。")}
   if(c.heal){M.hp=Math.min(M.maxhp,M.hp+c.heal);blog("「"+c.n+"」让你恢复了 "+c.heal+" 点体力。")}
   if(c.poison||c.enweak||c.envuln){if(grantStatus(E,{poison:c.poison,weak:c.enweak,vulnerable:c.envuln})){const b=[];if(c.poison)b.push("中毒 "+c.poison);if(c.enweak)b.push("虚弱 "+c.enweak);if(c.envuln)b.push("易伤 "+c.envuln);blog("「"+c.n+"」让敌人陷入"+b.join("、")+"。",true)}}
@@ -583,6 +591,11 @@ function battleEndTurn(){
    if(window.HWBondPerks&&window.HWBondPerks.tryGuard(battle)){
      renderBattle();return;
    }
+   if(window.HWGems&&window.HWGems.featherGuard&&window.HWGems.featherGuard()){
+    M.hp=Math.max(1,Math.round(M.maxhp*0.2));
+    blog("背包里的凤凰尾羽在危急关头自主护主：一片金红火焰把你从致命一击里拉了回来。（消耗一片）",true);
+    renderBattle();return;
+   }
    if(window.usePhoenixGuard&&window.usePhoenixGuard()){
      M.hp=Math.max(1,Math.round(M.maxhp*0.2));
      blog("凤凰尾羽在危急关头自主护主：杖尖爆开一圈金红火焰，把你从致命一击里拉了回来。（每学年一次）",true);
@@ -605,6 +618,9 @@ function battleRewards(){
     mod("points",pts);S.gold+=6+Math.floor(Math.random()*6);
     mod("courage",4);mod("mana",5);
     fx=[["学院分","+"+pts],["勇气","+4"],["魔力","+5"]];
+    /* 支线永久加成「决斗新星」：胜利后额外 名气 +2 */
+    const pkf=(window.HWQuestPerks&&typeof window.HWQuestPerks.duelWinBonus==="function")?window.HWQuestPerks.duelWinBonus():[];
+    pkf.forEach(p=>{const key=FX_LABEL_MAP[p[0]];if(key)mod(key,p[1]);fx.push([p[0],"+"+p[1]])});
     text=dlg&&dlg.win?dlg.win:"你收起魔杖，对手朝你点了点头。围观的人鼓起掌来——这场决斗你赢了。";
     blog("✦ 胜利！学院分 +"+pts+"。",true);
     /* 咒语只能靠上课学会：决斗胜利不再凭空送出没学过的咒语，改以少量学院分体现成长 */

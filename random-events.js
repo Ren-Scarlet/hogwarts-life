@@ -137,10 +137,12 @@ function rewardSummary(rew){
  return rows.length?"<div class='rule'></div><p><b>本次实际变化</b></p>"+rows.map(x=>"<p>· "+x+"</p>").join(""):"<p class='small'>本次没有额外数值奖励；这段经历已写入日记。</p>";
 }
 function rollCheck(stat,dc){
+ if(typeof syncTraits==="function")syncTraits();
  const trait=STAT_TRAIT[stat]||stat;
  const val=(S.traits&&S.traits[trait])||10;
- const mod=rollMod(val),raw=die(),d=(window.spellRoll?window.spellRoll(stat,raw):raw),total=d+mod;
- return {d,mod,total,dc,success:d===20|| (d!==1&&total>=dc),critical:d===20||d===1};
+ const luck=(window.HWLuck&&window.HWLuck.take()?window.HWLuck.CHECK_BONUS:0);
+ const mod=rollMod(val)+luck,raw=die(),d=(window.spellRoll?window.spellRoll(stat,raw):raw),total=d+mod;
+ return {d,mod,total,dc,luck,success:d===20|| (d!==1&&total>=dc),critical:d===20||d===1};
 }
 function renderEvent(ev,source){
  let html="<p class='lead'>"+ev.text+"</p>";

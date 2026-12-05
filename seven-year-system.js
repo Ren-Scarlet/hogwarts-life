@@ -349,18 +349,10 @@ function doExpansionAction(a){
   saveGame();
 }
 
-const oldApplyFx=window.applyFx;
-window.applyFx=function(fx){
-  oldApplyFx(fx);
-  (fx||[]).forEach(function(f){
-    const v=parseInt(String(f[1]).replace(/[^-\\d]/g,""),10);
-    if(!Number.isFinite(v))return;
-    if(f[0]==="魔咒")mod("magic",v);
-    else if(f[0]==="胆识")mod("courage",v);
-    else if(f[0]==="洞察")mod("insight",v);
-    else if(f[0]==="交际")mod("charm",v);
-  });
-};
+/* 效果标签统一由 core-gameplay.js 的 applyFx 结算（已含「交际」）。
+   这里原本包了一层 applyFx 想补「交际」，但正则写成 /[^-\\d]/g（反斜杠+d，不是数字类），
+   数值永远解析成 NaN，补丁从未生效；同时它重复处理了魔咒/胆识/洞察，一旦修好正则就会双倍加成。
+   故整段移除，避免重复结算。 */
 
 const oldDoAction=window.doAction;
 window.doAction=function(i){

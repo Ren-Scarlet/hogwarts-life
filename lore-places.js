@@ -155,7 +155,7 @@ function L_shop(key,sid){
     if(s.fx.length)h+="<p>"+s.fx.map(f=>f[0]+" "+f[1]).join(" · ")+"</p>";
     if(s.gold)h+="<p>顺手所得：<b>"+s.gold+" 加隆</b></p>";
     if(s.gem)h+="<p>稀有收获：<b>"+s.gem+" 枚宝石</b></p>";
-    (s.fx||[]).forEach(f=>{if(typeof mod==="function")mod(f[0],parseInt(String(f[1]).replace(/[^-\d]/g,""))||0)});
+    if(typeof window.applyFx==="function")window.applyFx(s.fx||[]);
     if(s.gold)S.gold=(S.gold||0)+s.gold;
     if(s.gem&&typeof window.HWGems!=="undefined")window.HWGems.gain(s.gem,s.name);
     if(typeof addJournal==="function")addJournal(d.name,"逛了"+s.name+"："+s.act+"。");

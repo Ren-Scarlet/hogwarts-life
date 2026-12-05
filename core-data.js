@@ -278,15 +278,52 @@ function isWeekend(){return weekIndex()>=5}
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("on"),2200)}
 function dateText(){const m=9+Math.floor((S.day-1)/30),d=((S.day-1)%30)+1;return m+"月"+d+"日 · "+WEEK[(S.day-1)%7]}
 function addJournal(tag,text){if(!Array.isArray(S.journal))S.journal=[];S.journal.push({tag:tag,text:text,date:dateText(),year:S.year||1,day:S.day||1});if(S.todayLog.length<6)S.todayLog.push(text)}
+/* 检定属性（体魄/魔力亲和/智识/魅力/勇气）由核心五维换算而来，事件另有少量独立加成。
+   此前只在建档时换算一次，之后五维成长不会带动检定属性，角色档案「检定对照」里
+   「检定时看到的属性，其实是核心五维换算出来的另一套名字」这句说明就落空了；
+   事件奖励写「交际 +1」时也只会加在玩家看不见的检定属性上。
+   统一改为：traits = 换算基准(五维) + 事件加成，任何读 traits 的检定前都应先 syncTraits()。 */
+const TRAIT_KEYS=["physique","magic","intellect","charm","courage"];
+const TRAIT_SOURCE={magic:1,knowledge:1,insight:1,charm:1,courage:1};
+function traitBase(){
+  const st=(S&&S.stats)||{};
+  return{physique:6+(st.courage||0),magic:6+(st.magic||0),intellect:6+Math.round(((st.knowledge||0)+(st.insight||0))/2),charm:6+(st.charm||0),courage:6+(st.courage||0)};
+}
+function ensureTraitBonus(){
+  if(!S)return;
+  if(S.traitBonus&&typeof S.traitBonus==="object")return;
+  /* 旧存档迁移：把已有的 traits 与换算基准的差额记成事件加成，避免同步后属性回退 */
+  const base=traitBase(),t=S.traits||{},b={};
+  TRAIT_KEYS.forEach(function(k){
+    const old=Number(t[k]);
+    b[k]=Number.isFinite(old)?Math.max(-6,Math.min(6,old-base[k])):0;
+  });
+  S.traitBonus=b;
+}
+function syncTraits(){
+  if(!S||!S.stats)return;
+  ensureTraitBonus();
+  const base=traitBase(),b=S.traitBonus||{};
+  if(!S.traits||typeof S.traits!=="object")S.traits={};
+  TRAIT_KEYS.forEach(function(k){
+    S.traits[k]=Math.max(3,Math.min(18,Math.round(base[k]+(Number(b[k])||0))));
+  });
+}
 function mod(k,v){
-  const lo=k==="points"?-30:0,hi=k==="points"?999:100;
+  /* 魔力上限受支线永久加成影响（古代星象护符 +15），其余属性上限固定 */
+  const manaHi=100+((window.HWQuestPerks&&typeof window.HWQuestPerks.manaCap==="function")?window.HWQuestPerks.manaCap():0);
+  const lo=k==="points"?-30:0,hi=k==="points"?999:(k==="mana"?manaHi:100);
+  /* 必须在改动五维之前完成旧存档迁移：否则首次同步会把这次成长误判成「事件加成」而倒扣 */
+  if(TRAIT_SOURCE[k])ensureTraitBonus();
   /* 暑假防刷：第二学年剧情尚未实装，假期期间冻结五维/名气的正向成长，
      只保留体力与魔力恢复。上限取进入假期时的快照，绝无可能刷满。 */
   if(S&&S.flags&&S.flags.holiday&&v>0&&["magic","knowledge","insight","charm","courage","fame"].indexOf(k)>=0){
     const caps=(S.flags.holidayStatCaps||{});
-    if(typeof caps[k]==="number"){S.stats[k]=Math.min(S.stats[k],caps[k]);return 0}
+    if(typeof caps[k]==="number"){S.stats[k]=Math.min(S.stats[k],caps[k]);if(TRAIT_SOURCE[k])syncTraits();return 0}
   }
-  S.stats[k]=clamp(S.stats[k]+v,lo,hi);return v
+  S.stats[k]=clamp(S.stats[k]+v,lo,hi);
+  if(TRAIT_SOURCE[k])syncTraits();
+  return v
 }
 function fxHtml(fx){return fx&&fx.length?"<div style='margin-top:12px'>"+fx.map(f=>"<span class='fx "+(String(f[1]).startsWith("-")?"neg":"")+"'>"+f[0]+" "+f[1]+"</span>").join("")+"</div>":""}
 

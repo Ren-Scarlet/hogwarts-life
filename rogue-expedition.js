@@ -232,6 +232,10 @@ function R_endTurn(){
   else{rb.boost=1.8;R_log("敌人在蓄力，下回合攻势更猛。",true)}
   M.block=0;
   if(M.hp<=0){
+    if(window.HWGems&&window.HWGems.featherGuard&&window.HWGems.featherGuard()){
+      M.hp=Math.max(1,Math.round(M.maxhp*0.2));
+      R_log("背包里的凤凰尾羽自主护主，把你从致命一击里拉了回来。（消耗一片）",true);R_renderBattle();return;
+    }
     if(window.usePhoenixGuard&&window.usePhoenixGuard()){
       M.hp=Math.max(1,Math.round(M.maxhp*0.2));
       R_log("凤凰尾羽自主护主，把你从致命一击里拉了回来。",true);R_renderBattle();return;
@@ -285,7 +289,18 @@ function R_advance(){
   const st=R_ensure();if(!st||!st.active||!st.nodes)return;
   if(st.node>st.nodes.length){R_end("通关");return}
   const kind=st.nodes[st.node-1],stage=R_stage();
-  if(kind==="battle"||kind==="boss"){R_startBattle(kind);return}
+  if(kind==="battle"||kind==="boss"){
+    /* 支线永久加成「月痴兽银毛」：普通遭遇有 25% 几率直接安抚免战（首领战不触发） */
+    if(kind==="battle"&&window.HWQuestPerks&&window.HWQuestPerks.calmRoll()){
+      if(typeof addJournal==="function")addJournal("禁林远征","月痴兽银毛的气息让拦路的生物安静下来，你绕开了这一层的战斗。");
+      showModal("禁林远征 · 安抚免战",
+        "<p class='lead'>你怀里的月痴兽银毛微微发亮，散发出一股温和的气味。拦路的生物嗅了嗅，安静地退回了树丛深处。</p>"+
+        "<p class='small'>月痴兽银毛：遇敌时有 25% 几率直接免战（首领除外）。</p>"+
+        "<button class='choice' onclick='HWRogue.skipNode()'>继续前进 →</button>");
+      return;
+    }
+    R_startBattle(kind);return
+  }
   if(kind==="supply"){
     const heal=Math.round((32+Math.round(S.stats.courage/3))*0.3);
     st.hp=Math.min(32+Math.round(S.stats.courage/3),(Number(st.hp)||0)+heal);
@@ -456,10 +471,15 @@ document.addEventListener("keydown",function(e){
 R_bindNav();
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",R_bindNav);
 
+function R_skipNode(){
+  const st=R_ensure();if(!st||!st.active)return;
+  if(typeof saveGame==="function")saveGame();
+  R_next();
+}
 window.HWRogue={
   stages:STAGES,open:R_open,start:R_start,advance:R_advance,eventChoice:R_eventChoice,
   takeReward:R_takeReward,battleDone:R_battleDone,end:R_end,retreat:R_retreat,
-  play:R_play,endTurn:R_endTurn,ensure:R_ensure,sniffle:R_sniffle,
+  play:R_play,endTurn:R_endTurn,ensure:R_ensure,sniffle:R_sniffle,skipNode:R_skipNode,
   test:function(){
     const shaped=STAGES.length===7&&STAGES.every((s,i)=>s.year===i+1&&s.foes.length>=2&&s.boss&&s.events.length>=2&&s.spells.length>=3&&s.items.length>=3);
     return shaped&&typeof R_open==="function"&&!!document.getElementById("rogueNavButton");

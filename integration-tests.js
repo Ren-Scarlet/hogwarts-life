@@ -47,6 +47,99 @@ function runTests(){
         check("奥利凡德唯一魔杖匹配",coreOk,"最高属性+血统+种子决定木材，三种杖芯（凤凰尾羽/龙心弦/独角兽尾毛）附带专属效果");
         const sortSaved=S,sortModal=window.showModal,sortRender=window.renderHUD,sortSave=window.saveGame;S=freshState("分院检定自检");S.stats.charm=100;S.stats.courage=100;S.stats.insight=100;window.showModal=function(){};window.renderHUD=function(){};window.saveGame=function(){};argueSorting("slytherin","gryffindor");const sortingOk=S.house==="slytherin"&&S.flags.sortingPersuasionPassed;check("分院帽交际与胆识争取检定",sortingOk,"高交际、胆识与洞察可说服分院帽尊重玩家选择");S=sortSaved;window.showModal=sortModal;window.renderHUD=sortRender;window.saveGame=sortSave;applyTheme();
         const statSnap={...S.stats};applyFx([["魔咒","+1"],["洞察","+1"],["胆识","+1"],["名气","+1"]]);check("五维与名气奖励正确生效",S.stats.magic===statSnap.magic+1&&S.stats.insight===statSnap.insight+1&&S.stats.courage===statSnap.courage+1&&S.stats.fame===statSnap.fame+1,"课堂、节庆与学年奖励写入真实属性");S.stats=statSnap;
+    /* 效果标签白名单：写进 fx 的标签必须在 applyFx 登记，否则文本承诺会静默失效（曾导致「交际」全线无效、
+       中文标签被当成属性键写入 NaN）。下面两条断言防止这类问题再次潜入。 */
+    const FX_MAP={"体力":"energy","魔力":"mana","魔咒":"magic","学识":"knowledge","洞察":"insight","魅力":"charm","交际":"charm","勇气":"courage","胆识":"courage","名气":"fame","加隆":"gold","学院分":"points"};
+    const FX_TEXT_ONLY=["醒脑剂副作用","好感"];
+    const FX_KEYS={fx:1,okFx:1,badFx:1,hiddenFx:1,gains:1};
+    (function(){
+      const snap={...S.stats},goldSnap=S.gold;
+      const bad=[];
+      Object.keys(FX_MAP).forEach(function(l){
+        const k=FX_MAP[l],before=k==="gold"?S.gold:S.stats[k];
+        applyFx([[l,"+1"]]);
+        const after=k==="gold"?S.gold:S.stats[k];
+        if(after!==before+1)bad.push(l);
+      });
+      S.stats=snap;S.gold=goldSnap;
+      check("全部效果标签都能真实结算",bad.length===0,bad.length?("未生效："+bad.join("、")):"体力/魔力/魔咒/学识/洞察/魅力/交际/勇气/胆识/名气/加隆/学院分 逐一验证 +1");
+    })();
+    (function(){
+      const seen={},bad=[];
+      const walk=function(node,key,path){
+        if(!node||typeof node!=="object")return;
+        if(Array.isArray(node)){
+          if(node.length===2&&typeof node[0]==="string"&&typeof node[1]==="string"&&/^[+-]\d+$/.test(node[1])){
+            if(FX_KEYS[key]){seen[node[0]]=1;if(!FX_MAP[node[0]]&&FX_TEXT_ONLY.indexOf(node[0])<0)bad.push(path+" → ["+node[0]+","+node[1]+"]");}
+            return;
+          }
+          for(let i=0;i<node.length;i++)walk(node[i],key,path+"["+i+"]");
+          return;
+        }
+        for(const k in node){if(Object.prototype.hasOwnProperty.call(node,k))walk(node[k],k,path+"."+k);}
+      };
+      const roots=[];
+      const add=function(n,o){if(o)roots.push([n,o]);};
+      add("places",window.HWWorldExpansion&&HWWorldExpansion.places);
+      add("rumors",window.HWWorldExpansion&&HWWorldExpansion.rumors);
+      add("goals",window.HWWorldExpansion&&HWWorldExpansion.goals);
+      add("streets",window.HWLore&&HWLore.streets);
+      add("rooms",window.HWLore&&HWLore.rooms);
+      add("chapters",window.HWBook&&HWBook.chapters);
+      add("stages",window.HWRogue&&HWRogue.stages);
+      add("detentionPool",window.HWCampusTheater&&HWCampusTheater.detentionPool);
+      add("infirmaryPool",window.HWCampusTheater&&HWCampusTheater.infirmaryPool);
+      add("shortPools",window.HWCampusTheater&&HWCampusTheater.shortPools);
+      add("cards",window.HWPlaceCards&&HWPlaceCards.cards);
+      add("sideQuests",window.HWSideQuests&&HWSideQuests.definitions);
+      add("quests",window.HWQuests&&HWQuests.definitions);
+      add("events",window.HWStorylets&&HWStorylets.allEvents&&HWStorylets.allEvents());
+      roots.forEach(function(r){walk(r[1],r[0],r[0]);});
+      check("所有效果标签均已在 applyFx 登记",bad.length===0,bad.length?("未登记："+bad.slice(0,8).join("；")):("扫描 "+roots.length+" 个数据源、"+Object.keys(seen).length+" 种标签"));
+    })();
+    /* 支线 perk：perkText 承诺的效果必须有实现登记（曾有 8 条 perkText 是纯文本、4 件奖励物品没有任何代码使用）。
+       同时核对奖励属性键，避免再出现「intellect 写进 S.stats 变成 NaN 假属性」。 */
+    (function(){
+      const defs=(window.HWSideQuests&&HWSideQuests.definitions)||[];
+      const P=(window.HWQuestPerks&&HWQuestPerks.PERKS)||{};
+      const missing=[],badStats=[];
+      const STAT_OK={energy:1,mana:1,magic:1,knowledge:1,insight:1,charm:1,courage:1,fame:1,points:1,intellect:1};
+      defs.forEach(function(q){
+        const r=q.reward||{};
+        if(r.perkText&&!P[r.perk])missing.push(q.id+" → "+r.perk);
+        Object.keys(r.stats||{}).forEach(function(k){if(!STAT_OK[k])badStats.push(q.id+"."+k)});
+      });
+      check("支线 perkText 全部有实现登记",missing.length===0,missing.length?("缺实现："+missing.join("；")):("核对 "+defs.length+" 条支线的 perkText 与 side-quest-perks.js 实现层"));
+      check("支线奖励属性键全部有效",badStats.length===0,badStats.length?("无效键："+badStats.join("；")):"智识走 traitBonus，不会再写进 S.stats 造成 NaN");
+    })();
+    (function(){
+      const P=window.HWQuestPerks;
+      if(!P){check("支线永久加成真实生效",false,"side-quest-perks.js 未加载");return}
+      const savedSq=(typeof S!=="undefined"&&S.sideQuests)||null,mana0=S.stats.mana;
+      const saveB=window.saveGame,renderB=window.renderHUD,modalB=window.showModal,toastB=window.toast;
+      window.saveGame=function(){};window.renderHUD=function(){};window.showModal=function(){};window.toast=function(){};
+      S.sideQuests={active:{},done:{},step:{},seen:{},perks:{star_amulet:true,study_knowledge:true,duel_star:true,secret_passage:true,flight_training:true,animal_calm:true}};
+      const cap=P.manaCap(),study=P.actionBonus("study"),explore=P.actionBonus("explore"),train=P.actionBonus("train"),duel=P.duelWinBonus(),calm=P.calmChance();
+      const shapeOk=cap===15&&study.length===1&&study[0][0]==="学识"&&explore.length===1&&explore[0][0]==="胆识"&&train.length===1&&train[0][0]==="胆识"&&duel.length===1&&duel[0][0]==="名气"&&calm===0.25;
+      S.stats.mana=100;mod("mana",20);const capOk=S.stats.mana===115;
+      /* 战斗失败不推进：最后一步是战斗的支线曾会在战败后直接判定完成并发放全部奖励 */
+      let battleOk=true,battleNote="";
+      const q=(window.HWSideQuests.definitions||[]).find(function(x){return x.id==="ghost_ruff"});
+      if(q&&window.HWSideQuests.onBattleFinish){
+        const last=q.steps.length-1;
+        S.sideQuests={active:{ghost_ruff:{}},done:{},step:{ghost_ruff:last},seen:{},perks:{},battleQuest:"ghost_ruff",pendingBattle:{ghost_ruff:{step:last}}};
+        window.HWSideQuests.onBattleFinish(false);
+        const stay=S.sideQuests.step.ghost_ruff===last&&!S.sideQuests.done.ghost_ruff;
+        S.sideQuests.battleQuest="ghost_ruff";S.sideQuests.pendingBattle={ghost_ruff:{step:last}};
+        window.HWSideQuests.onBattleFinish(true);
+        battleOk=stay&&S.sideQuests.step.ghost_ruff===q.steps.length;
+        battleNote=battleOk?"战败停在原步骤可改日再战，胜利才推进":"战败仍推进";
+      }else{battleNote="找不到 ghost_ruff 支线"}
+      S.sideQuests=savedSq;S.stats.mana=mana0;
+      window.saveGame=saveB;window.renderHUD=renderB;window.showModal=modalB;window.toast=toastB;
+      check("支线永久加成真实生效",shapeOk&&capOk,"密道/速记羽毛笔/训练扫帚/决斗新星/月痴兽银毛按 perkText 结算；星象护符把魔力上限抬到 115");
+      check("支线战斗失败不推进",battleOk,battleNote);
+    })();
     check("一年级38项核心事件已接入",!!window.HWStorylets&&window.HWStorylets.coreEvents&&window.HWStorylets.coreEvents()>=37&&!!window.HWYearOne,"37项可分支核心事件 + 第38项银墨画像/钟楼年度主线；前三天剧情卡为额外注册，不占用原核心事件数");
     if(window.HWStorylets&&window.HWStorylets.choose){const oldModal=window.showModal;let feedback="";window.showModal=function(t){feedback=t};window.HWStorylets.choose("__missing_event__",0);window.showModal=oldModal;check("无效事件选项不会静默卡住",feedback==="旧事不再","无效事件点击必须显示明确反馈");}
     const effectPreview=window.HWStorylets.effectSummary({knowledge:2,mana:-1,item:"测试物品",clue:"lion_key",relation2:[{id:"evelyn",delta:3}]},S);check("检定结果展示实际属性与关系变化",effectPreview.includes("学识 +2")&&effectPreview.includes("魔力 -1")&&effectPreview.includes("测试物品")&&effectPreview.includes("伊芙琳·雷德 好感 +3"),"成功或失败后明确列出属性、物品、线索与人物关系变化");

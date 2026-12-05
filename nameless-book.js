@@ -132,12 +132,15 @@ function NB_needBook(){if(typeof showModal==="function")showModal("无名之书"
 
 /* ---------- 检定：d20 + 属性调整 vs DC ---------- */
 function NB_roll(ch,opt){
-  const trait=Math.floor((S.traits&&Number(S.traits[opt.stat]))||0);
+  if(typeof syncTraits==="function")syncTraits();
+  const key=opt.stat==="insight"?"intellect":opt.stat;
+  const trait=Math.floor((S.traits&&Number(S.traits[key]))||0);
   const roll=Math.floor(Math.random()*20)+1;
-  const bonus=Math.floor(trait/3);
+  const luck=(window.HWLuck&&window.HWLuck.take()?window.HWLuck.CHECK_BONUS:0);
+  const bonus=Math.floor(trait/3)+luck;
   const total=roll+bonus;
   const ok=total>=opt.dc;
-  return {ok:ok,roll:roll,bonus:bonus,total:total,dc:opt.dc,stat:opt.stat};
+  return {ok:ok,roll:roll,bonus:bonus,total:total,dc:opt.dc,stat:opt.stat,luck:luck};
 }
 function NB_statName(s){return {physique:"体魄",magic:"魔力亲和",intellect:"智识",charm:"魅力",courage:"勇气"}[s]||s}
 
@@ -218,7 +221,7 @@ function NB_finish(id){
   if(fresh){
     if(c.reward.gold){S.gold=(S.gold||0)+c.reward.gold;lines+="<p>加隆 +"+c.reward.gold+"</p>"}
     if(c.reward.gem&&typeof window.HWGems!=="undefined"){window.HWGems.gain(c.reward.gem,c.book);lines+="<p>宝石 +"+c.reward.gem+"</p>"}
-    (c.reward.fx||[]).forEach(f=>{if(typeof mod==="function")mod(f[0],parseInt(String(f[1]).replace(/[^-\d]/g,""))||0);lines+="<p>"+f[0]+" "+f[1]+"</p>"});
+    if(typeof window.applyFx==="function")window.applyFx(c.reward.fx||[]);(c.reward.fx||[]).forEach(f=>{lines+="<p>"+f[0]+" "+f[1]+"</p>"});
     if(c.reward.clue&&typeof CLUES!=="undefined"&&!CLUES[c.reward.clue])CLUES[c.reward.clue]={n:c.book+" · 无名之书",how:"在无名之书里重历「"+c.title+"」"};
     if(typeof addClue==="function"&&c.reward.clue)addClue(c.reward.clue,true);
     if(typeof addJournal==="function")addJournal("无名之书","读完了《"+c.book+"》里的「"+c.title+"」。");

@@ -26,7 +26,7 @@ const QUESTS=[
    {kind:"check",stat:"charm",dc:11,q:"把音叉还给骑士，怎么让他重新开口？",
      opts:[{label:"按他哼过的调子敲响音叉",ok:"骑士先是愣住，随即放声高歌，整条走廊都在颤。他感激地教你一条免去绕路的口令。",bad:"节拍敲错了，骑士气得把帽子扣在脸上。你只好再听他把那支曲子哼一遍。"}]}
   ],
-  reward:{gold:8,gem:1,stats:{charm:2},perk:"secret_passage",perkText:"永久密道：往返教学楼省去绕路（探索消耗-1）",clue:"sq_fork",card:"alohomora"}},
+  reward:{gold:8,gem:1,stats:{charm:2},perk:"secret_passage",perkText:"永久密道：探索城堡时额外获得 胆识 +1",clue:"sq_fork",card:"alohomora"}},
 
  {id:"owlery_parcel",name:"猫头鹰棚屋的狂躁包裹",tag:"校园奇闻",year:1,season:"autumn",npc:"finn",
   lead:"傍晚经过庭院，猫头鹰棚屋传来一阵惊慌的咕咕声。一个捆红丝带的包裹挂在最高的避雷针上，摇摇欲坠。",
@@ -39,7 +39,7 @@ const QUESTS=[
    {kind:"check",stat:"intellect",dc:10,q:"包裹里传出闷响——是恶作剧响炮。怎么处理？",
      opts:[{label:"用飞来咒隔空接住，别让它落地",ok:"包裹稳稳落进你手里，引信被你一把掐灭。棚屋的猫头鹰松了口气。",bad:"你接得太急，包裹摔在地上冒了一串烟。你用袍子盖住它才压住。"}]}
   ],
-  reward:{gold:10,gem:1,stats:{courage:2},item:"防失误羽毛笔",perk:"study_bonus",perkText:"防失误羽毛笔：笔试检定成功率 +5%",clue:"sq_parcel",card:"depulso"}},
+  reward:{gold:10,gem:1,stats:{courage:2},item:"防失误羽毛笔",perk:"study_bonus",perkText:"防失误羽毛笔：笔试检定 DC -1（更容易通过）",clue:"sq_parcel",card:"depulso"}},
 
  {id:"gingerbread",name:"叛逃的姜饼士兵",tag:"校园奇闻",year:1,season:"winter",npc:"hannah",
   lead:"夜里溜进厨房想蹭点夜宵，却看见家养小精灵们举着木勺满屋乱追——一整盘姜饼人活了过来，占领了面粉袋。",
@@ -52,7 +52,7 @@ const QUESTS=[
    {kind:"check",stat:"charm",dc:9,q:"怎么安抚吓坏的小精灵和汉娜？",
      opts:[{label:"承认这盘饼干其实很成功，只是太有活力",ok:"汉娜红了脸，小精灵们也笑了。她塞给你一盒热蜂蜜馅饼。",bad:"你说错了话，汉娜低头不语。你把面粉扫干净，默默陪她收拾。"}]}
   ],
-  reward:{gold:9,gem:1,stats:{charm:2},item:"热蜂蜜馅饼",perk:"kitchen_snack",perkText:"厨房夜宵：以后夜游进厨房可免费领回血馅饼",clue:"sq_ginger",card:"petrificus"}},
+  reward:{gold:9,gem:1,stats:{charm:2},item:"热蜂蜜馅饼",perk:"kitchen_snack",perkText:"热蜂蜜馅饼：使用后体力 +15",clue:"sq_ginger",card:"petrificus"}},
 
  {id:"bludger_strike",name:"游走球罢工事件：风中的试飞员",tag:"校园奇闻",year:1,season:"autumn",npc:"evelyn",
   lead:"飞行课后，伊芙琳把你拉到球场器材棚。两颗备用的老游走球在箱子里剧烈震动，铁锁都被撞裂了。",
@@ -66,7 +66,7 @@ const QUESTS=[
      battle:{enemy:"bludger",win:"游走球被制服，涂装也擦干净了。",lose:"球撞散了网。你们先把它们锁回箱子，改日再试。"}},
    {kind:"brew",place:"greenhouse",text:"在草药工作台配好中和溶液，把残留涂层擦净。"}
   ],
-  reward:{gold:12,gem:2,stats:{courage:2},points:10,item:"训练扫帚借用券",perk:"flight_training",perkText:"放学后可借用训练扫帚低空练习（不进正式校队）",clue:"sq_bludger",card:"impedimenta"}},
+  reward:{gold:12,gem:2,stats:{courage:2},points:10,item:"训练扫帚借用券",perk:"flight_training",perkText:"训练扫帚借用券：魁地奇训练时额外获得 胆识 +1",clue:"sq_bludger",card:"impedimenta"}},
 
  {id:"nameless_reagent",name:"地窖松动砖块后的无名试剂",tag:"校园奇闻",year:1,season:"winter",npc:"violet",
   lead:"魔药课外墙的阴影里，一块松动的石砖后面藏着三瓶泛紫光的无标签药水，和半张印着「蛇与天平」暗记的账单。",
@@ -141,7 +141,7 @@ const QUESTS=[
      opts:[{label:"正大光明地接下她的考验",ok:"格温收起魔杖，微微颔首：你们有资格旁听了。",bad:"你被缴了武器，格温提醒你先把基本功练扎实。"}],
      battle:{enemy:"club2",win:"格温认可了你的成长。",lose:"你输得心服口服，约定明年再来。"}}
   ],
-  reward:{gold:16,gem:3,stats:{courage:3},perk:"duel_star",perkText:"声望「决斗新星」：决斗后额外结识高年级",clue:"sq_duel",card:"protego"}},
+  reward:{gold:16,gem:3,stats:{courage:3},perk:"duel_star",perkText:"声望「决斗新星」：决斗胜利后额外获得 名气 +2",clue:"sq_duel",card:"protego"}},
 
  {id:"mooncalf",name:"禁林边缘的月光约定",tag:"漫长羁绊",year:1,season:"spring",npc:"nora",
   lead:"草药课后，诺拉在禁林边缘发现一只右后腿被铁夹刮伤的银毛幼年月痴兽。它只在满月夜敢探头。",
@@ -157,7 +157,7 @@ const QUESTS=[
    {kind:"check",stat:"insight",dc:12,q:"次年五月满月，康复的月痴兽跳起月光之舞，然后随族群离去。",
      opts:[{label:"安静看着它回家，收好它留下的银毛",ok:"你静静看着那支极难一见的舞蹈，掌心留下一撮闪光的银毛。",bad:"你忍不住伸手，它受惊跑开。你只捡到几根银丝。"}]}
   ],
-  reward:{gold:14,gem:3,stats:{insight:2},item:"月痴兽银毛",perk:"animal_calm",perkText:"二年级起禁林遇野生神奇动物有几率直接安抚免战",clue:"sq_mooncalf"}},
+  reward:{gold:14,gem:3,stats:{insight:2},item:"月痴兽银毛",perk:"animal_calm",perkText:"月痴兽银毛：禁林远征遇敌时有 25% 几率直接安抚免战",clue:"sq_mooncalf"}},
 ];
 
 /* ============ 状态与引擎 ============ */
@@ -189,6 +189,11 @@ function QE_applyPerk(q){
   const r=q.reward||{},st=QE_ensure();if(!st)return;
   if(!st.perks)st.perks={};
   if(r.perk){st.perks[r.perk]=true}
+  /* perk 的立即结算部分（如古代星象护符的智识 +2）交给实现层统一发放 */
+  if(r.perk&&window.HWQuestPerks&&typeof window.HWQuestPerks.grant==="function"){
+    const got=window.HWQuestPerks.grant(r.perk)||[];
+    got.forEach(g=>{if(typeof addJournal==="function")addJournal("支线 · 永久加成","「"+q.name+"」的永久效果生效：智识 +"+g[1])});
+  }
   if(r.card&&QE_grantCard(r.card)){
     if(typeof addJournal==="function")addJournal("支线 · 学会咒语","通过「"+q.name+"」学会了新咒语："+CARDS[r.card].n+"。它已加入决斗卡牌。");
   }
@@ -267,15 +272,18 @@ function QE_onEvent(ev){
 
 /* 检定：按当前属性判断这一手能不能成 */
 function QE_roll(stat,dc){
-  const trait=Math.floor((S.traits&&Number(S.traits[stat]))||0);
-  const roll=Math.floor(Math.random()*20)+1,bonus=Math.floor(trait/3),total=roll+bonus;
-  return {ok:total>=dc,roll:roll,bonus:bonus,total:total,dc:dc};
+  if(typeof syncTraits==="function")syncTraits();
+  const key=stat==="insight"?"intellect":stat;
+  const trait=Math.floor((S.traits&&Number(S.traits[key]))||0);
+  const luck=(window.HWLuck&&window.HWLuck.take()?window.HWLuck.CHECK_BONUS:0);
+  const roll=Math.floor(Math.random()*20)+1,bonus=Math.floor(trait/3)+luck,total=roll+bonus;
+  return {ok:total>=dc,roll:roll,bonus:bonus,total:total,dc:dc,luck:luck};
 }
 function QE_choose(id,i,oi){
   const st=QE_ensure(),q=QE_byId(id);if(!st||!q)return;
   const step=q.steps[i],opt=step&&step.opts&&step.opts[oi];if(!opt)return;
   if(!QE_atScene(q,i)){QE_needScene(id,q,i);return}
-  /* 防失误羽毛笔：笔试类检定成功率 +5% */
+  /* 防失误羽毛笔：笔试（智识）检定 DC -1，与 perkText 口径一致 */
   let dc=step.dc;
   if((st.perks&&st.perks.study_bonus)||(Array.isArray(S.items)&&S.items.indexOf("防失误羽毛笔")>=0)){
     if(step.stat==="intellect")dc=Math.max(1,dc-1);
@@ -352,6 +360,17 @@ function QE_onBattleFinish(win){
   /* 只推进战斗所属的那一步一次，不再按当前步数二次 +1；没有记录时退回当前步。 */
   const i=pb&&Number.isInteger(pb.step)?pb.step:QE_step(id);
   const step=q.steps[i];
+  if(!win){
+    /* 战斗失利不推进：lose 文案写的是「改日再来」，就必须真的能再来。
+       旧逻辑无论胜负都 +1，战斗是最后一步的支线（ghost_ruff / runaway_quills / star_scroll / duel_circle）
+       会在战败后直接判定完成并发放全部奖励。 */
+    if(typeof addJournal==="function")addJournal("支线 · "+q.name,"战斗失利，暂未推进："+(step&&step.battle&&step.battle.lose||q.name));
+    if(typeof toast==="function")toast("战斗失利 · 支线未推进，可以改日再战");
+    if(st.pendingBattle)delete st.pendingBattle[id];
+    if(typeof saveGame==="function")saveGame();
+    if(typeof renderHUD==="function")renderHUD();
+    return;
+  }
   st.step[id]=Math.min(q.steps.length,i+1);
   if(typeof addJournal==="function")addJournal("支线 · "+q.name,(win?"战斗胜利。":"战斗结束。")+"："+(step&&(step.text||step.q)||q.name));
   if(st.pendingBattle)delete st.pendingBattle[id];
@@ -365,7 +384,17 @@ function QE_finish(id){
   const r=q.reward||{},lines=[];
   if(r.gold){S.gold=(S.gold||0)+r.gold;lines.push("加隆 +"+r.gold)}
   if(r.gem&&typeof window.HWGems!=="undefined"){window.HWGems.gain(r.gem,q.name);lines.push("宝石 +"+r.gem)}
-  Object.keys(r.stats||{}).forEach(k=>{const lbl={magic:"魔力",knowledge:"学识",insight:"洞察",charm:"魅力",courage:"胆识",energy:"体力",mana:"魔力"}[k]||k;if(typeof mod==="function")mod(k,r.stats[k]);lines.push(lbl+" "+(r.stats[k]>=0?"+":"")+r.stats[k])});
+  Object.keys(r.stats||{}).forEach(k=>{
+    const lbl={magic:"魔咒",knowledge:"学识",insight:"洞察",charm:"交际",courage:"胆识",energy:"体力",mana:"魔力",intellect:"智识",fame:"名气",points:"学院分"}[k]||k;
+    if(k==="intellect"){
+      /* 智识是换算属性、不在 S.stats 里：必须写 traitBonus，否则 mod("intellect") 只会造出一个 NaN 假属性 */
+      if(typeof ensureTraitBonus==="function")ensureTraitBonus();
+      S.traitBonus=S.traitBonus||{};
+      S.traitBonus.intellect=(Number(S.traitBonus.intellect)||0)+Number(r.stats[k]||0);
+      if(typeof syncTraits==="function")syncTraits();
+    }else if(typeof mod==="function")mod(k,r.stats[k]);
+    lines.push(lbl+" "+(r.stats[k]>=0?"+":"")+r.stats[k])
+  });
   if(r.points&&typeof mod==="function"){mod("points",r.points);lines.push("学院分 +"+r.points)}
   QE_applyPerk(q);
   if(r.perkText)lines.push("解锁 "+r.perkText);

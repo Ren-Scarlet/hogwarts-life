@@ -33,12 +33,10 @@ function rel(id,d){
  S.flags["met_"+id]=true;
 }
 function fxApply(fx){
- (fx||[]).forEach(function(f){
-  const key=f[0],v=Number(f[1])||0;
-  if(key==="加隆"){S.gold=Math.max(0,(S.gold||0)+v);return}
-  if(key==="好感"){return}
-  mod(key,v);
- });
+ /* 统一交给 core 的 applyFx 结算：此前直接 mod(中文标签) 会往 S.stats 写入 NaN 假属性，
+    禁闭的体力惩罚与校医院的恢复全部没有真正生效。 */
+ if(typeof window.applyFx==="function"){window.applyFx(fx);return}
+ (fx||[]).forEach(function(f){if(f[0]==="加隆")S.gold=Math.max(0,(S.gold||0)+(Number(f[1])||0))});
 }
 function fxText(fx){return (fx||[]).map(function(f){return f[0]+" "+f[1]}).join(" ｜ ")}
 function chance(p){return Math.random()<p}

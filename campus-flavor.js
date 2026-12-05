@@ -149,7 +149,7 @@ function letter(phase){
 function grantLetter(phase){
  const id=bloodId(),L=LETTER_FIRST[id];
  if(phase==="start"){
-  (L.fx||[]).forEach(function(f){if(f[0]==="加隆")S.gold+=Number(f[1]);else mod(f[0],Number(f[1]))});
+  if(typeof window.applyFx==="function")window.applyFx(L.fx||[]);
   if(L.item)addItem(L.item);
   if(L.flag)S.flags[L.flag]=true;
   journal("家书",L.title+"：收到了家里的信"+(L.item?"，还有「"+L.item+"」":"")+"。");

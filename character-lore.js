@@ -460,9 +460,11 @@ function applyFx(fx){if(!fx)return;const s=state();if(!s)return;
   Object.keys(fx).forEach(k=>{if(k==="relation"){const q=fx[k];s.relations=s.relations||{};s.relations[q.id]=clamp((s.relations[q.id]||0)+q.delta,0,100)}
     else if(k==="energy"||k==="mana"||k==="knowledge"||k==="points")mod(k,fx[k]);else mod(k,fx[k])});
   if(typeof saveGame==="function")saveGame();if(typeof renderHUD==="function")renderHUD()}
-function loreRoll(stat,dc){const s=state();const raw=1+Math.floor(Math.random()*20);
-  const t=(s&&s.traits&&s.traits[stat])||10;const m=Math.floor((t-10)/2);const total=raw+m;
-  return{raw:raw,m:m,total:total,dc:dc,ok:!stat||raw===20||(raw!==1&&total>=dc)}}
+function loreRoll(stat,dc){const s=state();if(typeof syncTraits==="function")syncTraits();const raw=1+Math.floor(Math.random()*20);
+  const key=stat==="insight"?"intellect":stat;
+  const luck=(stat&&window.HWLuck&&window.HWLuck.take()?window.HWLuck.CHECK_BONUS:0);
+  const t=(s&&s.traits&&s.traits[key])||10;const m=Math.floor((t-10)/2)+luck;const total=raw+m;
+  return{raw:raw,m:m,total:total,dc:dc,luck:luck,ok:!stat||raw===20||(raw!==1&&total>=dc)}}
 function lineHtml(line){const i=line.indexOf("｜");if(i<0)return "<p class='lead'>"+esc(line)+"</p>";
   const who=line.slice(0,i),text=line.slice(i+1);
   if(who==="旁白")return "<p>"+esc(text)+"</p>";

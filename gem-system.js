@@ -12,8 +12,11 @@ const A=n=>"assets/ui/"+encodeURIComponent(n);
 function G_ensure(){
   if(!S)return null;
   if(typeof S.gems!=="number"||!isFinite(S.gems)||S.gems<0)S.gems=0;
-  if(!S.gemDaily||typeof S.gemDaily!=="object")S.gemDaily={day:0,earned:0,exchanged:0};
-  if(S.gemDaily.day!==S.day){S.gemDaily={day:S.day,earned:0,exchanged:0}}
+  if(!S.gemDaily||typeof S.gemDaily!=="object")S.gemDaily={day:0,earned:0,toGold:0,toGem:0};
+  if(S.gemDaily.day!==S.day){S.gemDaily={day:S.day,earned:0,toGold:0,toGem:0}}
+  /* 旧存档迁移：原先两个方向共用 exchanged，且加隆换宝石的上限实际是 4 次（文本写的是 2 次） */
+  if(typeof S.gemDaily.toGold!=="number")S.gemDaily.toGold=Number(S.gemDaily.exchanged)||0;
+  if(typeof S.gemDaily.toGem!=="number")S.gemDaily.toGem=0;
   return S;
 }
 function G_gain(n,why){
@@ -36,10 +39,10 @@ function G_spend(n){
 
 /* ---------- 商品：只收宝石，和加隆商店分开 ---------- */
 const GOODS=[
-  {id:"phoenix_feather",name:"凤凰尾羽",price:6,icon:"✦",desc:"一小片带着余温的尾羽。决斗或远征濒临失败时，会自动替你挡下一次致命打击。",limit:3},
+  {id:"phoenix_feather",name:"凤凰尾羽",price:6,icon:"✦",desc:"一小片带着余温的尾羽。决斗或远征濒临失败时，会自动替你挡下一次致命打击（消耗一片）。",limit:3},
   {id:"memory_ball",name:"记忆球",price:3,icon:"◉",desc:"把一段记忆封进玻璃球。使用后立刻恢复 24 点魔力。",limit:99},
-  {id:"luck_draught",name:"福灵剂",price:8,icon:"☘",desc:"真正的幸运药水。喝下后下一次课堂检定或决斗判定获得明显加成。",limit:5},
-  {id:"weekly_planner",name:"活页记事簿",price:4,icon:"▤",desc:"会自动把没做完的委托圈出来。购买后当天所有委托进度额外 +1。",limit:1},
+  {id:"luck_draught",name:"福灵剂",price:8,icon:"☘",desc:"真正的幸运药水。喝下后下一次检定 +3；下一次决斗出牌伤害 +50%（谁先发生谁消耗）。",limit:5},
+  {id:"weekly_planner",name:"活页记事簿",price:4,icon:"▤",desc:"会自动把没做完的委托圈出来。购买时把所有进行中的委托进度 +1（只生效一次）。",limit:1},
   {id:"owl_express",name:"猫头鹰快递券",price:2,icon:"✉",desc:"一张预付邮资的猫头鹰券。使用后立刻恢复 18 点体力。",limit:99},
   {id:"ancient_rune",name:"古代如尼文拓片",price:10,icon:"ᚱ",desc:"拓自禁书区禁止学生触碰的石碑。永久提升 2 点洞察。",limit:2}
 ];
@@ -55,10 +58,10 @@ function G_shop(){
       "<button class='btn sm "+(fail||sold?"ghost":"")+"' onclick='HWGems.buy(\""+g.id+"\")' "+(sold||fail?"disabled":"")+">"+((sold?"已满":fail?"宝石不足":"<img class='gm-price' src='"+A("gem.png")+"' alt=''> "+g.price))+"</button></div>";
   });
   h+="</div>";
-  const used=(S.gemDaily.exchanged||0);
-  h+="<div class='gm-exchange'><b>古灵阁 · 宝石兑换</b><div class='small'>宝石换加隆：1 枚 = 12 加隆，每天最多 3 次（今日 "+used+"/3）。加隆换宝石：40 加隆 = 1 枚，每天最多 2 次，防止用加隆刷宝石。</div>"+
-    "<div class='gm-exrow'><button class='btn sm ghost' onclick='HWGems.toGold()' "+(S.gems<1||used>=3?"disabled":"")+">1 宝石 → 12 加隆</button>"+
-    "<button class='btn sm ghost' onclick='HWGems.toGem()' "+(S.gold<40||used>=4?"disabled":"")+">40 加隆 → 1 宝石</button></div></div>";
+  const usedG=Number(S.gemDaily.toGold)||0,usedM=Number(S.gemDaily.toGem)||0;
+  h+="<div class='gm-exchange'><b>古灵阁 · 宝石兑换</b><div class='small'>宝石换加隆：1 枚 = 12 加隆，每天最多 3 次（今日 "+usedG+"/3）。加隆换宝石：40 加隆 = 1 枚，每天最多 2 次（今日 "+usedM+"/2），防止用加隆刷宝石。</div>"+
+    "<div class='gm-exrow'><button class='btn sm ghost' onclick='HWGems.toGold()' "+(S.gems<1||usedG>=3?"disabled":"")+">1 宝石 → 12 加隆</button>"+
+    "<button class='btn sm ghost' onclick='HWGems.toGem()' "+(S.gold<40||usedM>=2?"disabled":"")+">40 加隆 → 1 宝石</button></div></div>";
   h+="<p class='small' style='margin-top:10px'>买到的东西会进背包；福灵剂、记忆球这类消耗品在背包里使用。</p>";
   if(typeof showModal==="function")showModal("宝石商 · 稀有物交换",h);
 }
@@ -72,6 +75,10 @@ function G_buy(id){
   if(!Array.isArray(S.items))S.items=[];
   S.items.push(g.name);
   if(g.id==="ancient_rune"&&typeof mod==="function")mod("insight",2);
+  if(g.id==="weekly_planner"){
+    const n=G_plannerBoost();
+    if(typeof toast==="function")toast(n?("活页记事簿生效："+n+" 件委托进度 +1"):"活页记事簿已收好（当前没有进行中的委托）");
+  }
   if(typeof addJournal==="function")addJournal("宝石商","用 "+g.price+" 枚宝石换到了"+g.name+"。");
   if(typeof toast==="function")toast("已获得 "+g.name);
   if(typeof saveGame==="function")saveGame();
@@ -79,14 +86,14 @@ function G_buy(id){
   G_shop();
 }
 function G_toGold(){
-  G_ensure();if(!S||S.gems<1||(S.gemDaily.exchanged||0)>=3)return;
-  S.gems--;S.gold=(S.gold||0)+12;S.gemDaily.exchanged=(S.gemDaily.exchanged||0)+1;
+  G_ensure();if(!S||S.gems<1||(Number(S.gemDaily.toGold)||0)>=3)return;
+  S.gems--;S.gold=(S.gold||0)+12;S.gemDaily.toGold=(Number(S.gemDaily.toGold)||0)+1;
   if(typeof addJournal==="function")addJournal("古灵阁","把 1 枚宝石兑成了 12 加隆。");
   if(typeof saveGame==="function")saveGame();if(typeof renderHUD==="function")renderHUD();G_shop();
 }
 function G_toGem(){
-  G_ensure();if(!S||S.gold<40||(S.gemDaily.exchanged||0)>=4)return;
-  S.gold-=40;S.gems=(S.gems||0)+1;S.gemDaily.exchanged=(S.gemDaily.exchanged||0)+1;
+  G_ensure();if(!S||S.gold<40||(Number(S.gemDaily.toGem)||0)>=2)return;
+  S.gold-=40;S.gems=(S.gems||0)+1;S.gemDaily.toGem=(Number(S.gemDaily.toGem)||0)+1;
   if(typeof addJournal==="function")addJournal("古灵阁","用 40 加隆兑了 1 枚宝石。");
   if(typeof saveGame==="function")saveGame();if(typeof renderHUD==="function")renderHUD();G_shop();
 }
@@ -97,7 +104,7 @@ function G_use(name){
   const i=S.items.indexOf(name);if(i<0)return false;
   if(name==="记忆球"){S.items.splice(i,1);S.stats.mana=Math.min(100,(S.stats.mana||0)+24);if(typeof toast==="function")toast("魔力恢复 24 点");return true}
   if(name==="猫头鹰快递券"){S.items.splice(i,1);S.stats.energy=Math.min(100,(S.stats.energy||0)+18);if(typeof toast==="function")toast("体力恢复 18 点");return true}
-  if(name==="福灵剂"){S.items.splice(i,1);S.flags.luck=(S.flags.luck||0)+1;if(typeof toast==="function")toast("福灵剂已生效：下一次判定获得加成");return true}
+  if(name==="福灵剂"){S.items.splice(i,1);S.flags.luck=(S.flags.luck||0)+1;if(typeof toast==="function")toast("福灵剂已生效：下一次检定 +3 / 下一次决斗出牌伤害 +50%");return true}
   return false;
 }
 
@@ -158,6 +165,36 @@ function G_style(){
   document.head.appendChild(s);
 }
 
+/* ---------- 让三件「只收钱不生效」的商品真正生效 ----------
+   福灵剂：下一次检定 +3；下一次决斗出牌伤害 +50%（谁先发生谁消耗）。
+   活页记事簿：购买当天把所有进行中的委托进度 +1。
+   凤凰尾羽（宝石版）：濒死时消耗一片把你拉回来，与同名魔杖杖芯的「每学年一次」相互独立。 */
+const LUCK_CHECK_BONUS=3,LUCK_DUEL_BONUS=0.5;
+function G_luckPeek(){return (S&&S.flags&&Number(S.flags.luck)>0)?Number(S.flags.luck):0}
+function G_luckTake(){if(!G_luckPeek())return 0;S.flags.luck=Number(S.flags.luck)-1;return 1}
+function G_plannerBoost(){
+  const api=window.HWQuests;if(!api||!S)return 0;
+  const st=api.ensure&&api.ensure();if(!st||!st.active)return 0;
+  let n=0;
+  Object.keys(st.active).forEach(function(npc){
+    const a=st.active[npc];if(!a)return;
+    const q=api.active&&api.active(npc);if(!q||!q.steps)return;
+    const before=Number(a.progress||0);
+    if(before>=q.steps.length)return;
+    a.progress=Math.min(q.steps.length,before+1);n++;
+  });
+  if(n&&typeof addJournal==="function")addJournal("委托","活页记事簿把没做完的委托圈了出来："+n+" 件委托进度 +1。");
+  return n;
+}
+function G_featherGuard(){
+  if(!S||!Array.isArray(S.items))return false;
+  const i=S.items.indexOf("凤凰尾羽");if(i<0)return false;
+  S.items.splice(i,1);
+  if(typeof saveGame==="function")saveGame();
+  return true;
+}
+window.HWLuck={peek:G_luckPeek,take:G_luckTake,CHECK_BONUS:LUCK_CHECK_BONUS,DUEL_BONUS:LUCK_DUEL_BONUS};
+
 G_style();
 G_bindHud();
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){G_bindNav();G_installYields();G_refreshHud()});
@@ -166,8 +203,9 @@ else{G_bindNav();G_installYields();G_refreshHud()}
 window.HWGems={
   goods:GOODS,ensure:G_ensure,gain:G_gain,spend:G_spend,buy:G_buy,shop:G_shop,use:G_use,
   toGold:G_toGold,toGem:G_toGem,refresh:G_refreshHud,
+  featherGuard:G_featherGuard,plannerBoost:G_plannerBoost,
   test:function(){
-    return GOODS.length===6&&GOODS.every(g=>g.price>0&&g.limit>=1)&&typeof G_gain==="function"&&!!document.getElementById("gemNavButton");
+    return GOODS.length===6&&GOODS.every(g=>g.price>0&&g.limit>=1)&&typeof G_gain==="function"&&!!document.getElementById("gemNavButton")&&typeof G_featherGuard==="function"&&typeof G_luckTake==="function";
   }
 };
 })();
