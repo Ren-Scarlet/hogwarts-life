@@ -1601,7 +1601,8 @@ function runTests(){
         ["y1c1_dorm_gryffindor",["莉亚","胖夫人唱着跑调高音","魔杖木盒"]],
         ["y1c1_dorm_slytherin",["塞拉","墨绿波光","床头柜"]],
         ["y1c2_duel_erin",["艾琳·韦斯特","麻瓜橡皮筋","除你武器"]],
-        ["y1c2_phoebe",["紫色浓烟","东翼","菲比·克洛弗"]],
+        ["y1c2_bedtime",["右胳膊酸得","克罗夫特教授的魔药课","开学第一天"]],
+        ["y1c2_phoebe",["紫色浓烟","石壁上挂满泡在浑浊液体里的蟾蜍和干草标本","东翼"]],
         ["y1c2_nora",["白鲜膏","圣芒戈魔法伤病医院"]],
         ["y1c2_hannah",["凯斯特教官","三层大字标签","糖霜松饼"]],
         ["y1c2_selena",["赛琳娜·弗利","羊皮纸星图","少印两个错字"]],
@@ -1617,7 +1618,7 @@ function runTests(){
       const autoOk=!!W&&typeof W.tryAuto==="function"&&
         !!window.HWScene&&window.HWScene.stats().entered>=2;
       check("分院至第二章剧情重做",cardsOk&&retiredOk&&autoOk,
-        "17 张新卡覆盖抵校门厅、分院、晚宴、回塔楼、四院寝室与第二章 8 节；旧冲突卡退休；场景订阅自动播放，注释标记不进可见文本");
+        "18 张新卡覆盖抵校门厅、分院、晚宴、回塔楼、四院寝室与第二章 8 节（含第1天深夜回宿舍的四院睡前对话）；旧冲突卡退休；场景订阅自动播放，注释标记不进可见文本");
     }catch(e){check("分院至第二章剧情重做",false,String(e&&e.stack||e))}
     try{
       const keep=S,W=window.HWYearOneRewrite;
@@ -1641,6 +1642,19 @@ function runTests(){
       check("第一章第七节到清晨流程落点",a&&b&&c&&d&&e&&f,
         "抵校在门厅播、分院在礼堂播、回程在公共休息室播、寝室卡进屋后播、睡醒卡第二天清晨补播");
     }catch(e){check("第一章第七节到清晨流程落点",false,String(e&&e.stack||e))}
+    try{
+      const keep=S,W=window.HWYearOneRewrite;
+      S=freshState("睡前对话落点自检");S.year=1;S.day=2;S.period=0;S.house="gryffindor";S.scene="dorm";
+      S.flags={};S.storylets={seen:{},cooldowns:{},flags:{},encounters:{day:2,places:{},count:0}};
+      const before=W&&typeof W.visible==="function"?W.visible("y1c2_bedtime"):false;
+      S.flags.t03_defense_prelude_done=true;
+      const after=W&&typeof W.visible==="function"?W.visible("y1c2_bedtime"):false;
+      S.flags.y1c2_bedtime_done=true;
+      const again=W&&typeof W.visible==="function"?W.visible("y1c2_bedtime"):false;
+      S=keep;
+      check("睡前对话在防御术课后才出现",!before&&after&&!again,
+        "清晨不提前播；防御术课上完后回宿舍自动展开四院睡前对话，说完不再重复");
+    }catch(e){check("睡前对话在防御术课后才出现",false,String(e&&e.stack||e))}
 
     /* 第一学年重做 · 第三～六章：第 5～55 天增量剧情卡 */
     try{
@@ -2207,6 +2221,23 @@ function runTests(){
       check("到站出口位置可随工作台改动",moved,
         "布局里的 hidden 只管门禁显隐，不再挡住坐标；工作台拖过的位置游戏照用");
     }catch(e){check("到站出口位置可随工作台改动",false,String(e&&e.stack||e))}
+    try{
+      const W=window.HWYearOneRewrite,ev=id=>window.HWStorylets&&typeof window.HWStorylets.getEvent==="function"
+        ?window.HWStorylets.getEvent(id):null;
+      const textOf=(e,h)=>!e?"":(typeof e.text==="function"?e.text({house:h||"gryffindor",name:"测试"}):String(e.text||""));
+      const okOf=(opt,h)=>{const v=opt&&opt.ok;return String(typeof v==="function"?v({house:h||"gryffindor",name:"测试"}):v||"")};
+      const bed=ev("y1c2_bedtime"),ph=ev("y1c2_phoebe"),vw=ev("y1c2_violet_warning");
+      const bedOk=!!bed&&/莉亚/.test(textOf(bed,"gryffindor"))&&/塞拉/.test(textOf(bed,"slytherin"))&&
+        /练了一下午胳膊还没废/.test(textOf(bed,"ravenclaw"))&&/开学第一天/.test(bed.opts.map(o=>okOf(o)).join(""));
+      const phOk=!!ph&&textOf(ph).indexOf("石壁上挂满泡在浑浊液体里的蟾蜍和干草标本")>=0;
+      const vwOk=!!vw&&okOf(vw.opts[0],"slytherin").indexOf("跟外人没关系")>=0&&
+        okOf(vw.opts[0],"gryffindor").indexOf("跟外院没关系")>=0;
+      const pre=window.HWClassPrelude&&typeof window.HWClassPrelude.raw==="function"?window.HWClassPrelude.raw():null;
+      const df=pre&&pre.defense;
+      const dfOk=!!df&&df.opts[1].ok.indexOf("木偶关节咔哒一响")>=0&&df.opts[1].ok.indexOf("红火花冲击")>=0;
+      check("第二章原文四处补齐",!!W&&bedOk&&phOk&&vwOk&&dfOk,
+        "补第1天深夜四院睡前对话、菲比地下室环境描写、维奥莱特学院分支台词；防御术两选项统一走同一段实战触发");
+    }catch(e){check("第二章原文四处补齐",false,String(e&&e.stack||e))}
   return {passed:results.filter(x=>x.ok).length,failed:results.filter(x=>!x.ok).length,results:results};
 }
 window.runHogwartsIntegrationTests=runTests;

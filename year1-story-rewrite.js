@@ -107,11 +107,33 @@ const DUEL_ERIN={id:"y1c2_duel_erin",core:true,place:"duelroom",
    fx:{relation:{id:"erin",delta:7},courage:1,clue:"disarm_armor",flag:"y1c2_duel_done"}}
  ]};
 
+/* ---------- 第二章 · 第 1 天深夜：回宿舍的睡前小对话（四院分支） ---------- */
+const BEDTIME_NAME={gryffindor:"莉亚",hufflepuff:"艾米",slytherin:"塞拉",ravenclaw:"奥莉薇娅"};
+const BEDTIME_LINE={
+ gryffindor:"哟，听说下午黑魔法防御课真让人打铁假人啦？明天早课要去地下室上克罗夫特教授的魔药课，听说那老先生眼神跟刀子似的，穿厚实点别冻着！",
+ hufflepuff:"哟，听说下午黑魔法防御课真让人打铁假人啦？明天早课要去地下室上克罗夫特教授的魔药课，听说那老先生眼神跟刀子似的，穿厚实点别冻着！",
+ slytherin:"练了一下午胳膊还没废？明天上午有克罗夫特教授的魔药课，紧接着还要赶去温室上草药课——今晚趁早把长袍挂整齐睡吧。",
+ ravenclaw:"练了一下午胳膊还没废？明天上午有克罗夫特教授的魔药课，紧接着还要赶去温室上草药课——今晚趁早把长袍挂整齐睡吧。"
+};
+const BEDTIME={id:"y1c2_bedtime",core:true,place:"dorm",
+ title:"深夜 · 回宿舍",
+ when:{yearMax:1,dayMin:2,dayMax:2,flag:"t03_defense_prelude_done",notFlag:"y1c2_bedtime_done"},
+ text:s=>{const h=(s&&s.house)||"gryffindor";
+  return `晃晃悠悠爬回宿舍时，你的右胳膊酸得快抬不起来了。室友已经换好了睡衣正坐在床上擦头发（或整理书本），见你揉着胳膊进来，顺口搭了一句：<br><br>${BEDTIME_NAME[h]}：“${BEDTIME_LINE[h]}”`},
+ opts:[
+  {label:"吹熄床头灯，钻进被窝。",stat:null,dc:0,
+   ok:"你吹熄床头灯钻进被窝，开学第一天就这么实在却又匆忙地过去了。",
+   fx:{flag:"y1c2_bedtime_done",energy:5}},
+  {label:"躺下前把明天要用的课本码齐。",stat:null,dc:0,
+   ok:"你把课本码齐放在床尾，吹熄床头灯钻进被窝——开学第一天就这么实在却又匆忙地过去了。",
+   fx:{flag:"y1c2_bedtime_done",knowledge:1,energy:5}}
+ ]};
+
 /* ---------- 第二章 · 第 2 天：魔药、草药与飞行 ---------- */
 const PHOEBE={id:"y1c2_phoebe",core:true,place:"greenhouse",
  title:"魔药课 · 菲比·克洛弗",
  when:{yearMax:1,dayMin:3,dayMax:3,notFlag:"y1c2_phoebe_done"},
- text:`第二天一早，课表把一年级生全赶进了城堡最阴冷潮湿的地下室。你刚把干荨麻切齐，旁边空位“吱呀”挤进来一个拉文克劳女孩——乱蓬蓬的褐色短发在脑后炸开几撮，鼻尖蹭着绿荧光苔藓粉，两个袍兜叮铃咣啷塞满了小零件。<br><br>“黄铜小起子呢……哎呀！”她胳膊肘一滑，半碟干豪猪刺直直跌进滚烫的坩埚里！紫色浓烟“噗”地冲向天花板，前排克罗夫特教授的黑袍猛地甩了过来。<br><br>菲比：底座要糊了！快把冷水递给我——<br><br>你抢过桌角备用的凉水泼进锅沿并挑开糊底渣子，浓烟缩回锅里，总算挨过克罗夫特走过来阴冷瞪了三秒的那一记眼神。下课铃响时，你在桌脚捡到她落下的几个小发条，一路追到紧接着要上草药课的温室后门石阶才拦住她。<br><br>菲比（接过发条呼出一口气，拿衣袖蹭了把脸）：救大命！要是真炸锅，克罗夫特能扣光拉文克劳半学期的分！谢啦，我叫菲比·克洛弗。真闷死人了，寝室里那几个只知道拉上帘子背书的家伙根本聊不到一块儿——其实前天傍晚我去二楼东翼拐角那头采夜光苔藓，在封死走廊的门缝外头闻见好怪一股松节油混生锈铁块的冲味儿呢，里头该不会锁了什么坏掉的旧炼金机器吧？`,
+ text:`第二天一早，课表把一年级生全赶进了城堡最阴冷潮湿的地下室。石壁上挂满泡在浑浊液体里的蟾蜍和干草标本，脸色青白、高领黑袍扣到喉结的克罗夫特教授抱着臂在讲台前冷冷巡视，教室里静得连火苗舔锅底的噗噗声都听得一清二楚。你刚把干荨麻切齐，旁边空位“吱呀”挤进来一个拉文克劳女孩——乱蓬蓬的褐色短发在脑后炸开几撮，鼻尖蹭着绿荧光苔藓粉，两个袍兜叮铃咣啷塞满了小零件。<br><br>“黄铜小起子呢……哎呀！”她胳膊肘一滑，半碟干豪猪刺直直跌进滚烫的坩埚里！紫色浓烟“噗”地冲向天花板，前排克罗夫特教授的黑袍猛地甩了过来。<br><br>菲比：底座要糊了！快把冷水递给我——<br><br>你抢过桌角备用的凉水泼进锅沿并挑开糊底渣子，浓烟缩回锅里，总算挨过克罗夫特走过来阴冷瞪了三秒的那一记眼神。下课铃响时，你在桌脚捡到她落下的几个小发条，一路追到紧接着要上草药课的温室后门石阶才拦住她。<br><br>菲比（接过发条呼出一口气，拿衣袖蹭了把脸）：救大命！要是真炸锅，克罗夫特能扣光拉文克劳半学期的分！谢啦，我叫菲比·克洛弗。真闷死人了，寝室里那几个只知道拉上帘子背书的家伙根本聊不到一块儿——其实前天傍晚我去二楼东翼拐角那头采夜光苔藓，在封死走廊的门缝外头闻见好怪一股松节油混生锈铁块的冲味儿呢，里头该不会锁了什么坏掉的旧炼金机器吧？`,
  opts:[
   {label:"“松节油、生锈铁味……听着跟古画有关的材料。”",stat:null,dc:0,
    ok:"菲比眼睛一下子亮起来：“是吧！一般人哪想得到那股老画布和秘银颜料混在一起的冲味儿！我拿鼻子贴门缝嗅了半天，里头根本不是墙皮受潮发霉，还有‘沙——沙——’像有人握湿画笔刮墙！”",
@@ -210,14 +232,16 @@ const VIOLET_WARNING={id:"y1c2_violet_warning",core:true,place:"staircase",
  text:`傍晚吃完晚饭穿过门厅往休息室走时，通往地下室阶梯转角的柱影里静静站着个人——维奥莱特·卡文迪许正抱着两本课本站在高一格的台阶上，一动不动盯着墙角缝隙。<br><br>看见你经过，她直接冷声叫住，说话直截了当，半句绕弯子都没有：<br><br>维奥莱特：站住。中午躲在柱子后面跟格兰芬多那两个嗓门震天响的家伙咬耳朵的，就是你吧？东翼那几块封死走廊的烂木板，不管你们闲得发慌想听什么鬼故事，趁早管住那两个笨蛋的手脚，别半夜发疯去撬。这两天斯莱特林地窖往上的石缝一直在往外渗冷潮气——真把上面弄塌了把脏水漏进地窖，我第一个去找格温级长。`,
  opts:[
   {label:"“地窖上面都在渗冷潮气？……渗出来的该不会也是发亮的银色水渍吧？”",stat:null,dc:0,
-   ok:"维奥莱特抱紧课本的手指停了一下，眼里透出几分警觉，立刻又把脸绷冷：“是不是银水跟外院没关系。地窖里头的事，高年级不愿查我自己也会盯着。……明天要是还在往下渗那种冰水，我自有办法抓出源头。”说完不再多停一秒，提着裙摆转下地下石阶去了。",
+   ok:s=>((s&&s.house)==="slytherin"
+    ?"维奥莱特抱紧课本的手指停了一下，眼里透出几分警觉，立刻又把脸绷冷：“是不是银水跟外人没关系。地窖里头的事，高年级不愿查我自己也会盯着。……明天要是还在往下渗那种冰水，我自有办法抓出源头。”说完不再多停一秒，提着裙摆转下地下石阶去了。"
+    :"维奥莱特抱紧课本的手指停了一下，眼里透出几分警觉，立刻又把脸绷冷：“是不是银水跟外院没关系。地窖里头的事，高年级不愿查我自己也会盯着。……明天要是还在往下渗那种冰水，我自有办法抓出源头。”说完不再多停一秒，提着裙摆转下地下石阶去了。"),
    fx:{insight:2,relation:{id:"violet",delta:5},flag:"y1c2_violet_warn_done"}},
   {label:"“你站在冷风口特意等我经过说这句，其实你也在意那块木板后面是什么吧？”",stat:null,dc:0,
    ok:"维奥莱特耳尖紧了一下，冷冰冰别开视线：“谁特意等你了？不过顺路经过，懒得看蠢货闯祸连累我们休息室头顶。”她冷哼一声迅速走下楼梯——可她专门站在这里等这一遭，已经清清楚楚露出了她和你们一样盯上了东翼门缝。",
    fx:{courage:1,relation:{id:"violet",delta:6},flag:"y1c2_violet_warn_done"}}
  ]};
 
-const CARDS=[ARRIVAL,SORTING,FEAST,WALK_BACK].concat(DORM_CARDS,[DUEL_ERIN,PHOEBE,NORA,HANNAH,SELENA,EVELYN_BROOM,OPHELIA,SILVER_POWDER,VIOLET_WARNING]);
+const CARDS=[ARRIVAL,SORTING,FEAST,WALK_BACK].concat(DORM_CARDS,[DUEL_ERIN,BEDTIME,PHOEBE,NORA,HANNAH,SELENA,EVELYN_BROOM,OPHELIA,SILVER_POWDER,VIOLET_WARNING]);
 
 /* 旧稿里与新稿冲突的卡片退休；同一件事只留一套文本。 */
 const RETIRED=["prologue_silver_ink_seep","day1_duel_erin","day1_hannah_candy","day2_phoebe_potions","day2_nora_balm","day2_selena_library","day2_evelyn_broom","day2_ophelia_window","day3_teamup_staircase","t04_hall_gossip","t05_violet_stairs"];
@@ -294,7 +318,7 @@ window.HWYearOneRewrite={
  tryAuto:tryAuto,visible:(id)=>visible(window.HWStorylets&&window.HWStorylets.getEvent(id),state()),
  test:function(){
   const all=CARDS.map(c=>JSON.stringify({t:typeof c.text==="function"?c.text({house:"gryffindor",name:"测试"}):c.text,o:c.opts.map(o=>o.ok)})).join("");
-  return CARDS.length===17&&added===17&&
+  return CARDS.length===18&&added===18&&
    !/【|挂载位置|玩家选项|自由移动引导|奖励：/.test(all)&&
    CARDS.every(c=>c.id&&c.title&&c.place&&c.opts.length>=2&&c.opts.every(o=>o.label&&o.ok&&o.fx))&&
    AUTO.indexOf("prologue_toby_chocfrog")>=0&&typeof tryAuto==="function";
