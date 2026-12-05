@@ -277,14 +277,21 @@ function openCard(id){
 function modalShowing(){
  try{const b=document.getElementById("modalBg");return !!b&&b.classList.contains("on")}catch(e){return false}
 }
+/* 同一场景里多张卡同时就绪时（温室叠了菲比/诺拉/跳跳球茎/魔鬼网），
+   一次进场景只弹当前最前的一张；关掉弹窗触发的 renderHUD 不得再连锁弹下一张。
+   用「本次驻留已弹」集合约束：换场景才重置，玩家主动走动仍能看到下一张。 */
+var firedHere={},lastPlace=null;
 function tryAuto(place,allowWhenModal){
  const s=state();if(!s||(Number(s.year)||1)!==1)return false;
  if(!allowWhenModal&&modalShowing())return false;
+ if(lastPlace!==place){firedHere={};lastPlace=place}
  const id=AUTO.find(cid=>{
   const e=CARDS.find(c=>c.id===cid)||window.HWStorylets.getEvent(cid);
-  return e&&e.place===place&&visible(e,s);
+  return e&&e.place===place&&visible(e,s)&&!firedHere[cid];
  });
- return id?openCard(id):false;
+ if(!id)return false;
+ firedHere[id]=true;
+ return openCard(id);
 }
 if(window.HWScene&&typeof window.HWScene.on==="function")HWScene.on("entered",function(ctx){
  if(!ctx||ctx.silent)return;
@@ -299,13 +306,32 @@ if(window.HWHooks&&typeof window.HWHooks.chain==="function"&&typeof window.rende
   return r;
  },"year1RewriteAuto");
 }
-/* 选项结算后：分院卡 → 分院帽五问；菲比 → 诺拉，连着演完同一堂课的两个相遇。 */
+/* 睡前对话：日程「回宿舍睡觉」在推进天数之前先弹卡，选完再真正睡觉。
+   日程按钮进宿舍是静默切换，场景订阅不会触发；若先 sleep() 把 day 从 2
+   推到 3，夜聊卡的 dayMax:2 窗口就永远错过。这里接管这条时序。 */
+window.HWBedtimeGate=function(){
+ const s=state();
+ if(!s||!visible(BEDTIME,s))return false;
+ return !!openCard("y1c2_bedtime");
+};
+/* 选项结算后：分院卡 → 分院帽五问；菲比 → 诺拉；睡前对话 → 睡觉。 */
 if(window.HWStorylets&&typeof window.HWStorylets.choose==="function"){
  const oldChoose=window.HWStorylets.choose;
  window.HWStorylets.choose=function(id){
   const r=oldChoose.apply(this,arguments),s=state();
   if(id==="y1c1_sorting_hall"&&s&&s.flags.y1c1_sorting_done){
    setTimeout(()=>{if(typeof window.startSorting==="function")window.startSorting()},180);
+  }
+  if(id==="y1c2_bedtime"){
+   setTimeout(()=>{
+    if(typeof window.closeModal==="function")window.closeModal();
+    /* 顶层 function sleep() 在经典脚本里即 window.sleep；缺省时退回全局变量名。 */
+    if(typeof window.sleep==="function")window.sleep();
+    else if(typeof sleep==="function")sleep();
+    if(typeof window.renderHUD==="function")window.renderHUD();
+    if(typeof window.saveGame==="function")window.saveGame();
+   },220);
+   return r;
   }
   const next=FOLLOW[id];
   if(next&&s)setTimeout(()=>openCard(next),180);

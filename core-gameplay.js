@@ -133,8 +133,12 @@ function doAction(i){
     if(a.required&&a.subject&&a.subject!=="potions"){startSchoolGame(a,extra);return}
     if(a.battle){startBattle(a.enemyKind||(a.id==="we_duel2"?"club2":"club"),a);return}
     if(a.id==="sleep"){
-      /* 统一走 sleep()：第一夜会正确把 chapter 4→5 并推进天数，
-         不再出现「睡了但章节没变、第二天又卡住」的循环。 */
+      /* 睡前剧情必须先演完再推进天数：静默进宿舍不会触发场景订阅，
+         若先 sleep() 把 day 从 2 推到 3，夜聊卡的 dayMax:2 窗口就永远错过。
+         有待播卡时先弹卡，由卡片结算回调 doSleep()。 */
+      if(typeof window.HWBedtimeGate==="function"&&window.HWBedtimeGate()){
+        addJournal(periodName(),"睡觉："+ACTION_TEXT.sleep);return;
+      }
       addJournal(periodName(),"睡觉："+ACTION_TEXT.sleep);
       sleep();renderHUD();saveGame();return;
     }

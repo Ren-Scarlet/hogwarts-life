@@ -2256,6 +2256,16 @@ function runTests(){
       check("四楼加练与自由对战分阶段",wardNotice&&bothOpts&&climb&&clubDay6,
         "第1天沃德亲口通知四楼只练基础站姿、艾琳邀约同去；第6天卡13才宣布决斗俱乐部开放自由对战");
     }catch(e){check("四楼加练与自由对战分阶段",false,String(e&&e.stack||e))}
+    try{
+      const gateOk=typeof window.HWBedtimeGate==="function";
+      const readSrc=f=>{try{const x=new XMLHttpRequest();x.open("GET","./"+f,false);x.send();return x.responseText||""}catch(e){return ""}};
+      const rewriteSrc=readSrc("year1-story-rewrite.js"),coreSrc=readSrc("core-gameplay.js");
+      const sleepBefore=/HWBedtimeGate\(\)/.test(coreSrc)&&coreSrc.indexOf("HWBedtimeGate()")<coreSrc.indexOf("sleep();renderHUD()");
+      const bedtimeFlow=/y1c2_bedtime/.test(rewriteSrc)&&/typeof window.sleep==="function"\)window\.sleep\(\)/.test(rewriteSrc);
+      const throttled=/firedHere\[cid\]/.test(rewriteSrc)&&/if\(lastPlace!==place\)\{firedHere=\{\};lastPlace=place\}/.test(rewriteSrc);
+      check("夜聊先于睡觉且温室不连锁弹卡",gateOk&&sleepBefore&&bedtimeFlow&&throttled,
+        "日程睡觉先弹睡前对话再推进天数；同一场景一次只弹一张卡，关弹窗不再连锁传送");
+    }catch(e){check("夜聊先于睡觉且温室不连锁弹卡",false,String(e&&e.stack||e))}
   return {passed:results.filter(x=>x.ok).length,failed:results.filter(x=>!x.ok).length,results:results};
 }
 window.runHogwartsIntegrationTests=runTests;
