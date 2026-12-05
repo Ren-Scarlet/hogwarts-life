@@ -1472,10 +1472,13 @@ function runTests(){
         SCENES[id].exits.some(e=>e.label==="主楼梯 · 上层"&&e.to==="staircase_upper")&&
         SCENES[id].bounds.y0===130&&(SCENES[id].walls||[]).length>0);
       const src=f=>{try{const x=new XMLHttpRequest();x.open("GET","./"+f,false);x.send();return x.responseText||""}catch(e){return ""}};
-      const manifest=src("maps-manifest.js");
-      const listOk=Object.keys(newMaps).every(id=>manifest.indexOf(newMaps[id].split("/").pop())>=0);
+      const manifest=src("maps-manifest.js"),editor=src("layout-editor.html"),shared=src("layout-config.json");
+      const listOk=Object.keys(newMaps).every(id=>
+        manifest.indexOf(newMaps[id].split("/").pop())>=0&&
+        editor.indexOf(newMaps[id])>=0&&editor.indexOf(id+":{src:")>=0&&
+        shared.indexOf('"'+id+'"')>=0);
       check("三张新场景手绘底图",srcOk&&duelOk&&classOk&&listOk,
-        "决斗俱乐部与三楼魔咒/二楼防御教室换上手绘底图；决斗点移到台前空地、讲台与中央台不可走，出口对准画面拱门；地图清单与布局工具同步");
+        "决斗俱乐部与三楼魔咒/二楼防御教室换上手绘底图；决斗点移到台前空地、讲台与中央台不可走，出口对准画面拱门；地图清单、工作台内置表与线上布局配置三处同步");
     }catch(e){check("三张新场景手绘底图",false,String(e&&e.stack||e))}
 
     /* 战斗：回蓝牌一次性 + 状态效果 + 意图预告 */

@@ -240,7 +240,20 @@ const DEFAULT = {
   dorm_hufflepuff:{src:"assets/maps/赫奇帕奇寝室.png",
     spots:[{label:"床 · 睡觉",x:200,y:320,r:38},{label:"床 · 睡觉",x:760,y:320,r:38}],
     exits:[{label:"回公共休息室",x:406,y:514,w:148,h:26,to:"common_hufflepuff"}],
-    walls:[], bounds:{x0:70,y0:120,x1:890,y1:540}, fronts:[]}
+    walls:[], bounds:{x0:70,y0:120,x1:890,y1:540}, fronts:[]},
+  /* 三张新场景手绘底图：本机存过旧布局缓存时也要能看到，不依赖线上配置拉取 */
+  duelroom:{src:"assets/maps/决斗俱乐部.png",
+    spots:[{label:"发起一场咒语对决",key:"发起一场咒语对决",x:480,y:440,r:48}],
+    exits:[{label:"主楼梯",x:420,y:545,w:120,h:40,to:"staircase"}],
+    walls:[{x:250,y:265,w:460,h:150}], bounds:{x0:40,y0:170,x1:920,y1:560}, fronts:[]},
+  charms_class:{src:"assets/maps/魔咒课教室.png",
+    spots:[{label:"今日课程",x:480,y:270,r:42}],
+    exits:[{label:"主楼梯 · 上层",x:400,y:528,w:160,h:40,to:"staircase_upper"}],
+    walls:[{x:300,y:130,w:360,h:120}], bounds:{x0:50,y0:130,x1:910,y1:548}, fronts:[]},
+  defense_class:{src:"assets/maps/黑魔法防御课教室.png",
+    spots:[{label:"今日课程",x:480,y:290,r:42}],
+    exits:[{label:"主楼梯 · 上层",x:400,y:528,w:160,h:40,to:"staircase_upper"}],
+    walls:[{x:360,y:145,w:300,h:155},{x:760,y:120,w:160,h:260}], bounds:{x0:50,y0:130,x1:910,y1:548}, fronts:[]}
 };
 const SCENE_NAME={diagon:"对角巷外街",platform:"九又四分之三站台",train:"霍格沃茨特快",
   gringotts_interior:"古灵阁 · 银行大厅",ollivanders_interior:"奥利凡德魔杖店",
