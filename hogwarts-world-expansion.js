@@ -491,6 +491,10 @@ function EXP_whereIs(id){
     if(place&&window.HWWeatherEvents&&typeof window.HWWeatherEvents.indoorAdjust==="function"){
       place=window.HWWeatherEvents.indoorAdjust(place)||place;
     }
+    /* 找人面板与实际出场共用学院规则：异院角色从不写进「我的公共休息室/宿舍」 */
+    if(window.HWIdentity&&typeof window.HWIdentity.filterHousePlace==="function"){
+      place=window.HWIdentity.filterHousePlace(id,place);
+    }
   }catch(e){HWSoft.warn("hogwarts-world-expansion",e)}
   return place;
 }

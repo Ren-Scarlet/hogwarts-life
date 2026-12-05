@@ -511,16 +511,16 @@ function openHighlight(id){const c=LORE[id];if(!c||!c.highlight)return;const h=c
   if(rel(id)<h.need){window.showModal("还没有那么熟","<p class='lead'>与"+charName(id)+"的好感达到 "+h.need+" 之后，才会发生这段故事。（当前 "+rel(id)+"）</p>");return}
   let html="<p class='lead'>"+esc(h.text)+"</p>"+h.lines.map(lineHtml).join("")+"<div class='rule'></div>";
   let foot="";
-  h.opts.forEach((o,i)=>{const chk=o.stat?" · "+({magic:"魔力亲和",intellect:"智识",charm:"魅力",courage:"勇气",physique:"体魄"}[o.stat]||o.stat)+" 检定 DC "+o.dc:" · 无需检定";
-    foot+="<button class='choice' onclick='HWCharacterLore.chooseHighlight(\""+id+"\","+i+")'>"+esc(o.label)+"<span class='small' style='display:block;opacity:.7'>"+chk+"</span></button>"});
+  h.opts.forEach((o,i)=>{
+    foot+="<button class='choice' onclick='HWCharacterLore.chooseHighlight(\""+id+"\","+i+")'>"+esc(o.label)+"</button>"});
   loreTalk(h.title,html,foot)}
 function chooseHighlight(id,index){const c=LORE[id];if(!c||!c.highlight)return;const h=c.highlight,o=h.opts[index];if(!o)return;
   const s=state();if(!s)return;s.flags=s.flags||{};if(s.flags["lore_hl_"+id])return;
   const r=loreRoll(o.stat,o.dc),fx=r.ok?o.fx:o.fail,result=r.ok?o.ok:o.bad;
   s.flags["lore_hl_"+id]=true;applyFx(fx);
   if(typeof addJournal==="function")addJournal("人物志",h.title+"："+result);
-  const det=o.stat?"D20 "+r.raw+" "+(r.m>=0?"+":"-")+" "+Math.abs(r.m)+" = "+r.total+" / DC "+o.dc:"无需检定";
-  window.showModal(h.title+" · 结果","<p class='lead'>"+esc(result)+"</p><div class='rule'></div><p><b>"+det+"</b></p><p style='font-weight:bold;color:"+(r.ok?"#39734a":"#9b3b31")+"'>"+(r.ok?"成功":"失败")+"</p>"+fxSummary(fx)+"<p class='small'>"+esc(h.done)+"</p>")}
+  const outcome=r.ok?"这次她愿意听你说下去。":"这一次话题没能继续下去。";
+  window.showModal(h.title+" · 结果","<p class='lead'>"+esc(result)+"</p><div class='rule'></div><p style='color:"+(r.ok?"#39734a":"#9b3b31")+"'>"+outcome+"</p>"+fxSummary(fx)+"<p class='small'>"+esc(h.done)+"</p>")}
 
 const NAME={evelyn:"伊芙琳",erin:"艾琳",selena:"赛琳娜",phoebe:"菲比",vera:"维拉",hannah:"汉娜",
   nora:"诺拉",violet:"维奥莱特",serina:"瑟琳娜",chloe:"克洛伊",gwen:"格温",ophelia:"奥菲莉娅"};

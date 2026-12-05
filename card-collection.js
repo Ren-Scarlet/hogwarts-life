@@ -93,6 +93,17 @@ Object.keys(CARDS).forEach(id=>{if(!CARDS[id].img)CARDS[id].img=makeFallbackArt(
 const byId=Object.fromEntries(all.map(x=>[x.id,x]));
 const byName=Object.fromEntries(all.map(x=>[x.name,x]));
 window.HWCardLibrary={all,byId,byName,url};
+/* 奖励文案统一出口：没上过魔咒学的咒语只进图鉴，不能对玩家说成「获得咒语卡」。
+   所有发卡模块（课堂、追逐战、周挑战）描述奖励时都调用这里，避免承诺和实际不一致。 */
+function rewardText(name){
+ const c=byName[name];if(!c)return String(name||"");
+ const learned=!!(S&&S.flags&&S.flags.year1BasicSpellsUnlocked);
+ if(c.kind==="spell"&&!learned)return c.name+"图鉴（上课后才可用）";
+ if(c.kind==="spell")return c.name+"咒语卡";
+ if(c.kind==="equipment"||c.kind==="lore"||c.kind==="artifact")return c.name+"收藏";
+ return c.name;
+}
+window.HWCardLibrary.rewardText=rewardText;
 function cardCollection(){if(!S.flags)S.flags={};if(!Array.isArray(S.flags.cardCollection))S.flags.cardCollection=[];return S.flags.cardCollection}
 function collectCard(id,source){
  const c=byId[id];if(!c)return false;

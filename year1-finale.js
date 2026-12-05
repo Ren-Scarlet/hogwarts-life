@@ -18,7 +18,7 @@ const COPPER_PARTS=[
  {id:"spring",name:"发条弹簧",desc:"齿轮箱深处传来微弱的弹跳声，弹簧可能卡在夹层。",opts:[["拆开齿轮箱外壳","knowledge",15],["用荧光闪烁定位弹簧","magic",14],["听声音判断弹跳位置","insight",14]]},
  {id:"pin",name:"定位销",desc:"一枚细小定位销被逆转的齿轮挤进了石缝。",opts:[["用魔杖稳定石缝","magic",14],["按图纸推算齿位","knowledge",13],["快速伸手取出定位销","courage",15]]}
 ];
-function checkHtml(r){return "<p><b>"+names[r.key]+"检定：</b>D20 "+r.die+" + 属性修正 "+Math.floor(r.stat/8)+" = <b>"+r.total+"</b> / DC "+r.dc+" · "+(r.ok?"成功":"失败")+"</p>"}
+function checkHtml(r){return "<p><b>"+names[r.key]+"：</b>"+(r.ok?"这次你做对了。":"这次没能做到。")+"</p>"}
 function complete(a,text,fx){if(typeof completeAction==="function")completeAction(a,{text,fx:fx||[],silent:true});else{journal("第一学年",text);if(window.spendTime)window.spendTime(1);save()}}
 function action(id,n,desc){return {id:"y1_extra_"+id,n:n,i:"✦",place:id==="studio"?"portrait_studio":id==="final_dungeon"?"clocktower":"classroom",d:desc,fx:[],yearOneExtra:id};}
 function installScenes(){

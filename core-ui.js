@@ -162,4 +162,6 @@ function newDay(){mod("energy",22);mod("mana",16);S.todayLog=[];
       addJournal("院长办公室","因为连续缺席必修课，我被叫去谈了一次话。名册上留着三道红线。");saveGame();
       setTimeout(()=>playCut("headmaster",()=>{changeScene("common",true);renderHUD();saveGame()}),400);
     }
+    /* 睡醒剧情在过场结束后按学院现场打开：不再是「醒来只看到光点，剧情 never 触发」。 */
+    try{if(window.HWYearOneExtra&&typeof window.HWYearOneExtra.onWake==="function")window.HWYearOneExtra.onWake()}catch(e){HWSoft.warn("wakeStorylet",e)}
   })}

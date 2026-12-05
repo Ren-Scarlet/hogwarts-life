@@ -65,7 +65,7 @@ function talentInfo(name) {
     (TALENT_FX_LABEL[k] || k) + " " + (t.fx[k] > 0 ? "+" : "") + t.fx[k]
   );
   const tip = t.name + "：" + (t.desc || "") +
-    (effects.length ? "；实际作用：" + effects.join("、") + "（直接加在核心五维上，进而影响 D20 检定调整值与魔杖匹配）" : "") +
+    (effects.length ? "；实际作用：" + effects.join("、") + "（直接加在五维上，影响你处理事情的成功率与魔杖匹配）" : "") +
     (t.good === false ? "；这是缺憾类天赋，会带来一点麻烦，也让角色更真实。" : "");
   return { name: t.name, desc: t.desc || "", effects: effects.join(" · "), tip: tip, good: t.good !== false };
 }
@@ -209,7 +209,7 @@ window.freshState = function (name) {
   s.origin = origin;
   s.originAssigned = true;
 
-  /* 兼容 D20 随机事件系统：把五维换算成体魄/智识等检定属性 */
+  /* 兼容随机事件系统：把五维换算成体魄/智识等属性 */
   const traitOf = { magic: "magic", knowledge: "intellect", insight: "intellect", charm: "charm", courage: "courage" };
   s.traits = { physique: 6 + (s.stats.courage || 5), magic: 6 + (s.stats.magic || 5), intellect: 6 + Math.round(((s.stats.knowledge || 5) + (s.stats.insight || 5)) / 2), charm: 6 + (s.stats.charm || 5), courage: 6 + (s.stats.courage || 5) };
   s.background = { origin: origin.bloodlineId, originName: origin.bloodline, desc: origin.wealthDesc, wealth: origin.family };

@@ -71,11 +71,18 @@ function claimChallenge(){
   s.flags.hwPlan.rewarded[k]=true;
   s.gold=(s.gold||0)+ch.reward.gold;
   if(typeof mod==="function")mod("points",ch.reward.points);
-  if(ch.reward.card&&typeof window.collectHogwartsCard==="function")window.collectHogwartsCard(ch.reward.card,"每周挑战");
-  if(typeof addJournal==="function")addJournal("每周挑战","完成「"+ch.name+"」：获得 "+ch.reward.label+"。");
+  /* 奖励文案与实际解锁一致：没上过魔咒学的咒语只能说图鉴，不能说「咒语卡」 */
+  var label=ch.reward.label;
+  if(ch.reward.card){
+    if(typeof window.collectHogwartsCard==="function")window.collectHogwartsCard(ch.reward.card,"每周挑战");
+    if(window.HWCardLibrary&&typeof window.HWCardLibrary.rewardText==="function"){
+      label=label.split(ch.reward.card).join(window.HWCardLibrary.rewardText(ch.reward.card));
+    }
+  }
+  if(typeof addJournal==="function")addJournal("每周挑战","完成「"+ch.name+"」：获得 "+label+"。");
   if(typeof saveGame==="function")saveGame();
   if(typeof renderHUD==="function")renderHUD();
-  if(window.showModal)window.showModal("本周挑战 · 完成","<p class='lead'>"+ch.icon+" "+ch.name+" 完成！</p><p class='small'>"+esc(ch.reward.label)+"</p><p class='small' style='margin-top:8px;opacity:.7'>下一周会换成另一项挑战。</p>");
+  if(window.showModal)window.showModal("本周挑战 · 完成","<p class='lead'>"+ch.icon+" "+ch.name+" 完成！</p><p class='small'>"+esc(label)+"</p><p class='small' style='margin-top:8px;opacity:.7'>下一周会换成另一项挑战。</p>");
 }
 
 /* 把「本周目标」追加到指引栏：包装既有钩子，不覆盖 */

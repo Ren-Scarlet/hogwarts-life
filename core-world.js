@@ -706,10 +706,14 @@ function npcWhere(id,fallback){
       let place=api.whereIs(id);
       /* 羁绊人物在 NPCS 里登记为 bond_<id>，行程表用短名登记 */
       if(!place&&typeof id==="string"&&id.indexOf("bond_")===0)place=api.whereIs(id.slice(5));
+      if(place&&typeof HWIdentity!=="undefined"&&typeof HWIdentity.filterHousePlace==="function"){
+        place=HWIdentity.filterHousePlace(id,place);
+      }
       if(place&&SCENES[place])return place;
     }
   }catch(e){HWSoft.warn("npcSpots",e)}
-  return fallback;
+  const R=window.HWIdentity;
+  return (R&&typeof R.filterHousePlace==="function")?R.filterHousePlace(id,fallback):fallback;
 }
 /* NPC 来源统一走档案层：老 NPCS + 档案里 define 的新 NPC（未定义时等于 NPCS） */
 function npcPool(){
@@ -719,16 +723,22 @@ function npcPool(){
 /* 当前场景真正可见的 NPC：绘制和交互共用这一份，避免「画出来的人点不到、点到的人没画出来」。
    同一身份只留一条：优先保留带原稿/行程的正式记录，去掉只用来标记初遇的重复影子。 */
 function visibleNpcs(){
-  const list=npcPool().filter(n=>npcWhere(n.id,n.scene)===S.scene&&(!n.show||n.show()));
   const R=window.HWIdentity;
   const canon=n=>(R&&typeof R.canon==="function"?R.canon(n.id):String(n.id||"").replace(/^(enc_|bond_|friend_)/,""));
+  const list=npcPool().map(n=>({n:n,place:npcWhere(n.id,n.scene)}))
+    .filter(o=>o.place===S.scene&&(!o.n.show||o.n.show()));
   const best={};
-  list.forEach(n=>{
-    const k=canon(n),id=String(n.id||"");
+  list.forEach(o=>{
+    const n=o.n,k=canon(n),id=String(n.id||"");
     const rank=(n.profileId?3:0)+(id.indexOf("enc_")===0?0:1)+(Array.isArray(n.lines)&&n.lines.length>1?1:0);
     if(!best[k]||rank>best[k].rank)best[k]={n:n,rank:rank};
   });
-  return Object.keys(best).map(k=>best[k].n);
+  /* 被学院规则挪到庭院的人，绘制/交互坐标也一起换过去；不修改原始档案坐标。 */
+  return Object.keys(best).map(k=>{
+    const n=best[k].n,p=(R&&typeof R.homePos==="function")?R.homePos(n.id):null;
+    return (p&&S.scene==="courtyard"&&n.scene!=="courtyard")
+      ?Object.assign({},n,{x:p.x,y:p.y,__hwRelocated:true}):n;
+  });
 }
 /* 对外唯一 NPC 视图：主画面、迷你地图、指引、底图坐标覆盖都走这里。
    任何模块都不该再自己按 n.scene 过滤 NPCS —— 那正是「画出来的人和点到的人不是同一个」的根因。 */

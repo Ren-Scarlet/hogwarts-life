@@ -637,7 +637,7 @@ function effectSummary(fx,s,before){
  return rows.length?"<div class='rule'></div><p><b>本次实际变化</b></p>"+rows.map(x=>"<p>· "+x+"</p>").join(""):"<p class='small'>本次没有额外数值奖励；事件结果已写入日记。</p>";
 }
 function allowed(o,s){if(!o.when)return true;if(o.when.notFlag&&s.flags&&s.flags[o.when.notFlag])return false;if(o.when.relation){const q=o.when.relation,id=q.id||(typeof q==="string"?q:null),min=Number(q.min)||0;if(id&&((s.relations||{})[id]||0)<min)return false;}if(o.when.gold!==undefined&&(s.gold||0)<o.when.gold)return false;if(o.when.origin){const og=s.origin||{};const tags=[og.bloodlineId,og.wealthId,og.bloodline,og.family].filter(Boolean);const legacy={old:"pure",comfortable:"half",ordinary:"half",poor:"poor",merchant:"welloff",muggle:"muggle"};o.when.origin.forEach(function(w){const mapped=legacy[w]||w;if(tags.indexOf(w)>=0||tags.indexOf(mapped)>=0)tags.push("__match__")});if(tags.indexOf("__match__")<0)return false;}if(o.when.item&&!hasItem(s,o.when.item))return false;if(o.when.flag&&!s.flags[o.when.flag])return false;if(o.when.perk&&!(s.sideQuests&&s.sideQuests.perks&&s.sideQuests.perks[o.when.perk]))return false;if(o.when.dayFlag&&s.flags&&s.flags[o.when.dayFlag]===s.day)return false;if(o.when.period!==undefined&&s.period!==o.when.period)return false;if(o.when.house&&s.house!==o.when.house)return false;return true}
-function showEvent(e){const s=state();if(!s)return;ensure();let html="<p class='lead'>"+e.text+"</p>";e.opts.forEach((o,i)=>{if(!allowed(o,s))return;const check=o.stat?" · "+({physique:"体魄",magic:"魔力亲和",intellect:"智识",charm:"魅力",courage:"勇气",insight:"洞察"}[o.stat]||o.stat)+" 检定 DC "+o.dc:"";html+="<button class='choice' onclick='window.HWStorylets.choose(\""+e.id+"\","+i+")'>"+o.label+(check?"<span class='small' style='display:block;opacity:.7'>"+check+"</span>":"")+"</button>"});window.showModal(e.title,html)}
+function showEvent(e){const s=state();if(!s)return;ensure();let html="<p class='lead'>"+e.text+"</p>";e.opts.forEach((o,i)=>{if(!allowed(o,s))return;html+="<button class='choice' onclick='window.HWStorylets.choose(\""+e.id+"\","+i+")'>"+o.label+"</button>"});window.showModal(e.title,html)}
 function reopen(id){const e=EVENTS.find(x=>x.id===id);if(e)showEvent(e);else window.showModal("事件已无法恢复","<p class='lead'>这条事件记录暂时无法重新打开。请关闭窗口后继续探索。</p>")}
 function choose(id,index){
  const s=state();
@@ -660,13 +660,13 @@ function choose(id,index){
   if(o.useFlag)s.flags[o.useFlag]=s.day;
   if(r.crit&&r.ok&&o.stat){const key=o.stat==="insight"?"intellect":o.stat;if(s.traits)s.traits[key]=Math.min(18,(s.traits[key]||10)+1)}
   const result=(r.ok?o.ok:o.bad)||"你处理了眼前的事情，并记下了这次经历。";
-  const modText=o.stat?"D20 "+r.d+(r.m>=0?" + ":" - ")+Math.abs(r.m)+" = "+r.total+" / DC "+r.dc:"无需检定";
+  const outcomeText=r.ok?(r.crit?"事情比预想中顺利得多。":"这次尝试奏效了。"):(r.crit?"这一下完全没按预想走。":"这次没能如愿。");
   /* 铜鸟零件是关键调查链：检定失败只扣代价，不消耗事件本身 */
   if(!(id==="core_34_clock_bird"&&!r.ok))st.seen[id]=true;
   if(window.addJournal)window.addJournal("校园遭遇",e.title+"："+result);
   if(window.saveGame)window.saveGame();
   if(window.renderHUD)window.renderHUD();
-  let html="<p class='lead'>"+result+"</p>"+(!r.ok&&window.HWCampusFlavor?"<p class='fl-fail'>"+window.HWCampusFlavor.failFlavor(result,e.title)+"</p>":"")+"<div class='rule'></div><p><b>"+modText+"</b></p><p style='font-weight:bold;color:"+(r.ok?"#39734a":"#9b3b31")+"'>"+(r.ok?(r.crit?"大成功":"成功"):(r.crit?"大失败":"失败"))+"</p>"+effectSummary(fx,s,fxBefore);
+  let html="<p class='lead'>"+result+"</p>"+(!r.ok&&window.HWCampusFlavor?"<p class='fl-fail'>"+window.HWCampusFlavor.failFlavor(result,e.title)+"</p>":"")+"<div class='rule'></div><p style='color:"+(r.ok?"#39734a":"#9b3b31")+"'>"+outcomeText+"</p>"+effectSummary(fx,s,fxBefore);
   if(id==="core_34_clock_bird"&&!r.ok)html+="<p class='small'>铜鸟仍未修复，这条关键调查不会因失败而关闭。你可以稍后重新尝试。</p><button class='choice' onclick='window.HWStorylets.reopen(\"core_34_clock_bird\")'>重新检查铜鸟零件</button>";
   st.processing[id]=false;
   window.showModal(e.title+" · 结果",html);

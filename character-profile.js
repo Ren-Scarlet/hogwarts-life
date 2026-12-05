@@ -114,7 +114,7 @@ function PF_traits(){
        "<span>"+m.from+"</span><span style='color:#7a4a12;font-weight:bold'>"+PF_num(S.traits[m.trait])+"</span><span class='small'>"+m.note+"</span></div>";
   });
   h+="</div>";
-  h+="<p class='small' style='margin-top:10px;opacity:.75'>举例：某个选项写着「<b>魅力</b>检定 DC 12」，用的就是这里的<b>魅力值</b>，它来自你的核心五维「<b>交际</b>」。检定采用 D20 + 属性调整值；面板不再把这两套名字混着显示。</p>";
+  h+="<p class='small' style='margin-top:10px;opacity:.75'>遇到需要说服、动手或施法的选择时，游戏会按这里的属性判断结果：魅力高更容易说服人，魔力高更容易把咒语施稳。属性越高，越容易得到好结果。</p>";
   return h;
 }
 

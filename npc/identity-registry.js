@@ -87,6 +87,17 @@ function homePos(id){
  const bare=canon(id);
  return homeOf(bare)==="courtyard"&&RELOCATED_POS[bare]?RELOCATED_POS[bare]:null;
 }
+/* 行程落点的唯一学院过滤：common/dorm 是「按玩家学院投射」的塔楼，
+   异院学生必须改到庭院。绘制、交互、迷你地图、找人面板和委托都调用这里，
+   不再出现「档案说在庭院、人却站在我的休息室里」。 */
+function filterHousePlace(id,place){
+ const bare=canon(id),house=HOUSE_OF[bare];
+ if(!house||place!=="common"&&place!=="dorm")return place;
+ const s=(typeof state==="function")?state():((typeof S!=="undefined")?S:null);
+ const mine=(s&&s.house&&typeof HOUSES!=="undefined"&&HOUSES[s.house])?HOUSES[s.house].name:"";
+ if(!mine||house===mine)return place;
+ return homePos(bare)?"courtyard":(homeOf(bare)||"courtyard");
+}
 /* 游戏里还没真正建好 / 剧情未开放的场景，不作为可前往目标 */
 function sceneOpen(sc){
  if(!sc)return false;
@@ -149,7 +160,8 @@ window.HWIdentity={
  canon:canon,isMain:isMain,data:data,name:name,shortName:shortName,
  portrait:portrait,isPixel:isPixel,ids:ids,openProfile:openProfile,chars:CHARS,
  currentPlace:currentPlace,beforeSorting:beforeSorting,MEET_SCENE:MEET_SCENE,HOME_SCENE:HOME_SCENE,
- homeOf:homeOf,homePos:homePos,houseOf:function(id){return HOUSE_OF[canon(id)]||""},
+ homeOf:homeOf,homePos:homePos,filterHousePlace:filterHousePlace,
+ houseOf:function(id){return HOUSE_OF[canon(id)]||""},
  test:function(){
   if(!window.HWIdentity)return false;
   const okAll=ids().length===12&&ids().every(function(k){

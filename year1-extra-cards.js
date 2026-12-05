@@ -120,6 +120,18 @@ function visible(e){
  if(s.storylets&&s.storylets.seen&&s.storylets.seen[e.id])return false;
  return true;
 }
+/* 睡醒即触发：第一夜结束后 core-ui 的醒来过场走完会调用 onWake()。
+   不隔空、不瞬移：此刻玩家已经被过场送回宿舍，剧情卡就在床边现场打开。 */
+function wakeCard(){
+ const s=state();if(!s)return null;
+ return WAKE_CARDS.find(c=>visible(c))||null;
+}
+function onWake(){
+ const c=wakeCard();
+ if(!c||!window.HWStorylets||typeof window.HWStorylets.openById!=="function")return null;
+ window.HWStorylets.openById(c.id);
+ return c.id;
+}
 function addSpot(place,r,label,cardIds){
  const sc=typeof SCENES!=="undefined"&&SCENES[place];if(!sc||!Array.isArray(sc.spots))return;
  if(sc.spots.some(x=>x.__hwExtraCard===label))return;
@@ -149,9 +161,11 @@ window.HWYearOneExtra={
  ids:()=>CARDS.map(c=>c.id),
  added:()=>added,
  visible:(id)=>visible(CARDS.find(c=>c.id===id)),
+ wakeCard:wakeCard,onWake:onWake,
  test:function(){
   const all=CARDS.map(c=>JSON.stringify(c)).join("");
   return CARDS.length===7&&CARDS.every(c=>c.id&&c.title&&c.place&&c.text&&c.opts.length>=2&&c.opts.every(o=>o.label&&o.ok&&o.fx))&&
+   typeof onWake==="function"&&WAKE_CARDS.every(c=>c.when.dayMin===2&&c.when.chapterMin===5&&c.when.period===0)&&
    WAKE_CARDS.length===4&&T04.opts[2].when.flag==="saw_silver_ink_day0"&&T06.when.flag==="year1BrushFound"&&
    all.indexOf("奇洛")<0&&all.indexOf("功能解锁")<0&&all.indexOf("进入小游戏")<0&&
    !/今天上午|今天除了/.test(all)&&all.indexOf("头几天排着")>=0;

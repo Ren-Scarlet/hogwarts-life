@@ -1754,6 +1754,63 @@ function runTests(){
       check("四学院独立房间投射",okHR&&cfgOk&&projOk&&toOk&&bindOk2,
         "编辑器里四院休息室/宿舍是 8 个独立场景；游戏按学院投射底图与互动点，出口折算回逻辑房间，学院场景写的对话绑到逻辑 spot");
     }catch(e){check("四学院独立房间投射",false,String(e&&e.stack||e))}
+
+    /* ---- 发布前回归：睡醒主线、朋友指引、休息室学院、飞行奖励与结算文字 ---- */
+    const regState=S,regModal=window.showModal,regSave=window.saveGame,regRender=window.renderHUD,
+      regCut=window.playCut,regToast=window.toast,regOpenById=window.HWStorylets&&window.HWStorylets.openById;
+    try{
+      S=freshState("睡醒剧情自检");S.year=1;S.chapter=5;S.day=2;S.period=0;S.scene="hall";S.house="slytherin";
+      S.flags={};S.storylets={seen:{},cooldowns:{},flags:{},encounters:{day:2,places:{},count:0}};
+      let wakeCb=null,openedId="";
+      window.showModal=function(){};window.saveGame=function(){};window.renderHUD=function(){};window.toast=function(){};
+      window.playCut=function(key,cb){if(key==="wake")wakeCb=cb};
+      window.HWStorylets.openById=function(id){openedId=id;return true};
+      newDay();if(wakeCb)wakeCb();
+      check("第一夜睡醒自动弹出室友剧情",openedId==="t01_wake_slytherin"&&S.scene==="dorm",
+        "醒来过场走完后按学院在宿舍现场打开 T-01，不再只留一个光点");
+      if(openedId){window.HWStorylets.choose(openedId,0);
+        check("睡醒剧情不会重复弹出",!window.HWYearOneExtra.wakeCard()&&!!S.flags.t01_wake_done,
+          "选择后写入完成标记，第二天不会再次触发")}
+
+      S=freshState("找人指引自检");S.year=1;S.chapter=5;S.day=2;S.period=0;S.scene="common";S.house="gryffindor";
+      window.showModal=function(){};window.saveGame=function(){};window.renderHUD=function(){};
+      const fTask=(window.HWGuide&&typeof window.HWGuide.tasks==="function")
+        ?window.HWGuide.tasks().filter(t=>t.id==="friend")[0]:null;
+      let onNpc=false;
+      if(fTask&&fTask.point){const oldScene=S.scene;S.scene=fTask.point.scene;
+        onNpc=HWNpcView.visible().some(n=>Math.hypot(n.x-fTask.point.x,n.y-fTask.point.y)<2);S.scene=oldScene}
+      if(typeof window.npcTalk==="function")window.npcTalk("bond_evelyn");
+      const guideAfter=!!window.HWGuide&&typeof window.HWGuide.tasks==="function"&&window.HWGuide.tasks().some(t=>t.id==="friend");
+      check("找人指引落在真人身上且谈完消失",!!fTask&&onNpc&&!guideAfter&&!!(S.flags&&S.flags.guideFriendTalked),
+        "指引只指此刻真实能说话的人；说完一次就完成，不会一直把玩家引向训练点");
+
+      S=freshState("学院休息室自检");S.year=1;S.chapter=5;S.period=0;S.scene="common";
+      let houseOk=true,placeOk=true;
+      ["gryffindor","ravenclaw","hufflepuff"].forEach(h=>{
+        S.house=h;
+        const v=HWNpcView.where("violet","common"),ha=HWNpcView.where("hannah","common");
+        const seen=HWNpcView.visible().filter(n=>HWIdentity.canon(n.id)==="violet"||HWIdentity.canon(n.id)==="hannah").map(n=>HWIdentity.canon(n.id));
+        if(v!=="courtyard"||ha!==(h==="hufflepuff"?"common":"courtyard"))placeOk=false;
+        if(seen.indexOf("violet")>=0||(h!=="hufflepuff"&&seen.indexOf("hannah")>=0))houseOk=false;
+      });
+      S.house="slytherin";
+      if(HWNpcView.where("violet","common")!=="common")placeOk=false;
+      check("异院学生不会出现在我的休息室",houseOk&&placeOk&&typeof HWIdentity.filterHousePlace==="function",
+        "绘制、交互、找人面板与委托共用一条学院过滤规则；同院角色仍在自己的塔楼");
+
+      S=freshState("飞行奖励自检");S.year=1;S.flags={year1BasicSpellsUnlocked:false,year1FlightLessonDone:false};
+      const rewardLocked=window.HWCardLibrary&&typeof window.HWCardLibrary.rewardText==="function"&&
+        window.HWCardLibrary.rewardText("韦斯莱烟花").indexOf("咒语卡")<0;
+      let gateTitle="";window.showModal=function(t){gateTitle=String(t||"")};
+      if(typeof window.startQuidditch==="function")window.startQuidditch({id:"we_quidditch"});
+      check("未上咒语课不发咒语卡 · 未过飞行课不上场",rewardLocked&&gateTitle==="先上飞行课"&&
+        !document.getElementById("miniWrap").classList.contains("on"),
+        "没学会咒语只进图鉴；飞行课不合格不能代表学院参赛");
+      check("追逐战结算文字与玩家可读色",!!window.HWQuidditchChase&&window.HWQuidditchChase.test(),
+        "结算面板不再出现浅底浅字，入口与奖励规则自检通过");
+    }catch(e){check("发布前回归",false,String(e&&e.stack||e))}
+    finally{S=regState;window.showModal=regModal;window.saveGame=regSave;window.renderHUD=regRender;
+      window.playCut=regCut;window.toast=regToast;if(window.HWStorylets)window.HWStorylets.openById=regOpenById}
   }catch(e){
     check("自检执行异常",false,String(e&&e.stack||e));
   }finally{

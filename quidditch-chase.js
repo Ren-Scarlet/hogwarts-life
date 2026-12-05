@@ -32,17 +32,29 @@
     s.textContent =
       ".qc-stage{position:relative;width:100%;aspect-ratio:1000/640;overflow:hidden;border:1px solid #46596a;border-radius:6px;background:#0b1620}" +
       ".qc-stage canvas{display:block;width:100%;height:100%}" +
-      ".qc-tip{font-size:11px;color:#9fb0bd;margin-top:8px;line-height:1.6}" +
-      ".qc-talk{min-height:38px;margin-top:8px;padding:8px 12px;border-left:3px solid #c9a227;border-radius:4px;background:rgba(201,162,39,.09);color:#f0e3c2;font-size:12.5px;line-height:1.65}" +
+      ".qc-tip{font-size:11.5px;color:var(--ink2);margin-top:8px;line-height:1.6}" +
+      ".qc-talk{min-height:38px;margin-top:8px;padding:8px 12px;border-left:3px solid #8a6520;border-radius:4px;background:rgba(184,137,43,.14);color:var(--ink);font-size:12.5px;line-height:1.65}" +
       ".qc-talk:empty{display:none}" +
-      ".qc-cast{margin:10px 0;padding:10px 12px;border-left:3px solid #c9a227;background:rgba(201,162,39,.08);text-align:left;font-size:12px;line-height:1.75;color:#e8d7b0}" +
+      ".qc-cast{margin:10px 0;padding:10px 12px;border-left:3px solid #8a6520;background:rgba(255,255,255,.42);text-align:left;font-size:12px;line-height:1.75;color:var(--ink)}" +
       ".qc-cast p{margin:0 0 6px}.qc-cast p:last-child{margin:0}";
     document.head.appendChild(s);
   })();
 
-  function collectByName(name) {
-    var c = window.HWCardLibrary && window.HWCardLibrary.byName[name];
-    if (c && window.collectHogwartsCard) window.collectHogwartsCard(c.id, "魁地奇训练挑战");
+  /* 收藏卡发放规则与课程解锁一致：
+     扫帚/球具图鉴要飞行课合格；咒语卡要上过魔咒学，没学会前只进图鉴、绝不写成「获得咒语卡」。 */
+  function flagOn(key) { return !!(typeof S !== "undefined" && S && S.flags && S.flags[key]); }
+  function collectByName(name, earned) {
+    var lib = window.HWCardLibrary, c = lib && lib.byName[name];
+    if (!c) return false;
+    if (c.kind === "spell" && !flagOn("year1BasicSpellsUnlocked")) return false;
+    if (!window.collectHogwartsCard || !window.collectHogwartsCard(c.id, "魁地奇训练挑战")) return false;
+    if (earned && earned.indexOf(name) < 0) earned.push(name);
+    return true;
+  }
+  function rewardLine(earned) {
+    if (!earned || !earned.length) return "";
+    var lib = window.HWCardLibrary;
+    return earned.map(function (n) { return lib && lib.rewardText ? lib.rewardText(n) : n; }).join("、");
   }
 
   function newGame(action) {
@@ -161,27 +173,49 @@
     if (!G || G.state !== "over") return;
     var g = G, a = g.action, match = g.match, won = g.won;
     var first = dailyOnce(match ? "quidditch-match-reward" : "quidditch-reward");
-    var fx = [], text = "";
+    var fx = [], text = "", earned = [];
+    /* 飞行课没合格就只是自己在练，霍琦夫人不会登记成绩、也不会提前发扫帚与咒语 */
+    var flightOk = flagOn("year1FlightLessonDone"), spellOk = flagOn("year1BasicSpellsUnlocked");
+    var note = function () {
+      var s = "";
+      if (!flightOk) s = "飞行课合格后，才能登记成绩并领取扫帚、球具图鉴。";
+      else if (!spellOk) s = "韦斯莱烟花只收进图鉴，魔咒课上学会咒语后才能施放。";
+      return s;
+    };
+    var gained = function () {
+      var v = rewardLine(earned);
+      return v ? "获得" + v + "。" : "";
+    };
     if (match) {
       if (first && won) {
         fx = [["学院分", "+40"], ["勇气", "+10"], ["体力", "-12"]];
-        collectByName("飞天扫帚·火弩箭"); collectByName("游走球"); collectByName("韦斯莱烟花");
-        text = "你赢下魁地奇学院杯！连抓六次金色飞贼，获得火弩箭、游走球与韦斯莱烟花挑战奖励。";
+        if (flightOk) {
+          collectByName("飞天扫帚·火弩箭", earned); collectByName("游走球", earned);
+          if (spellOk) collectByName("韦斯莱烟花", earned);
+        }
+        text = "你代表学院上场，连抓六次金色飞贼赢下学院杯！" + gained() + note();
       } else if (first) {
         fx = [["学院分", "+12"], ["勇气", "+4"], ["体力", "-10"]];
-        text = "你完成了正式比赛并抓到飞贼，获得参与奖励。";
+        if (flightOk) collectByName("游走球", earned);
+        text = "你完成了学院杯并抓到飞贼，队友在场边为你欢呼。" + gained() + note();
       } else text = "你再次参加了学院杯，今天的奖励已经领取过了。";
     } else if (first && g.catches >= 5) {
       fx = [["学院分", "+18"], ["勇气", "+6"], ["体力", "-10"]];
-      collectByName("飞天扫帚·火弩箭"); collectByName("游走球"); collectByName("韦斯莱烟花");
-      text = "你以出色成绩完成金色飞贼追逐战，获得火弩箭收藏与韦斯莱烟花咒语卡。";
+      if (flightOk) {
+        collectByName("飞天扫帚·火弩箭", earned); collectByName("游走球", earned);
+        if (spellOk) collectByName("韦斯莱烟花", earned);
+      }
+      text = "你以出色成绩完成金色飞贼追逐战，霍琦夫人记下了这次成绩。" + gained() + note();
     } else if (first && g.catches >= 3) {
       fx = [["学院分", "+10"], ["勇气", "+4"], ["体力", "-8"]];
-      collectByName("飞天扫帚"); collectByName("万弹齐发");
-      text = "你完成了魁地奇飞行训练，获得飞天扫帚收藏与万弹齐发咒语卡。";
+      if (flightOk) {
+        collectByName("飞天扫帚", earned);
+        if (spellOk) collectByName("万弹齐发", earned);
+      }
+      text = "你完成了金色飞贼追逐训练，队友认可了你的进步。" + gained() + note();
     } else if (first) {
       fx = [["学院分", "+4"], ["勇气", "+2"], ["体力", "-6"]];
-      text = "你完成了基础飞行训练，队友认可了你的努力。";
+      text = "你完成了基础飞行训练，队友认可了你的努力。" + note();
     } else text = "你再次完成了训练，今天的学院奖励已经领取过了。";
     q("miniWrap").classList.remove("on");
     G = null; keys = {};
@@ -201,6 +235,10 @@
   function start(action) {
     if (G) return;
     var match = !!(action && action.id === "we_quidditch");
+    if (match && !flagOn("year1FlightLessonDone")) {
+      showModal("先上飞行课", "<p class='lead'>霍琦夫人还没登记你的飞行课成绩。一年级不能没通过飞行课就代表学院上场——先去上飞行课，合格后再来报名学院杯。</p>");
+      return;
+    }
     if (!action && !dailyOnce("quidditch-practice")) {
       showModal("今日训练已完成", "<p class='lead'>你今天已经完成过一次魁地奇训练。队友正在整理球具，明天再来吧。</p>");
       return;
@@ -497,9 +535,12 @@
     target: TARGET,
     limit: LIMIT,
     test: function () {
+      var style = document.getElementById("quidditch-chase-style"), css = style ? style.textContent : "";
       return !!(typeof window.startQuidditch === "function" &&
         typeof window.qcFinish === "function" && typeof window.qcQuit === "function" &&
+        typeof flagOn === "function" && typeof rewardLine === "function" &&
         TARGET === 6 && LIMIT === 60 &&
+        css.indexOf("#e8d7b0") < 0 && css.indexOf("#f0e3c2") < 0 && css.indexOf("color:var(--ink)") >= 0 &&
         typeof SCENES !== "undefined" && SCENES.quidditch && SCENES.quidditch.spots &&
         SCENES.quidditch.spots[0] && SCENES.quidditch.spots[0].label === "开始魁地奇训练");
     }

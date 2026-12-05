@@ -139,6 +139,16 @@ function guideTasks(){
   }
 
   if(ch>=5){
+    /* 第一夜醒来：剧情卡会自动弹出；关掉了也能从指引回到床边的现场光点重看 */
+    var wakeId="t01_wake_"+(s.house||"gryffindor"),wakeSeen=!!(s.storylets&&s.storylets.seen&&s.storylets.seen[wakeId]);
+    if(Number(s.day)===2&&Number(s.period)===0&&!wakeSeen&&!(s.flags&&s.flags.t01_wake_done)){
+      var bed=spotPoint("dorm",function(l){return l.indexOf("室友的清晨催促")>=0})||scenePoint("dorm");
+      add("objective","第一天清晨","听室友说今天的课表",bed,[
+        "醒来后室友就在床边，光点指向宿舍里的 ✦「室友的清晨催促」。",
+        "走近按 E 可以重新听一遍她说的课程安排；按学院不同，说话的人也不同。",
+        "听完再去上课，魔咒学才会真正教你咒语。"
+      ]);
+    }
     /* 有必修课时：讲课 / 小测 / 缺席惩罚都按 actual takeClass 与 class-minigames 写 */
     var w=typeof weekIndex==="function"?weekIndex():((Number(s.day||1)-1)%7);
     var tt=(typeof TIMETABLE!=="undefined")?TIMETABLE[w]:null;
@@ -163,24 +173,46 @@ function guideTasks(){
     }
   }
 
-  /* 找人聊天：优先当前房间里可见的主要角色，否则用身份注册表给出的常驻地点 */
-  var npc=null;
-  try{
-    var pool=window.HWNpcView&&typeof HWNpcView.visible==="function"?HWNpcView.visible()
-      :(typeof NPCS!=="undefined"?NPCS.filter(function(n){return n.scene===s.scene&&(!n.show||n.show())}):[]);
-    if(typeof HWIdentity!=="undefined"&&HWIdentity.isMain){
-      npc=pool.filter(function(n){return HWIdentity.isMain(n.id)})[0]||null;
-    }
-  }catch(e){}
-  var npId=npc?npc.scene:null;
-  if(!npId){try{if(typeof HWIdentity!=="undefined"&&HWIdentity.homeOf)npId=HWIdentity.homeOf("evelyn")}catch(e){}}
+  /* 找人聊天：只指此刻真的能走到、能说话的人；说过一次就消失，不再永远指球场训练点 */
+  var friendDone=!!(s.flags&&s.flags.guideFriendTalked);
+  var npc=null,npId=null;
+  if(!friendDone){
+    var canTalk=function(n){
+      if(!n||n.shopKind)return false;
+      if(n.show&&!n.show())return false;
+      var main=typeof HWIdentity!=="undefined"&&HWIdentity.isMain?HWIdentity.isMain(n.id):false;
+      return !!(n.friend||main);
+    };
+    var prefRank=function(sc){
+      if(sc===s.scene)return -1;
+      var order=["common","courtyard","hall","classroom","library","dorm","staircase","corridor","greenhouse","hogsmeade","quidditch","duelroom"];
+      var i=order.indexOf(sc);return i<0?50:i;
+    };
+    try{
+      var view=window.HWNpcView;
+      var pool=(view&&typeof view.visible==="function")?view.visible()
+        :(typeof NPCS!=="undefined"?NPCS.filter(function(n){return n.scene===s.scene&&(!n.show||n.show())}):[]);
+      var here=pool.filter(canTalk).sort(function(a,b){return prefRank(view&&view.where?view.where(a.id,a.scene):a.scene)-prefRank(view&&view.where?view.where(b.id,b.scene):b.scene)});
+      if(here.length){npc=here[0];npId=(view&&view.where?view.where(npc.id,npc.scene):npc.scene)||npc.scene}
+      else{
+        var all=(view&&typeof view.pool==="function")?view.pool():(typeof NPCS!=="undefined"?NPCS:[]);
+        var nearby=all.filter(canTalk).map(function(n){
+          return {n:n,sc:(view&&view.where?view.where(n.id,n.scene):n.scene)||n.scene};
+        }).filter(function(o){return !!routeList(s.scene,o.sc)})
+          .sort(function(a,b){return prefRank(a.sc)-prefRank(b.sc)});
+        if(nearby.length){npc=nearby[0].n;npId=nearby[0].sc}
+      }
+    }catch(e){}
+  }
   if(npId){
     var np=scenePoint(npId,npc?npc.x:null,npc?npc.y:null);
-    add("friend","结识伙伴","找"+(npc?safeHtml(npc.name):"伙伴")+"聊聊",np,[
-      "走到人物身边，画面下方出现 <b class='kw'>E · 说话</b> 时按 E。",
-      "第一次见面与熟络以后说的话不同；部分对话会根据好感度变化。",
-      "对话很长时可以按「继续 ▼」分段看，不会一次塞满屏幕。"
-    ]);
+    var extra=npId==="quidditch"?["她在球场边看扫帚，<b class='kw'>不要点「开始魁地奇训练」</b>；走近本人按 E 才是找人说话。"]:[];
+    add("friend","结识伙伴","找"+(npc?safeHtml(npc.name):"伙伴")+"聊聊",np,
+      extra.concat([
+        "走到人物身边，画面下方出现 <b class='kw'>E · 说话</b> 时按 E。",
+        "说过一次之后，这条指引就会消失；明天再聊会有新的话题。",
+        "对话很长时可以按「继续 ▼」分段看，不会一次塞满屏幕。"
+      ]));
   }
 
   return list.filter(function(t){
@@ -189,6 +221,27 @@ function guideTasks(){
     var rp=routeList(s.scene,t.point.scene);
     return !!rp; /* 只列出此刻真的走得过去的任务 */
   });
+}
+/* 真正和某人说完话才结算「结识伙伴」：店主不算朋友，避免指引被柜台对话误判完成。 */
+function markGuideTalk(id){
+  try{
+    if(!cur())return;
+    var pool=(window.HWRoster&&typeof HWRoster.allNpcs==="function")?HWRoster.allNpcs()
+      :(typeof NPCS!=="undefined"?NPCS:[]);
+    var n=pool.filter(function(x){return x&&x.id===id})[0];
+    if(n&&n.shopKind)return;
+    var s=cur();s.flags=s.flags||{};
+    if(s.flags.guideFriendTalked)return;
+    s.flags.guideFriendTalked=true;
+    if(typeof saveGame==="function")saveGame();
+    if(typeof renderHUD==="function")renderHUD();
+  }catch(e){HWSoft.warn("guideTalk",e)}
+}
+if(typeof window.npcTalk==="function"&&!window.npcTalk.__hwGuideTalk){
+  var oldGuideTalk=window.npcTalk;
+  HWHooks.chain("npcTalk",function(id){
+    var r=oldGuideTalk.apply(this,arguments);markGuideTalk(id);return r;
+  },"hwGuideTalk");
 }
 function refreshTasks(){
   state.tasks=guideTasks();

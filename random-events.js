@@ -144,7 +144,7 @@ function rollCheck(stat,dc){
 }
 function renderEvent(ev,source){
  let html="<p class='lead'>"+ev.text+"</p>";
- ev.opts.forEach((o,i)=>{if(o.when&&o.when.origin&&o.when.origin!==S.origin)return;html+="<button class='choice' onclick='window.HWLife.resolve("+JSON.stringify(source)+","+JSON.stringify(ev.id)+","+i+")'>"+o.label+"<span class='small' style='display:block;opacity:.7'>"+statName(o.stat)+" 检定 · DC "+o.dc+"</span></button>"});
+ ev.opts.forEach((o,i)=>{if(o.when&&o.when.origin&&o.when.origin!==S.origin)return;html+="<button class='choice' onclick='window.HWLife.resolve("+JSON.stringify(source)+","+JSON.stringify(ev.id)+","+i+")'>"+o.label+"</button>"});
  window.showModal(ev.title,html,null,true);
 }
 function resolve(source,id,index){
@@ -154,19 +154,20 @@ function resolve(source,id,index){
  applyReward(rew);
  if(r.critical&&r.success){const key=o.stat==="insight"?"knowledge":o.stat;if(ATTRS.includes(key))S.stats[key]=clamp((S.stats[key]||0)+1)}
  const msg=r.success?o.ok:o.bad;
- const details="<p class='lead'>"+msg+"</p>"+(!r.success&&window.HWCampusFlavor?"<p class='fl-fail'>"+window.HWCampusFlavor.failFlavor(msg,o.label)+"</p>":"")+"<div class='rule'></div><p><b>"+statName(o.stat)+"检定：</b> D20 "+r.d+" "+(r.mod>=0?"+ ":"- ")+Math.abs(r.mod)+" = <b>"+r.total+"</b> / DC "+r.dc+"</p><p style='color:"+(r.success?"#367447":"#9b3a30")+";font-weight:bold'>"+(r.success?(r.critical?"大成功！":"检定成功"):(r.critical?"大失败！":"检定失败"))+"</p>"+rewardSummary(rew);
+ const outcome=r.success?(r.critical?"事情比预想中顺利得多。":"这次尝试奏效了。"):(r.critical?"这一下完全没按预想走。":"这次没能如愿。");
+ const details="<p class='lead'>"+msg+"</p>"+(!r.success&&window.HWCampusFlavor?"<p class='fl-fail'>"+window.HWCampusFlavor.failFlavor(msg,o.label)+"</p>":"")+"<div class='rule'></div><p style='color:"+(r.success?"#367447":"#9b3a30")+"'>"+outcome+"</p>"+rewardSummary(rew);
  if(!S.lifeEvents)S.lifeEvents={};
  S.lifeEvents[id]=true;
  if(source==="station")S.lifeEvents.stationDone=true;
  if(window.addJournal)window.addJournal("随机遭遇",ev.title+"："+msg);
- window.showModal(ev.title+" · 检定结果",details);
+ window.showModal(ev.title+" · 结果",details);
  if(window.saveGame)window.saveGame();if(window.renderHUD)window.renderHUD();
 }
 function randomEvent(list,filter){
  const pool=list.filter(e=>(!filter||filter(e))&&!(S.lifeEvents&&S.lifeEvents[e.id]));
  return pool.length?pool[rnd(pool.length)]:null;
 }
-/* 出身、天赋与魔杖统一由 character-system.js 负责；本模块只保留随机事件与 D20 检定。 */
+/* 出身、天赋与魔杖统一由 character-system.js 负责；本模块只保留随机事件与属性判定。 */
 window.HWLife={
  resolve,rollCheck,randomEvent,
  profile(){return S?window.HWCharacter?window.HWCharacter.profile():null:null},
