@@ -274,6 +274,10 @@ function addClocktower(){
  ROUTES.clocktower=["staircase_upper","library"];
 }
 function addSideScenes(){
+ /* 旧 A 线的 6 个「调查/查看」光点已全部移除：
+    第一学年主线改为按真实场景自动展开（y1c* 卡片），这些光点会绕过 openIncident 的
+    主线门禁、重复触发同一段剧情（铜鸟/盔甲/决斗三处最明显）。旧 core 事件本身仍保留，
+    供后续学年与随机插曲使用，只是不再由这些场景光点直接打开。 */
  const addExit=(from,to,x,y,w,h,label)=>{
   const a=SCENES[from];if(!a)return;a.exits=a.exits||[];
   if(!a.exits.some(e=>e.to===to))a.exits.push({x,y,w,h,label,to});
@@ -311,26 +315,6 @@ function addSideScenes(){
  if(SCENES.staircase_upper&&!SCENES.staircase_upper.exits.some(e=>e.to==="astronomy"))
  SCENES.staircase_upper.exits.push({x:80,y:380,w:96,h:70,label:"天文塔",to:"astronomy"});
  addExit("staircase","dungeon",160,410,100,40,"地窖");
- const addSpot=(scene,id,label)=>{
-  const sc=SCENES[scene];if(!sc||!Array.isArray(sc.spots)||sc.spots.some(x=>x.label===label))return;
-  const p=scene==="clocktower"?[730,455]:scene==="duelroom"?[760,455]:[480,330];
-  const storyShow=()=>{const s=state();return !!s&&!(s.storylets&&s.storylets.seen&&s.storylets.seen[id])};
-  /* 通用房间自带「XX · 查看」点，和主线调查点几乎同坐标。调查未完成时隐藏通用点，
-     完成后自动恢复，避免同一格上叠两个可点标签。 */
-  (sc.spots||[]).forEach(old=>{
-   if(typeof old.label!=="string"||old.label.indexOf(" · 查看")<0)return;
-   if(Math.hypot((old.x||0)-p[0],(old.y||0)-p[1])>=12)return;
-   const oldShow=old.show;
-   old.show=function(){return (!oldShow||oldShow.call(this))&&!storyShow()};
-  });
-  sc.spots.push({x:p[0],y:p[1],r:38,label,icon:"✦",show:storyShow,fn:()=>{if(window.HWStorylets)window.HWStorylets.open(scene)}});
- };
- addSpot("kitchen","core_24_kitchen_fruit_portrait","调查厨房果盘画像");
- addSpot("astronomy","core_27_astronomy_prophecy","调查天文塔星图");
- addSpot("dungeon","core_37_fake_awake_potion","调查醒脑剂风波");
- addSpot("duelroom","core_25_duelling_practice","参加决斗练习");
- addSpot("clocktower","core_34_clock_bird","调查铜鸟零件");
- addSpot("requirement","requirement_bird_tune","检查发条铜鸟");
 }
 function addVisuals(){
  const wrap=(id,paint)=>{
@@ -381,14 +365,10 @@ function addSpots(){
      const s=state();const got=!!(s&&Array.isArray(s.clues)&&(s.clues.indexOf("diary")>=0||s.clues.indexOf("clue1")>=0));
      return got?(typeof base==="function"?base():"自习 · 提升学识"):"翻看旧日记";};
  }
- const add=(scene,spot)=>{
-  /* 新稿已改为按真实场景自动展开；旧 A 线只保留战斗与奖励骨架，不再留可见调查点。 */
-  if(firstYear()&&window.HWYearOneArc36)return;
-  const sc=SCENES[scene];if(sc&&Array.isArray(sc.spots)&&!sc.spots.some(x=>{const l=typeof x.label==="function"?x.label():x.label;return l===spot.label}))sc.spots.push(spot)};
- add("corridor",{x:480,y:250,r:40,label:"调查银墨画像",icon:"✦",show:()=>{const q=ensure();return !!q&&firstYear()&&q.stage===0&&!q.done},fn:action});
- add("staircase",{x:480,y:300,r:42,label:"观察列队巡逻",icon:"✦",show:()=>{const q=ensure();return !!q&&firstYear()&&q.stage===1&&!q.done},fn:action});
- add("clocktower",{x:480,y:350,r:45,label:"检查钟楼机关",icon:"⚙",show:()=>{const q=ensure();return !!q&&firstYear()&&q.stage>=2&&q.stage<=4&&!q.done},fn:action});
- add("corridor",{x:480,y:250,r:40,label:"与画像中的学徒告别",icon:"✦",show:()=>{const q=ensure();return !!q&&firstYear()&&q.stage===5&&!q.done},fn:action});
+ /* 旧 A 线的 4 个可见调查点（调查银墨画像/观察列队巡逻/检查钟楼机关/与画像中的学徒告别）
+    已移除：新稿按真实场景自动展开，且这些点的守卫依赖 firstYear()+HWYearOneArc36 的加载顺序，
+    首次进入时 S=null 会失效，导致与新稿 y1c* 卡片重复触发同一段剧情。
+    战斗与奖励骨架保留，由 HWYearOneArc36 在对应卡片里直接调用。 */
 }
 function openBook(){
  const s=state();if(!s)return;

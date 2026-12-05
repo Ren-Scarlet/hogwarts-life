@@ -214,7 +214,12 @@
     /* 动态标签（如决斗台的「还没开放/发起对决」）用稳定的 key 供布局工具识别，
        否则玩家在引导期拖动后发布的坐标会因文字变化再也匹配不回这个互动点。 */
     if (s && typeof s.key === "string" && s.key) return s.key;
-    try { return typeof s.label === "function" ? s.label() : (s.label || ""); } catch (e) { return ""; }
+    try {
+      var v = typeof s.label === "function" ? s.label() : s.label;
+      /* 支线任务光点的 label() 在未激活时返回 null；若原样同步进布局配置，
+         工作台 draw() 读 s.label.length 会崩溃，导致保存/发布全部失败。统一转成字符串。 */
+      return v == null ? "" : String(v);
+    } catch (e) { return ""; }
   }
 
   /* 把一份布局配置覆盖到场景对象（含剧情后加的互动点） */

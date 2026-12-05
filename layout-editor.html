@@ -372,6 +372,10 @@ function fetchStoryRemote(){
 
 function clone(o){return JSON.parse(JSON.stringify(o))}
 function num(n){return Math.round(n)}
+/* 支线任务光点的 label 是函数：任务未激活时游戏侧会同步成 null。
+   统一兜底，避免工作台在 draw()/renderList() 里读 null.length 崩溃
+   （一旦崩溃，保存/发布都会失败，玩家画的碰撞墙就「存不下来」。） */
+function spotName(s){return (s&&typeof s.label==="string"&&s.label)?s.label:"（未命名光点）"}
 function getObj(s){
   if(!s)return null;
   if(s.kind==="spot")return data[cur].spots[s.i];
@@ -613,9 +617,9 @@ function draw(){
     g.globalAlpha=s.hidden?.35:1;g.setLineDash(s.hidden?[5,4]:[]);
     g.beginPath();g.arc(s.x,s.y,s.r||32,0,7);g.fillStyle="rgba(220,180,90,.12)";g.fill();
     g.setLineDash([5,4]);g.strokeStyle=on?"#fff":"rgba(0,230,255,.95)";g.lineWidth=on?3:2;g.stroke();g.setLineDash([]);
-    const w=Math.max(52,s.label.length*13+12),ly=s.y+(s.r||32)+(data[cur].labelNear?-10:15);
+    const nm=spotName(s),w=Math.max(52,nm.length*13+12),ly=s.y+(s.r||32)+(data[cur].labelNear?-10:15);
     g.fillStyle="rgba(10,12,20,.78)";g.fillRect(s.x-w/2,ly-10,w,20);
-    g.fillStyle="#ffe6a8";g.font="12px 'Microsoft YaHei'";g.textAlign="center";g.fillText(s.label,s.x,ly+4);g.textAlign="left";
+    g.fillStyle="#ffe6a8";g.font="12px 'Microsoft YaHei'";g.textAlign="center";g.fillText(nm,s.x,ly+4);g.textAlign="left";
     g.globalAlpha=1;g.setLineDash([]);
   });
   if(drawing&&drawing.pts.length){
@@ -637,7 +641,7 @@ function draw(){
 function renderList(){
   const box=$("list");let html="";
   const mark=(kind,i,text,cls)=>`<div class="item ${cls||""} ${sel&&sel.kind===kind&&sel.i===i?'sel':''}" data-k="${kind}" ${i===undefined?"":`data-i="${i}"`}>${text}</div>`;
-  (data[cur].spots||[]).forEach((s,i)=>{html+=mark("spot",i,`◉ ${s.label}${s.hidden?"（隐藏）":""} · ${num(s.x)},${num(s.y)}`)});
+  (data[cur].spots||[]).forEach((s,i)=>{html+=mark("spot",i,`◉ ${spotName(s)}${s.hidden?"（隐藏）":""} · ${num(s.x)},${num(s.y)}`)});
   (data[cur].exits||[]).forEach((e,i)=>{html+=mark("exit",i,`▣ ${e.label}${e.hidden?"（隐藏）":""} → ${sceneLabel(e.to)} · ${num(e.x)},${num(e.y)}`)});
   (data[cur].walls||[]).forEach((w,i)=>{html+=mark("wall",i,w.diag?`╱ 斜线碰撞 ${i+1}`:`▨ 碰撞区 ${i+1} · ${num(w.w)}×${num(w.h)}`,"wall")});
   (data[cur].fronts||[]).forEach((f,i)=>{html+=mark("front",i,`▤ 遮挡区 ${i+1} · ${num(f.x)},${num(f.y)}`,"front")});
@@ -668,7 +672,9 @@ function renderInputs(){
   if(sel.kind==="spot"||sel.kind==="exit")html+=`<div class="coords"><span>隐藏</span><input type="checkbox" data-f="hidden" ${o.hidden?"checked":""}></div>`;
   if(sel.kind==="spot"&&o.add)html+=`<div class="coords"><span>说明</span><input type="text" data-f="text" value="${o.text||""}"></div>`;
   box.innerHTML=html;
-  [...box.querySelectorAll("input")].forEach(inp=>inp.addEventListener("change",()=>{
+  /* 必须连 <select> 一起绑定：出口的「目标场景」是下拉框，旧代码只绑 input，
+     导致玩家根本改不了每个入口通向哪里（问题3的根因）。 */
+  [...box.querySelectorAll("input,select")].forEach(inp=>inp.addEventListener("change",()=>{
     const k=inp.dataset.f;
     if(inp.type==="checkbox")o[k]=inp.checked;
     else if(inp.type==="number"){const v=+inp.value;if(isFinite(v))o[k]=v}
@@ -871,7 +877,11 @@ async function publish(){
     dedupeAll();
     await putFile(token,CONFIG_PATH,data,"chore: 通过布局工具更新场景布局");
     await putFile(token,STORY_PATH,story,"chore: 通过布局工具更新剧情对话");
-    pub("已发布布局和剧情！约 30 秒后线上更新；本机配置已保留。");
+    /* 发布成功后同步写回本机：游戏的 applyUserLayout() 优先读 hw_layout_v1，
+       若只发布不写本机，玩家自己的浏览器仍会用旧配置，表现为「碰撞没实装」。 */
+    localStorage.setItem(KEY,JSON.stringify(data));
+    saveStoryLocal();
+    pub("已发布布局和剧情！约 30 秒后线上更新；本机配置已同步为最新版本。");
   }catch(e){pub("发布失败："+e.message,true)}
   finally{btn.disabled=false}
 }

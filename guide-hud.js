@@ -218,22 +218,23 @@ function guideTasks(){
       ],true);
     }else{
       var dest=mst===0||mst===5?"corridor":mst===1?"staircase":(mst===2&&!s.flags.year1LeoRecordFound?"library":"clocktower");
-      var mp=dest?((dest==="clocktower")?spotPoint(dest,function(l){return l==="检查钟楼机关"}):spotPoint(dest,function(l){return mst===5?l==="与画像中的学徒告别":l==="调查银墨画像"||l==="观察列队巡逻"})):null;
-      if(dest&&!mp)mp=scenePoint(dest);
+      /* 旧 A 线的调查光点已全部移除，剧情改为到地点自动展开；指引直接指向场景中心，
+         不再去找「检查钟楼机关」这类已不存在的点。 */
+      var mp=dest?scenePoint(dest):null;
       if(!mp)mp=scenePoint("library");
       var msteps=[
-        mst===0?"夜里去画像走廊，按 E 点「调查银墨画像」。白天画像不会开口。":
-        mst===1?"宵禁后去主楼梯，按 E 点「观察列队巡逻」，盔甲正堵住去钟楼的路。":
-        mst===2?(!s.flags.year1LeoRecordFound?"带着画笔去图书馆的傍晚行动里选「图书馆 · 四百年前的失踪记录」，查到档案后再进钟楼。":"进钟楼按 E 点「检查钟楼机关」，对照倒转的齿轮与巡逻节拍。"):
+        mst===0?"夜里去画像走廊，靠近银墨画像会自动展开调查。白天画像不会开口。":
+        mst===1?"宵禁后去主楼梯，盔甲列队会自动展开，正堵住去钟楼的路。":
+        mst===2?(!s.flags.year1LeoRecordFound?"带着画笔去图书馆的傍晚行动里选「图书馆 · 四百年前的失踪记录」，查到档案后再进钟楼。":"进钟楼后会自动展开，对照倒转的齿轮与巡逻节拍。"):
         mst===3?"在钟楼底层找到修缮总图与「L.A.」印章，读完再从对话里选下一步。":
         mst===4?"按建筑图纸复位定位销；若齿轮偶苏醒，先用昏昏倒地打断蓄力，打赢终局副本再校准。":
-        mst===5?"回到东翼画像走廊，按 E 点「与画像中的学徒告别」，钟声会告诉他时间已经向前。":
+        mst===5?"回到东翼画像走廊，靠近画像会自动展开告别，钟声会告诉他时间已经向前。":
         "年度调查已完成。可以从顶部「调查手记」回看，也可以继续上课、做支线与委托。"
       ];
       var mtag=(prog&&prog.done)?"年度主线":(mst<0?"当前目标":"年度主线");
       var mtitle=(prog&&prog.done)?"调查完成 · 自由安排":(mst>=0?[
-        "调查银墨画像","查明盔甲巡逻","查阅档案并进钟楼","拼出学徒的真相","修复逆转的齿轮","向学徒告别"][mst]:obj.text);
-      add("objective",mtag,mtitle,mp,[msteps[0],"打开顶部「调查手记」能看到已经查到的线索；下一步只在对应时段与地点开放。","到了地点会自动展开相应剧情，调查点仍可按 E 重复查看。"+safeHtml(obj.text)]);
+        "画像里的银墨","查明盔甲巡逻","查阅档案并进钟楼","拼出学徒的真相","修复逆转的齿轮","向学徒告别"][mst]:obj.text);
+      add("objective",mtag,mtitle,mp,[msteps[0],"打开顶部「调查手记」能看到已经查到的线索；下一步只在对应时段与地点开放。","到了地点会自动展开相应剧情，不必再找地上的光点。"+safeHtml(obj.text)]);
     }
     }
   }
