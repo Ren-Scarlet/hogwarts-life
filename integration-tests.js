@@ -801,13 +801,17 @@ function runTests(){
         const noCards=s.cards.length===0,noDeck=battleDeck().every(id=>String(id).indexOf("practice_")===0);
         s.flags.year1BasicSpellsUnlocked=true;grantBasicSpells(s);
         unlockCardForSubject("defense",90);
-        const afterClass=!!s.flags.year1BasicSpellsUnlocked&&s.cards.indexOf("expecto")>=0;
+        const afterClass=!!s.flags.year1BasicSpellsUnlocked&&s.cards.indexOf("red_spark")>=0;
+        /* 一年级实战牌库只留剧情教过的咒语：呼神护卫等不当场可用 */
+        s.cards.push("expecto");
+        const deck=battleDeck();
+        const y1Clean=deck.every(id=>["expelliarmus","protego","stupefy","lumos","accio","red_spark"].indexOf(id)>=0);
         S=saved;
-        return noCards&&noDeck&&afterClass;
+        return noCards&&noDeck&&afterClass&&y1Clean;
       }catch(e){S=saved;return false}
     })();
     check("课堂之外拿不到可用咒语",gatedSpells,
-      "没上魔咒学时其他课堂奖励与探索收藏都不进牌库；学会基础咒式后课堂咒语才可用");
+      "没上魔咒学时其他课堂奖励与探索收藏都不进牌库；防御术只教红火花，一年级实战牌库不含呼神护卫等未学咒语");
 
     /* ===== 咒语在探索中的实际用途 ===== */
     const spellExpOk=(function(){
@@ -2123,8 +2127,14 @@ function runTests(){
         check("睡醒剧情不会重复弹出",!window.HWYearOneExtra.wakeCard()&&!!S.flags.t01_wake_done,
           "选择后写入完成标记，第二天不会再次触发")}
 
-      S=freshState("找人指引自检");S.year=1;S.chapter=5;S.day=2;S.period=0;S.scene="common";S.house="gryffindor";
+      /* 找人指引属于自由行动：第 4 天，且暂无年度主线目标（只给传闻提示），
+         这样才轮到「结识伙伴」这条可选指引，验证它落在真人身上且谈完消失。 */
+      S=freshState("找人指引自检");S.year=1;S.chapter=5;S.day=4;S.period=0;S.scene="common";S.house="gryffindor";
       window.showModal=function(){};window.saveGame=function(){};window.renderHUD=function(){};
+      const savedArc=window.HWYearOneArc36;
+      window.HWYearOneArc36=null;
+      const savedProgress=window.HWYearOne&&window.HWYearOne.progress;
+      if(window.HWYearOne)window.HWYearOne.progress=function(){return null};
       const fTask=(window.HWGuide&&typeof window.HWGuide.tasks==="function")
         ?window.HWGuide.tasks().filter(t=>t.id==="friend")[0]:null;
       let onNpc=false;
@@ -2134,6 +2144,8 @@ function runTests(){
       const guideAfter=!!window.HWGuide&&typeof window.HWGuide.tasks==="function"&&window.HWGuide.tasks().some(t=>t.id==="friend");
       check("找人指引落在真人身上且谈完消失",!!fTask&&onNpc&&!guideAfter&&!!(S.flags&&S.flags.guideFriendTalked),
         "指引只指此刻真实能说话的人；说完一次就完成，不会一直把玩家引向训练点");
+      if(window.HWYearOne&&savedProgress)window.HWYearOne.progress=savedProgress;
+      window.HWYearOneArc36=savedArc;
 
       S=freshState("学院休息室自检");S.year=1;S.chapter=5;S.period=0;S.scene="common";
       let houseOk=true,placeOk=true;
@@ -2266,6 +2278,32 @@ function runTests(){
       check("夜聊先于睡觉且温室不连锁弹卡",gateOk&&sleepBefore&&bedtimeFlow&&throttled,
         "日程睡觉先弹睡前对话再推进天数；同一场景一次只弹一张卡，关弹窗不再连锁传送");
     }catch(e){check("夜聊先于睡觉且温室不连锁弹卡",false,String(e&&e.stack||e))}
+    /* 引导门禁：功能随剧情一点点开放，主线走完前不铺自由行动/支线指引/未学咒语 */
+    try{
+      const G=window.HWStoryGate,keep=S;
+      const gateApi=!!G&&G.test&&G.test();
+      // 睡醒未完成：引导中，此刻可做收起、指引单指宿舍、不看属性无关任务
+      S=freshState("门禁自检");S.year=1;S.chapter=5;S.day=2;S.period=0;S.scene="dorm";S.house="gryffindor";
+      S.flags={};S.storylets={seen:{},cooldowns:{},flags:{},encounters:{day:2,places:{},count:0}};
+      const guided=G.guided(),fp=G.focus(),t1=(window.HWGuide.tasks()||[]);
+      const single=t1.length===1&&t1[0].id==="objective"&&!!t1[0].point&&t1[0].point.scene==="dorm";
+      if(typeof window.renderActions==="function")window.renderActions();
+      const actBox=document.getElementById("actCards");
+      const collapsed=!!actBox&&actBox.textContent.indexOf("跟随主线")>=0&&actBox.querySelectorAll("button.acard").length===0;
+      const lockedTasks=!G.taskUnlocked("class");
+      // 第 3 天引导已结束：自由行动恢复
+      S.day=3;S.flags.t03_defense_prelude_done=true;
+      const free=!G.guided()&&G.taskUnlocked("class")&&G.taskUnlocked("diary");
+      // 一年级牌库只留剧情教过的咒语，呼神护卫不在其中
+      S.flags.year1BasicSpellsUnlocked=true;
+      S.cards=["expelliarmus","protego","stupefy","lumos","accio","red_spark","expecto","transfig","bind"];
+      const deck=battleDeck();
+      const y1Deck=deck.every(id=>["expelliarmus","protego","stupefy","lumos","accio","red_spark"].indexOf(id)>=0)
+        &&deck.indexOf("expecto")<0&&deck.indexOf("red_spark")>=0;
+      S=keep;
+      check("功能随剧情逐步开放",gateApi&&guided&&!!fp&&fp.place==="dorm"&&single&&collapsed&&lockedTasks&&free&&y1Deck,
+        "第一周正课走完前此刻可做只留跟随主线、支线指引不铺开；睡醒指回宿舍；走完后恢复自由；一年级实战牌库只有基础咒与红火花，无呼神护卫");
+    }catch(e){check("功能随剧情逐步开放",false,String(e&&e.stack||e))}
   return {passed:results.filter(x=>x.ok).length,failed:results.filter(x=>!x.ok).length,results:results};
 }
 window.runHogwartsIntegrationTests=runTests;

@@ -66,18 +66,26 @@ function guideTasks(){
   try{if(typeof currentObjective==="function")obj=currentObjective()||obj}catch(e){}
   function add(id,tag,title,point,steps,textOnly){if((point||textOnly)&&steps.length)list.push({id:id,tag:tag,title:title,point:point,steps:steps,textOnly:!!textOnly})}
 
-  /* 主线流程窗口（抵校~第一周正课）：只给唯一一条主线目标，指向真实场景。
+  /* 剧情引导窗口（抵校~第一周正课）：只给唯一一条主线目标，指向真实场景。
      绝不再把必修、日记、找人等并行任务一起列出来抢注意力。 */
+  var gate=window.HWStoryGate;
+  var hasGate=gate&&typeof gate.guided==="function"&&gate.guided();
   var flow=window.HWClassFlow;
-  if(flow&&typeof flow.classWindow==="function"&&flow.classWindow()){
-    var f=typeof flow.classFocus==="function"?flow.classFocus():null;
-    if(f){
+  var inClass=flow&&typeof flow.classWindow==="function"&&flow.classWindow();
+  var wakeOpen=hasGate&&!(s.flags&&s.flags.t01_wake_done)&&!(s.storylets&&s.storylets.seen&&s.storylets.seen["t01_wake_"+(s.house||"gryffindor")]);
+  /* 抵校/采购/站台(ch0~4)沿用各自已经正确的指引，不被引导门禁接管；
+     门禁只统一第一周正课(ch>=5)，那里才需要收成唯一一条。 */
+  if(ch>=5&&(hasGate||inClass)){
+    var f=wakeOpen&&typeof gate.focus==="function"?gate.focus():null;
+    if(!f&&inClass&&typeof flow.classFocus==="function")f=flow.classFocus();
+    if(!f&&hasGate&&typeof gate.focus==="function")f=gate.focus();
+    if(f&&f.place){
       var sc=getScene(f.place),nm=(sc&&sc.name)||f.place;
       var fp=scenePoint(f.place);
       add("objective",f.tag||"主线",f.title,fp,[
         "接下来只有一件事：<b class='kw'>"+safeHtml(f.title)+"</b>。",
         "沿着指引走到<b class='kw'>"+safeHtml(nm)+"</b>；到了会自动展开剧情，不用找地上的点。",
-        "主线进行期间下方已收起自由日程，避免点错行动被打断。"
+        "这段剧情走完前，下方自由日程与其余任务都还没开放，不会打断你。"
       ]);
       return list;
     }
@@ -244,7 +252,8 @@ function guideTasks(){
     var w=typeof weekIndex==="function"?weekIndex():((Number(s.day||1)-1)%7);
     var tt=(typeof TIMETABLE!=="undefined")?TIMETABLE[w]:null;
     var subject=tt&&tt[Number(s.period)];
-    if(w<5&&subject){
+    var classOpen=!(gate&&typeof gate.taskUnlocked==="function")||gate.taskUnlocked("class");
+    if(classOpen&&w<5&&subject){
       var master="教授";try{if(typeof CLASS_MASTER!=="undefined"&&CLASS_MASTER[subject])master=CLASS_MASTER[subject]}catch(e){}
       var sname=subject;try{if(typeof SUBJECTS!=="undefined"&&SUBJECTS[subject])sname=SUBJECTS[subject].name}catch(e){}
       var teach=spotPoint("classroom",function(l){return l.indexOf("今日课程")>=0})||scenePoint("classroom");
@@ -254,7 +263,8 @@ function guideTasks(){
         "教室里另有 ✦「今日课程」快捷入口，可以挑任意科目随便听一次，按科目给收益并消耗时段，但不记出勤也不做当堂练习。"
       ]);
     }
-    if(!hasClue("diary")){
+    var diaryOpen=!(gate&&typeof gate.taskUnlocked==="function")||gate.taskUnlocked("diary");
+    if(diaryOpen&&!hasClue("diary")){
       var lib=spotPoint("library",function(l){return l.indexOf("自习")>=0||l.indexOf("旧日记")>=0||l.indexOf("翻阅旧书")>=0})||scenePoint("library");
       add("diary","支线线索","去图书馆翻看旧日记",lib,[
         "傍晚的图书馆最里排书架夹着一本没有署名的旧日记；走近 ✦「翻看旧日记」按 E，会顺手翻开它。",

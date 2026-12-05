@@ -75,9 +75,20 @@ var SIDE_DUEL={id:"y1c2_duel_erin",flag:"y1c2_duel_done",place:"duelroom",title:
 function currentStep(){
  var s=state();if(!s||!firstYear())return null;
  var d=dayNum(),p=periodNum();
+ /* 先按当前时段精确匹配：保证该上课时指向对应教室。 */
  for(var i=0;i<CLASS_STEPS.length;i++){
   var st=CLASS_STEPS[i];
   if(st.match(d,p)&&!hasFlag(st.flag)&&!(s.storylets&&s.storylets.seen&&s.storylets.seen[st.id]))return st;
+ }
+ if(d!==2)return null;
+ /* 睡醒对话还没看完时，不接管：交给 story-gate 指回宿舍床边。 */
+ var h=s.house||"gryffindor";
+ if(!hasFlag("t01_wake_done")&&!(s.storylets&&s.storylets.seen&&s.storylets.seen["t01_wake_"+h]))return null;
+ /* 时段被跳过、或睡醒/下课把 period 推走后，仍按剧情顺序兜底：
+    第一周正课没走完就一直是主线窗口，不能中途放开自由行动让玩家瞬移去别的课。 */
+ for(var j=0;j<CLASS_STEPS.length;j++){
+  var nx=CLASS_STEPS[j];
+  if(!hasFlag(nx.flag)&&!(s.storylets&&s.storylets.seen&&s.storylets.seen[nx.id]))return nx;
  }
  return null;
 }

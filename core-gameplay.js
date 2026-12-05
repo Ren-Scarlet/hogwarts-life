@@ -376,7 +376,8 @@ const CARDS={
  friend_luca:{n:"卢卡 · 讥讽",cost:2,type:"control",d:"造成 9 点伤害，大幅削弱敌人攻势",dmg:9,weaken:7,from:"与卢卡成为朋友"},
  friend_nina:{n:"妮娜 · 草药",cost:1,type:"defend",d:"回复 8 点体力，获得 5 点护盾",heal:8,block:5,from:"与妮娜成为朋友"}
 };
-const CARD_UNLOCK={charms:"leviosa",potions:"smoke",defense:"expecto",transfiguration:"transfig",herbology:"bind",history:"memory"};
+/* 防御术课只教红火花冲击：呼神护卫是三年级守护神咒，一年级不该靠上节课就拿到。 */
+const CARD_UNLOCK={charms:"leviosa",potions:"smoke",defense:"red_spark",transfiguration:"transfig",herbology:"bind",history:"memory"};
 function unlockCardForSubject(sub){
   const id=CARD_UNLOCK[sub];if(!id)return;
   /* 没上过魔咒学就不能把咒语带进牌库；其他课堂也必须先学会基础咒式才有咒语卡 */
@@ -388,7 +389,10 @@ function unlockCardForSubject(sub){
 function battleDeck(){
   if(!S.cards)S.cards=[];
   /* 咒语须上魔咒课才学会：没上过魔咒学一律只有练习招式，已持有的卡也不会提前混入牌库 */
-  const learned=(S.flags&&S.flags.year1BasicSpellsUnlocked)?S.cards.slice().filter(c=>CARDS[c]&&!CARDS[c].hidden):[];
+  let learned=(S.flags&&S.flags.year1BasicSpellsUnlocked)?S.cards.slice().filter(c=>CARDS[c]&&!CARDS[c].hidden):[];
+  /* 一年级决斗只认剧情真正教过的咒语：五个基础咒式 + 沃德教授的红火花。
+     呼神护卫、变形咒、草药束缚等图鉴/课堂奖励卡可以收藏，但不在一年级实战里出现。 */
+  if(window.HWStoryGate&&typeof window.HWStoryGate.deckFilter==="function")learned=window.HWStoryGate.deckFilter(learned);
   const d=learned.length?learned.slice():["practice_strike","practice_strike","practice_guard","practice_focus","practice_strike"];
   FRIENDS.forEach(f=>{if((S.relations[f.id]||0)>=25&&CARDS["friend_"+f.id])d.push("friend_"+f.id)});
   for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}

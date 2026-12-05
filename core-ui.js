@@ -110,15 +110,23 @@ function renderGuide(){
 function renderActions(){
   const acts=S.house?todaySchedule()[S.period]:[];
   $("actPeriod").textContent=periodName()+(isWeekend()?" · 周末自由日":"");
-  /* 主线剧情窗口内：收起自由行动卡，避免误点别的行动被直接寻路到其它场景、打断沉浸。
-     只留一个跟随主线的入口，走到目标地点剧情会自动展开。 */
+  /* 剧情引导窗口内：收起自由行动卡。从抵校到第一周正课结束，功能是一点点开放的，
+     这期间不让玩家自己挑课、挑地点——只留一个跟随主线的入口，走到目标会自动展开剧情。
+     等主线走完、真正进入自由行动，下方日程才恢复可点。 */
+  const gate=window.HWStoryGate;
+  const y1=(typeof S.chapter!=="number"?0:S.chapter)>=5;
+  const guided=y1&&gate&&typeof gate.guided==="function"&&gate.guided();
   const flow=window.HWClassFlow;
-  if(flow&&typeof flow.classWindow==="function"&&flow.classWindow()){
-    const f=typeof flow.classFocus==="function"?flow.classFocus():null;
-    const tn=(typeof SCENES!=="undefined"&&f&&SCENES[f.place]&&SCENES[f.place].name)||(f?f.place:"当前地点");
+  const inClass=flow&&typeof flow.classWindow==="function"&&flow.classWindow();
+  if(guided||inClass){
+    const f=(inClass&&typeof flow.classFocus==="function")?flow.classFocus():null;
+    const gf=(gate&&typeof gate.focus==="function")?gate.focus():null;
+    const target=f||gf;
+    const got=target&&typeof target.title==="string";
+    const tn=(typeof SCENES!=="undefined"&&target&&SCENES[target.place]&&SCENES[target.place].name)||(target?target.place:"当前地点");
     $("actCards").innerHTML="<div class='acard req' style='cursor:default'><div class='an'>✦ 跟随主线</div>"+
-      "<div class='ad'>"+(f?escHtml(f.title):"继续当前剧情")+"</div>"+
-      "<div class='ad' style='color:#ffd98a'>前往「"+escHtml(tn)+"」会自动展开</div></div>";
+      "<div class='ad'>"+(got?escHtml(target.title):"继续当前剧情")+"</div>"+
+      "<div class='ad' style='color:#ffd98a'>"+(target&&target.place?"前往「"+escHtml(tn)+"」会自动展开":"顺着提示推进剧情")+"</div></div>";
     return;
   }
   if(!acts.length){$("actCards").innerHTML="<div style='font-size:11px;color:#8f876e;padding:6px'>入学前请先在对角巷购物，完成后前往车站分院。</div>";return}
