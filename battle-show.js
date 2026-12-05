@@ -427,14 +427,16 @@
     var logs = battle.log.slice(-8).map(function (l) {
       return "<div class='" + (l.hl ? "hl" : "") + "'>" + l.s + "</div>";
     }).join("");
-    card.innerHTML = '<div class="bs-cinema"><span class="bs-scene">决斗结束 · 共 ' + battle.turn + ' 回合</span><div class="bs-line">' +
-      (battle.win ? "收杖时，石厅里的烛火重新亮了起来。" : "你扶着石台站直，记住了对方出杖的节奏。") + '</div></div>' +
+    var storyFight = !!(battle.kind && battle.kind !== "duel" && battle.kind !== "story");
+    card.innerHTML = '<div class="bs-cinema"><span class="bs-scene">' + (storyFight ? "遭遇战结束" : "决斗结束") + ' · 共 ' + battle.turn + ' 回合</span><div class="bs-line">' +
+      (storyFight ? (battle.win ? "敌人退开，现场暂时安静了下来。" : "你收住魔杖，先退开一步重整架势。") :
+        (battle.win ? "收杖时，石厅里的烛火重新亮了起来。" : "你扶着石台站直，记住了对方出杖的节奏。")) + '</div></div>' +
       '<div class="bs-result"><div class="bs-result-big" style="color:' + (battle.win ? "#7fc98a" : "#d0604a") + '">' +
       (battle.win ? "✦ 胜 利" : "✧ 落 败") + '</div>' +
       '<div class="lead">' + (r.text || "") + '</div><div style="margin:12px 0">' + fx + '</div>' +
       '<div class="bs-highlight"><div class="lab">本场高光</div><div class="txt">' + highlight() + '</div></div>' +
       '<div class="bs-log" style="height:auto;max-height:110px;text-align:left">' + logs + '</div>' +
-      '<div style="margin-top:16px"><button class="ov-btn" onclick="battleFinish()">离开决斗台 →</button></div></div>';
+      '<div style="margin-top:16px"><button class="ov-btn" onclick="battleFinish()">'+(typeof window.battleExitLabel==="function"?window.battleExitLabel():"离开决斗台 →")+'</button></div></div>';
   }
 
   function install() {

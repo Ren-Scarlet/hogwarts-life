@@ -300,7 +300,7 @@ if(diary&&!document.getElementById("musicStatusButton")){const b=document.create
 }
 function wrapSceneChange(){
 if(typeof window.changeScene!=="function"||window.changeScene.__hwWrapped)return;
-const old=window.changeScene;const wrapped=function(id,silent){const r=old.apply(this,arguments);window.HWMusic.playScene(id);return r};HWHooks.chain("changeScene",wrapped,"hwWrapped");
+const old=window.changeScene;const wrapped=function(id,silent){const r=old.apply(this,arguments);if(r===false)return r;/* 门禁拦下时不要给进不去的房间放音乐 */window.HWMusic.playScene(id);return r};HWHooks.chain("changeScene",wrapped,"hwWrapped");
 }
 function wrapCues(){
   const wrapOnce=(name,fn)=>{

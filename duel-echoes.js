@@ -188,9 +188,12 @@ function hook(){
   if(typeof window.battleFinish==="function"&&!window.battleFinish.__hwEcho){
     const old=window.battleFinish;
     window.battleFinish=HWHooks.chain("battleFinish",function(){
-      const win=typeof battle!=="undefined"&&battle&&battle.win;
+      const won=typeof battle!=="undefined"&&battle&&battle.win;
+      const kind=typeof battle!=="undefined"&&battle?battle.kind:"";
+      const clubFight=!kind||kind==="duel"||kind==="story";
       const r=old.apply(this,arguments);
-      try{maybeReveal(win);checkUnlocks()}catch(e){HWSoft.warn("duel-echoes finish",e)}
+      /* 回响教学只在决斗俱乐部触发；剧情遭遇战有自己的收尾对话，不要横插进来。 */
+      try{if(clubFight&&won)maybeReveal(true);checkUnlocks()}catch(e){HWSoft.warn("duel-echoes finish",e)}
       return r;
     },"hwEcho");
   }

@@ -653,8 +653,34 @@ function effectSummary(fx,s,before){
  if(fx.scene)rows.push("前往地点："+((typeof SCENES!=="undefined"&&SCENES[fx.scene]&&SCENES[fx.scene].name)||fx.scene));
  return rows.length?"<div class='rule'></div><p><b>事情带来的改变</b></p>"+rows.map(x=>"<p>· "+x+"</p>").join(""):"";
 }
-function allowed(o,s){if(!o.when)return true;if(o.when.notFlag&&s.flags&&s.flags[o.when.notFlag])return false;if(o.when.relation){const q=o.when.relation,id=q.id||(typeof q==="string"?q:null),min=Number(q.min)||0;if(id&&((s.relations||{})[id]||0)<min)return false;}if(o.when.gold!==undefined&&(s.gold||0)<o.when.gold)return false;if(o.when.origin){const og=s.origin||{};const tags=[og.bloodlineId,og.wealthId,og.bloodline,og.family].filter(Boolean);const legacy={old:"pure",comfortable:"half",ordinary:"half",poor:"poor",merchant:"welloff",muggle:"muggle"};o.when.origin.forEach(function(w){const mapped=legacy[w]||w;if(tags.indexOf(w)>=0||tags.indexOf(mapped)>=0)tags.push("__match__")});if(tags.indexOf("__match__")<0)return false;}if(o.when.item&&!hasItem(s,o.when.item))return false;if(o.when.flag&&!s.flags[o.when.flag])return false;if(o.when.perk&&!(s.sideQuests&&s.sideQuests.perks&&s.sideQuests.perks[o.when.perk]))return false;if(o.when.dayFlag&&s.flags&&s.flags[o.when.dayFlag]===s.day)return false;if(o.when.period!==undefined&&s.period!==o.when.period)return false;if(o.when.house&&s.house!==o.when.house)return false;return true}
-function showEvent(e){const s=state();if(!s)return;ensure();if(typeof syncTraits==="function")syncTraits();let html="<p class='lead'>"+e.text+"</p>";e.opts.forEach((o,i)=>{if(!allowed(o,s))return;html+="<button class='choice' onclick='window.HWStorylets.choose(\""+e.id+"\","+i+")'>"+o.label+(o.stat&&o.dc?"<br>"+checkTag(o.stat,o.dc):"")+"</button>"});window.showModal(e.title,html)}
+/* 条件不满足时不再把选项悄悄藏掉：灰显并写明原因，
+   玩家才知道"原来还有这条路，只是现在做不到/已经做过"。 */
+function lockReason(o,s){
+ if(!o||!o.when||!s)return null;
+ const w=o.when;
+ if(w.notFlag&&s.flags&&s.flags[w.notFlag])return"这件事已经发生过了";
+ if(w.relation){const q=w.relation,id=q.id||(typeof q==="string"?q:null),min=Number(q.min)||0;
+  if(id&&((s.relations||{})[id]||0)<min)return"需要更熟悉"+(typeof relName==="function"?relName(id):"这位伙伴")+"（好感 "+min+"）";}
+ if(w.gold!==undefined&&(s.gold||0)<w.gold)return"需要 "+w.gold+" 加隆";
+ if(w.origin){const og=s.origin||{};const tags=[og.bloodlineId,og.wealthId,og.bloodline,og.family].filter(Boolean);
+  const legacy={old:"pure",comfortable:"half",ordinary:"half",poor:"poor",merchant:"welloff",muggle:"muggle"};
+  let hit=false;w.origin.forEach(function(x){const m=legacy[x]||x;if(tags.indexOf(x)>=0||tags.indexOf(m)>=0)hit=true});
+  if(!hit)return"与你的出身不符";}
+ if(w.item&&!hasItem(s,w.item))return"需要物品："+w.item;
+ if(w.flag&&!s.flags[w.flag])return"还没遇到引发这件事的人或线索";
+ if(w.perk&&!(s.sideQuests&&s.sideQuests.perks&&s.sideQuests.perks[w.perk]))return"还没有学会相应的本领";
+ if(w.dayFlag&&s.flags&&s.flags[w.dayFlag]===s.day)return"今天已经做过这件事了";
+ if(w.period!==undefined&&s.period!==w.period)return"只在特定时段才有机会";
+ if(w.house&&s.house!==w.house)return"只对本学院开放";
+ if(w.trait){const v=(s.traits||{})[w.trait.stat]||0;if(v<(w.trait.min||0))return"需要"+(STAT_NAME[w.trait.stat]||"特质")+" "+(w.trait.min||0)+"（当前 "+v+"）";}
+ return null;
+}
+function allowed(o,s){return !lockReason(o,s)}
+function safeTag(x){return window.escHtml?window.escHtml(x):String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function showEvent(e){const s=state();if(!s)return;ensure();if(typeof syncTraits==="function")syncTraits();let html="<p class='lead'>"+e.text+"</p>";e.opts.forEach((o,i)=>{
+ const why=lockReason(o,s),tag=o.stat&&o.dc?checkTag(o.stat,o.dc):"";
+ if(why){html+="<button class='choice' disabled style='opacity:.55;cursor:not-allowed'>"+o.label+"<br><span class='small' style='color:#8a6a44'>（"+safeTag(why)+"）"+(tag?" · "+tag:"")+"</span></button>";return}
+ html+="<button class='choice' onclick='window.HWStorylets.choose(\""+e.id+"\","+i+")'>"+o.label+(tag?"<br>"+tag:"")+"</button>"});window.showModal(e.title,html)}
 function reopen(id){const e=EVENTS.find(x=>x.id===id);if(e)showEvent(e);else window.showModal("回忆暂时模糊","<p class='lead'>这件事的细节一时想不起来了。先去别处走走吧。</p>")}
 function choose(id,index){
  const s=state();
@@ -767,8 +793,18 @@ function makeMatrixEvent(place,s){
   {label:'主动上前帮忙，让现场先恢复平静',stat:p[3],dc:12,ok:'你先把人和物品安顿好，再和当事人一起处理剩下的问题。对方向你道谢。',bad:'你的好意没有完全奏效，现场一度更加混乱，不过问题最终没有扩大。',fx:relation?{relation:{id:npc.id,delta:2}}:{charm:1},fail:{charm:-1}}
  ]};
 }
+/* 只有「留意校园里的插曲」这种随机事件才让位给主线；
+   厨房果盘、天文塔星图等具体剧情点仍走 open()，不能一起被挡掉。 */
+function openIncident(place){
+ const s=state();
+ if(s&&mainStoryReady(s)&&place!=="street"&&place!=="train"){
+  window.showModal("先把手头的事做完","<p class='lead'>眼前有更要紧的事要做。画像、盔甲和钟楼都在等你，闲下来的插曲以后再说。</p>");return;
+ }
+ return open(place);
+}
 function open(place){
- const s=state();if(!s)return;const st=ensure(),day=s.day||1,gate=st.encounters;
+ const s=state();if(!s)return;
+ const st=ensure(),day=s.day||1,gate=st.encounters;
  if(gate.day!==day){gate.day=day;gate.places={};gate.count=0;}
  const pool=candidates(place),corePool=pool.filter(e=>e.core);
  const campusPlace=["train","hall","library","classroom","courtyard","common","staircase","dorm","forest","hogsmeade","quidditch","corridor","greenhouse"].indexOf(place)>=0;
@@ -810,7 +846,36 @@ const oldFresh=window.freshState;if(typeof oldFresh==="function")window.freshSta
 const oldLoad=window.loadGame;if(typeof oldLoad==="function")window.loadGame=function(){const s=oldLoad();if(s){s.relations=s.relations||{};YEAR_ONE_NPCS.forEach(n=>{if(s.relations[n.id]===undefined)s.relations[n.id]=0})}return s};
 
 const oldNpcTalk=window.npcTalk;if(typeof oldNpcTalk==="function")HWHooks.chain("npcTalk",function(id){const out=oldNpcTalk.apply(this,arguments);const s=state();if(s){s.flags=s.flags||{};s.flags["met_"+id]=true;if(window.saveGame)window.saveGame()}return out},"storyTalk");
-function addYearOneSpots(){if(!SCENES)return;const map={train:"train",hall:"hall",library:"library",classroom:"classroom",courtyard:"courtyard",common:"common",staircase:"staircase",dorm:"dorm",forest:"forest",hogsmeade:"hogsmeade",quidditch:"quidditch",corridor:"corridor",greenhouse:"greenhouse"};Object.keys(map).forEach(place=>{const sc=SCENES[map[place]];if(!sc||!Array.isArray(sc.spots))return;/* 火车不是校园，标签要跟场景走；位置避开既有的车厢调查点 */const label=place==="train"?"留意车厢里的动静":"留意校园里的插曲";if(sc.spots.some(x=>x.label===label))return;const coords={train:[470,300],hall:[470,500],library:[820,500],classroom:[820,490],courtyard:[510,500],common:[820,470],staircase:[850,480],dorm:[800,470],forest:[820,480],hogsmeade:[830,470],quidditch:[850,480],corridor:[820,470],greenhouse:[820,470]}[place];sc.spots.push({x:coords[0],y:coords[1],r:34,label:label,icon:"✦",show:()=>{const z=state();if(!z||z.year!==1||(z.chapter<2&&place!=="train"))return false;const st=ensure(),g=st.encounters;const core=candidates(place).some(e=>e.core);if(g.day===(z.day||1)&&!core&&(g.places[place]||g.count>=3))return false;return candidates(place).length>0||!!MATRIX_PLACES[place]},fn:()=>open(place)})})}
+/* 主线已经可以推进时，让"留意校园里的插曲"暂时退场。
+   否则玩家跟着引导走到目标地点，却被随机事件抢走注意力，主线像断了线。 */
+function mainStoryReady(z){
+ if(!z)return false;
+ if(Number(z.chapter)<5)return true;
+ const q=(window.HWYearOne&&typeof window.HWYearOne.progress==="function")?window.HWYearOne.progress():null;
+ if(!q||q.done||q.stage<0||q.stage>5)return false;
+ let target=q.stage===0||q.stage===5?"corridor":q.stage===1?"staircase":(q.stage===2&&!z.flags.year1LeoRecordFound?"library":"clocktower");
+ if(z.scene!==target)return false;
+ return target==="library"||Number(z.period)===4;
+}
+function addYearOneSpots(){
+ if(!SCENES)return;
+ const map={train:"train",hall:"hall",library:"library",classroom:"classroom",courtyard:"courtyard",common:"common",staircase:"staircase",dorm:"dorm",forest:"forest",hogsmeade:"hogsmeade",quidditch:"quidditch",corridor:"corridor",greenhouse:"greenhouse"};
+ const coords={train:[470,300],hall:[470,500],library:[820,500],classroom:[820,490],courtyard:[510,500],common:[820,470],staircase:[850,480],dorm:[800,470],forest:[820,480],hogsmeade:[830,470],quidditch:[850,480],corridor:[820,470],greenhouse:[820,470]};
+ Object.keys(map).forEach(place=>{
+  const sc=SCENES[map[place]];if(!sc||!Array.isArray(sc.spots))return;
+  const label=place==="train"?"留意车厢里的动静":"留意校园里的插曲";
+  if(sc.spots.some(x=>x.label===label))return;
+  sc.spots.push({x:coords[place][0],y:coords[place][1],r:34,label:label,icon:"✦",
+   show:()=>{
+    const z=state();if(!z||z.year!==1||(z.chapter<2&&place!=="train"))return false;
+    if(mainStoryReady(z))return false;
+    const st=ensure(),g=st.encounters,core=candidates(place).some(e=>e.core);
+    if(g.day===(z.day||1)&&!core&&(g.places[place]||g.count>=3))return false;
+    return candidates(place).length>0||!!MATRIX_PLACES[place];
+   },
+   fn:()=>openIncident(place)});
+ });
+}
 function addStreetSpot(){const sc=SCENES&&SCENES.diagon;if(!sc||!Array.isArray(sc.spots)||sc.spots.some(x=>x.label==="留意街上的动静"))return;sc.spots.push({x:430,y:365,r:32,label:"留意街上的动静",icon:"✦",fn:()=>open("street")})}
 addYearOneNpcs();addStreetSpot();addYearOneSpots();
 /* 数据注册入口：新剧情只往表里加事件，不包装任何全局函数。 */

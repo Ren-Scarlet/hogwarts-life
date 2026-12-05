@@ -163,11 +163,11 @@ function guideTasks(){
       ]);
     }
     if(!hasClue("diary")){
-      var lib=spotPoint("library",function(l){return l.indexOf("自习")>=0||l.indexOf("翻阅旧书")>=0})||scenePoint("library");
-      add("diary","支线线索","翻开《没有署名的日记》",lib,[
-        "去图书馆的 ✦「自习 · 提升学识」按 E；第一次自习会在最里排书架的夹缝里摸到那本没有署名的旧日记。",
-        "拿到后从顶部「主线」查看第一章：日记第一页写着「他们把我从所有名册上抹掉了」。",
-        "后续章节还要继续自习、查画像与楼梯线索，不必一天追完。"
+      var lib=spotPoint("library",function(l){return l.indexOf("自习")>=0||l.indexOf("旧日记")>=0||l.indexOf("翻阅旧书")>=0})||scenePoint("library");
+      add("diary","支线线索","去图书馆翻看旧日记",lib,[
+        "傍晚的图书馆最里排书架夹着一本没有署名的旧日记；走近 ✦「翻看旧日记」按 E，会顺手翻开它。",
+        "日记第一页写着「他们把我从所有名册上抹掉了」。拿到的线索会记进顶部「调查手记」。",
+        "后续章节还要继续翻书、查画像与楼梯线索，不必一天追完。"
       ]);
     }
   }

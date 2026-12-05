@@ -83,11 +83,14 @@ function SE_install(){
   if(typeof old!=="function"||old.__seWrapped)return;
   const w=function changeScene(id,silent){
     const r=old.apply(this,arguments);
+    /* 被门禁挡下时没有真正入场：不要弹地点门牌/画面 */
+    if(r===false)return r;
     if(!silent)SE_show(id);
     return r;
   };
   w.__seWrapped=true;
-  window.changeScene=w;
+  if(typeof HWHooks!=="undefined"&&typeof HWHooks.chain==="function")HWHooks.chain("changeScene",w,"sceneEntry");
+  else window.changeScene=w;
 }
 SE_style();
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",SE_install);

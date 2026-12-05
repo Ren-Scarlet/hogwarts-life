@@ -431,7 +431,7 @@ const oldRequirementChange=window.changeScene;
 window.changeScene=function(id){
   if(id==="requirement"&&S&&yearNumber()===1&&!S.flags.roomOfRequirementUnlocked){
     showModal("墙后的空白","<p class='lead'>你在八楼挂毯对面来回走了几次，却没有看见任何门。也许还不到它出现的时候。</p>");
-    return;
+    return false;
   }
   return oldRequirementChange.apply(this,arguments);
 };

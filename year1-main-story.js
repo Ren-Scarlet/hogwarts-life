@@ -81,6 +81,7 @@ function inkSpiritBattleResult(won){
   s.flags.year1BrushFound=true;
   journal('东翼调查','托比扶着膝盖大喘气：「那两团玩意差点冻僵我的魔杖！」伊芙琳忽然指着画框背面：「快看，墙缝里卡着半截东西！」你伸手探进裂缝，摸出一支沾着干涸银墨的古老画笔，笔杆上刻着“L.A.”。维奥莱特借着光眯眼端详刻字：「古老的字体。明天去图书馆查校史档案的时候记得叫上我——别误会，我只是不想让这种东西继续留在走廊里。」');
   notify('击退银墨画灵 ×2 · 获得古代画笔残段（L.A.）');
+  modal('画框背后',"<p class='lead'>银墨在半空散成细碎的冷光，画像终于不再流泪。托比靠着墙喘气，伊芙琳从画框后摸出一截刻着“L.A.”的古老画笔。</p><p>维奥莱特把画笔举到烛光下：“这不是谁随手丢在这儿的东西。明天去图书馆翻校史，看看莱奥·阿什福德是谁。”</p><p class='small'>下一步：在图书馆查到失踪学徒的记录，再去主楼梯看盔甲为什么在夜里列队。</p><button class='btn' onclick='closeModal()'>收起魔杖 →</button>");
  }else{
   journal('东翼调查','银墨画灵暂时将你逼退。画像仍在渗出冷光，你可以恢复体力后再次调查。');
   notify('银墨画灵尚未击退 · 可以再次挑战');
@@ -100,6 +101,7 @@ function armorBattleResult(won){
   s.stats.points=Math.max(0,Number(s.stats.points)||0)+8;
   journal('午夜巡逻','四副活化白银盔甲被击退。你先用除你武器缴械，再趁它们失去阵形时击碎护甲上的银墨符文。');
   notify('活化白银盔甲 ×4 已击退 · 学院分 +8');
+  modal('盔甲停下了',"<p class='lead'>最后一副盔甲的胸甲裂开，银墨从缝隙里漏干净，四具铁甲重新站回壁龛，像什么都没发生过。</p><p>伊芙琳指着它们行进的方向：“它们一直往钟楼那边走。画笔上的银墨和它们身上的一模一样。”</p><p class='small'>下一步：先去图书馆查四百年前的失踪记录，再循着倒转的钟声进钟楼。</p><button class='btn' onclick='closeModal()'>继续调查 →</button>");
  }else{journal('午夜巡逻','白银盔甲的护板挡住了普通攻击。下次记得先用除你武器缴械，再攻击失去防御的盔甲。');notify('盔甲仍在巡逻 · 记得使用除你武器');}
  save();return true;
 }
@@ -118,6 +120,7 @@ function bossBattleResult(won){
   if(window.changeScene)window.changeScene("corridor");
   journal("钟楼战斗","钟楼机械齿轮偶倒在齿轮平台上。你用昏昏倒地打断它的动作，再以连续咒语击中暴露的核心。机械偶停止运转，钟楼终于可以安全校准。");
   notify("钟楼机械齿轮偶已击败 · 年度主线推进");
+  modal("齿轮偶停下了","<p class='lead'>机械偶的核心暗下去，齿轮平台上只剩下金属慢慢冷却的轻响。托比瘫坐在台阶上，维奥莱特收起魔杖，第一次没有反驳伊芙琳的欢呼。</p><p>主齿轮就在眼前——只差最后校准。你们约好回到东翼画像前，亲手把这件事了结。</p><p class='small'>下一步：回到画像走廊，与画像中的学徒告别。</p><button class='btn' onclick='closeModal()'>离开钟楼 →</button>");
  }else{
   journal("钟楼战斗","机械齿轮偶的外壳过于坚固，你暂时撤出钟楼。它仍守在主齿轮前，等你准备好后可以再次挑战。");
   notify("战斗失败 · 可以恢复状态后再次挑战");
@@ -140,7 +143,17 @@ function action(){
  if(s.chapter<5){modal("还不是时候","<p class='lead'>先完成入学流程：分院、跟随级长回到公共休息室，并在宿舍度过第一晚。之后年度主线才会展开。</p>");return}
  if(q.done){openBook();return}
  const earliest=STAGE_EARLIEST[q.stage]||1;
- if(firstYearDay()<earliest){modal("线索尚未出现","<p class='lead'>这条线索还没有进入调查窗口。最早在第一学年第 "+earliest+" 天后出现。你可以先自由上课、打工、探索城堡或经营关系，不需要每天追着主线跑。</p>");return;}
+ if(firstYearDay()<earliest){
+  const hints=[
+   "画像边缘那点银光在夜色里一闪而过，还没人把它当回事。",
+   "楼梯口的盔甲安静得反常，但要确认它们的规律，还缺少一件能照出银墨的东西。",
+   "钟楼传来一声闷响，像有人在很远的地方拨动齿轮。现在还找不到入口。",
+   "那道残影总在你快要看清时散去。也许该先问问别人见过什么。",
+   "齿轮卡住了。你还没找到能让它重新转起来的办法。",
+   "钟声恢复之后，画像前似乎还有话没说完。"
+  ];
+  modal("时候还没到","<p class='lead'>"+(hints[q.stage]||"这件事要等你亲眼见过足够的异象，才会露出下一步。")+"</p><p class='small'>先去上课、探索城堡、和同学聊聊；线索到了，你自然会知道该往哪里走。</p><button class='btn' onclick='closeModal()'>先去别处看看 →</button>");return;
+ }
  if(q.stage===0){
   if(!requireScene("corridor"))return;
   if(!nightOnly()){modal("画像暂时沉默","<p class='lead'>白天的画像看起来与平常无异。等到夜晚宵禁后，再带着伙伴来调查。</p>");return}
@@ -212,9 +225,11 @@ function resolve(choice,expectedStage){
  if(!Number.isInteger(choice)||!outcomes[q.stage]||!outcomes[q.stage][choice]){modal("无法处理这个选择","<p class='lead'>这个选项不属于当前调查阶段。请重新查看当前线索。</p>");action();return;}const text=outcomes[q.stage][choice];
  journal("年度调查",text);
  if(q.stage===0){
-  q.choices.imageChoice=choice;s.relations=s.relations||{};
-  if(choice===0){s.flags.y1InkBlock=10;s.relations.evelyn=Math.min(100,(s.relations.evelyn||0)+4);s.relations.toby=Math.min(100,(s.relations.toby||0)+4);}
-  else if(choice===2){const r=roll('knowledge',6);if(r.ok){s.flags.y1InkBlock=15;s.relations.violet=Math.min(100,(s.relations.violet||0)+6);journal('东翼调查','你准确预判了第一道银墨喷溅的方向，维奥莱特难得认可地点了点头。');}else{s.flags.y1InkBlock=0;notify('预判失败 · 画灵提前扑出');}}
+  /* 调查选择只影响战术与线索，不因为"说了一句话"就送好感。
+     伙伴关系留给并肩战斗、共同调查与后续同游结算。 */
+  q.choices.imageChoice=choice;s.flags=s.flags||{};
+  if(choice===0){s.flags.y1InkBlock=10;s.flags.y1TeamEvelyn=true;s.flags.y1TeamToby=true;}
+  else if(choice===2){const r=roll('knowledge',6);if(r.ok){s.flags.y1InkBlock=15;s.flags.y1VioletRespected=true;journal('东翼调查','你准确预判了第一道银墨喷溅的方向，维奥莱特难得认可地点了点头。');}else{s.flags.y1InkBlock=0;notify('预判失败 · 画灵提前扑出');}}
   else s.flags.y1InkBlock=0;
   save();startInkSpiritBattle();return;
  }
@@ -358,7 +373,19 @@ function addVisuals(){
 }
 function addSpots(){
  if(typeof SCENES==="undefined")return;
- const add=(scene,spot)=>{const sc=SCENES[scene];if(sc&&Array.isArray(sc.spots)&&!sc.spots.some(x=>x.label===spot.label))sc.spots.push(spot)};
+ /* 日记没找到之前，把图书馆的自习点叫作"翻看旧日记"：
+    任务说日记、按钮却写自习，玩家会以为指引指错了地方。
+    key 保留原名，布局工具拖动出来的坐标仍然生效。 */
+ const lib=(SCENES.library&&SCENES.library.spots||[]).find(x=>{
+   const l=typeof x.label==="function"?x.label():x.label;return l==="自习 · 提升学识"});
+ if(lib&&!lib.__hwDiaryLabel){
+   lib.__hwDiaryLabel=true;lib.key="自习 · 提升学识";
+   const base=lib.label;
+   lib.label=function(){
+     const s=state();const got=!!(s&&Array.isArray(s.clues)&&(s.clues.indexOf("diary")>=0||s.clues.indexOf("clue1")>=0));
+     return got?(typeof base==="function"?base():"自习 · 提升学识"):"翻看旧日记";};
+ }
+ const add=(scene,spot)=>{const sc=SCENES[scene];if(sc&&Array.isArray(sc.spots)&&!sc.spots.some(x=>{const l=typeof x.label==="function"?x.label():x.label;return l===spot.label}))sc.spots.push(spot)};
  add("corridor",{x:480,y:250,r:40,label:"调查银墨画像",icon:"✦",show:()=>{const q=ensure();return !!q&&firstYear()&&q.stage===0&&!q.done},fn:action});
  add("staircase",{x:480,y:300,r:42,label:"观察列队巡逻",icon:"✦",show:()=>{const q=ensure();return !!q&&firstYear()&&q.stage===1&&!q.done},fn:action});
  add("clocktower",{x:480,y:350,r:45,label:"检查钟楼机关",icon:"⚙",show:()=>{const q=ensure();return !!q&&firstYear()&&q.stage>=2&&q.stage<=4&&!q.done},fn:action});

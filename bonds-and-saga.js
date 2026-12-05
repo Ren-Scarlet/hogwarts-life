@@ -45,7 +45,12 @@ final:"艾琳终于放下了总要证明自己的习惯。她告诉你，和你�
 8:"她的预测被学院公开质疑。你帮她整理原始观测数据，她终于明白，承认不确定并不等于放弃严谨。",
 9:"她邀请你在塔楼看一次黎明前的星空，说那是她最喜欢的时刻。她把一张亲手绘制的双人星图交给你。"},
 final:"赛琳娜说，她曾以为所有关系都能被计算。你让她明白，有些未来不需要提前算出答案。"},
-{id:"phoebe",name:"菲比·克洛弗",house:"拉文克劳",role:"爆炸头发明家",scene:"greenhouse",x:720,y:350,unlock:1,color:"#a35c42",hair:"#d2a04b",hairStyle:"curly",desc:"脑洞大、动手能力强，发明常常伴随爆炸。她希望别人喜欢她的作品，而不只是觉得她有趣。",moments:{
+{id:"phoebe",name:"菲比·克洛弗",house:"拉文克劳",role:"爆炸头发明家",scene:"greenhouse",x:720,y:350,unlock:1,color:"#a35c42",hair:"#d2a04b",hairStyle:"curly",desc:"脑洞大、动手能力强，发明常常伴随爆炸。她希望别人喜欢她的作品，而不只是觉得她有趣。",
+ linesByScene:{
+  charms:["菲比把一小截铜线缠在魔杖上：“我在给杖尖做个自动稳手势的小零件——别担心，这次最多冒一点烟。”","她压低声音问：“弗立维教授说符文要按顺序点亮，你说要是反过来点，会不会炸出一朵花？”","“今天不提浇水装置，”菲比飞快把口袋里的喷头塞回去，“那事儿已经过去了。”"],
+  greenhouse:["菲比举着滴水的铜喷头：“放心，我把自动浇水装置的阀门拧到最小了——大概吧。”","“你看这株草，我给它接了个会唱歌的小风车。”菲比指着花盆，眼睛亮得吓人。"]
+ },
+ moments:{
 1:"菲比的自动浇水装置把半间温室淋成了雨林。她尴尬地笑着问你要不要帮她把零件捡回来，你发现她已经准备了三种改良方案。",
 3:"她把一只会记笔记的机械甲虫藏在袖口里。她坦白自己害怕作品失败后，大家就不再愿意和她一起玩。",
 5:"你们一起修好一台失控的魔法收音机。菲比第一次把发明的核心图纸交给别人保管，因为她相信你不会嘲笑那些尚未完成的想法。",
@@ -132,7 +137,8 @@ function addCharacterNpcs(){
       const pos=ID.homePos&&ID.homePos(c.id);
       if(pos){x=pos.x;y=pos.y}
     }
-    NPCS.push({id:"bond_"+c.id,name:c.name,scene:scene,x:x,y:y,color:c.color,hair:c.hair,hairStyle:c.hairStyle,friend:false});
+    NPCS.push({id:"bond_"+c.id,name:c.name,scene:scene,x:x,y:y,color:c.color,hair:c.hair,hairStyle:c.hairStyle,friend:false,
+      linesByScene:c.linesByScene||null});
   });
 }
 function characterEventText(c,rank){
@@ -150,24 +156,28 @@ function talkToCharacter(id){
     showModal(c.name,"<p class='lead'>你们今天已经认真聊过了。她说：「明天再见吧，今天还有别的事等着你。」</p>");return;
   }
   const introduced=!!S.flags.bondIntroduced[id];
-  const before=introduced?characterRank(c):0;
   S.flags.bondTalks[id]=S.day;
   S.flags.bondIntroduced[id]=true;
-  const old=S.relations[id]||0;
-  S.relations[id]=Math.min(100,old+10);
-  const after=characterRank(c);
-  const gained=!introduced||after>before;
-  const eventRank=introduced?after:1;
-  const story=gained?characterEventText(c,eventRank):"你们聊起课程、朋友和最近发生的小事。临别时，她说下次还想继续这个话题。";
+  S.flags.bondTalkCount=S.flags.bondTalkCount||{};
+  const talks=(Number(S.flags.bondTalkCount[id])||0)+1;
+  S.flags.bondTalkCount[id]=talks;
+  /* 闲聊不再直接加好感。好感只由"一起做了事"发放：同游、委托、课堂合作与剧情选择。 */
+  const rank=characterRank(c);
+  const smallTalk=[
+   "你们聊起课程和最近发生的小事。她说下次还想继续这个话题。",
+   c.name+"抱怨了几句作业，你认真听完，她笑了一下：「至少有人肯听我讲完。」",
+   "你们在走廊里并排走了一段，说到各自喜欢的课。话题不长，却很舒服。"
+  ];
+  const story=talks===1?characterEventText(c,1):smallTalk[(talks-2)%smallTalk.length];
   mod("charm",1);
-  addJournal("人物羁绊",c.name+" · "+(gained?"Rank "+after+" · ":"")+story);
-  const fx=[["交际","+1"],[c.name,"好感 +10"]];
+  addJournal("人物羁绊",c.name+" · "+story);
+  const fx=[["交际","+1"]];
   // 在弹窗出现前结算时段，避免刷新页面或关闭弹窗绕过时间成本。
   spendTime(1);
   saveGame();renderHUD();
-  var dlg="<p class='lead'>"+story+"</p>"+fxHtml(fx)+"<p class='small' style='margin-top:10px'>这段关系需要持续的陪伴；每天认真交流一次，才能逐步解锁更深的个人事件。</p>";
-  if(window.HWPages&&typeof window.HWPages.show==="function")window.HWPages.show(c.name+(gained?" · Rank "+eventRank:""),dlg);
-  else showModal(c.name+(gained?" · Rank "+eventRank:""),dlg);
+  var dlg="<p class='lead'>"+story+"</p>"+fxHtml(fx)+"<p class='small' style='margin-top:10px'>闲聊不会有好感加成。要约她一起做点什么——同游、委托、课堂合作——关系才会真正变近。</p>";
+  if(window.HWPages&&typeof window.HWPages.show==="function")window.HWPages.show(c.name+(rank>1?" · Rank "+rank:""),dlg);
+  else showModal(c.name+(rank>1?" · Rank "+rank:""),dlg);
 }
 function openBondCharacter(id){
   stateReady();

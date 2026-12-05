@@ -474,7 +474,7 @@
         if (!drawn) { try { orig.call(this, g, t); } catch (e) { warn("原场景绘制失败 " + id, e); } }
         /* 底图盖住了矢量背景里的角色：大礼堂要把教授席/分院帽/级长单独叠回来 */
         if (drawn && cfg.overlayActors && typeof SCENES[id].drawActors === "function") {
-          try { SCENES[id].drawActors(g, t); } catch (e) { warn("角色层 " + id, e); }
+          try { SCENES[id].drawActors(g, t, true); } catch (e) { warn("角色层 " + id, e); }
         }
         /* 列车原来在场景绘制末尾额外补画一次玩家，保留这层保险（内部按帧去重，不会画两遍） */
         if (id === "train" && window.HWPlayerSprite && typeof window.HWPlayerSprite.draw === "function") {

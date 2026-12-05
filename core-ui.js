@@ -1,6 +1,9 @@
 /* Hogwarts Life · core-ui.js */
 "use strict";
-function changeScene(id,silent,pos){const sc=SCENES[id];if(!sc)return;syncDormGender();S.scene=id;/* 真正走到就点亮地图：不再只有点地图按钮才算到过 */try{const wx=window.HWWorldExpansion;if(wx&&typeof wx.noteVisit==="function")wx.noteVisit(id)}catch(e){HWSoft.warn("changeScene",e)}const sp=sc.spawn||{x:480,y:300};S.px=Array.isArray(pos)&&isFinite(pos[0])?pos[0]:sp.x;S.py=Array.isArray(pos)&&isFinite(pos[1])?pos[1]:sp.y;target=null;pending=null;renderHUD();if(!silent)toast("到达 · "+sc.name);saveGame()}
+/* 返回 true 表示确实换了场景，false 表示被门禁/无效地点拦住。
+   外层包装器（音乐、入场门、任务发现）必须先看返回值，否则"进不去"的地方
+   仍会播 BGM、弹出入场画面。 */
+function changeScene(id,silent,pos){const sc=SCENES[id];if(!sc)return false;syncDormGender();S.scene=id;/* 真正走到就点亮地图：不再只有点地图按钮才算到过 */try{const wx=window.HWWorldExpansion;if(wx&&typeof wx.noteVisit==="function")wx.noteVisit(id)}catch(e){HWSoft.warn("changeScene",e)}const sp=sc.spawn||{x:480,y:300};S.px=Array.isArray(pos)&&isFinite(pos[0])?pos[0]:sp.x;S.py=Array.isArray(pos)&&isFinite(pos[1])?pos[1]:sp.y;target=null;pending=null;renderHUD();if(!silent)toast("到达 · "+sc.name);saveGame();return true}
 /* 弹窗净化：清除上一个弹窗留在 .modal 容器上的专用 class 与注入节点。
  * 之前地图/无名之书/地点卡会给 .modal 加 rm-modal/nb-modal/pcard-full-modal 并
  * insertAdjacentHTML 塞"三大区域"按钮；showModal 只清 #modalContent，导致这些

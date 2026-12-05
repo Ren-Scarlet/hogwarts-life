@@ -1941,7 +1941,32 @@ function runTests(){
       window.playCut=regCut;window.toast=regToast;if(window.HWStorylets)window.HWStorylets.openById=regOpenById}
   }catch(e){
     check("自检执行异常",false,String(e&&e.stack||e));
-  }finally{
+  }
+  /* 回归：本轮 bug 修复对应的判定 */
+  try{
+    const saved=S,savedModal=window.showModal,savedSave=window.saveGame,savedRender=window.renderHUD,savedToast=window.toast;
+    window.showModal=function(){};window.saveGame=function(){};window.renderHUD=function(){};window.toast=function(){};
+    S=freshState("回归自检");S.house="gryffindor";S.chapter=2;S.day=6;S.period=0;S.scene="entrance";
+    S.journeyTrain={active:false,visited:{},progress:0,arrived:false,allowArrival:false};
+    const gateRejected=changeScene("library")===false&&S.scene==="entrance";
+    check("门禁拦截不再触发入场画面",gateRejected,"被剧情门禁挡住时 changeScene 返回 false，外层包装器可跳过音乐与门牌");
+    const fresh=freshState("开局好感自检");
+    check("开局不预设熟人好感",fresh.relations.finn===0&&fresh.relations.ivia===0,"好感要靠真实相处获得");
+    const phoebe=(typeof NPCS!=="undefined"?NPCS:[]).find(n=>n.id==="bond_phoebe");
+    check("角色台词跟随所在地点",!!phoebe&&!!(phoebe.linesByScene&&phoebe.linesByScene.charms&&phoebe.linesByScene.greenhouse),"菲比在魔咒课教室不再说温室浇水装置");
+    const finn=(typeof NPCS!=="undefined"?NPCS:[]).find(n=>n.id==="finn");
+    check("礼堂角色有礼堂台词",!!finn&&!!(finn.linesByScene&&finn.linesByScene.hall&&finn.linesByScene.quidditch),"奥利弗与画像骑士按地点切换台词");
+    const cd=window.HWClassDialogue;
+    check("课堂分数不超过 100",!!cd&&cd.result("transfiguration",99).points===5&&cd.result("potions",99).points===5,
+      "变形术/魔药课补齐教授台词，学院分承诺与实际结算一致");
+    const oldBattle=(typeof battle!=="undefined")?battle:null;
+    battle={kind:"clockwork",win:true,turn:3,a:null,log:[],me:{},enemy:{}};
+    const storyLabel=typeof window.battleExitLabel==="function"?window.battleExitLabel():"";
+    battle=oldBattle;
+    check("剧情战斗不再显示决斗台文案",storyLabel.indexOf("继续剧情")>=0,"遭遇战收尾与回响教学分流");
+    S=saved;window.showModal=savedModal;window.saveGame=savedSave;window.renderHUD=savedRender;window.toast=savedToast;
+  }catch(e){check("回归自检执行异常",false,String(e&&e.stack||e))}
+  finally{
     S=originalState;
     NPCS.splice(0,NPCS.length,...originalNpcs);
     FRIENDS.splice(0,FRIENDS.length,...originalFriends);

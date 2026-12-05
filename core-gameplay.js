@@ -633,13 +633,15 @@ function battleRewards(){
   }
   return{fx:fx,text:text};
 }
+/* 剧情遭遇战不是社团决斗：按钮与回响教学都要按战斗类型走。 */
+function battleExitLabel(){return (typeof battle!=="undefined"&&battle&&battle.kind&&battle.kind!=="duel"&&battle.kind!=="story")?"继续剧情 →":"离开决斗台 →"}
 function renderBattleResult(){
   const r=battle.reward||(battle.reward=battleRewards());
   const head='<div class="ov-head"><h2>⚔ 咒语对决</h2><span class="sub">'+(battle.win?"胜利":"落败")+' · 共 '+battle.turn+' 回合</span></div>';
   $("btCard").innerHTML=head+'<div class="result-box"><div class="big" style="color:'+(battle.win?"#3a7a4a":"#a03228")+'">'+(battle.win?"✦ 胜 利":"✧ 落 败")+'</div>'+
     '<p class="lead">'+r.text+'</p><div style="margin:12px 0">'+fxHtml(r.fx)+'</div>'+
     '<div class="bt-log" style="text-align:left;height:auto;max-height:110px">'+battle.log.slice(-8).map(l=>"<div>"+l.s+"</div>").join("")+'</div>'+
-    '<div style="margin-top:16px"><button class="ov-btn" onclick="battleFinish()">离开决斗台 →</button></div></div>';
+    '<div style="margin-top:16px"><button class="ov-btn" onclick="battleFinish()">'+(typeof battleExitLabel==="function"?battleExitLabel():"离开决斗台 →")+'</button></div></div>';
 }
 function battleFinish(){
   if(!battle)return;
@@ -678,8 +680,12 @@ function npcTalk(id){
   if(n.shopKind&&typeof window.HWWorld==="object"&&typeof window.HWWorld.shopAction==="function"){
     window.HWWorld.shopAction(n.shopKind,"talk");return;
   }
-  /* 台词走档案台词池：老台词 + extend 追加的台词（未扩展时等于老台词） */
-  const talkLines=(R&&typeof R.linesFor==="function")?R.linesFor(n,"lines"):n.lines;
+  /* 台词走档案台词池：老台词 + extend 追加的台词（未扩展时等于老台词）。
+     同一角色在不同地点说不同的话：有 scene 专属台词时优先用它，
+     避免"人在大礼堂，台词却写夜晚的魁地奇球场 / 温室"。 */
+  const sceneLines=(R&&typeof R.linesFor==="function")?R.linesFor(n,"linesByScene"):n.linesByScene;
+  const scenePick=(sceneLines&&S.scene&&sceneLines[S.scene])?sceneLines[S.scene]:null;
+  const talkLines=(scenePick&&scenePick.length)?scenePick:((R&&typeof R.linesFor==="function")?R.linesFor(n,"lines"):n.lines);
   const talkClose=(R&&typeof R.linesFor==="function")?R.linesFor(n,"close"):n.close;
   const fresh=dailyOnce("talk-"+id);
   let line,fx=[];

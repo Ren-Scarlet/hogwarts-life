@@ -311,7 +311,7 @@ function Q_wrapNpcTalk(){
 function Q_wrapScene(){
   if(typeof window.changeScene!=="function"||window.changeScene.__hwQuestScene)return;
   const old=window.changeScene;
-  const w=function(id){const r=old.apply(this,arguments);try{Q_onEvent({type:"travel",place:id})}catch(e){HWSoft.warn("quest-scene",e)}return r};
+  const w=function(id){const r=old.apply(this,arguments);if(r===false)return r;try{Q_onEvent({type:"travel",place:id})}catch(e){HWSoft.warn("quest-scene",e)}return r};
   w.__hwQuestScene=true;HWHooks.chain("changeScene",w,"hwQuestScene");
 }
 function Q_installSites(){

@@ -93,8 +93,11 @@ function stateReady(){
 function year(){return typeof yearNumber==="function"?yearNumber():(Number(S&&S.day)||1)}
 function met(id){
   if(!S||!S.relations)return false;
-  return (Number(S.relations[id])||0)>0||!!(S.flags.bondIntroduced&&S.flags.bondIntroduced[id])||
-    !!(S.flags["met_"+id])||!!(S.flags.outingMet&&S.flags.outingMet[id]);
+  /* 只说过一次话、或剧情里远远见过一面，还不算"认识到能约出去"。
+     共同经历（好感 >= 3）或两次以上认真交谈才解锁邀请。 */
+  const rel=Number(S.relations[id])||0;
+  const talks=Number(S.flags&&S.flags.bondTalkCount&&S.flags.bondTalkCount[id])||0;
+  return rel>=3||talks>=2||!!(S.flags.outingMet&&S.flags.outingMet[id]);
 }
 function availableCompanions(o){
   return PEOPLE.filter(p=>met(p.id)).map(p=>p.id);

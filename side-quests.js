@@ -659,7 +659,7 @@ function QE_wrapBattle(){
 function QE_wrapDiscover(){
   const oc=window.changeScene;
   if(oc&&!oc.__sqdisc){
-    const w=function changeScene(){const r=oc.apply(this,arguments);try{QE_checkDiscover(arguments[0]);QE_applyNav()}catch(e){HWSoft.warn("side-quests",e)}return r};
+    const w=function changeScene(){const r=oc.apply(this,arguments);if(r===false)return r;try{QE_checkDiscover(arguments[0]);QE_applyNav()}catch(e){HWSoft.warn("side-quests",e)}return r};
     HWHooks.chain("changeScene",w,"sqdisc");
   }
   const rh=window.renderHUD;

@@ -380,10 +380,15 @@ SCENES.train={name:"霍格沃茨特快",spawn:{x:480,y:470},hint:"窗外风景�
 
 /* 大礼堂的角色层（教授席、分院帽、级长）：矢量背景与新底图都要画，单独抽出来供底图叠加。
    级长站在本学院长桌旁，不再固定 x=700（那是拉文克劳桌）。 */
-function hallActors(ctx,t){
-  rr(380,140,200,60,4,"#4a3a24","#241a10",3);for(let i=0;i<5;i++)candle(400+i*40,152,t,.8);txt("教授席",480,182,14,"#e8d4a4");
-  drawChar(400,225,"#3a2a2a",t,false,"",false);
-  ctx.save();ctx.translate(480,172);ctx.fillStyle="#4a3524";ctx.beginPath();ctx.moveTo(-20,8);ctx.quadraticCurveTo(-26,-6,-12,-18);ctx.quadraticCurveTo(-4,-30,6,-22);ctx.quadraticCurveTo(18,-14,20,8);ctx.closePath();ctx.fill();ctx.fillStyle="#332418";ctx.beginPath();ctx.moveTo(-20,8);ctx.quadraticCurveTo(-10,2,0,8);ctx.quadraticCurveTo(10,2,20,8);ctx.quadraticCurveTo(0,16,-20,8);ctx.fill();ctx.fillStyle="rgba(255,255,255,.10)";ctx.beginPath();ctx.ellipse(-4,-12,5,8,-.4,0,7);ctx.fill();ctx.restore();
+function hallActors(ctx,t,overlay){
+  /* 新底图本身已经画了高桌：再叠一张矢量桌子会像"卡在地图上"的方块，
+     所以底图模式只补画分院帽和级长，不重复画桌子和"教授席"字样。 */
+  if(!overlay){
+    rr(380,140,200,60,4,"#4a3a24","#241a10",3);for(let i=0;i<5;i++)candle(400+i*40,152,t,.8);txt("教授席",480,182,14,"#e8d4a4");
+    drawChar(400,225,"#3a2a2a",t,false,"",false);
+  }
+  ctx.save();ctx.translate(480,overlay?142:172);const hs=overlay?.72:1;ctx.scale(hs,hs);
+  ctx.fillStyle="#4a3524";ctx.beginPath();ctx.moveTo(-20,8);ctx.quadraticCurveTo(-26,-6,-12,-18);ctx.quadraticCurveTo(-4,-30,6,-22);ctx.quadraticCurveTo(18,-14,20,8);ctx.closePath();ctx.fill();ctx.fillStyle="#332418";ctx.beginPath();ctx.moveTo(-20,8);ctx.quadraticCurveTo(-10,2,0,8);ctx.quadraticCurveTo(10,2,20,8);ctx.quadraticCurveTo(0,16,-20,8);ctx.fill();ctx.fillStyle="rgba(255,255,255,.10)";ctx.beginPath();ctx.ellipse(-4,-12,5,8,-.4,0,7);ctx.fill();ctx.restore();
   if(S.chapter===3){
     const h=HOUSES[S.house]||{},hc=h.color||"#7f2f28",sx=(h.seatX||610)+90;
     /* 级长点跟随本学院长桌：玩法语义，布局工具里拖到别处也以学院座位为准 */
@@ -585,7 +590,8 @@ SCENES.entrance={name:"大理石门厅",spawn:{x:480,y:500},
   {x:40,y:250,w:56,h:80,label:"大礼堂",to:"hall"},
   {x:432,y:118,w:96,h:26,label:"主楼梯 · 上楼",to:"staircase"},
   {x:864,y:300,w:56,h:80,label:"庭院",to:"courtyard",pos:[480,170]},
-  {x:406,y:514,w:148,h:26,label:"霍格沃茨特快（返程）",to:"train"}
+  /* 返程列车只在学年结束的结算剧情里出现，不做成随时可点的门：
+     学期中途不能从学校大门说走就走。 */
  ]
 };
 SCENES.staircase={name:"主楼梯",spawn:{x:480,y:490},
@@ -743,6 +749,32 @@ function npcPool(){
   const R=window.HWRoster;
   return (R&&typeof R.allNpcs==="function")?R.allNpcs():NPCS;
 }
+/* 地图换成手绘底图后，老坐标会落在新画的桌椅/长桌上。
+   这里按场景给"不要站人"的区域，把落进去的 NPC 推到最近的空地：
+   绘制、点击、指引共用同一份坐标，不会出现"看得见却点不到"。 */
+const NPC_FURNITURE={
+ hall:[[170,225,310,465],[355,225,500,465],[540,225,680,465],[720,225,865,465],[380,120,580,205]],
+ library:[[20,390,135,530],[255,390,355,530],[435,390,540,530],[645,390,740,530],[805,390,905,530]],
+ common:[[210,250,560,430],[560,390,800,500]],
+ greenhouse:[[180,300,420,470],[520,300,780,470]],
+ classroom:[[120,260,840,470]],
+ duelroom:[[200,260,760,440]]
+};
+function npcFloorPos(scene,x,y){
+  const rects=NPC_FURNITURE[scene];if(!rects||!isFinite(x)||!isFinite(y))return{x:x,y:y};
+  const b=(SCENES[scene]&&SCENES[scene].bounds)||{x0:40,y0:90,x1:920,y1:550};
+  let px=x,py=y;
+  rects.forEach(function(r){
+    if(px<=r[0]-16||px>=r[2]+16||py<=r[1]-16||py>=r[3]+16)return;
+    const opts=[
+      {x:r[0]-18,y:py},{x:r[2]+18,y:py},{x:px,y:r[1]-18},{x:px,y:r[3]+18}
+    ].filter(o=>o.x>=b.x0+12&&o.x<=b.x1-12&&o.y>=b.y0+12&&o.y<=b.y1-12);
+    if(!opts.length)return;
+    opts.sort((a,c)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(c.x-x,c.y-y));
+    px=opts[0].x;py=opts[0].y;
+  });
+  return{x:Math.max(b.x0+12,Math.min(b.x1-12,px)),y:Math.max(b.y0+12,Math.min(b.y1-12,py))};
+}
 /* 当前场景真正可见的 NPC：绘制和交互共用这一份，避免「画出来的人点不到、点到的人没画出来」。
    同一身份只留一条：优先保留带原稿/行程的正式记录，去掉只用来标记初遇的重复影子。 */
 function visibleNpcs(){
@@ -759,8 +791,10 @@ function visibleNpcs(){
   /* 被学院规则挪到庭院的人，绘制/交互坐标也一起换过去；不修改原始档案坐标。 */
   return Object.keys(best).map(k=>{
     const n=best[k].n,p=(R&&typeof R.homePos==="function")?R.homePos(n.id):null;
-    return (p&&S.scene==="courtyard"&&n.scene!=="courtyard")
+    const moved=(p&&S.scene==="courtyard"&&n.scene!=="courtyard")
       ?Object.assign({},n,{x:p.x,y:p.y,__hwRelocated:true}):n;
+    const floor=npcFloorPos(S.scene,moved.x,moved.y);
+    return (floor.x===moved.x&&floor.y===moved.y)?moved:Object.assign({},moved,floor,{__hwFloorAdjusted:true});
   });
 }
 /* 对外唯一 NPC 视图：主画面、迷你地图、指引、底图坐标覆盖都走这里。

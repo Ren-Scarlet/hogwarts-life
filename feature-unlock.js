@@ -58,7 +58,7 @@ function FU_install(){
   FU_apply();
   const old=window.changeScene;
   if(old&&!old.__fu){
-    const w=function changeScene(){const r=old.apply(this,arguments);try{const id=arguments[0];FU_checkScene(id);FU_apply()}catch(e){HWSoft.warn("feature-unlock",e)}return r};
+    const w=function changeScene(){const r=old.apply(this,arguments);if(r===false)return r;try{const id=arguments[0];FU_checkScene(id);FU_apply()}catch(e){HWSoft.warn("feature-unlock",e)}return r};
     HWHooks.chain("changeScene",w,"fu");
   }
   /* 重新渲染 HUD 时也同步一次可见性（读档、新游戏后） */

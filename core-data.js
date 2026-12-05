@@ -19,9 +19,17 @@ const FRIENDS=[{id:"finn",name:"奥利弗·雷德",init:"奥",desc:"魁地奇追
 const NPCS=[
  {id:"finn",name:"奥利弗·雷德",scene:"hall",x:680,y:250,color:"#7f2f28",hair:"#4a2c1a",hairStyle:"short",friend:true,
   lines:["“等天气好，我带你去球场转转。扫帚这东西，得亲自骑上才知道。”","奥利弗一边擦扫帚一边说：“格兰芬多今年有戏，真的。”","“你的魔杖是什么芯？龙心弦？那可配得上球场上的风。”"],
+  linesByScene:{
+   hall:["奥利弗端着南瓜汁从长桌那头挤过来：“开学宴上人真多。等场地开放，我带你去看球门。”","他仰头看了看礼堂的天花板：“几百支蜡烛……球场可比这儿冷多了，不过灯一灭，星星也一样亮。”","“今晚先好好睡，明天才有劲训练。”奥利弗把餐盘往你这边推了推。"],
+   quidditch:["“等天气好，我带你去球场转转。扫帚这东西，得亲自骑上才知道。”","奥利弗一边擦扫帚一边说：“格兰芬多今年有戏，真的。”","“你的魔杖是什么芯？龙心弦？那可配得上球场上的风。”"]
+  },
   close:["“上次那次配合你记得吧？我早想找个这样的队友。”","奥利弗把一副手套塞给你：“拿着，训练时用。”"]},
  {id:"portrait",name:"画像骑士",scene:"hall",x:250,y:245,color:"#6b5a3a",hair:"#2a2420",hairStyle:"long",
-  lines:["画像里的骑士气呼呼地敲着画框：“我的画歪了三英寸！三英寸！谁干的？”","他忽然压低声音：“我在这城堡待了两百年，见过一间只在迷路时出现的教室。”","“别学我，”骑士说，“我连胡子都长霉了。”"]},
+  lines:["画像里的骑士气呼呼地敲着画框：“我的画歪了三英寸！三英寸！谁干的？”","他忽然压低声音：“我在这城堡待了两百年，见过一间只在迷路时出现的教室。”","“别学我，”骑士说，“我连胡子都长霉了。”"],
+  linesByScene:{
+   hall:["画框里的骑士从开学宴的喧闹里探出头，压低嗓子朝你抱怨：“这厅里太吵了，我的画框被震歪了半寸。”","骑士瞄了一眼教授席：“分院帽又在那儿打瞌睡。它每年都装睡，其实一个字都没漏听。”","“别急着四处跑，”骑士敲敲画框，“开学宴还没散，走廊里全是找路的新生。”"],
+   corridor:["画像里的骑士气呼呼地敲着画框：“我的画歪了三英寸！三英寸！谁干的？”","他忽然压低声音：“我在这城堡待了两百年，见过一间只在迷路时出现的教室。”","“别学我，”骑士说，“我连胡子都长霉了。”"]
+  }},
  {id:"pipsqueak",name:"皮皮鬼",scene:"hall",x:800,y:430,color:"#7a5a8a",hair:"#3a2a3a",hairStyle:"curly",
   lines:["一个脑袋从吊灯后面探出来，尖叫着把你的帽子抢走扔进花瓶。你决定不追究。","皮皮鬼咯咯笑着把墨水倒进你的书包。至少他没碰你的课本。","“嘘——”他指了指走廊尽头，“教授来了。你可没看见我。”"]},
  {id:"ivia",name:"艾薇·索恩",scene:"library",x:300,y:300,color:"#2b3a67",hair:"#2a1e16",hairStyle:"long",friend:true,
@@ -176,7 +184,8 @@ function grantBasicSpells(d){
 }
 function freshState(name){return{name:name,gender:"女",appearance:{hair:"short",hairColor:"#3a2a1c",skin:"#e9c8a0"},house:"",day:1,period:0,scene:"diagon",px:150,py:310,chapter:0,
   stats:{energy:85,mana:70,knowledge:8,charm:8,courage:8,points:30},gold:0,
-  wand:"",robe:false,books:false,pet:"",relations:{finn:10,ivia:10,luca:5,nina:10},
+  /* 开局不预设好感：先真的认识、再一起做事，关系才慢慢涨。 */
+  wand:"",robe:false,books:false,pet:"",relations:{finn:0,ivia:0,luca:0,nina:0},
   journal:[],todayLog:[],story:0,flags:{},subjects:{},items:[],done:[],nextGoal:"",
   once:{},socialDay:0,socialCount:0,attendance:{},warnings:0,clues:[],storyChapter:0,storyDone:[],cards:[],deck:[],potionBook:{},duels:0,year:1}}
 function periodName(){return PERIODS[S.period].n}

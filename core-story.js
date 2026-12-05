@@ -24,7 +24,14 @@ function currentObjective(){
   else if(ch===3){name="第四章 · "+HOUSES[S.house].name;text="宴会散场 — 跟随级长前往"+HOUSES[S.house].name+"公共休息室";}
   else if(ch===4){name="第五章 · 安顿下来";text="去宿舍放下行李 — 今晚是整个学年第一夜";}
   else{name=(HOUSES[S.house]?HOUSES[S.house].name:"霍格沃茨")+" · 第 "+(S.year||1)+" 学年";
-    text=isWeekend()?"周末自由日 — 去霍格莫德、决斗俱乐部，或按下方日程安排这一天":"按课表过完五个时段 — 上课、交友、探索，慢慢攒齐《没有署名的日记》的线索";}
+    let hint="按课表过完五个时段 — 上课、交友、探索，慢慢攒齐《没有署名的日记》的线索";
+    try{const q=window.HWYearOne&&window.HWYearOne.progress&&window.HWYearOne.progress();
+      if(q&&!q.done){
+        const steps=["夜里去画像走廊看银墨","宵禁后在主楼梯追盔甲","去图书馆查失踪学徒，再进钟楼","读完修缮总图，弄懂学徒的执念","校准主齿轮，准备最后的战斗","回画像前和学徒告别"];
+        const t=(q.stage>=0&&q.stage<steps.length)?steps[q.stage]:steps[0];
+        hint="年度调查 · "+t;
+      }}catch(e){}
+    text=isWeekend()?"周末自由日 — 去霍格莫德、决斗俱乐部，或按下方日程安排这一天":hint;}
   return{name:name,text:text}
 }
 
@@ -180,6 +187,6 @@ function continueGame(){const d=loadGame();if(!d){toast("存档读取失败，�
 function restartGame(){if(!confirm("重新入学将清除当前进度，并重新随机血统、家境与天赋。确定吗？"))return;forceCloseModal();try{localStorage.removeItem(SAVE_KEY)}catch(e){HWSoft.warn("core-story",e)}S=null;const c=$("continueBtn");if(c)c.style.display="none";startLetter();toast("旧存档已清除，输入新名字即可重抽出身")}
 function applyTheme(){const h=HOUSES[S.house]||{color:"#6b5a3a",gold:"#b8892b"};document.documentElement.style.setProperty("--house",h.color);document.documentElement.style.setProperty("--house2",h.gold)}
 function enterGame(){forceCloseModal();show("s-game");target=null;pending=null;applyTheme();changeScene(S.scene||"diagon",true);renderHUD();
-  if(!S.flags.welcomed){S.flags.welcomed=true;setTimeout(()=>showModal("你到了，对角巷",`<p class="lead">${escHtml(S.name)}，你终于站在了这里。<br><br>这里是魔法世界离你最近的地方。用 <b>WASD / 方向键</b> 或<b>点击地面</b>在场景中走动，靠近发光的标记按 <b>E</b> 互动。<br><br>先去古灵阁取出存款，再置办行装——<b>魔杖、长袍、课本</b>三样缺一不可。<br><br><b>你的出身档案：</b>${S.origin?S.origin.bloodline+" · "+S.origin.family+" · "+(window.HWCharacter&&window.HWCharacter.talentHintHtml?window.HWCharacter.talentHintHtml(S.origin.talent):S.origin.talent):"待补录"}。家庭存款会影响你在对角巷的预算。<span class='small'>（鼠标停在天赋上可看它的实际作用）</span></p>`),600)}}
+  if(!S.flags.welcomed&&S.chapter===0&&S.scene==="diagon"){S.flags.welcomed=true;setTimeout(()=>showModal("新生须知",`<p class="lead">${escHtml(S.name)}，你终于站在了这里。<br><br>这里是魔法世界离你最近的地方。用 <b>WASD / 方向键</b> 或<b>点击地面</b>在场景中走动，靠近发光的标记按 <b>E</b> 互动。<br><br>先去古灵阁取出存款，再置办行装——<b>魔杖、长袍、课本</b>三样缺一不可。<br><br><b>你的出身档案：</b>${S.origin?S.origin.bloodline+" · "+S.origin.family+" · "+(window.HWCharacter&&window.HWCharacter.talentHintHtml?window.HWCharacter.talentHintHtml(S.origin.talent):S.origin.talent):"待补录"}。家庭存款会影响你在对角巷的预算。<span class='small'>（鼠标停在天赋上可看它的实际作用）</span></p>`),600)}}
 
 function syncDormGender(){const sc=SCENES.dorm;if(!sc)return;sc.name=S.gender==="女"?"女生宿舍":S.gender==="男"?"男生宿舍":"新生宿舍";sc.text=S.gender==="女"?"四柱床的帷幔垂下来，把女生宿舍的夜色隔成安静的小格子。你的行李放在床脚，窗外是城堡的尖顶和夜空。":S.gender==="男"?"四柱床的帷幔垂下来，把男生宿舍的夜色隔成安静的小格子。你的行李放在床脚，窗外是城堡的尖顶和夜空。":"四柱床的帷幔垂下来，把宿舍的夜色隔成安静的小格子。你的行李放在床脚，窗外是城堡的尖顶和夜空。"}

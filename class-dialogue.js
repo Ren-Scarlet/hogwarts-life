@@ -35,12 +35,30 @@
       }
     },
     herbology:{
-      intro:"一号温室里空气潮湿暖和，处处飘着黑泥土和清脆青草的味道。斯普劳特教授戴着那顶打满补丁的旧巫师帽，两条沾着泥灰的胳膊爽朗地往空中一挥：「别光傻站着怕弄脏新袖子啦，孩子们！把厚龙皮手套套紧了——看清楚眼前这几株小苗的叶面信号和它要的肥料比例，动作利落点，可手劲一定得轻，别把嫩根须捏断了！」",
+      intro:"一号温室里空气潮湿暖和，处处飘着黑泥土和清脆青草的味道。斯普劳特教授戴着那顶打满补丁的旧巫师帽，两条沾着泥灰的胳膊爽朗地往空中一挥：「别光傻站着怕弄脏新袖子啦，孩子们！戴好厚龙皮手套——曼德拉草幼苗最挑环境：湿度、光照、通气都得稳在四到七之间。每一轮看准叶片和根须的信号再动手，浇多了、晒狠了、闷住了，它都会闹脾气！」",
       results:{
         perfect:"被照料过的草药立刻欢快地舒展开叶瓣，甚至吐出了一小朵亮晶晶的花苞。斯普劳特教授哈哈大笑着在泥围裙上拍了拍手：「哎哟喂，多漂亮的小芽儿！瞧你这双伺候泥巴的巧手，天生就是块种好草药的料——〔学院〕加五分！」",
         great:"斯普劳特教授探过头端详了一遍花盆里的水土湿度，满意点头：「配比准确，根部也没受伤。要是再早十秒把枯叶剪干净就更完美啦，干得非常好！」",
         pass:"花盆里的草药略微歪斜了半寸，但总算老老实实扎住了根。斯普劳特教授递来一把小木铲帮你压了压土：「勉强稳住了，下次倒龙粪水可别一抖手全往叶子上浇，差点把娇气的小苗烧秃了！」",
         fail:"刚一松手，花盆里的藤蔓就气鼓鼓地一头栽进泥堆里装起死来，还往你袖口喷了一小口泥点。斯普劳特教授忍俊不禁地提来大铁壶救场：「哈哈，手劲太急啦，它闹脾气咯！快拿湿布把脸擦一擦，仔细重新观察叶子信号再来一回！」"
+      }
+    },
+    transfiguration:{
+      intro:"麦格教授把一根火柴和一根银针并排放在讲台上，面无表情地扫过全班：「变形术靠的是脑子里的结构，不是胳膊上的蛮劲。今天只做最基础的镜像重构：把九宫格里第一排和第三排互换，中间一排不许动。看清亮格代表什么，再选翻转后的样子——选错不要紧，重新想清楚再试。」",
+      results:{
+       perfect:"麦格教授拿起你选出的图案，难得地点了一下头：「结构一丝不差。你学会了先看规律再动手，而不是靠运气挥杖——格兰芬多加五分。」",
+       great:"麦格教授收起教案：「三题都过了，中间那题犹豫得太久。记住，手要跟得上眼睛。」",
+       pass:"麦格教授盯着你的答案看了两秒：「勉强过关。下次别把左右顺序也跟着翻了——题目只说上下互换。」",
+       fail:"麦格教授把课本合上：「先把规则抄三遍，想清楚'上下换、中间不动'再来。变形术不奖励瞎猜。」"
+      }
+    },
+    potions:{
+      intro:"地下教室里坩埚咕嘟作响，斯内普教授的黑袍从过道上一掠而过：「把计时表拿出来。材料投早一秒、搅快半圈，整锅药就会从解药变成毒药。按配方给出的顺序选取材料与时机的组合——错一次，你就得从头再来。」",
+      results:{
+       perfect:"斯内普教授凑近坩埚，液面泛着标准的银蓝色。他薄唇微微一动：「总算有个不用我全程盯着的新生。斯莱特林加五分。」",
+       great:"斯内普教授检查了坩埚底部：「次序没错，搅拌慢了半拍。药水勉强合格。」",
+       pass:"斯内普教授皱着眉把一瓶浑浊的药收走：「能用，但离合格还差得远。回去把投料时机背熟。」",
+       fail:"坩埚里冒出一股黑烟。斯内普教授冷冷地挥杖熄掉：「连顺序都记不住。重做，不然就别再碰坩埚。」"
       }
     },
     history:{
@@ -99,7 +117,7 @@
 
   function miniIntro(sub){var m=MINI[sub];return m?fill(m.intro):null}
   /* 台词里承诺的学院分必须真的到账：弗立维完美 +10，斯普劳特完美 +5，防御术完美 +5。 */
-  var RESULT_POINTS={charms:{perfect:10},herbology:{perfect:5},defense:{perfect:5}};
+  var RESULT_POINTS={charms:{perfect:10},herbology:{perfect:5},defense:{perfect:5},transfiguration:{perfect:5},potions:{perfect:5}};
   function miniResult(sub,score,abandoned){
     var key=abandoned?"abandoned":score>=90?"perfect":score>=75?"great":score>=60?"pass":"fail";
     var m=MINI[sub];
@@ -108,7 +126,7 @@
   }
   function quickText(sub){return QUICK[sub]?fill(QUICK[sub]):null}
   function test(){
-    var ok=Object.keys(MINI).length===4&&["charms","defense","herbology","history"].every(function(k){return Object.keys(MINI[k].results).length===4&&!!MINI[k].intro});
+    var ok=Object.keys(MINI).length===6&&["charms","defense","herbology","history","transfiguration","potions"].every(function(k){return Object.keys(MINI[k].results).length===4&&!!MINI[k].intro});
     ok=ok&&Object.keys(QUICK).length===7&&!!QUICK.flight&&!!QUICK.potions;
     ok=ok&&miniResult("charms",95).key==="perfect"&&miniResult("defense",80).key==="great"&&miniResult("herbology",65).key==="pass"&&miniResult("history",30).key==="fail";
     ok=ok&&miniResult("charms",95).points===10&&miniResult("herbology",95).points===5&&miniResult("defense",95).points===5&&miniResult("history",95).points===0;
