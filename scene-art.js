@@ -133,6 +133,30 @@
       }
     },
 
+    /* ===== 决斗俱乐部：手绘底图。中央决斗台不可站，互动点挪到台前空地 ===== */
+    duelroom: {
+      src: "assets/maps/决斗俱乐部.png", labelNear: true,
+      bounds: { x0: 40, y0: 170, x1: 920, y1: 560 },
+      walls: [{ x: 250, y: 265, w: 460, h: 150 }],
+      spots: { "发起一场咒语对决": [480, 440] },
+      exit: { "主楼梯": { x: 420, y: 545, w: 120, h: 40 } }
+    },
+    /* ===== 一年级两间教室：讲台与展示柜不可走，出口对准画面下方拱门 ===== */
+    charms_class: {
+      src: "assets/maps/魔咒课教室.png", labelNear: true,
+      bounds: { x0: 50, y0: 130, x1: 910, y1: 548 },
+      walls: [{ x: 300, y: 130, w: 360, h: 120 }],
+      spots: { "今日课程": [480, 270] },
+      exit: { "主楼梯 · 上层": { x: 400, y: 528, w: 160, h: 40 } }
+    },
+    defense_class: {
+      src: "assets/maps/黑魔法防御课教室.png", labelNear: true,
+      bounds: { x0: 50, y0: 130, x1: 910, y1: 548 },
+      walls: [{ x: 360, y: 145, w: 300, h: 155 }, { x: 760, y: 120, w: 160, h: 260 }],
+      spots: { "今日课程": [480, 290] },
+      exit: { "主楼梯 · 上层": { x: 400, y: 528, w: 160, h: 40 } }
+    },
+
     /* ===== 大礼堂：玩家新画的四院长桌底图。矢量角色层（教授席/分院帽/级长）单独叠加保留 ===== */
     hall: {
       src: "assets/maps/大礼堂.png", labelNear: true, overlayActors: true,
@@ -182,6 +206,9 @@
   var userFronts = {};   /* 玩家在调整工具里拖出来的前景遮挡矩形 */
 
   function spotLabelSafe(s) {
+    /* 动态标签（如决斗台的「还没开放/发起对决」）用稳定的 key 供布局工具识别，
+       否则玩家在引导期拖动后发布的坐标会因文字变化再也匹配不回这个互动点。 */
+    if (s && typeof s.key === "string" && s.key) return s.key;
     try { return typeof s.label === "function" ? s.label() : (s.label || ""); } catch (e) { return ""; }
   }
 
@@ -393,7 +420,7 @@
     if (cfg.walls) sc.walls = cfg.walls;
     Object.keys(cfg.spots || {}).forEach(function (label) {
       var val = cfg.spots[label];
-      var found = (sc.spots || []).filter(function (s) { return s.label === label; });
+      var found = (sc.spots || []).filter(function (s) { return spotLabelSafe(s) === label; });
       if (!found.length) return;
       if (Array.isArray(val) && typeof val[0] === "number") {
         found[0].x = val[0]; found[0].y = val[1];

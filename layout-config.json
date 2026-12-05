@@ -2486,5 +2486,105 @@
       "y1": 540
     },
     "fronts": []
+  },
+  "duelroom": {
+    "src": "assets/maps/决斗俱乐部.png",
+    "spots": [
+      {
+        "label": "发起一场咒语对决",
+        "key": "发起一场咒语对决",
+        "x": 480,
+        "y": 440,
+        "r": 48,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      }
+    ],
+    "exits": [
+      {
+        "label": "主楼梯",
+        "key": "主楼梯",
+        "x": 420,
+        "y": 545,
+        "w": 120,
+        "h": 40,
+        "to": "staircase",
+        "hidden": false,
+        "add": false
+      }
+    ],
+    "walls": [
+      { "x": 250, "y": 265, "w": 460, "h": 150 }
+    ],
+    "bounds": { "x0": 40, "y0": 170, "x1": 920, "y1": 560 },
+    "fronts": []
+  },
+  "charms_class": {
+    "src": "assets/maps/魔咒课教室.png",
+    "spots": [
+      {
+        "label": "今日课程",
+        "key": "今日课程",
+        "x": 480,
+        "y": 270,
+        "r": 42,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      }
+    ],
+    "exits": [
+      {
+        "label": "主楼梯 · 上层",
+        "key": "主楼梯 · 上层",
+        "x": 400,
+        "y": 528,
+        "w": 160,
+        "h": 40,
+        "to": "staircase_upper",
+        "hidden": false,
+        "add": false
+      }
+    ],
+    "walls": [
+      { "x": 300, "y": 130, "w": 360, "h": 120 }
+    ],
+    "bounds": { "x0": 50, "y0": 130, "x1": 910, "y1": 548 },
+    "fronts": []
+  },
+  "defense_class": {
+    "src": "assets/maps/黑魔法防御课教室.png",
+    "spots": [
+      {
+        "label": "今日课程",
+        "key": "今日课程",
+        "x": 480,
+        "y": 290,
+        "r": 42,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      }
+    ],
+    "exits": [
+      {
+        "label": "主楼梯 · 上层",
+        "key": "主楼梯 · 上层",
+        "x": 400,
+        "y": 528,
+        "w": 160,
+        "h": 40,
+        "to": "staircase_upper",
+        "hidden": false,
+        "add": false
+      }
+    ],
+    "walls": [
+      { "x": 360, "y": 145, "w": 300, "h": 155 },
+      { "x": 760, "y": 120, "w": 160, "h": 260 }
+    ],
+    "bounds": { "x0": 50, "y0": 130, "x1": 910, "y1": 548 },
+    "fronts": []
   }
 }

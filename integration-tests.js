@@ -1457,6 +1457,27 @@ function runTests(){
       S=artKeep;
     }catch(e){check("手绘场景底图",false,String(e&&e.stack||e))}
 
+    /* 新增三张手绘地图：决斗俱乐部与两间一年级教室 */
+    try{
+      const art=window.HWSceneArt;
+      const newMaps={duelroom:"assets/maps/决斗俱乐部.png",charms_class:"assets/maps/魔咒课教室.png",
+        defense_class:"assets/maps/黑魔法防御课教室.png"};
+      const srcOk=Object.keys(newMaps).every(id=>art&&art.src(id)===newMaps[id]&&!!SCENES[id]&&!!SCENES[id].__sceneArt);
+      const duelSpot=(SCENES.duelroom.spots||[]).filter(s=>s.key==="发起一场咒语对决")[0];
+      const duelOk=!!duelSpot&&duelSpot.y===440&&
+        SCENES.duelroom.exits.some(e=>e.label==="主楼梯"&&e.y===545)&&
+        SCENES.duelroom.bounds.y0===170&&(SCENES.duelroom.walls||[]).some(w=>w.x===250&&w.w===460);
+      const classOk=["charms_class","defense_class"].every(id=>
+        SCENES[id].spots.some(s=>s.label==="今日课程"&&s.y>250)&&
+        SCENES[id].exits.some(e=>e.label==="主楼梯 · 上层"&&e.to==="staircase_upper")&&
+        SCENES[id].bounds.y0===130&&(SCENES[id].walls||[]).length>0);
+      const src=f=>{try{const x=new XMLHttpRequest();x.open("GET","./"+f,false);x.send();return x.responseText||""}catch(e){return ""}};
+      const manifest=src("maps-manifest.js");
+      const listOk=Object.keys(newMaps).every(id=>manifest.indexOf(newMaps[id].split("/").pop())>=0);
+      check("三张新场景手绘底图",srcOk&&duelOk&&classOk&&listOk,
+        "决斗俱乐部与三楼魔咒/二楼防御教室换上手绘底图；决斗点移到台前空地、讲台与中央台不可走，出口对准画面拱门；地图清单与布局工具同步");
+    }catch(e){check("三张新场景手绘底图",false,String(e&&e.stack||e))}
+
     /* 战斗：回蓝牌一次性 + 状态效果 + 意图预告 */
     try{
       const okNoLoop=["memory","lumos","friend_ivia"].every(id=>CARDS[id]&&CARDS[id].exhaust===true)&&
