@@ -28,7 +28,7 @@
   .item.front{color:#9ad9ff}
   .item.bounds{color:#ffe08a}
   .coords{display:grid;grid-template-columns:34px 1fr;gap:5px;align-items:center;font-size:12px;margin:6px 0}
-  .coords input{width:100%;padding:4px 6px}
+  .coords input,.coords select{width:100%;padding:4px 6px}
   .hint{font-size:11px;color:#8c887d;line-height:1.6;padding:4px 0}
   .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
   .saved{color:#8fd18c;font-size:12px;min-height:18px;margin-top:8px}
@@ -251,7 +251,16 @@ const SCENE_NAME={diagon:"对角巷外街",platform:"九又四分之三站台",t
   common_gryffindor:"公共休息室 · 格兰芬多",common_slytherin:"公共休息室 · 斯莱特林",
   common_ravenclaw:"公共休息室 · 拉文克劳",common_hufflepuff:"公共休息室 · 赫奇帕奇",
   dorm_gryffindor:"宿舍 · 格兰芬多",dorm_slytherin:"宿舍 · 斯莱特林",
-  dorm_ravenclaw:"宿舍 · 拉文克劳",dorm_hufflepuff:"宿舍 · 赫奇帕奇"};
+  dorm_ravenclaw:"宿舍 · 拉文克劳",dorm_hufflepuff:"宿舍 · 赫奇帕奇",
+  entrance:"大理石门厅",corridor:"画像走廊",classroom:"教室",duelroom:"决斗俱乐部",
+  quidditch:"魁地奇球场",forest:"禁林",hogsmeade:"霍格莫德",
+  astronomy:"天文塔",clocktower:"钟楼内部",dungeon:"地窖走廊",kitchen:"霍格沃茨厨房",
+  trophy:"奖杯陈列室",armory:"东翼盔甲长廊",archive:"校史馆",roomreq:"有求必应屋",owlery:"猫头鹰棚屋",
+  divination:"占卜课教室",headmaster:"校长办公室",potions:"魔药课教室",potions_office:"魔药办公室",
+  greenhouse:"温室",portrait_studio:"画像画室",ic_class:"冰窖教室",ic_exam:"冰窖考场",ic_cup:"冰窖奖杯室",
+  blacklake:"黑湖岸",rune_room:"古代如尼文教室",bathroom:"盥洗室",charms:"魔咒课教室",
+  dada:"黑魔法防御课教室",transfiguration:"变形课教室",history:"魔法史教室",muggle_studies:"麻瓜研究课教室"};
+function sceneLabel(id){return SCENE_NAME[id]||(data[id]&&data[id].name)||id||"未设"}
 /* 底图：按场景分组，选场景时下拉只列这个场景能用的图，避免套错图。
    名字就是画面内容，不再写「原图 /（新）」这种没用的字样。 */
 const BG_GROUPS={
@@ -609,7 +618,7 @@ function renderList(){
   const box=$("list");let html="";
   const mark=(kind,i,text,cls)=>`<div class="item ${cls||""} ${sel&&sel.kind===kind&&sel.i===i?'sel':''}" data-k="${kind}" ${i===undefined?"":`data-i="${i}"`}>${text}</div>`;
   (data[cur].spots||[]).forEach((s,i)=>{html+=mark("spot",i,`◉ ${s.label}${s.hidden?"（隐藏）":""} · ${num(s.x)},${num(s.y)}`)});
-  (data[cur].exits||[]).forEach((e,i)=>{html+=mark("exit",i,`▣ ${e.label}${e.hidden?"（隐藏）":""} → ${e.to||"未设"} · ${num(e.x)},${num(e.y)}`)});
+  (data[cur].exits||[]).forEach((e,i)=>{html+=mark("exit",i,`▣ ${e.label}${e.hidden?"（隐藏）":""} → ${sceneLabel(e.to)} · ${num(e.x)},${num(e.y)}`)});
   (data[cur].walls||[]).forEach((w,i)=>{html+=mark("wall",i,w.diag?`╱ 斜线碰撞 ${i+1}`:`▨ 碰撞区 ${i+1} · ${num(w.w)}×${num(w.h)}`,"wall")});
   (data[cur].fronts||[]).forEach((f,i)=>{html+=mark("front",i,`▤ 遮挡区 ${i+1} · ${num(f.x)},${num(f.y)}`,"front")});
   html+=mark("bounds",undefined,"◇ 可走范围","bounds");
@@ -625,10 +634,17 @@ function renderInputs(){
   let fields=[];
   if(sel.kind==="bounds")fields=[["左","x0","number"],["上","y0","number"],["右","x1","number"],["下","y1","number"]];
   else if(sel.kind==="spot")fields=[["名称","label","text"],["X","x","number"],["Y","y","number"],["半径","r","number"]];
-  else if(sel.kind==="exit")fields=[["名称","label","text"],["目标场景","to","text"],["X","x","number"],["Y","y","number"],["宽","w","number"],["高","h","number"]];
+  else if(sel.kind==="exit")fields=[["名称","label","text"],["目标场景","to","select"],["X","x","number"],["Y","y","number"],["宽","w","number"],["高","h","number"]];
   else if((sel.kind==="wall"||sel.kind==="front")&&o.diag)fields=[["起点X","x1","number"],["起点Y","y1","number"],["终点X","x2","number"],["终点Y","y2","number"],["粗细","t","number"]];
   else fields=[["X","x","number"],["Y","y","number"],["宽","w","number"],["高","h","number"]];
-  let html=fields.map(([lab,k,type])=>`<div class="coords"><span>${lab}</span><input type="${type}" data-f="${k}" value="${o[k]===undefined?"":o[k]}"></div>`).join("");
+  let html=fields.map(([lab,k,type])=>{
+    if(sel.kind==="exit"&&k==="to"){
+      const opts=Object.keys(data).map(id=>`<option value="${id}" ${o.to===id?"selected":""} title="${id}">${sceneLabel(id)}</option>`).join("");
+      const unknown=o.to&&!data[o.to]?`<option value="${o.to}" selected title="${o.to}">${sceneLabel(o.to)}（尚未开放）</option>`:"";
+      return `<div class="coords"><span>${lab}</span><select data-f="to">${unknown}${opts}</select></div>`;
+    }
+    return `<div class="coords"><span>${lab}</span><input type="${type}" data-f="${k}" value="${o[k]===undefined?"":o[k]}"></div>`;
+  }).join("");
   if(sel.kind==="spot"||sel.kind==="exit")html+=`<div class="coords"><span>隐藏</span><input type="checkbox" data-f="hidden" ${o.hidden?"checked":""}></div>`;
   if(sel.kind==="spot"&&o.add)html+=`<div class="coords"><span>说明</span><input type="text" data-f="text" value="${o.text||""}"></div>`;
   box.innerHTML=html;
@@ -791,7 +807,7 @@ $("addExit").onclick=()=>{
   data[cur].exits=data[cur].exits||[];
   data[cur].exits.push({label:"新出口",key:"新出口",x:420,y:520,w:100,h:40,to:"hall",add:true,hidden:false});
   sel={kind:"exit",i:data[cur].exits.length-1};
-  renderList();renderInputs();draw();msg("已新增出口：在右侧「目标场景」填场景 id（如 library、hall）");
+  renderList();renderInputs();draw();msg("已新增出口：在右侧「目标场景」用中文下拉选要去的地方");
 };
 $("addDiag").onclick=()=>{
   data[cur].walls=data[cur].walls||[];
