@@ -121,6 +121,15 @@
       }
     },
 
+    /* ===== 大礼堂：玩家新画的四院长桌底图。矢量角色层（教授席/分院帽/级长）单独叠加保留 ===== */
+    hall: {
+      src: "assets/maps/大礼堂.png", labelNear: true, overlayActors: true,
+      bounds: { x0: 40, y0: 80, x1: 920, y1: 552 },
+      spawn: [480, 520],
+      spots: { "吃点东西 · 恢复体力": [480, 490], "城堡闲逛": [300, 250], "分院帽 · 开学宴": [480, 180] },
+      exit: { "门厅 · 大理石厅": { x: 40, y: 300, w: 56, h: 80 } }
+    },
+
     /* ===== 图书馆 / 庭院：玩家新画的手绘底图；互动点与出口沿用已调好的坐标 ===== */
     library: {
       src: "assets/maps/图书馆.png", labelNear: true,
@@ -444,6 +453,10 @@
           try { drawn = paint(g, curImg); } catch (e) { warn("paint " + id, e); }
         }
         if (!drawn) { try { orig.call(this, g, t); } catch (e) { warn("原场景绘制失败 " + id, e); } }
+        /* 底图盖住了矢量背景里的角色：大礼堂要把教授席/分院帽/级长单独叠回来 */
+        if (drawn && cfg.overlayActors && typeof SCENES[id].drawActors === "function") {
+          try { SCENES[id].drawActors(g, t); } catch (e) { warn("角色层 " + id, e); }
+        }
         /* 列车原来在场景绘制末尾额外补画一次玩家，保留这层保险（内部按帧去重，不会画两遍） */
         if (id === "train" && window.HWPlayerSprite && typeof window.HWPlayerSprite.draw === "function") {
           try { window.HWPlayerSprite.draw(g, (typeof S !== "undefined" ? S : null), t); } catch (e) { warn("train player", e); }

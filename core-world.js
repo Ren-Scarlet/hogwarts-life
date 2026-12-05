@@ -378,7 +378,20 @@ SCENES.train={name:"霍格沃茨特快",spawn:{x:480,y:470},hint:"窗外风景�
  })}]
 };
 
-SCENES.hall={name:"大礼堂",spawn:{x:480,y:520},hint:()=>S.chapter===2?"走到教授席前的分院帽，按 E 开始开学宴":S.chapter===3?"跟随级长 · 走到他面前按 E":S.chapter===4?"先去宿舍安顿下来":"走到门口按 E 前往其他地方 · 在长桌间自由穿行",
+/* 大礼堂的角色层（教授席、分院帽、级长）：矢量背景与新底图都要画，单独抽出来供底图叠加。
+   级长站在本学院长桌旁，不再固定 x=700（那是拉文克劳桌）。 */
+function hallActors(ctx,t){
+  rr(380,140,200,60,4,"#4a3a24","#241a10",3);for(let i=0;i<5;i++)candle(400+i*40,152,t,.8);txt("教授席",480,182,14,"#e8d4a4");
+  drawChar(400,225,"#3a2a2a",t,false,"",false);
+  ctx.save();ctx.translate(480,172);ctx.fillStyle="#4a3524";ctx.beginPath();ctx.moveTo(-20,8);ctx.quadraticCurveTo(-26,-6,-12,-18);ctx.quadraticCurveTo(-4,-30,6,-22);ctx.quadraticCurveTo(18,-14,20,8);ctx.closePath();ctx.fill();ctx.fillStyle="#332418";ctx.beginPath();ctx.moveTo(-20,8);ctx.quadraticCurveTo(-10,2,0,8);ctx.quadraticCurveTo(10,2,20,8);ctx.quadraticCurveTo(0,16,-20,8);ctx.fill();ctx.fillStyle="rgba(255,255,255,.10)";ctx.beginPath();ctx.ellipse(-4,-12,5,8,-.4,0,7);ctx.fill();ctx.restore();
+  if(S.chapter===3){
+    const h=HOUSES[S.house]||{},hc=h.color||"#7f2f28",sx=(h.seatX||610)+90;
+    /* 级长点跟随本学院长桌：玩法语义，布局工具里拖到别处也以学院座位为准 */
+    (SCENES.hall.spots||[]).forEach(function(s){if(s.__seatFollow)s.x=sx});
+    drawChar(sx,455,hc,t,false,"级长",false,{hair:"#4a2c1a",hairStyle:"short",scarf:hc});
+  }
+}
+SCENES.hall={name:"大礼堂",drawActors:hallActors,spawn:{x:480,y:520},hint:()=>S.chapter===2?"走到教授席前的分院帽，按 E 开始开学宴":S.chapter===3?"跟随级长 · 走到他面前按 E":S.chapter===4?"先去宿舍安顿下来":"走到门口按 E 前往其他地方 · 在长桌间自由穿行",
  text:()=>S.chapter===2?"开学宴开始了。四张长桌坐满了学生，数百支蜡烛悬浮在空中。教授席上放着那顶破旧的分院帽——轮到你了。":S.chapter===3?"宴席散去，学生们陆续离开。你学院的级长站在不远处等着你——该回塔楼了。":"天花板高得看不见尽头，白天时它就像一片真正的天空。四张长桌摆满银盘，数百支蜡烛悬浮在空中。",
  bounds:{x0:40,y0:80,x1:920,y1:552},walls:[],lights:[],
  draw(ctx,t){
@@ -390,17 +403,14 @@ SCENES.hall={name:"大礼堂",spawn:{x:480,y:520},hint:()=>S.chapter===2?"走到
   for(let i=0;i<11;i++)candle(90+i*80,150+Math.sin(t*1.4+i)*8,t,.9);
   [[180,"#7f2f28"],[400,"#1a4738"],[620,"#2b3a67"],[840,"#b8912b"]].forEach(([x,c])=>{rr(x-70,300,140,150,4,shade(c,-35),c,2);for(let i=0;i<5;i++){rr(x-62,310+i*28,124,7,2,"rgba(255,255,255,.10)");rr(x-58,340+i*28,10,16,2,"#c9b894");rr(x+48,340+i*28,10,16,2,"#c9b894")}candle(x-90,340,t);candle(x+90,340,t);
   for(let j=0;j<4;j++)drawChar(x-48+j*32,278+(j%2)*6,shade(c,14),t,false,"",false,{hair:["#3a2a1c","#6b4a2a","#24201c","#7a5230"][j],hairStyle:j%2?"curly":"short"})});
-  rr(380,140,200,60,4,"#4a3a24","#241a10",3);for(let i=0;i<5;i++)candle(400+i*40,152,t,.8);txt("教授席",480,182,14,"#e8d4a4");
-  drawChar(400,225,"#3a2a2a",t,false,"",false);
-  ctx.save();ctx.translate(480,172);ctx.fillStyle="#4a3524";ctx.beginPath();ctx.moveTo(-20,8);ctx.quadraticCurveTo(-26,-6,-12,-18);ctx.quadraticCurveTo(-4,-30,6,-22);ctx.quadraticCurveTo(18,-14,20,8);ctx.closePath();ctx.fill();ctx.fillStyle="#332418";ctx.beginPath();ctx.moveTo(-20,8);ctx.quadraticCurveTo(-10,2,0,8);ctx.quadraticCurveTo(10,2,20,8);ctx.quadraticCurveTo(0,16,-20,8);ctx.fill();ctx.fillStyle="rgba(255,255,255,.10)";ctx.beginPath();ctx.ellipse(-4,-12,5,8,-.4,0,7);ctx.fill();ctx.restore();
-  if(S.chapter===3){const hc=(HOUSES[S.house]||{}).color||"#7f2f28";drawChar(700,455,hc,t,false,"级长",false,{hair:"#4a2c1a",hairStyle:"short",scarf:hc})}
+  hallActors(ctx,t);
   ctx.fillStyle="rgba(255,220,150,.05)";ctx.fillRect(0,80,W,472);
  },
  spots:[
   {x:480,y:490,r:38,label:"吃点东西 · 恢复体力",icon:"☕",show:()=>S.chapter>=2,fn:()=>{const fresh=dailyOnce("hallMeal");if(fresh)mod("energy",26);showModal("大礼堂的晚餐",`<p class="lead">${fresh?"银盘里凭空出现了烤牛肉、约克郡布丁和南瓜汁。你和同桌的同学边吃边聊，体力慢慢恢复了。":"你已经吃得够饱了，只是坐在长桌边听别人聊天。"}</p>`+(fresh?fxHtml([["体力","+26"]]):"<p class='small center' style='margin-top:10px;opacity:.7'>（今天这一餐已经吃过了）</p>"));if(fresh)addJournal("大礼堂","在大礼堂好好吃了一顿。");saveGame()}},
   {x:300,y:250,r:32,label:"城堡闲逛",icon:"➤",show:()=>S.chapter>=5,fn:exploreHall},
   {x:480,y:180,r:36,label:"分院帽 · 开学宴",icon:"✦",show:()=>S.chapter===2,fn:startSorting},
-  {x:700,y:455,r:42,label:()=>"跟随级长前往"+HOUSES[S.house].name+"塔楼",icon:"➤",show:()=>S.chapter===3,fn:()=>playCut("tour",()=>{
+  {x:700,y:455,r:42,label:function(){var h=(S&&HOUSES[S.house])||{};return "跟随级长前往"+(h.name||"本学院")+"塔楼"},icon:"➤",show:()=>S.chapter===3,__seatFollow:true,fn:()=>playCut("tour",()=>{
     S.chapter=4;addJournal("回到塔楼","级长带我穿过画像走廊与旋转楼梯，说出口令后钻进了"+HOUSES[S.house].name+"公共休息室。壁炉里的火烧得很旺。");
     changeScene("common");renderHUD();
     setTimeout(()=>showModal("你的学院",`<p class="lead">火光在长袍上跳动。有人把一把扶手椅让给你，说：「新来的？坐吧。」<br><br><b>接下来，去宿舍放下行李，认识你的室友。</b></p>`),500);

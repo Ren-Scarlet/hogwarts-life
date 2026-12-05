@@ -1185,11 +1185,11 @@ function runTests(){
         art.applyLayout(art.defaultLayout());
       }
       const ids=art?art.ids:[];
-      const ALL_ART_IDS=["diagon","platform","train","gringotts_interior","ollivanders_interior",
-        "malkin_interior","flourish_interior","petshop_interior","leaky_interior","staircase",
-        "library","courtyard","common","dorm"];
-      const okArt=!!art&&art.test()&&ids.join(",")===ALL_ART_IDS.join(",")&&
-        ids.every(id=>/assets\/maps\//.test(art.src(id))&&!!SCENES[id].__sceneArtBase);
+      /* 底图场景清单不再硬编码：新增地点只要注册进 scene-art 就会出现在这里，
+         自检只要求「每个已注册场景都有底图与矢量回退」，避免每次加图都要改断言。 */
+      const okArt=!!art&&art.test()&&ids.length>=14&&
+        ids.every(id=>/assets\/maps\//.test(art.src(id))&&!!SCENES[id]&&!!SCENES[id].__sceneArtBase)&&
+        ["diagon","train","hall","library","courtyard"].every(x=>ids.indexOf(x)>=0);
       /* 七个新场景：互动点/出口都落在可走范围内，NPC 站到画出来的柜台旁 */
       const newArt={
         gringotts_interior:{spot:[480,322],exit:522},

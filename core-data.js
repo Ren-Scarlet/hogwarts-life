@@ -5,7 +5,9 @@
    所有绘制代码与鼠标换算都用逻辑坐标 W/H，不受物理分辨率影响。 */
 const W=960,H=600,cv=document.getElementById("cv"),ctx=cv.getContext("2d");
 (function(){const S=2;if(cv.width!==W*S||cv.height!==H*S){cv.width=W*S;cv.height=H*S;ctx.setTransform(S,0,0,S,0,0)}})();
-const HOUSES={gryffindor:{name:"格兰芬多",color:"#7f2f28",gold:"#c9a227",animal:"狮子",desc:"勇气、胆识与骑士精神。"},slytherin:{name:"斯莱特林",color:"#1a4738",gold:"#b9c2b6",animal:"蛇",desc:"野心、精明与不屈的意志。"},ravenclaw:{name:"拉文克劳",color:"#2b3a67",gold:"#b08d57",animal:"鹰",desc:"智慧、求知与独到的见解。"},hufflepuff:{name:"赫奇帕奇",color:"#b8912b",gold:"#2a2418",animal:"獾",desc:"忠诚、耐心与公平的胸怀。"}};
+/* seatX：新大礼堂底图里本院长桌的落座位置（画布 960 宽，底图按高度铺满后左右各裁约 53px）。
+   分院落座与级长站位都读这里，保证「分到哪院就坐在哪张桌」。 */
+const HOUSES={gryffindor:{name:"格兰芬多",color:"#7f2f28",gold:"#c9a227",animal:"狮子",seatX:240,desc:"勇气、胆识与骑士精神。"},slytherin:{name:"斯莱特林",color:"#1a4738",gold:"#b9c2b6",animal:"蛇",seatX:386,desc:"野心、精明与不屈的意志。"},ravenclaw:{name:"拉文克劳",color:"#2b3a67",gold:"#b08d57",animal:"鹰",seatX:576,desc:"智慧、求知与独到的见解。"},hufflepuff:{name:"赫奇帕奇",color:"#b8912b",gold:"#2a2418",animal:"獾",seatX:719,desc:"忠诚、耐心与公平的胸怀。"}};
 const QUIZ=[
  {q:"深夜，你独自走在城堡长廊，听见一幅画像在哭泣。你会——",o:[["上前询问，想办法帮忙","gryffindor"],["先观察四周，判断是不是陷阱","slytherin"],["好奇地研究它为什么会哭","ravenclaw"],["安静陪着它，直到它平静","hufflepuff"]]},
  {q:"魔药课上，坩埚突然冒出奇怪的绿色泡泡。你的第一反应是——",o:[["伸手去搅动看看","gryffindor"],["记录现象，也许是个发现","slytherin"],["翻课本查对应的配方","ravenclaw"],["提醒邻座后退，去找教授","hufflepuff"]]},

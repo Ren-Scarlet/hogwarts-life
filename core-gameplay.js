@@ -83,7 +83,8 @@ function finishSorting(h,success,attempted){
   S.flags=S.flags||{};S.flags.sortingArgumentAttempted=!!attempted;S.flags.sortingPersuasionPassed=!!success;
   const note=success?"你没有接受最初的推荐，而是清楚地说出了自己想成为怎样的人。分院帽沉默片刻，最终尊重了你的选择。":attempted?"你努力说服分院帽，但它仍认为"+H.name+"最适合你。它提醒你，勇气也包括接受自己的长处。":`分院帽在黑暗里压低声音嘀咕了两句，帽尖仿佛思索着微微挑了一挑：“喔……看得再明白不过了，这股性子跟那张长桌再般配不过！我就把你分去——”你没有犹豫，在心底坦然应下了帽子的判断。帽子满意地哼笑了一声，下一秒，帽檐那道打满补丁的大裂口朝整个礼堂震耳欲聋地大喊出声：「${H.name}！」麦格教授微笑着伸手替你掀开沉重的巫师帽。耀眼的烛光瞬间重新涌进眼帘——属于${H.name}的那张长桌骤然爆出排山倒海的拍桌子声、口哨声和欢呼！学长姐们纷纷在长椅上挤出一大片空位冲你使劲招手。你顶着微热的心跳小跑过去坐下，几名热情的同院新生立刻伸过手来跟你握手庆贺，热乎乎的苹果香和欢笑声一下子把你彻底拥进了霍格沃茨里。`;
   showModal("分院仪式",`<p class="lead">帽子在你头顶停了很久。“嗯……我看到了你的心地，也看到了你的锋芒。”</p><p>${note}</p><p class="center" style="font-size:22px;color:${H.color};margin-top:12px">${H.name}</p><p class="small center">${H.desc}</p><p class="small center" style="margin-top:10px;opacity:.7">从现在起，这张长桌就是你的位置。</p><p class="small center" style="margin-top:8px;opacity:.6">分院只决定你属于哪里。真正的咒语，要等弗立维教授在魔咒课上亲口教你——现在你的咒语书还是空的。</p>`,()=>{
-    S.chapter=3;S.px=620;S.py=470;
+    /* 落座到本学院的长桌，不再固定 x=620（那是拉文克劳的蓝桌） */
+    S.chapter=3;S.px=(HOUSES[h]||{}).seatX||480;S.py=470;
     /* 分院不授予咒语：五个基础咒式要等第一堂魔咒学课达标才解锁 */
     addJournal("开学宴","分院帽把我分到了"+H.name+"。"+note);
     renderHUD();saveGame();

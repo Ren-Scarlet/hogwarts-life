@@ -1477,5 +1477,62 @@
       "y1": 545
     },
     "fronts": []
+  },
+  "hall": {
+    "src": "assets/maps/大礼堂.png",
+    "labelNear": true,
+    "spots": [
+      {
+        "label": "吃点东西 · 恢复体力",
+        "key": "吃点东西 · 恢复体力",
+        "x": 480,
+        "y": 490,
+        "r": 38,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      },
+      {
+        "label": "城堡闲逛",
+        "key": "城堡闲逛",
+        "x": 300,
+        "y": 250,
+        "r": 32,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      },
+      {
+        "label": "分院帽 · 开学宴",
+        "key": "分院帽 · 开学宴",
+        "x": 480,
+        "y": 180,
+        "r": 36,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      }
+    ],
+    "exits": [
+      {
+        "label": "门厅 · 大理石厅",
+        "key": "门厅 · 大理石厅",
+        "x": 40,
+        "y": 300,
+        "w": 56,
+        "h": 80,
+        "to": "entrance",
+        "hidden": false,
+        "add": false
+      }
+    ],
+    "walls": [],
+    "bounds": {
+      "x0": 40,
+      "y0": 80,
+      "x1": 920,
+      "y1": 552
+    },
+    "fronts": []
   }
 }

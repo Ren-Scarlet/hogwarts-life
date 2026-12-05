@@ -106,6 +106,7 @@
     <div class="saved" id="pubMsg"></div>
   </div>
 </div>
+<script src="./maps-manifest.js"></script>
 <script>
 "use strict";
 const KEY = "hw_layout_v1", LIVE = "hw_layout_current", TOKEN_KEY = "hw_gh_token";
@@ -171,6 +172,11 @@ const DEFAULT = {
            {label:"画像走廊",x:430,y:510,w:100,h:38}],
     walls:[], bounds:{x0:40,y0:100,x1:920,y1:548}, fronts:[] },
   /* 图书馆 / 庭院：手绘底图已实装，编辑器里也要能摆点和换图。坐标取自游戏 SCENES 默认。 */
+  hall: { src:"assets/maps/大礼堂.png",
+    spots:[{label:"吃点东西 · 恢复体力",x:480,y:490,r:38},{label:"城堡闲逛",x:300,y:250,r:32},
+           {label:"分院帽 · 开学宴",x:480,y:180,r:36},{label:"跟随级长前往本学院塔楼",x:700,y:455,r:42}],
+    exits:[{label:"门厅 · 大理石厅",x:40,y:300,w:56,h:80,to:"entrance"}],
+    walls:[], bounds:{x0:40,y0:80,x1:920,y1:552}, fronts:[] },
   library: { src:"assets/maps/图书馆.png",
     spots:[{label:"自习 · 提升学识",x:300,y:260,r:32},{label:"翻阅旧书",x:680,y:260,r:32}],
     exits:[{label:"主楼梯",x:406,y:514,w:148,h:26,to:"staircase"}],
@@ -225,7 +231,7 @@ const SCENE_NAME={diagon:"对角巷外街",platform:"九又四分之三站台",t
   gringotts_interior:"古灵阁 · 银行大厅",ollivanders_interior:"奥利凡德魔杖店",
   malkin_interior:"摩金夫人长袍店",flourish_interior:"丽痕书店",
   petshop_interior:"神奇动物商店",leaky_interior:"破釜酒吧",staircase:"霍格沃茨主楼梯",
-  library:"图书馆",courtyard:"庭院",
+  library:"图书馆",courtyard:"庭院",hall:"大礼堂",
   common_gryffindor:"公共休息室 · 格兰芬多",common_slytherin:"公共休息室 · 斯莱特林",
   common_ravenclaw:"公共休息室 · 拉文克劳",common_hufflepuff:"公共休息室 · 赫奇帕奇",
   dorm_gryffindor:"宿舍 · 格兰芬多",dorm_slytherin:"宿舍 · 斯莱特林",
@@ -281,9 +287,23 @@ const BG_GROUPS={
    ["assets/maps/拉文克劳寝室.png","拉文克劳寝室"],
    ["assets/maps/斯莱特林寝室.png","斯莱特林寝室"]]
 };
-const ALL_BG=[].concat.apply([],Object.keys(BG_GROUPS).map(k=>BG_GROUPS[k]));
-/* 自定义场景没有专属分组，就给全部素材让它挑 */
-function bgOptionsFor(id){return BG_GROUPS[id]||ALL_BG}
+/* 新场景不必手写分组：读 maps-manifest.js（<script> 注入，file:// 也能用）自动补进候选，
+   再把游戏同步进来的底图 src 也收进来，避免又漏同步。 */
+const DISCOVERED_BG=(window.HW_MAP_FILES||[]).map(f=>["assets/maps/"+f,f.replace(/\.(png|jpg|jpeg|webp)$/i,"")]);
+BG_GROUPS.hall=[["assets/maps/大礼堂.png","大礼堂 · 四院长桌"],["assets/maps/地图中大礼堂.png","大礼堂 · 地点卡"]];
+/* 底图候选 = 本场景分组 + 清单全部素材 + 游戏同步进来的 src；新场景不用手改这个文件。
+   data 在下方才声明，所以动态收集放在调用时做，避免暂时性死区。 */
+function discoverLiveBgs(){
+  const out=[];
+  Object.keys(data||{}).forEach(id=>{const s=data[id]&&data[id].src;if(s&&s.indexOf("assets/maps/")===0&&!out.some(x=>x[0]===s))out.push([s,s.split("/").pop().replace(/\.(png|jpg|jpeg|webp)$/i,"")])});
+  return out;
+}
+const ALL_BG=[].concat.apply([],Object.keys(BG_GROUPS).map(k=>BG_GROUPS[k])).concat(DISCOVERED_BG);
+function bgOptionsFor(id){
+  const own=BG_GROUPS[id]||[];
+  const extra=DISCOVERED_BG.concat(discoverLiveBgs());
+  return own.concat(extra.filter(x=>!own.some(y=>y[0]===x[0])));
+}
 const $=id=>document.getElementById(id);
 const cv=$("cv"),g=cv.getContext("2d");
 let data=JSON.parse(JSON.stringify(DEFAULT)), cur="diagon", sel=null, drag=null, img=null;
@@ -341,7 +361,14 @@ function applyConfig(o){
       if(o.dorm)takeOne("dorm_"+h,o.dorm);
     });
   }
-  Object.keys(o).forEach(id=>{if(data[id])takeOne(id,o[id])});
+  /* 游戏新加的地点（底图/剧情模块）必然不在 DEFAULT 里：自动建条目接住，
+     不再出现「实装了新地点但工作台同步不到」的情况。 */
+  Object.keys(o).forEach(id=>{
+    const c=o[id];
+    if(!c||typeof c!=="object")return;
+    if(!data[id])data[id]={src:"",spots:[],exits:[],walls:[],bounds:{x0:40,y0:80,x1:920,y1:552},fronts:[]};
+    takeOne(id,c);
+  });
 }
 function applySaved(){
   try{applyConfig(JSON.parse(localStorage.getItem(KEY)||"null"))}catch(e){console.warn(e)}
@@ -349,7 +376,7 @@ function applySaved(){
 function syncFromGame(){
   try{
     const o=JSON.parse(localStorage.getItem(LIVE)||"null");if(!o){msg("游戏还没同步过布局，先进一次游戏");return}
-    Object.keys(o).forEach(id=>{if(data[id])takeOne(id,o[id])});
+    applyConfig(o);
     sel=null;renderList();renderInputs();draw();msg("已从游戏同步（含剧情新加的互动点与碰撞区）");
   }catch(e){msg("同步失败："+e.message)}
 }

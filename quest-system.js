@@ -15,7 +15,7 @@ const STAT_LABEL={energy:"体力",mana:"魔力",knowledge:"学识",insight:"洞�
 
 const QUESTS={
   finn:[
-    {id:"f1",name:"球场上的空扫帚",desc:"去魁地奇球场找奥利弗，陪他练一轮。",goal:{type:"travel",place:"quidditch",count:1,label:"前往魁地奇球场"},reward:{gold:6,relation:3,stats:{courage:1}}},
+    {id:"f1",name:"球场上的空扫帚",desc:"奥利弗托你顺路去魁地奇球场，把滚出场的鬼飞球捡回来交给他。",goal:{type:"travel",place:"quidditch",count:1,label:"前往魁地奇球场捡回鬼飞球"},reward:{gold:6,relation:3,stats:{courage:1}}},
     {id:"f2",name:"扫帚的保养日",desc:"再和奥利弗聊一次，听他讲扫帚的故事。",goal:{type:"talk",who:"finn",count:2,label:"和奥利弗交谈（隔天也算）"},reward:{gold:8,relation:4,stats:{energy:6}}}
   ],
   ivia:[
@@ -31,7 +31,7 @@ const QUESTS={
     {id:"n2",name:"给盆栽换盆",desc:"认真上一堂课，再去向妮娜汇报。",goal:{type:"class",count:1,label:"完成一次课堂行动"},reward:{gold:8,relation:4,stats:{mana:4}}}
   ],
   portrait:[
-    {id:"p1",name:"三英寸的画框",desc:"去画像走廊看看骑士的画是不是又歪了。",goal:{type:"travel",place:"corridor",count:1,label:"前往画像走廊"},reward:{gold:5,relation:2,stats:{charm:2}}},
+    {id:"p1",name:"三英寸的画框",desc:"画像骑士托你去画像走廊扶正他那幅歪了三英寸的画框。",goal:{type:"travel",place:"corridor",count:1,label:"前往画像走廊扶正画框"},reward:{gold:5,relation:2,stats:{charm:2}}},
     {id:"p2",name:"骑士的老朋友",desc:"再和画像骑士聊一次（隔天也算）。",goal:{type:"talk",who:"portrait",count:2,label:"和画像骑士交谈"},reward:{gold:8,relation:3,stats:{courage:1}}}
   ],
   pipsqueak:[
