@@ -71,7 +71,7 @@ const added=window.HWStorylets&&typeof window.HWStorylets.addEvents==="function"
 /* ---------- 让文本描述真的在场景里发生：场景进入自动触发 + NPC 走近 + 商店过场 ----------
  * 街口：进入对角巷即自动播放，不再等玩家点 ✦（光点保留作漏看后的兜底）。
  * 古灵阁：进入店内，伊芙琳从远处走到玩家身边，随后自动播放她的初遇卡。
- * 长袍店：先听摩金夫人量尺寸那句话，关闭后自动接维奥莱特卡；
+ * 长袍店：一进店就播卡（原文就是「推开挂着铜铃的店门……摩金夫人迎上来」）；
  *         选项结算完，摩金夫人回来并开放购买。 */
 const GUARD={street:"hwDiagonStreetAutoShown",bank:"hwDiagonBankAutoShown",robe:"hwDiagonRobeAutoShown",wand:"hwDiagonWandAutoShown"};
 function api(){return window.HWStorylets}
@@ -179,6 +179,7 @@ function installSceneWatch(){
     last=cur;
     if(cur==="diagon")playStreet();
     else if(cur==="gringotts_interior")playBank();
+    else if(cur==="malkin_interior")playRobe();
     else if(cur==="ollivanders_interior")playWand();
     else if(cur==="platform")playStation();
    }

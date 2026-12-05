@@ -371,7 +371,7 @@ SCENES.train={name:"霍格沃茨特快",spawn:{x:480,y:470},hint:"窗外风景�
   {x:250,y:205,r:34,label:"看窗外的风景",icon:"✧",fn:trainWindow},
   {x:610,y:205,r:34,label:"看窗外的风景",icon:"✧",fn:trainWindow}
  ],
- exits:[{x:406,y:514,w:148,h:26,label:"到站 · 进入城堡",fn:()=>playCut("arrival",()=>{
+ exits:[{x:406,y:410,w:148,h:26,label:"到站 · 进入城堡",fn:()=>playCut("arrival",()=>{
    S.chapter=2;addJournal("抵达","火车停在霍格沃茨站。我跟着人群上了渡船，黑湖的水黑得看不见底。城堡在山崖上亮着灯——那就是我要生活的地方。");
    changeScene("entrance",true);renderHUD();
  })}]

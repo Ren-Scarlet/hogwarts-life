@@ -95,17 +95,24 @@ function guideTasks(){
     /* 光点必须跟着真实进度：先古灵阁换钱，再摩金夫人、奥利凡德，最后书店；买齐后指向车站出口 */
     var shop=!s.flags.bank?"gringotts":(!s.robe?"malkin":(!s.wand?"ollivander":"flourish"));
     var label={gringotts:"古灵阁",ollivander:"奥利凡德魔杖",malkin:"摩金夫人长袍",flourish:"丽痕书店"}[shop];
+    var shopHint={gringotts:"先去古灵阁把钱换好，再照清单一家家买。",
+      malkin:"摩金夫人会替你量尺寸，学院配色要等分院之后再缝。",
+      ollivander:"奥利凡德会替你挑一根与出身、天赋相合的魔杖（10 加隆）。",
+      flourish:"丽痕书店买齐一年级课本（20 加隆）。"}[shop];
     var sp=need.length?(spotPoint("diagon",function(l){return l===label})||scenePoint("diagon")):(exitPoint("diagon",function(l){return l==="前往车站"})||scenePoint("diagon"));
     add("objective","入学准备",need.length?("置办行装 · 还差"+need.join("、")):"行装齐了 · 前往站台",sp,[
-      need.length?("先去古灵阁换好钱，再一家家照清单买。<b class='kw'>"+safeHtml(label)+"</b>的 ✦ 标记按 E 即可进店。"):"三样行装已经齐了，光点指向对角巷右侧的出口。",
-      need.length?"下一步去摩金夫人长袍店、奥利凡德魔杖店采买入学物品：奥利凡德会替你挑一根与出身、天赋相合的魔杖（10 加隆）；摩金夫人量长袍（15 加隆）；丽痕书店买课本（20 加隆）。":"走到<b class='kw'>前往车站</b>的出口，按 E 去九又四分之三站台。",
+      need.length?("现在去<b class='kw'>"+safeHtml(label)+"</b>的招牌，按 E 进店。"):"三样行装已经齐了，光点指向对角巷右侧的出口。",
+      need.length?shopHint:"走到<b class='kw'>前往车站</b>的出口，按 E 去九又四分之三站台。",
       need.length?("当前还差：<b class='kw'>"+safeHtml(need.join("、"))+"</b>。"):"车站出口就在对角巷右侧。"
     ]);
   }else if(ch===1){
-    var plate=exitPoint("train",function(l){return l.indexOf("到站")>=0})||scenePoint("train");
-    add("objective","旅程","登上霍格沃茨特快",plate,[
-      "车窗边的 ✦ 可以按 E 看风景；车厢里的同学可以走过去说话。",
-      "走到车尾的「到站 · 进入城堡」出口，会播放抵港与黑湖渡船过场。",
+    /* 车还没停，别把出口当任务派出去：先指向车厢里真正能做的事，广播响后再指门。 */
+    var jr=window.HWJourney&&typeof window.HWJourney.trainProgress==="function"?window.HWJourney.trainProgress():null;
+    var plate=(jr&&jr.ready)?(exitPoint("train",function(l){return l.indexOf("到站")>=0})||scenePoint("train"))
+      :(spotPoint("train",function(l){return l.indexOf("看窗外的风景")>=0})||scenePoint("train"));
+    add("objective","旅程",(jr&&jr.ready)?"听见广播 · 准备下车":"车厢里还有没看完的事",plate,[
+      "车窗外的风景、行李架的响动和隔壁包厢的争论，都值得先去看一眼。",
+      "等车厢里的几桩小事有了着落，列车广播会通知你准备下车。",
       "下一段是大礼堂的开学宴——分院帽会等你。"
     ]);
   }else if(ch===2){
@@ -299,7 +306,14 @@ function guideTasks(){
       ]));
   }
 
+  /* 主线已经有明确去处时，不再同时挂「结识伙伴」这类可选项抢标识；
+     清晨醒来等过渡段仍保留，方便玩家醒来后先找人说两句话。 */
+  var wakingUp=list.some(function(t){return t.id==="objective"&&/第一天清晨/.test(String(t.tag||""))});
+  var mainObjective=!wakingUp&&list.some(function(t){
+    return t.id==="objective"&&/入学准备|旅程|抵达|开学宴|回到塔楼|安顿下来|主线|学年剧情|年度主线/.test(String(t.tag||""));
+  });
   return list.filter(function(t){
+    if(mainObjective&&t.id==="friend")return false;
     if(t.textOnly)return true;
     if(!t.point)return false;
     var rp=routeList(s.scene,t.point.scene);

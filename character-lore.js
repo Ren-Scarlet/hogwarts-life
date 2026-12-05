@@ -1,5 +1,5 @@
 /* Hogwarts Life · 人物志扩展包（纯增量）
- * 12 位可攻略角色的补充设定 / 初识对话 / 日常碎语 / 专属高光事件
+ * 12 位可攻略角色的补充设定 / 初识对话 / 专属高光事件
  * 不改动既有剧情推进、好感经济、检定机制与测试断言。
  * 主办方：主角固定女性；检定用 intellect（智识）承接原稿的 knowledge；
  * 学年门槛用 yearNumber 判断；一次性奖励用 flag 防重复。
@@ -485,7 +485,6 @@ function profileHtml(id){const c=LORE[id];if(!c)return"";
    "<p class='small'><b>背景：</b>"+esc(c.background)+"</p>"+
    "<div class='rule'></div>"+
    "<button class='choice' onclick='HWCharacterLore.openIntro(\""+id+"\")'>回看 · 初识对话</button>"+
-   "<button class='choice' onclick='HWCharacterLore.openChatter(\""+id+"\")'>听听 · 最近的碎语</button>"+
    "<button class='choice' onclick='HWCharacterLore.openHighlight(\""+id+"\")'>专属事件 · "+esc(c.special)+"</button>"}
 
 /* 人物志里的长台词同样走分段阅读器；互动按钮放在最后一段，不会被分页拆走 */
@@ -503,9 +502,8 @@ function openIntro(id){const c=LORE[id];if(!c)return;
    loreTalk(title,html);return;
   }
   loreTalk("初识 · "+charName(id),"<p class='lead'>你还记得第一次见到她时的样子。</p>"+c.intro.map(lineHtml).join(""))}
-function openChatter(id){const c=LORE[id];if(!c)return;
-  const list=c.chatter.slice(),pick=list[Math.floor(Math.random()*list.length)];
-  loreTalk("闲谈 · "+charName(id),"<p class='small'>你和她最近说过的话，忽然浮上心头。</p>"+lineHtml(pick))}
+/* 「最近的碎语」已移除：随机闲谈不跟随学年/日程，会说出与当前时间线矛盾的话。
+   chatter 数据只留作内部情绪回响的素材源，不再给玩家提供入口。 */
 function openHighlight(id){const c=LORE[id];if(!c||!c.highlight)return;const h=c.highlight;
   if(year()<h.year){window.showModal("尚未到相识的年级","<p class='lead'>这段故事要到第"+h.year+"学年才会发生。</p>");return}
   const s=state();const done=s&&s.flags&&s.flags["lore_hl_"+id];
@@ -532,7 +530,7 @@ function charName(id){if(NAME[id])return NAME[id];
   return id}
 
 window.HWCharacterLore={
-  data:LORE,profileHtml:profileHtml,charName:charName,openIntro:openIntro,openChatter:openChatter,
+  data:LORE,profileHtml:profileHtml,charName:charName,openIntro:openIntro,
   openHighlight:openHighlight,chooseHighlight:chooseHighlight,
   chatterFor:function(id){const c=LORE[id];return c&&c.chatter?c.chatter.slice():[]},
   _test:function(){return Object.keys(LORE).length}

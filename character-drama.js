@@ -79,7 +79,7 @@ function forCharacter(id){
   return dramaLines().filter(d=>d.a===id||d.b===id).slice(0,2);
 }
 
-/* 让「听听最近的碎语」里出现她提到另一个人的话 */
+/* 人物之间的情绪素材仍保留在内部闲谈源里，但档案不再提供随机碎语入口 */
 function installChatter(){
   const api=window.HWCharacterLore;
   if(!api||typeof api.chatterFor!=="function"||api.__dramaChatter)return;

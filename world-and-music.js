@@ -219,7 +219,8 @@ flourish:"店员指向高处的书架：「一年级的基础读物在前排。�
 pet:"店员压低声音：「动物不是行李。选了伙伴，就要照顾它、理解它，也要给它足够的空间。」",
 leaky:"酒吧老板擦着杯子：「伦敦有两种人会来这里：知道门在哪儿的人，以及正在寻找门的人。」"
 };
-/* 摩金夫人长袍店：一年级初遇必须先听她量尺寸那句话，关闭弹窗后自动接维奥莱特卡；
+/* 摩金夫人长袍店：一年级初遇一进店就自动播卡（见 diagon-dialogue 的场景监听）；
+   这里的「与店主交谈」只作漏看后的兜底，剧情没播过时仍先听她量尺寸再接卡。
    卡片结算完再由剧情结果弹窗开放选购，不能一进店直接买衣服。 */
 if(action==="talk"&&kind==="malkin"&&window.HWDiagonDialogue&&typeof window.HWDiagonDialogue.playRobe==="function"){
 let dbg=false;try{dbg=/debug=1/.test(location.search)}catch(_){}

@@ -50,7 +50,7 @@
       bounds: { x0: 60, y0: 300, x1: 900, y1: 460 },
       spots: { "看窗外的风景": [[150, 330], [430, 330]] },
       spawn: [480, 430],
-      exit: { "到站 · 进入城堡": 410 }
+      exit: { "到站 · 进入城堡": { x: 406, y: 410, w: 148, h: 26 } }
     },
 
     /* ===== 六家对角巷店铺室内（玩家新画）：柜台、货架、桌椅不可走，入口留在画面底部门洞 ===== */
@@ -215,7 +215,10 @@
       (o[id].exits || []).forEach(function (e) {
         var f = (sc.exits || []).filter(function (x) { return x.label === (e.key || e.label); })[0];
         if (f && typeof e.label === "string") f.label = e.label;
-        if (e.hidden === true) { if (f) f.__hwHidden = true; return; }
+        /* 到站门是剧情门禁，显隐由 train-journey 管；布局里的 hidden 不能挡住坐标，
+           否则工作台把门拖到任何位置都会被旧配置「hidden:true」直接跳过。 */
+        var journeyDoor = !!((f && f.__hwJourneyArrival) || /到站/.test(String(e.key || e.label || "")));
+        if (e.hidden === true && !journeyDoor) { if (f) f.__hwHidden = true; return; }
         if (!f && e.add === true) {
           f = { label: e.label, x: +e.x || 400, y: +e.y || 500, w: +e.w || 100, h: +e.h || 40,
                 to: e.to || "hall", __hwAdded: true };
@@ -224,7 +227,7 @@
         if (!f) return;
         /* 门控类出口（如列车到站门）的显隐由玩法模块按进度管理，布局应用不能把它清掉；
            坐标照常按布局覆盖，所以工作台拖过的位置仍然生效。 */
-        if (!f.__hwJourneyArrival) delete f.__hwHidden;
+        if (!journeyDoor) delete f.__hwHidden;
         ["x", "y", "w", "h"].forEach(function (k) { if (typeof e[k] === "number") f[k] = e[k]; });
         if (typeof e.to === "string" && SCENES[e.to]) f.to = e.to;
       });
@@ -332,7 +335,8 @@
           exits: (sc.exits || []).map(function (e) {
             var o = { label: e.label, key: e.label, x: e.x, y: e.y, w: e.w, h: e.h };
             if (e.to) o.to = e.to;
-            if (e.__hwHidden) o.hidden = true;
+            /* 到站门的显隐属于剧情进度，不写进布局配置，免得发布后反过来锁死位置 */
+            if (e.__hwHidden && !e.__hwJourneyArrival && !/到站/.test(String(e.label || ""))) o.hidden = true;
             if (e.__hwAdded) o.add = true;
             return o;
           }),

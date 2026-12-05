@@ -2182,6 +2182,31 @@ function runTests(){
     FRIENDS.splice(0,FRIENDS.length,...originalFriends);
     try{if(hadSave)localStorage.setItem("hw_save",oldSave);else localStorage.removeItem("hw_save");}catch(e){}
   }
+    /* 本轮修订回归：档案不弹时间线错位的碎语/标签、进店即播、支线提示不直白、到站门可编辑 */
+    try{
+      const src2=function(f){try{const x=new XMLHttpRequest();x.open("GET","./"+f,false);x.send();return x.responseText||""}catch(e){return ""}};
+      const loreHtml=window.HWCharacterLore&&typeof window.HWCharacterLore.profileHtml==="function"?window.HWCharacterLore.profileHtml("evelyn"):"";
+      const chars=(window.__hwSocialSagaTestAPI&&window.__hwSocialSagaTestAPI.characters)||[];
+      const evelyn=chars.find(c=>c.id==="evelyn");
+      const dgSrc=src2("diagon-dialogue.js"),cfSrc=src2("year1-class-flow.js"),gdSrc=src2("guide-hud.js");
+      const textOk=!!loreHtml&&!/碎语|听听/.test(loreHtml)&&!!evelyn&&!/王牌|青梅/.test(evelyn.role)&&
+        dgSrc.indexOf('cur==="malkin_interior")playRobe()')>=0&&
+        !/放学后 · 四楼决斗教室|前往四楼决斗教室/.test(cfSrc)&&
+        !/走到车尾的「到站 · 进入城堡」出口/.test(gdSrc);
+      check("档案与剧情提示文本一致",textOk,
+        "人物档案去掉随机碎语与标签式定位；进店自动播长袍店剧情；决斗支线不写触发坐标，列车指引等广播");
+    }catch(e){check("档案与剧情提示文本一致",false,String(e&&e.stack||e))}
+    try{
+      const art=window.HWSceneArt,sc=typeof SCENES!=="undefined"&&SCENES.train;
+      const door=sc&&(sc.exits||[]).find(e=>e.label==="到站 · 进入城堡");
+      if(!art||!door)throw new Error("场景或出口缺失");
+      const keep={x:door.x,y:door.y,w:door.w,h:door.h};
+      art.applyLayout({train:{exits:[{label:"到站 · 进入城堡",key:"到站 · 进入城堡",x:512,y:438,w:148,h:26,hidden:true}]}});
+      const moved=door.x===512&&door.y===438&&door.w===148&&door.h===26;
+      door.x=keep.x;door.y=keep.y;door.w=keep.w;door.h=keep.h;
+      check("到站出口位置可随工作台改动",moved,
+        "布局里的 hidden 只管门禁显隐，不再挡住坐标；工作台拖过的位置游戏照用");
+    }catch(e){check("到站出口位置可随工作台改动",false,String(e&&e.stack||e))}
   return {passed:results.filter(x=>x.ok).length,failed:results.filter(x=>!x.ok).length,results:results};
 }
 window.runHogwartsIntegrationTests=runTests;
