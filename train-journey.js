@@ -15,12 +15,16 @@ function ensureJourney(){
  return s.journeyTrain;
 }
 function trainReady(){const j=ensureJourney();return !!(j&&j.progress>=3)}
+/* 到站门的显隐只切 __hwHidden，不再改写坐标。
+   过去这里存一份 __hwJourneyOriginal 再 Object.assign 复位，而 train-journey 比
+   scene-art 先加载，存到的是 core-world 的旧坐标 (406,514)；玩家在布局工具里
+   把出口拖到新位置后，一到站就被旧坐标覆盖，落回可走范围之外，按钮点不到。
+   坐标归布局配置唯一管理，门控只负责显隐标记（doorMark/findSpot/迷你地图都认它）。 */
 function setArrivalDoorVisible(visible){
  const sc=typeof SCENES!=="undefined"?SCENES.train:null;if(!sc)return;
  const e=(sc.exits||[]).find(x=>x.__hwJourneyArrival);if(!e)return;
- if(!e.__hwJourneyOriginal)e.__hwJourneyOriginal={x:e.x,y:e.y,w:e.w,h:e.h};
- if(visible)Object.assign(e,e.__hwJourneyOriginal);
- else{e.x=-500;e.y=-500;e.w=1;e.h=1}
+ if(visible)delete e.__hwHidden;
+ else e.__hwHidden=true;
 }
 function addTrainProgress(key){
  const s=state(),j=ensureJourney();if(!s||!j||!j.active||j.visited[key])return false;
@@ -166,8 +170,8 @@ function setupTrain(){
  const exit=(sc.exits||[]).find(e=>e.label&&e.label.indexOf("到站")>=0);
  if(exit&&!exit.__hwJourneyWrapped){
   exit.__hwJourneyArrival=true;
-  exit.__hwJourneyOriginal={x:exit.x,y:exit.y,w:exit.w,h:exit.h};
-  if(!trainReady()){exit.x=-500;exit.y=-500;exit.w=1;exit.h=1}
+  /* 门未开放时用标记隐藏，不动坐标——坐标由布局工具/线上配置唯一决定 */
+  if(!trainReady())exit.__hwHidden=true;
   const original=exit.fn;exit.fn=function(){
    const j=ensureJourney();if(!j||!j.active)return;
    if(!trainReady()){

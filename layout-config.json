@@ -1170,5 +1170,122 @@
       "y1": 540
     },
     "fronts": []
+  },
+  "library": {
+    "src": "assets/maps/图书馆.png",
+    "labelNear": true,
+    "spots": [
+      {
+        "label": "自习 · 提升学识",
+        "key": "自习 · 提升学识",
+        "x": 300,
+        "y": 260,
+        "r": 32,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      },
+      {
+        "label": "翻阅旧书",
+        "key": "翻阅旧书",
+        "x": 680,
+        "y": 260,
+        "r": 32,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      }
+    ],
+    "exits": [
+      {
+        "label": "主楼梯",
+        "key": "主楼梯",
+        "x": 406,
+        "y": 514,
+        "w": 148,
+        "h": 26,
+        "to": "staircase",
+        "hidden": false,
+        "add": false
+      }
+    ],
+    "walls": [],
+    "bounds": {
+      "x0": 60,
+      "y0": 110,
+      "x1": 900,
+      "y1": 540
+    },
+    "fronts": []
+  },
+  "courtyard": {
+    "src": "assets/maps/庭园.png",
+    "labelNear": true,
+    "spots": [
+      {
+        "label": "在喷泉边坐坐",
+        "key": "在喷泉边坐坐",
+        "x": 480,
+        "y": 240,
+        "r": 34,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      }
+    ],
+    "exits": [
+      {
+        "label": "门厅 · 大理石厅",
+        "key": "门厅 · 大理石厅",
+        "x": 40,
+        "y": 280,
+        "w": 56,
+        "h": 80,
+        "to": "entrance",
+        "hidden": false,
+        "add": false
+      },
+      {
+        "label": "魁地奇球场",
+        "key": "魁地奇球场",
+        "x": 864,
+        "y": 200,
+        "w": 56,
+        "h": 80,
+        "to": "quidditch",
+        "hidden": false,
+        "add": false
+      },
+      {
+        "label": "禁林",
+        "key": "禁林",
+        "x": 864,
+        "y": 400,
+        "w": 56,
+        "h": 80,
+        "to": "forest",
+        "hidden": false,
+        "add": false
+      },
+      {
+        "label": "霍格莫德（周末）",
+        "key": "霍格莫德（周末）",
+        "x": 406,
+        "y": 514,
+        "w": 148,
+        "h": 26,
+        "to": "hogsmeade",
+        "hidden": false,
+        "add": false
+      }
+    ],
+    "walls": [],
+    "bounds": {
+      "x0": 40,
+      "y0": 110,
+      "x1": 920,
+      "y1": 545
+    },
+    "fronts": []
   }
 }

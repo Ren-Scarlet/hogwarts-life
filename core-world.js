@@ -754,7 +754,7 @@ function render(t){
      每帧重置回既定的 2 倍坐标系，保证 clearRect 与绘制始终对齐，不影响任何坐标与玩法。 */
   if(typeof ctx.setTransform==="function"&&cv.width===W*2&&cv.height===H*2)ctx.setTransform(2,0,0,2,0,0);
   ctx.clearRect(0,0,W,H);sc.draw(ctx,t);
-  (sc.exits||[]).forEach(doorMark);
+  (sc.exits||[]).filter(e=>!e.__hwHidden).forEach(doorMark);
   const _spots=activeSpots(sc),_npcs=visibleNpcs();
   try{layoutLabels(_spots,_npcs)}catch(e){HWSoft.warn("labelLayout",e)}
   _spots.forEach(s=>spotMark(s,t,Math.hypot(s.x-S.px,s.y-S.py)<(s.r||30)+14));
