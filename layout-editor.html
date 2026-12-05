@@ -46,7 +46,7 @@
 </head>
 <body>
 <h1>场景布局可视化调整</h1>
-<div class="tip">青圈=互动点，金牌=出口，红块=矩形碰撞，红斜线=斜线碰撞，蓝块=遮挡区，金色虚线=可走范围。拖动移动；矩块拖右下角白块拉大小；斜线拖两端圆点调形状。右侧可改文字、出口目标、隐藏/显示，也能增互动点与出口。<br>灰色虚线的元素已被「隐藏」，游戏里不会出现。换底图选右上的素材下拉。改完点「保存布局」，回游戏刷新即可。</div>
+<div class="tip">青圈=互动点，金牌=出口，红块/红线=碰撞，蓝块/蓝线=遮挡，金色虚线=可走范围。<b>画复杂楼梯：点「折线碰撞」或「折线遮挡」，沿画面一路点关键点，最后双击（或按 Enter / 点「完成折线」）即可连成整条线</b>；旧元素仍可拖动、拉端点。右侧可改文字、出口目标、隐藏/显示。<br>灰色虚线=已隐藏。重复层会堆在同一坐标，用「清理重复层」一次收掉。换底图选右上素材下拉；改完点「保存布局」，回游戏刷新。</div>
 <div class="row">
   <div class="left">
     <div class="bar">
@@ -60,7 +60,12 @@
       <button id="addWall">＋ 碰撞区</button>
       <button id="addDiag">＋ 斜线墙</button>
       <button id="addFront">＋ 遮挡区</button>
-      <button id="newScene" class="primary">＋ 新场景</button>
+      <button id="polyWall" class="primary">折线碰撞</button>
+      <button id="polyFront" class="primary">折线遮挡</button>
+      <button id="finishPoly" disabled>完成折线</button>
+      <button id="undoPoly" disabled>退一点</button>
+      <button id="dedupe">清理重复层</button>
+      <button id="newScene">＋ 新场景</button>
       <button id="del">删除所选</button>
       <button id="sync">从游戏同步</button>
     </div>
@@ -167,9 +172,19 @@ const DEFAULT = {
     bounds:{x0:40,y0:280,x1:920,y1:558}, fronts:[] },
   staircase: { src:"assets/maps/staircase.png",
     spots:[],
-    exits:[{label:"门厅 · 下楼",x:430,y:100,w:100,h:40},{label:"图书馆",x:40,y:250,w:80,h:80},
-           {label:"教室",x:840,y:250,w:80,h:80},{label:"决斗俱乐部",x:120,y:390,w:100,h:70},
-           {label:"画像走廊",x:430,y:510,w:100,h:38}],
+    exits:[{label:"门厅 · 下楼",x:430,y:100,w:100,h:40,to:"entrance"},
+           {label:"上层楼梯",x:864,y:200,w:96,h:70,to:"staircase_upper"},
+           {label:"决斗俱乐部",x:120,y:390,w:100,h:70,to:"duelroom"},
+           {label:"画像走廊",x:430,y:510,w:100,h:38,to:"corridor"}],
+    walls:[], bounds:{x0:40,y0:100,x1:920,y1:548}, fronts:[] },
+  staircase_upper: { src:"assets/maps/1e9a4da1-ed8d-4500-990a-bf3f555cc3ea.png",
+    spots:[],
+    exits:[{label:"下层楼梯",x:406,y:114,w:148,h:26,to:"staircase"},
+           {label:"图书馆",x:40,y:250,w:56,h:80,to:"library"},
+           {label:"教室",x:864,y:250,w:56,h:80,to:"classroom"},
+           {label:"天文塔",x:80,y:380,w:96,h:70,to:"astronomy"},
+           {label:"钟楼",x:784,y:380,w:96,h:70,to:"clocktower"},
+           {label:"画像走廊 · 高层",x:406,y:514,w:148,h:26,to:"corridor"}],
     walls:[], bounds:{x0:40,y0:100,x1:920,y1:548}, fronts:[] },
   /* 图书馆 / 庭院：手绘底图已实装，编辑器里也要能摆点和换图。坐标取自游戏 SCENES 默认。 */
   hall: { src:"assets/maps/大礼堂.png",
@@ -179,14 +194,14 @@ const DEFAULT = {
     walls:[], bounds:{x0:40,y0:80,x1:920,y1:552}, fronts:[] },
   library: { src:"assets/maps/图书馆.png",
     spots:[{label:"自习 · 提升学识",x:300,y:260,r:32},{label:"翻阅旧书",x:680,y:260,r:32}],
-    exits:[{label:"主楼梯",x:406,y:514,w:148,h:26,to:"staircase"}],
+    exits:[{label:"主楼梯 · 上层",x:406,y:514,w:148,h:26,to:"staircase_upper"}],
     walls:[], bounds:{x0:60,y0:110,x1:900,y1:540}, fronts:[] },
   courtyard: { src:"assets/maps/庭园.png",
     spots:[{label:"在喷泉边坐坐",x:480,y:240,r:34}],
-    exits:[{label:"门厅 · 大理石厅",x:40,y:280,w:56,h:80,to:"entrance"},
-           {label:"魁地奇球场",x:864,y:200,w:56,h:80,to:"quidditch"},
-           {label:"禁林",x:864,y:400,w:56,h:80,to:"forest"},
-           {label:"霍格莫德（周末）",x:406,y:514,w:148,h:26,to:"hogsmeade"}],
+    exits:[{label:"门厅 · 大理石厅",x:406,y:100,w:148,h:36,to:"entrance"},
+           {label:"禁林",x:40,y:280,w:56,h:80,to:"forest"},
+           {label:"魁地奇球场",x:864,y:280,w:56,h:80,to:"quidditch"},
+           {label:"霍格莫德（周末）",x:406,y:514,w:148,h:30,to:"hogsmeade"}],
     walls:[], bounds:{x0:40,y0:110,x1:920,y1:545}, fronts:[] },
   /* 四大学院各有自己的休息室和宿舍：编辑器里是 8 个独立场景，分别摆点/出口/写剧情。
      游戏里按玩家所属学院把对应那套投射到逻辑房间 common/dorm，剧情/NPC/睡觉路线不受影响。 */
@@ -230,7 +245,8 @@ const DEFAULT = {
 const SCENE_NAME={diagon:"对角巷外街",platform:"九又四分之三站台",train:"霍格沃茨特快",
   gringotts_interior:"古灵阁 · 银行大厅",ollivanders_interior:"奥利凡德魔杖店",
   malkin_interior:"摩金夫人长袍店",flourish_interior:"丽痕书店",
-  petshop_interior:"神奇动物商店",leaky_interior:"破釜酒吧",staircase:"霍格沃茨主楼梯",
+  petshop_interior:"神奇动物商店",leaky_interior:"破釜酒吧",staircase:"霍格沃茨主楼梯 · 下层",
+  staircase_upper:"霍格沃茨主楼梯 · 上层",
   library:"图书馆",courtyard:"庭院",hall:"大礼堂",
   common_gryffindor:"公共休息室 · 格兰芬多",common_slytherin:"公共休息室 · 斯莱特林",
   common_ravenclaw:"公共休息室 · 拉文克劳",common_hufflepuff:"公共休息室 · 赫奇帕奇",
@@ -248,10 +264,12 @@ const BG_GROUPS={
  flourish_interior:[["assets/maps/flourish.png","丽痕书店"]],
  petshop_interior:[["assets/maps/petshop.png","神奇动物商店"]],
  leaky_interior:[["assets/maps/leaky.png","破釜酒吧"]],
- staircase:[["assets/maps/staircase.png","会动的楼梯"],
+ staircase:[["assets/maps/staircase.png","会动的楼梯 · 下层"],
    ["assets/maps/会动的楼梯.png","会动的楼梯 · 另一版"],
-   ["assets/maps/1e9a4da1-ed8d-4500-990a-bf3f555cc3ea.png","楼梯俯瞰 A"],
    ["assets/maps/f0643804-0d93-42a4-b7a8-87522b19ae9f.png","楼梯俯瞰 B"]],
+ staircase_upper:[["assets/maps/1e9a4da1-ed8d-4500-990a-bf3f555cc3ea.png","楼梯俯瞰 · 上层回廊"],
+   ["assets/maps/f0643804-0d93-42a4-b7a8-87522b19ae9f.png","楼梯俯瞰 B"],
+   ["assets/maps/staircase.png","会动的楼梯"]],
  library:[["assets/maps/图书馆.png","图书馆手绘底图"]],
  courtyard:[["assets/maps/庭园.png","庭院手绘底图"]],
  common_gryffindor:[["assets/maps/格兰芬多公共休息室.png","格兰芬多公共休息室"],
@@ -307,6 +325,8 @@ function bgOptionsFor(id){
 const $=id=>document.getElementById(id);
 const cv=$("cv"),g=cv.getContext("2d");
 let data=JSON.parse(JSON.stringify(DEFAULT)), cur="diagon", sel=null, drag=null, img=null;
+/* 折线绘制：鼠标一路点关键点，最后双击/Enter/按钮收尾；自动转成一段段斜线碰撞或遮挡 */
+let drawing=null, cursorPt=null;
 /* 剧情配置：按「场景 id|互动点标签」索引，一条 = 说话人 + 正文 + 若干选项 */
 let story={};
 function storyKey(sceneId,label){return sceneId+"|"+label}
@@ -336,18 +356,52 @@ function wallObj(w){
   if(w.diag)return{diag:true,x1:+w.x1,y1:+w.y1,x2:+w.x2,y2:+w.y2,t:+w.t||12};
   return{x:+w.x,y:+w.y,w:+w.w,h:+w.h};
 }
+/* 重复点击「＋遮挡区」会把新层堆在同一坐标；保存/同步前一律清掉这类废料 */
+function dedupeArr(arr){
+  const seen={},out=[];
+  (arr||[]).forEach(o=>{
+    if(!o||typeof o!=="object")return;
+    if(o.diag){
+      const x1=Math.round(+o.x1||0),y1=Math.round(+o.y1||0),x2=Math.round(+o.x2||0),y2=Math.round(+o.y2||0);
+      if((x1===x2&&y1===y2)||![x1,y1,x2,y2].every(Number.isFinite))return;
+      const k="d:"+[x1,y1,x2,y2,Math.round(+o.t||12)].join(",");
+      if(seen[k])return;seen[k]=1;out.push({diag:true,x1:x1,y1:y1,x2:x2,y2:y2,t:+o.t||12});
+    }else{
+      const x=Math.round(+o.x||0),y=Math.round(+o.y||0),w=Math.round(+o.w||0),h=Math.round(+o.h||0);
+      if(w<=0||h<=0)return;
+      const k="r:"+[x,y,w,h].join(",");
+      if(seen[k])return;seen[k]=1;out.push({x:x,y:y,w:w,h:h});
+    }
+  });
+  return out;
+}
+function dedupeAll(){
+  let n=0;
+  Object.keys(data).forEach(id=>{
+    const sc=data[id];if(!sc)return;
+    const w=dedupeArr(sc.walls),f=dedupeArr(sc.fronts);
+    n+=(sc.walls||[]).length-w.length+(sc.fronts||[]).length-f.length;
+    sc.walls=w;sc.fronts=f;
+  });
+  renderList();renderInputs();draw();
+  return n;
+}
 function applyWalls(o,id){
   if(!data[id])return;
-  if(Array.isArray(o.walls))data[id].walls=o.walls.map(wallObj);
+  if(Array.isArray(o.walls))data[id].walls=dedupeArr(o.walls.map(wallObj));
   if(o.bounds)data[id].bounds={x0:+o.bounds.x0,y0:+o.bounds.y0,x1:+o.bounds.x1,y1:+o.bounds.y1};
-  if(Array.isArray(o.fronts))data[id].fronts=o.fronts.map(f=>({x:+f.x,y:+f.y,w:+f.w,h:+f.h}));
+  if(Array.isArray(o.fronts))data[id].fronts=dedupeArr(o.fronts.map(wallObj));
 }
 /* 同名标签（如两个「看窗外的风景」）按出现顺序对应 */
 function takeOne(id,c){
   if(!data[id]||!c)return;
   if(typeof c.src==="string"&&c.src.indexOf("assets/")===0)data[id].src=c.src;
   if(Array.isArray(c.spots))data[id].spots=c.spots.map(s=>({label:s.label,key:s.key||s.label,x:+s.x||0,y:+s.y||0,r:+s.r||32,hidden:!!s.hidden,add:!!s.add,text:s.text||""}));
-  if(Array.isArray(c.exits))data[id].exits=c.exits.map(e=>({label:e.label,key:e.key||e.label,x:+e.x||0,y:+e.y||0,w:+e.w||100,h:+e.h||40,to:e.to||"",hidden:!!e.hidden,add:!!e.add}));
+  if(Array.isArray(c.exits))data[id].exits=c.exits.map(e=>{
+    const o={label:e.label,key:e.key||e.label,x:+e.x||0,y:+e.y||0,w:+e.w||100,h:+e.h||40,to:e.to||"",hidden:!!e.hidden,add:!!e.add};
+    if(Array.isArray(e.pos))o.pos=e.pos.map(Number);
+    return o;
+  });
   applyWalls(c,id);
 }
 const HOUSE_IDS=["gryffindor","slytherin","ravenclaw","hufflepuff"];
@@ -502,6 +556,13 @@ function draw(){
   });
   if($("fronts").checked)(data[cur].fronts||[]).forEach((f,i)=>{
     const on=sel&&sel.kind==="front"&&sel.i===i;
+    if(f.diag){
+      g.strokeStyle=on?"#fff":"rgba(120,210,255,.75)";g.lineWidth=f.t||12;
+      g.beginPath();g.moveTo(f.x1,f.y1);g.lineTo(f.x2,f.y2);g.stroke();
+      g.fillStyle=on?"#fff":"#bfe9ff";
+      [1,2].forEach(k=>{g.beginPath();g.arc(f["x"+k],f["y"+k],6,0,7);g.fill()});
+      return;
+    }
     g.fillStyle=on?"rgba(90,200,255,.30)":"rgba(60,170,255,.16)";
     g.fillRect(f.x,f.y,f.w,f.h);
     g.setLineDash([6,3]);g.strokeStyle=on?"#fff":"rgba(120,210,255,.9)";g.lineWidth=on?2:1;
@@ -528,6 +589,21 @@ function draw(){
     g.fillStyle="#ffe6a8";g.font="12px 'Microsoft YaHei'";g.textAlign="center";g.fillText(s.label,s.x,ly+4);g.textAlign="left";
     g.globalAlpha=1;g.setLineDash([]);
   });
+  if(drawing&&drawing.pts.length){
+    const col=drawing.kind==="wall"?"rgba(255,90,90,.95)":"rgba(120,210,255,.95)";
+    g.strokeStyle=col;g.lineWidth=12;g.globalAlpha=.65;g.beginPath();
+    drawing.pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));
+    if(cursorPt)g.lineTo(cursorPt.x,cursorPt.y);
+    g.stroke();g.globalAlpha=1;g.lineWidth=1;
+    drawing.pts.forEach((p,i)=>{
+      g.fillStyle=i===0?"#ffe08a":col;g.beginPath();g.arc(p.x,p.y,7,0,7);g.fill();
+      g.strokeStyle="#fff";g.stroke();
+      g.fillStyle="#fff";g.font="11px Arial";g.fillText(String(i+1),p.x+9,p.y-9);
+    });
+    g.fillStyle="rgba(10,12,20,.85)";g.fillRect(12,558,430,30);
+    g.fillStyle="#fff";g.font="12px 'Microsoft YaHei'";
+    g.fillText("折线绘制中：已点 "+drawing.pts.length+" 个点 · 双击或 Enter 收尾，Esc 取消",20,578);
+  }
 }
 function renderList(){
   const box=$("list");let html="";
@@ -550,7 +626,7 @@ function renderInputs(){
   if(sel.kind==="bounds")fields=[["左","x0","number"],["上","y0","number"],["右","x1","number"],["下","y1","number"]];
   else if(sel.kind==="spot")fields=[["名称","label","text"],["X","x","number"],["Y","y","number"],["半径","r","number"]];
   else if(sel.kind==="exit")fields=[["名称","label","text"],["目标场景","to","text"],["X","x","number"],["Y","y","number"],["宽","w","number"],["高","h","number"]];
-  else if(sel.kind==="wall"&&o.diag)fields=[["起点X","x1","number"],["起点Y","y1","number"],["终点X","x2","number"],["终点Y","y2","number"],["粗细","t","number"]];
+  else if((sel.kind==="wall"||sel.kind==="front")&&o.diag)fields=[["起点X","x1","number"],["起点Y","y1","number"],["终点X","x2","number"],["终点Y","y2","number"],["粗细","t","number"]];
   else fields=[["X","x","number"],["Y","y","number"],["宽","w","number"],["高","h","number"]];
   let html=fields.map(([lab,k,type])=>`<div class="coords"><span>${lab}</span><input type="${type}" data-f="${k}" value="${o[k]===undefined?"":o[k]}"></div>`).join("");
   if(sel.kind==="spot"||sel.kind==="exit")html+=`<div class="coords"><span>隐藏</span><input type="checkbox" data-f="hidden" ${o.hidden?"checked":""}></div>`;
@@ -565,12 +641,12 @@ function renderInputs(){
   }));
 }
 function hit(x,y){
-  /* 斜线墙的两个端点优先，拖它们就能改斜度 */
-  if(sel&&sel.kind==="wall"){
-    const w=(data[cur].walls||[])[sel.i];
+  /* 斜线元素的两个端点优先，拖它们就能改斜度 */
+  if(sel&&(sel.kind==="wall"||sel.kind==="front")){
+    const arr=sel.kind==="wall"?(data[cur].walls||[]):(data[cur].fronts||[]),w=arr[sel.i];
     if(w&&w.diag){
-      if(Math.hypot(x-w.x1,y-w.y1)<=14)return{kind:"wall",i:sel.i,end:1};
-      if(Math.hypot(x-w.x2,y-w.y2)<=14)return{kind:"wall",i:sel.i,end:2};
+      if(Math.hypot(x-w.x1,y-w.y1)<=14)return{kind:sel.kind,i:sel.i,end:1};
+      if(Math.hypot(x-w.x2,y-w.y2)<=14)return{kind:sel.kind,i:sel.i,end:2};
     }
   }
   /* 再让选中矩形的右下角手柄优先，方便拉伸 */
@@ -583,7 +659,10 @@ function hit(x,y){
   const ex=data[cur].exits||[];
   for(let i=ex.length-1;i>=0;i--){const e=ex[i];if(x>=e.x-8&&x<=e.x+e.w+8&&y>=e.y-8&&y<=e.y+e.h+8)return{kind:"exit",i}}
   const fr=data[cur].fronts||[];
-  for(let i=fr.length-1;i>=0;i--){const w=fr[i];if(x>=w.x&&x<=w.x+w.w&&y>=w.y&&y<=w.y+w.h)return{kind:"front",i}}
+  for(let i=fr.length-1;i>=0;i--){const w=fr[i];
+    if(w.diag){const dx=w.x2-w.x1,dy=w.y2-w.y1,l=dx*dx+dy*dy;let t=l?((x-w.x1)*dx+(y-w.y1)*dy)/l:0;t=Math.max(0,Math.min(1,t));
+      if(Math.hypot(x-(w.x1+t*dx),y-(w.y1+t*dy))<=(w.t||12)/2+8)return{kind:"front",i};continue}
+    if(x>=w.x&&x<=w.x+w.w&&y>=w.y&&y<=w.y+w.h)return{kind:"front",i}}
   const wl=data[cur].walls||[];
   for(let i=wl.length-1;i>=0;i--){const w=wl[i];
     if(w.diag){const dx=w.x2-w.x1,dy=w.y2-w.y1,l=dx*dx+dy*dy;let t=l?((x-w.x1)*dx+(y-w.y1)*dy)/l:0;t=Math.max(0,Math.min(1,t));
@@ -603,7 +682,16 @@ function hit(x,y){
 function canvasPos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*960/r.width,y:(e.clientY-r.top)*600/r.height}}
 const limit=(v,a,b)=>Math.max(a,Math.min(b,v));
 cv.addEventListener("pointerdown",e=>{
-  const p=canvasPos(e);sel=hit(p.x,p.y);
+  const p=canvasPos(e);
+  if(drawing){
+    const snap=v=>$("grid").checked?Math.round(v/10)*10:Math.round(v);
+    const pt={x:limit(snap(p.x),0,960),y:limit(snap(p.y),0,600)};
+    const last=drawing.pts[drawing.pts.length-1];
+    if(!last||Math.hypot(pt.x-last.x,pt.y-last.y)>=8)drawing.pts.push(pt);
+    $("finishPoly").disabled=drawing.pts.length<2;$("undoPoly").disabled=!drawing.pts.length;
+    draw();return;
+  }
+  sel=hit(p.x,p.y);
   if(sel){
     const o=getObj(sel),diag=sel.kind==="wall"&&o&&o.diag;
     drag={resize:!!sel.resize,dx:p.x-(diag?o.x1:(sel.kind==="bounds"?o.x0:(o.x||0))),
@@ -613,6 +701,7 @@ cv.addEventListener("pointerdown",e=>{
   }
 });
 cv.addEventListener("pointermove",e=>{
+  if(drawing){cursorPt=canvasPos(e);draw();return}
   if(!drag||!sel)return;
   const p=canvasPos(e),o=getObj(sel);
   if(sel.kind==="bounds"){
@@ -641,6 +730,44 @@ cv.addEventListener("pointermove",e=>{
   renderList();renderInputs();draw();
 });
 cv.addEventListener("pointerup",()=>{drag=null;cv.classList.remove("drag")});
+/* ===== 折线绘制：点关键点 → 自动连成一条条斜线段 ===== */
+function startPoly(kind){
+  drawing={kind:kind,pts:[]};cursorPt=null;sel=null;
+  $("polyWall").className=kind==="wall"?"primary":"";
+  $("polyFront").className=kind==="front"?"primary":"";
+  $("finishPoly").disabled=true;$("undoPoly").disabled=true;
+  renderList();renderInputs();draw();
+  msg(kind==="wall"?"沿墙/栏杆依次点关键点，双击收尾成碰撞线":"沿栏杆/横梁依次点关键点，双击收尾成遮挡线");
+}
+function finishPoly(){
+  if(!drawing)return;
+  const pts=drawing.pts,kind=drawing.kind;
+  if(pts.length>=2){
+    const arr=data[cur][kind==="wall"?"walls":"fronts"]=data[cur][kind==="wall"?"walls":"fronts"]||[];
+    for(let i=1;i<pts.length;i++)arr.push({diag:true,x1:pts[i-1].x,y1:pts[i-1].y,x2:pts[i].x,y2:pts[i].y,t:12});
+    data[cur][kind==="wall"?"walls":"fronts"]=dedupeArr(arr);
+    msg("已连成 "+(pts.length-1)+" 段"+(kind==="wall"?"碰撞线":"遮挡线")+"（记得保存布局）");
+  }
+  drawing=null;cursorPt=null;
+  $("polyWall").className="";$("polyFront").className="";
+  $("finishPoly").disabled=true;$("undoPoly").disabled=true;
+  renderList();renderInputs();draw();
+}
+function cancelPoly(){drawing=null;cursorPt=null;$("finishPoly").disabled=true;$("undoPoly").disabled=true;
+  $("polyWall").className="";$("polyFront").className="";draw()}
+$("polyWall").onclick=()=>startPoly("wall");
+$("polyFront").onclick=()=>startPoly("front");
+$("finishPoly").onclick=finishPoly;
+$("undoPoly").onclick=()=>{if(!drawing)return;drawing.pts.pop();$("undoPoly").disabled=!drawing.pts.length;
+  $("finishPoly").disabled=drawing.pts.length<2;draw()};
+$("dedupe").onclick=()=>{const n=dedupeAll();msg(n?"已清掉 "+n+" 个重复/空层":"没有重复层")};
+cv.addEventListener("dblclick",e=>{if(drawing){e.preventDefault();finishPoly()}});
+document.addEventListener("keydown",e=>{
+  if(!drawing)return;
+  if(e.key==="Enter"){e.preventDefault();finishPoly()}
+  else if(e.key==="Escape"){e.preventDefault();cancelPoly()}
+  else if(e.key==="Backspace"){e.preventDefault();drawing.pts.pop();$("undoPoly").disabled=!drawing.pts.length;$("finishPoly").disabled=drawing.pts.length<2;draw()}
+});
 $("addWall").onclick=()=>{
   data[cur].walls=data[cur].walls||[];
   data[cur].walls.push({x:380,y:360,w:120,h:120});
@@ -705,6 +832,7 @@ async function publish(){
   try{localStorage.setItem(TOKEN_KEY,token)}catch(e){}
   const btn=$("publish");btn.disabled=true;pub("正在上传布局和剧情，请稍候…");
   try{
+    dedupeAll();
     await putFile(token,CONFIG_PATH,data,"chore: 通过布局工具更新场景布局");
     await putFile(token,STORY_PATH,story,"chore: 通过布局工具更新剧情对话");
     pub("已发布布局和剧情！约 30 秒后线上更新；本机配置已保留。");
@@ -712,7 +840,7 @@ async function publish(){
   finally{btn.disabled=false}
 }
 $("save").onclick=()=>{
-  try{localStorage.setItem(KEY,JSON.stringify(data));saveStoryLocal();msg("已保存！回游戏刷新即可生效（含碰撞区、剧情对话）")}
+  try{dedupeAll();localStorage.setItem(KEY,JSON.stringify(data));saveStoryLocal();msg("已保存！回游戏刷新即可生效（含碰撞区、剧情对话）")}
   catch(e){msg("保存失败："+e.message)}
 };
 $("newScene").onclick=()=>{

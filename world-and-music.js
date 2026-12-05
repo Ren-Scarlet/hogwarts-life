@@ -22,6 +22,7 @@ malkin_interior:{file:"assets/audio/music/Yeah-Sir - 场景 - 摩金夫人长袍
 entrance:{file:"assets/audio/music/Yeah-Sir - 场景 - 城堡主楼.mp3",label:"城堡主楼"},
 corridor:{file:"assets/audio/music/Yeah-Sir - 场景 - 城堡主楼.mp3",label:"城堡主楼"},
 staircase:{file:"assets/audio/music/Yeah-Sir - 场景 - 城堡主楼.mp3",label:"城堡主楼"},
+staircase_upper:{file:"assets/audio/music/Yeah-Sir - 场景 - 城堡主楼.mp3",label:"城堡主楼 · 上层"},
 hall:{file:"assets/audio/music/Yeah-Sir - 场景 - 开学礼堂.mp3",label:"开学礼堂"},
 courtyard:{file:"assets/audio/music/Yeah-Sir - 场景 - 城堡上空(日).mp3",label:"城堡上空（日）"},
 forest:{file:"assets/audio/music/Yeah-Sir - 场景 - 禁林.mp3",label:"禁林"},

@@ -121,16 +121,18 @@ function addExpansionScene(id,name,subtitle,baseColor,accent,exitId,exitLabel){
     exits:[{x:406,y:514,w:148,h:26,label:exitLabel,to:exitId}]
   };
 }
-addExpansionScene("greenhouse","温室","潮湿温暖的玻璃穹顶下，神奇植物在晨光中轻轻摇曳","#1c3028","#66834c","courtyard","返回庭院");
+addExpansionScene("greenhouse","温室","潮湿温暖的玻璃穹顶下，神奇植物在晨光中轻轻摇曳","#1c3028","#66834c","classroom","返回教室");
 addExpansionScene("potions_office","魔药办公室","架子上摆满药材、坩埚和标记清晰的玻璃瓶","#292331","#765d83","classroom","返回教室");
 addExpansionScene("requirement","有求必应屋","只有真正需要它的人，才能看见这扇门后的空间","#202a3a","#8b7549","corridor","返回画像走廊");
-if(ROUTES.courtyard&&!ROUTES.courtyard.includes("greenhouse"))ROUTES.courtyard.push("greenhouse");
-if(ROUTES.greenhouse===undefined)ROUTES.greenhouse=["courtyard"];
+/* 庭园底图只有四道门，温室改由草药课教室连通，不再占庭园第五门。 */
+if(ROUTES.classroom&&!ROUTES.classroom.includes("greenhouse"))ROUTES.classroom.push("greenhouse");
+if(ROUTES.greenhouse===undefined)ROUTES.greenhouse=["classroom"];
+else if(!ROUTES.greenhouse.includes("classroom"))ROUTES.greenhouse.push("classroom");
 if(ROUTES.classroom&&!ROUTES.classroom.includes("potions_office"))ROUTES.classroom.push("potions_office");
 if(ROUTES.potions_office===undefined)ROUTES.potions_office=["classroom"];
 if(ROUTES.corridor&&!ROUTES.corridor.includes("requirement"))ROUTES.corridor.push("requirement");
 if(ROUTES.requirement===undefined)ROUTES.requirement=["corridor"];
-if(SCENES.courtyard&&SCENES.courtyard.exits&&!SCENES.courtyard.exits.some(function(e){return e.to==="greenhouse";}))SCENES.courtyard.exits.push({x:40,y:410,w:56,h:80,label:"温室",to:"greenhouse"});
+if(SCENES.classroom&&SCENES.classroom.exits&&!SCENES.classroom.exits.some(function(e){return e.to==="greenhouse";}))SCENES.classroom.exits.push({x:40,y:410,w:56,h:80,label:"温室",to:"greenhouse"});
 if(SCENES.classroom&&SCENES.classroom.exits&&!SCENES.classroom.exits.some(function(e){return e.to==="potions_office";}))SCENES.classroom.exits.push({x:864,y:410,w:56,h:80,label:"魔药办公室",to:"potions_office"});
 if(SCENES.corridor&&SCENES.corridor.exits&&!SCENES.corridor.exits.some(function(e){return e.to==="requirement";}))SCENES.corridor.exits.push({x:864,y:410,w:56,h:80,label:"寻找有求必应屋",to:"requirement"});
 

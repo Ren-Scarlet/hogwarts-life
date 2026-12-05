@@ -139,13 +139,12 @@ function guideTasks(){
   }
 
   if(ch>=5){
-    /* 第一夜醒来：剧情卡会自动弹出；关掉了也能从指引回到床边的现场光点重看 */
+    /* 第一夜醒来：剧情自动发生在床边，说完就写进日记，不再留现场光点 */
     var wakeId="t01_wake_"+(s.house||"gryffindor"),wakeSeen=!!(s.storylets&&s.storylets.seen&&s.storylets.seen[wakeId]);
     if(Number(s.day)===2&&Number(s.period)===0&&!wakeSeen&&!(s.flags&&s.flags.t01_wake_done)){
-      var bed=spotPoint("dorm",function(l){return l.indexOf("室友的清晨催促")>=0})||scenePoint("dorm");
-      add("objective","第一天清晨","听室友说今天的课表",bed,[
-        "醒来后室友就在床边，光点指向宿舍里的 ✦「室友的清晨催促」。",
-        "走近按 E 可以重新听一遍她说的课程安排；按学院不同，说话的人也不同。",
+      add("objective","第一天清晨","听室友说今天的课表",scenePoint("dorm"),[
+        "醒来时室友已经在床边收拾行李，她会把今天的两门课一一念给你听。",
+        "她说过的话会留进日记，想再看一遍就从顶部「我的魔法日记」翻回去。",
         "听完再去上课，魔咒学才会真正教你咒语。"
       ]);
     }

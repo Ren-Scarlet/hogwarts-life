@@ -34,10 +34,25 @@
     var im = image(cfg.src);
     if (!im || !im.complete || !(im.naturalWidth || im.width)) return;
     cfg.rects.forEach(function (r) {
-      if (!r || !(r.w > 0) || !(r.h > 0)) return;
+      if (!r) return;
+      if (!r.diag && (!(r.w > 0) || !(r.h > 0))) return;
       try {
-        var from = coverRect(im, r);
-        g.drawImage(im, from[0], from[1], from[2], from[3], r.x, r.y, r.w, r.h);
+        if (r.diag) {
+          /* 工作台折线遮挡：把底图同一段盖回玩家身上，栏杆/横梁就不会被穿过 */
+          var dx = r.x2 - r.x1, dy = r.y2 - r.y1, len = Math.hypot(dx, dy), th = +r.t || 12;
+          if (len < 2) return;
+          var from = coverRect(im, { x: Math.min(r.x1, r.x2), y: Math.min(r.y1, r.y2),
+            w: Math.max(Math.abs(dx), th), h: Math.max(Math.abs(dy), th) });
+          g.save();
+          g.translate((r.x1 + r.x2) / 2, (r.y1 + r.y2) / 2);
+          g.rotate(Math.atan2(dy, dx));
+          g.beginPath(); g.rect(-len / 2, -th / 2, len, th); g.clip();
+          g.drawImage(im, from[0], from[1], from[2], from[3], -len / 2, -th / 2, len, th);
+          g.restore();
+        } else {
+          var fromRect = coverRect(im, r);
+          g.drawImage(im, fromRect[0], fromRect[1], fromRect[2], fromRect[3], r.x, r.y, r.w, r.h);
+        }
       } catch (e) { try { HWSoft.warn("scene-foreground", e); } catch (_) {} }
     });
   }

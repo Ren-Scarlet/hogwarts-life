@@ -254,13 +254,13 @@ function addClocktower(){
    for(let i=0;i<4;i++){const x=220+i*170;c.beginPath();c.arc(x,285,72,0,Math.PI*2);c.stroke();for(let a=0;a<12;a++){const z=a*Math.PI/6;c.beginPath();c.moveTo(x+Math.cos(z)*70,285+Math.sin(z)*70);c.lineTo(x+Math.cos(z)*88,285+Math.sin(z)*88);c.stroke()}}
    c.strokeStyle="#c9a227";c.lineWidth=5;c.beginPath();c.moveTo(480,180);c.lineTo(480,420+Math.sin(t*2)*10);c.stroke();
    c.fillStyle="#e7d5ad";c.font="22px Georgia";c.textAlign="center";c.fillText("钟楼 · 逆行的时间",480,150);
-  },spots:[],exits:[{x:410,y:514,w:140,h:28,label:"返回主楼梯",to:"staircase"}]};
+  },spots:[],exits:[{x:410,y:514,w:140,h:28,label:"返回主楼梯 · 上层",to:"staircase_upper"}]};
  }
  if(!SCENES.staircase.exits)SCENES.staircase.exits=[];
  if(!SCENES.staircase.exits.some(e=>e.to==="clocktower"))SCENES.staircase.exits.push({x:700,y:470,w:100,h:40,label:"钟楼旧门",to:"clocktower"});
  if(!ROUTES.staircase)ROUTES.staircase=[];
  if(!ROUTES.staircase.includes("clocktower"))ROUTES.staircase.push("clocktower");
- if(!ROUTES.clocktower)ROUTES.clocktower=["staircase"];
+ ROUTES.clocktower=["staircase_upper","library"];
 }
 function addSideScenes(){
  const addExit=(from,to,x,y,w,h,label)=>{
@@ -294,10 +294,11 @@ function addSideScenes(){
   }};
  };
  make("kitchen","霍格沃茨厨房","厨房 · 果盘画像","烤箱里传来面包香气，小精灵们忙着准备晚餐。",{x:410,y:514,w:140,h:28,label:"返回大礼堂",to:"hall"});
- make("astronomy","天文塔","天文塔 · 夜空观测台","星图铺在石桌上，远处的黑湖映着月光。",{x:410,y:514,w:140,h:28,label:"返回主楼梯",to:"staircase"});
+ make("astronomy","天文塔","天文塔 · 夜空观测台","星图铺在石桌上，远处的黑湖映着月光。",{x:410,y:514,w:140,h:28,label:"返回主楼梯 · 上层",to:"staircase_upper"});
  make("dungeon","地窖走廊","地窖 · 魔药储藏区","潮湿石墙上挂着药剂标签，空气里有草药与坩埚的气味。",{x:410,y:514,w:140,h:28,label:"返回主楼梯",to:"staircase"});
  addExit("hall","kitchen",820,430,90,85,"厨房入口");
- addExit("staircase","astronomy",700,410,100,40,"天文塔");
+ if(SCENES.staircase_upper&&!SCENES.staircase_upper.exits.some(e=>e.to==="astronomy"))
+ SCENES.staircase_upper.exits.push({x:80,y:380,w:96,h:70,label:"天文塔",to:"astronomy"});
  addExit("staircase","dungeon",160,410,100,40,"地窖");
  const addSpot=(scene,id,label)=>{
   const sc=SCENES[scene];if(!sc||!Array.isArray(sc.spots)||sc.spots.some(x=>x.label===label))return;

@@ -225,6 +225,21 @@ function SQ_sitePos(place,seed){
   return {x:Math.max(80,Math.min(880,sp.x+o[0])),y:Math.max(150,Math.min(500,sp.y+o[1]))};
 }
 function SQ_siteLabel(step){return "调查 · "+String(step.text||step.q||"现场").slice(0,14).replace(/[，。：；]/g,"")}
+/* 当前分镜发生在哪：往前找最近一个写明地点的步骤。
+   玩家必须先走到那里，才允许做这一步，避免坐在宿舍里把「奖杯陈列室开锁」点掉。 */
+function QE_stepPlace(q,i){
+  for(let k=i;k>=0;k--){const s=q.steps[k];if(s&&s.place&&typeof SCENES!=="undefined"&&SCENES[s.place])return s.place}
+  return null;
+}
+function QE_atScene(q,i){
+  const place=QE_stepPlace(q,i);
+  return !place||!!(S&&S.scene===place);
+}
+function QE_needScene(id,q,i){
+  const place=QE_stepPlace(q,i),pn=(typeof SCENES!=="undefined"&&SCENES[place]&&SCENES[place].name)||place;
+  showModal(q.name,"<p class='lead'>这件事得在"+pn+"办。你站在原地，手里的东西还用不上。</p>"+
+    "<button class='btn' onclick='HWSideQuests.goto(\""+id+"\",\""+place+"\")'>去"+pn+"</button>");
+}
 
 /* 事件钩子：go 步骤不再吃 travel 事件，只认现场调查；talk 留给真实的 NPC 对话。 */
 function QE_matches(step,ev){
@@ -250,7 +265,7 @@ function QE_onEvent(ev){
   if(typeof renderHUD==="function")renderHUD();
 }
 
-/* 检定：d20 + trait/3 vs DC */
+/* 检定：按当前属性判断这一手能不能成 */
 function QE_roll(stat,dc){
   const trait=Math.floor((S.traits&&Number(S.traits[stat]))||0);
   const roll=Math.floor(Math.random()*20)+1,bonus=Math.floor(trait/3),total=roll+bonus;
@@ -259,6 +274,7 @@ function QE_roll(stat,dc){
 function QE_choose(id,i,oi){
   const st=QE_ensure(),q=QE_byId(id);if(!st||!q)return;
   const step=q.steps[i],opt=step&&step.opts&&step.opts[oi];if(!opt)return;
+  if(!QE_atScene(q,i)){QE_needScene(id,q,i);return}
   /* 防失误羽毛笔：笔试类检定成功率 +5% */
   let dc=step.dc;
   if((st.perks&&st.perks.study_bonus)||(Array.isArray(S.items)&&S.items.indexOf("防失误羽毛笔")>=0)){
@@ -270,22 +286,22 @@ function QE_choose(id,i,oi){
   /* 文本承诺的即时奖励必须同步发放：只有检定成功才给，失败不补发。 */
   const earned=[];
   if(r.ok&&opt.points&&typeof mod==="function"){mod("points",opt.points);earned.push("学院分 +"+opt.points)}
-  const h="<div class='sq-result "+(r.ok?"ok":"bad")+"'><div class='sq-roll'>检定 "+SN[step.stat]+"：d20 "+r.roll+" + "+r.bonus+" = <b>"+r.total+"</b> vs DC "+dc+" → "+(r.ok?"成功":"失败")+"</div>"+
-    "<p class='sq-scene'>"+resultText+"</p>"+(earned.length?"<p class='small'>本次奖励："+earned.join(" · ")+"</p>":"")+"</div>";
+  const h="<div class='sq-result "+(r.ok?"ok":"bad")+"'><p class='sq-scene'>"+resultText+"</p>"+
+    (earned.length?"<p class='small'>"+earned.join(" · ")+"</p>":"")+"</div>";
   if(step.battle){
     /* 带战斗的步骤：检定只决定叙事，推进统一交给战斗结束回调，避免步数被吃掉两步。 */
     st.pendingBattle=st.pendingBattle||{};
     st.pendingBattle[id]={win:step.battle.win,lose:step.battle.lose,step:i};
     if(typeof startBattle==="function"){
-      showModal(q.name+" · 交手",h+"<p class='lead'>接下来是一场交手。胜负都会记录在故事里。</p><button class='btn' onclick='HWSideQuests.beginBattle(\""+id+"\",\""+step.battle.enemy+"\")'>⚔ 进入战斗</button>");
+      showModal(q.name+" · 交手",h+"<button class='btn' onclick='HWSideQuests.beginBattle(\""+id+"\",\""+step.battle.enemy+"\")'>⚔ 迎上去</button>");
     }else{
       /* 无战斗能力的环境（自检）直接结算，仍然只推进一步 */
       st.step[id]=i+1;
-      showModal(q.name,h+"<p class='lead'>"+(r.ok?step.battle.win:step.battle.lose)+"</p><button class='btn' onclick='HWSideQuests.advance(\""+id+"\")'>继续 →</button>");
+      showModal(q.name,h+"<p class='lead'>"+(r.ok?step.battle.win:step.battle.lose)+"</p><button class='btn' onclick='HWSideQuests.advance(\""+id+"\")'>往下走</button>");
     }
   }else{
     st.step[id]=i+1;
-    showModal(q.name,h+"<button class='btn' onclick='HWSideQuests.advance(\""+id+"\")'>继续 →</button>");
+    showModal(q.name,h+"<button class='btn' onclick='HWSideQuests.advance(\""+id+"\")'>往下走</button>");
   }
   if(typeof saveGame==="function")saveGame();
 }
@@ -309,7 +325,7 @@ function QE_brew(id,i){
   const r=QE_roll("magic",10);
   st.step[id]=i+1;
   const txt=r.ok?"火候拿捏得刚好，药剂泛起温和的光。":"坩埚冒了一阵烟，你重来一遍，终于熬成了。";
-  showModal(q.name,"<p class='lead'>"+step.text+"</p><p class='sq-scene'>"+txt+"</p><button class='btn' onclick='HWSideQuests.advance(\""+id+"\")'>继续 →</button>");
+  showModal(q.name,"<p class='lead'>"+step.text+"</p><p class='sq-scene'>"+txt+"</p><button class='btn' onclick='HWSideQuests.advance(\""+id+"\")'>往下走</button>");
   if(typeof saveGame==="function")saveGame();
 }
 
@@ -321,6 +337,7 @@ function QE_advance(id){
 
 function QE_beginBattle(id,enemy){
   const st=QE_ensure(),q=QE_byId(id);if(!st||!q)return;
+  const i=QE_step(id);if(!QE_atScene(q,i)){QE_needScene(id,q,i);return}
   st.battleQuest=id;
   if(typeof closeModal==="function")closeModal();
   if(typeof startBattle==="function")startBattle(enemy);
@@ -371,36 +388,37 @@ function QE_detail(id){
   const st=QE_ensure(),q=QE_byId(id);if(!st||!q)return;
   const i=QE_step(id),done=QE_done(id),step=q.steps[i];
   let h="<div class='sq-detail'><div class='sq-tag'>"+q.tag+" · 第 "+q.year+" 学年 · "+({autumn:"秋",winter:"冬",spring:"春",any:"四季"})[q.season||"any"]+"</div>"+
-    "<h2 class='sq-name'>"+q.name+"</h2><p class='lead'>"+q.lead+"</p>"+
-    "<div class='sq-gate'><b>为什么一年级能参与：</b>"+q.gate+"</div>";
-  if(done){h+="<p class='sq-done'>✓ 已完成</p>"}
+    "<h2 class='sq-name'>"+q.name+"</h2><p class='lead'>"+q.lead+"</p>";
+  if(done){h+="<p class='sq-done'>这一段已经走完。</p>"}
   else if(step){
-    /* 不再一次列出所有步骤的做法与路线：只给当前这一步，走一步看一步。 */
-    h+="<div class='sq-progress'>进度 "+i+" / "+q.steps.length+"</div>";
-    h+="<div class='sq-steps'>";
-    q.steps.forEach((s,k)=>{
-      const cls=k<i?"done":k===i?"cur":"";
-      h+="<div class='sq-step "+cls+"'><span class='sq-dot'>"+(k<i?"✓":k+1)+"</span><span>"+(k<i?"已完成":k===i?"进行中":"未揭晓")+"</span></div>";
-    });
-    h+="</div>";
-    h+="<div class='sq-current'>当前："+(step.text||step.q||"继续调查")+"</div>";
+    h+="<div class='sq-current'>"+(step.text||step.q||"继续走下去")+"</div>";
+    const there=QE_atScene(q,i);
     if(step.kind==="go"){
       const place=typeof SCENES!=="undefined"&&SCENES[step.place]?SCENES[step.place].name:step.place;
-      h+="<button class='btn' onclick='HWSideQuests.travel(\""+id+"\",\""+step.place+"\")'>前往 "+place+" →</button>";
+      h+="<button class='btn' onclick='HWSideQuests.travel(\""+id+"\",\""+step.place+"\")'>去"+place+"</button>";
     }else if(step.kind==="talk"){
-      h+="<button class='btn' onclick='HWSideQuests.findNpc(\""+id+"\",\""+step.npc+"\")'>去找 "+((typeof HWSideQuests.names()[step.npc])||step.npc)+" →</button>";
+      h+="<button class='btn' onclick='HWSideQuests.findNpc(\""+id+"\",\""+step.npc+"\")'>找"+((typeof HWSideQuests.names()[step.npc])||step.npc)+"</button>";
     }else if(step.kind==="check"){
-      h+="<p class='lead'>"+step.q+"</p>";
-      step.opts.forEach((o,k)=>{h+="<button class='choice sq-opt' onclick='HWSideQuests.choose(\""+id+"\","+i+","+k+")'>"+o.label+" <small class='sq-dc'>"+SN[step.stat]+" DC "+step.dc+"</small></button>"});
+      if(there){
+        h+="<p class='lead'>"+step.q+"</p>";
+        step.opts.forEach((o,k)=>{h+="<button class='choice sq-opt' onclick='HWSideQuests.choose(\""+id+"\","+i+","+k+")'>"+o.label+"</button>"});
+      }else h+="<button class='btn' onclick='HWSideQuests.goto(\""+id+"\",\""+QE_stepPlace(q,i)+"\")'>去现场</button>";
     }else if(step.kind==="battle"){
-      h+="<button class='btn' onclick='HWSideQuests.beginBattle(\""+id+"\",\""+step.enemy+"\")'>⚔ 进入战斗</button>";
+      h+=there?"<button class='btn' onclick='HWSideQuests.beginBattle(\""+id+"\",\""+step.enemy+"\")'>⚔ 迎上去</button>"
+        :"<button class='btn' onclick='HWSideQuests.goto(\""+id+"\",\""+QE_stepPlace(q,i)+"\")'>去现场</button>";
     }else if(step.kind==="brew"){
-      h+="<button class='btn' onclick='HWSideQuests.brew(\""+id+"\","+i+")'>⚗ 开始熬制</button>";
+      h+="<button class='btn' onclick='HWSideQuests.brew(\""+id+"\","+i+")'>⚗ 动手熬制</button>";
     }
   }
   h+="<div class='sq-back'><button class='btn ghost sm' onclick='HWSideQuests.open()'>← 返回支线列表</button></div></div>";
   showModal("支线 · "+q.name,h);
   const box=document.querySelector("#modalBg .modal");if(box){box.classList.add("sq-modal")}
+}
+function QE_goto(id,place){
+  if(!place||!SCENES||!SCENES[place])return;
+  if(typeof closeModal==="function")closeModal();
+  if(typeof window.HWWorldExpansion!=="undefined"&&typeof window.HWWorldExpansion.travel==="function")window.HWWorldExpansion.travel(place);
+  else if(typeof changeScene==="function")changeScene(place);
 }
 function QE_travel(id,place){
   const q=QE_byId(id);if(!q)return;
@@ -413,7 +431,7 @@ function QE_travel(id,place){
   /* 到达后不自动完成：要走近场景里的调查标记按 E。 */
   setTimeout(()=>{
     const pn=(typeof SCENES!=="undefined"&&SCENES[place]&&SCENES[place].name)||place;
-    showModal("到达 · "+pn,"<p class='lead'>你已经到了"+pn+"。找到发光的调查标记，走近按 <b>E</b>，才算真正查到线索。</p><button class='btn' onclick='HWSideQuests.detail(\""+id+"\")'>返回支线</button>");
+    showModal("到达 · "+pn,"<p class='lead'>你来到"+pn+"。"+(step.text||"要找的痕迹就在附近。")+"</p><button class='btn' onclick='HWSideQuests.detail(\""+id+"\")'>看看手上的线索</button>");
   },80);
 }
 /* 现场互动：由场景里的调查点触发，只有当前步骤确实指向这里才生效。 */
@@ -423,7 +441,7 @@ function QE_site(id,place,i){
   QE_onEvent({type:"site",place:place});
   if(typeof spendTime==="function")spendTime();
   const step=q.steps[i];
-  showModal("调查 · "+q.name,"<p class='lead'>"+step.text+"</p><p class='small'>现场线索已经记下，继续下一步吧。</p><button class='btn' onclick='HWSideQuests.detail(\""+id+"\")'>继续 →</button>");
+  showModal("调查 · "+q.name,"<p class='lead'>"+step.text+"</p><button class='btn' onclick='HWSideQuests.detail(\""+id+"\")'>往下走</button>");
   if(typeof saveGame==="function")saveGame();
   return true;
 }
@@ -632,7 +650,7 @@ else{QE_bindNav();try{if(S&&S.scene)QE_checkDiscover(S.scene)}catch(e){HWSoft.wa
 window.HWSideQuests={
   definitions:QUESTS,
   ensure:QE_ensure,open:QE_open,detail:QE_detail,accept:QE_accept,advance:QE_advance,
-  choose:QE_choose,brew:QE_brew,travel:QE_travel,findNpc:QE_findNpc,site:QE_site,beginBattle:QE_beginBattle,
+  choose:QE_choose,brew:QE_brew,travel:QE_travel,goto:QE_goto,findNpc:QE_findNpc,site:QE_site,beginBattle:QE_beginBattle,
   onEvent:QE_onEvent,onBattleFinish:QE_onBattleFinish,finish:QE_finish,statusChips:QE_statusChips,
   names:function(){const o={portrait:"画像骑士",finn:"奥利弗",hannah:"汉娜",evelyn:"伊芙琳",violet:"维奥莱特",selena:"赛琳娜",erin:"艾琳",nora:"诺拉",phoebe:"菲比"};return o},
   test:function(){

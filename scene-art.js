@@ -114,10 +114,22 @@
       bounds: { x0: 40, y0: 100, x1: 920, y1: 548 },
       exit: {
         "门厅 · 下楼": { x: 430, y: 100, w: 100, h: 40 },
-        "图书馆": { x: 40, y: 250, w: 80, h: 80 },
-        "教室": { x: 840, y: 250, w: 80, h: 80 },
+        "上层楼梯": { x: 864, y: 200, w: 96, h: 70 },
         "决斗俱乐部": { x: 120, y: 390, w: 100, h: 70 },
         "画像走廊": { x: 430, y: 510, w: 100, h: 38 }
+      }
+    },
+    /* 主楼梯上层：另一张俯瞰底图，入口与下层分开摆 */
+    staircase_upper: {
+      src: "assets/maps/1e9a4da1-ed8d-4500-990a-bf3f555cc3ea.png",
+      bounds: { x0: 40, y0: 100, x1: 920, y1: 548 },
+      exit: {
+        "下层楼梯": { x: 406, y: 114, w: 148, h: 26 },
+        "图书馆": { x: 40, y: 250, w: 56, h: 80 },
+        "教室": { x: 864, y: 250, w: 56, h: 80 },
+        "天文塔": { x: 80, y: 380, w: 96, h: 70 },
+        "钟楼": { x: 784, y: 380, w: 96, h: 70 },
+        "画像走廊 · 高层": { x: 406, y: 514, w: 148, h: 26 }
       }
     },
 
@@ -141,12 +153,12 @@
     courtyard: {
       src: "assets/maps/庭园.png", labelNear: true,
       bounds: { x0: 40, y0: 110, x1: 920, y1: 545 },
-      spawn: [480, 500],
+      spawn: [480, 170],
       spots: { "在喷泉边坐坐": [480, 240] },
-      exit: { "门厅 · 大理石厅": { x: 40, y: 280, w: 56, h: 80 },
-              "魁地奇球场": { x: 864, y: 200, w: 56, h: 80 },
-              "禁林": { x: 864, y: 400, w: 56, h: 80 },
-              "霍格莫德（周末）": { x: 406, y: 514, w: 148, h: 26 } }
+      exit: { "门厅 · 大理石厅": { x: 406, y: 100, w: 148, h: 36 },
+              "禁林": { x: 40, y: 280, w: 56, h: 80 },
+              "魁地奇球场": { x: 864, y: 280, w: 56, h: 80 },
+              "霍格莫德（周末）": { x: 406, y: 514, w: 148, h: 30 } }
     },
 
     /* ===== 公共休息室 / 宿舍：可在布局工具里换四院底图，互动点与出口按手绘图摆 ===== */
@@ -236,9 +248,13 @@
         }
       }
       if (Array.isArray(o[id].fronts)) {
+        /* 工作台既可拖矩形，也可一路点成折线；折线用 {diag:true,...} 一段段保存 */
         userFronts[id] = o[id].fronts.map(function (r) {
+          if (r.diag) return { diag: true, x1: +r.x1, y1: +r.y1, x2: +r.x2, y2: +r.y2, t: +r.t || 12 };
           return { x: +r.x, y: +r.y, w: +r.w, h: +r.h };
         }).filter(function (r) {
+          if (r.diag) return [r.x1, r.y1, r.x2, r.y2].every(function (n) { return isFinite(n); }) &&
+            !(r.x1 === r.x2 && r.y1 === r.y2);
           return [r.x, r.y, r.w, r.h].every(function (n) { return isFinite(n); }) && r.w > 0 && r.h > 0;
         });
       }
@@ -327,7 +343,10 @@
           bounds: sc.bounds ? { x0: sc.bounds.x0, y0: sc.bounds.y0, x1: sc.bounds.x1, y1: sc.bounds.y1 } : null,
           fronts: (userFronts[id] || (ART[id].foreground ? (ART[id].foreground.rects || []).map(function (r) {
             return { x: r[0], y: r[1], w: r[2], h: r[3] };
-          }) : [])).map(function (r) { return { x: r.x, y: r.y, w: r.w, h: r.h }; })
+          }) : [])).map(function (r) {
+            if (r.diag) return { diag: true, x1: r.x1, y1: r.y1, x2: r.x2, y2: r.y2, t: r.t || 12 };
+            return { x: r.x, y: r.y, w: r.w, h: r.h };
+          })
         };
       });
       localStorage.setItem(LIVE_KEY, JSON.stringify(out));
@@ -484,11 +503,18 @@
     remoteUrl: REMOTE_URL,
     foreground: function (id) {
       var cfg = ART[id] && ART[id].foreground;
-      if (!cfg) return null;
-      var rects = userFronts[id] || (cfg.rects || []).map(function (r) {
+      var drawn = userFronts[id];
+      /* 玩家在工作台给任意场景画了遮挡层就要生效，不再要求 ART 里预先声明 foreground */
+      if (!cfg && !(drawn && drawn.length)) return null;
+      var rects = drawn || (cfg.rects || []).map(function (r) {
         return { x: r[0], y: r[1], w: r[2], h: r[3] };
       });
-      return { src: cfg.src, rects: rects.map(function (r) { return { x: r.x, y: r.y, w: r.w, h: r.h }; }) };
+      var src = (cfg && cfg.src) || (ART[id] && ART[id].src);
+      if (!src) return null;
+      return { src: src, rects: rects.map(function (r) {
+        if (r.diag) return { diag: true, x1: r.x1, y1: r.y1, x2: r.x2, y2: r.y2, t: r.t || 12 };
+        return { x: r.x, y: r.y, w: r.w, h: r.h };
+      }) };
     },
     test: function () {
       return installed && Object.keys(ART).every(function (id) {

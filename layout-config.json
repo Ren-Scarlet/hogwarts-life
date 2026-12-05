@@ -818,28 +818,6 @@
         "add": false
       },
       {
-        "label": "图书馆",
-        "key": "图书馆",
-        "x": 154,
-        "y": 142,
-        "w": 80,
-        "h": 80,
-        "to": "library",
-        "hidden": false,
-        "add": false
-      },
-      {
-        "label": "教室",
-        "key": "教室",
-        "x": 859,
-        "y": 231,
-        "w": 80,
-        "h": 80,
-        "to": "classroom",
-        "hidden": false,
-        "add": false
-      },
-      {
         "label": "决斗俱乐部",
         "key": "决斗俱乐部",
         "x": 673,
@@ -862,28 +840,6 @@
         "add": false
       },
       {
-        "label": "钟楼旧门",
-        "key": "钟楼旧门",
-        "x": 700,
-        "y": 470,
-        "w": 100,
-        "h": 40,
-        "to": "clocktower",
-        "hidden": false,
-        "add": false
-      },
-      {
-        "label": "天文塔",
-        "key": "天文塔",
-        "x": 700,
-        "y": 410,
-        "w": 100,
-        "h": 40,
-        "to": "astronomy",
-        "hidden": false,
-        "add": false
-      },
-      {
         "label": "地窖",
         "key": "地窖",
         "x": 160,
@@ -891,6 +847,17 @@
         "w": 100,
         "h": 40,
         "to": "dungeon",
+        "hidden": false,
+        "add": false
+      },
+      {
+        "label": "上层楼梯",
+        "key": "上层楼梯",
+        "x": 864,
+        "y": 200,
+        "w": 96,
+        "h": 70,
+        "to": "staircase_upper",
         "hidden": false,
         "add": false
       }
@@ -981,6 +948,86 @@
         "h": 44
       }
     ],
+    "bounds": {
+      "x0": 40,
+      "y0": 100,
+      "x1": 920,
+      "y1": 548
+    },
+    "fronts": []
+  },
+  "staircase_upper": {
+    "src": "assets/maps/1e9a4da1-ed8d-4500-990a-bf3f555cc3ea.png",
+    "spots": [],
+    "exits": [
+      {
+        "label": "下层楼梯",
+        "key": "下层楼梯",
+        "x": 406,
+        "y": 114,
+        "w": 148,
+        "h": 26,
+        "to": "staircase",
+        "hidden": false,
+        "add": false
+      },
+      {
+        "label": "图书馆",
+        "key": "图书馆",
+        "x": 40,
+        "y": 250,
+        "w": 56,
+        "h": 80,
+        "to": "library",
+        "hidden": false,
+        "add": false
+      },
+      {
+        "label": "教室",
+        "key": "教室",
+        "x": 864,
+        "y": 250,
+        "w": 56,
+        "h": 80,
+        "to": "classroom",
+        "hidden": false,
+        "add": false
+      },
+      {
+        "label": "天文塔",
+        "key": "天文塔",
+        "x": 80,
+        "y": 380,
+        "w": 96,
+        "h": 70,
+        "to": "astronomy",
+        "hidden": false,
+        "add": false
+      },
+      {
+        "label": "钟楼",
+        "key": "钟楼",
+        "x": 784,
+        "y": 380,
+        "w": 96,
+        "h": 70,
+        "to": "clocktower",
+        "hidden": false,
+        "add": false
+      },
+      {
+        "label": "画像走廊 · 高层",
+        "key": "画像走廊 · 高层",
+        "x": 406,
+        "y": 514,
+        "w": 148,
+        "h": 26,
+        "to": "corridor",
+        "hidden": false,
+        "add": false
+      }
+    ],
+    "walls": [],
     "bounds": {
       "x0": 40,
       "y0": 100,

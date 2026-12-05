@@ -145,7 +145,8 @@ function addSpot(place,r,label,cardIds){
 }
 function installSpots(){
  if(typeof SCENES==="undefined")return;
- addSpot("dorm",[300,300],"室友的清晨催促",WAKE_CARDS.map(c=>c.id));
+ /* T-01 醒来即自动播，不留地图光点；播过的内容写进日记可回看。
+    其余三段是要亲自走到柱子/楼梯拐角才听见，仍保留现场点。 */
  addSpot("entrance",[250,340],"门厅柱子旁的议论",["t04_hall_gossip"]);
  addSpot("staircase",[720,350],"楼梯拐角的冷脸",["t05_violet_stairs"]);
  addSpot("entrance",[640,470],"战后的清晨碰头",["t06_after_battle"]);
@@ -164,9 +165,10 @@ window.HWYearOneExtra={
  wakeCard:wakeCard,onWake:onWake,
  test:function(){
   const all=CARDS.map(c=>JSON.stringify(c)).join("");
+  const noWakeSpot=typeof SCENES==="undefined"||!(SCENES.dorm&&SCENES.dorm.spots||[]).some(s=>s.__hwExtraCard==="室友的清晨催促");
   return CARDS.length===7&&CARDS.every(c=>c.id&&c.title&&c.place&&c.text&&c.opts.length>=2&&c.opts.every(o=>o.label&&o.ok&&o.fx))&&
    typeof onWake==="function"&&WAKE_CARDS.every(c=>c.when.dayMin===2&&c.when.chapterMin===5&&c.when.period===0)&&
-   WAKE_CARDS.length===4&&T04.opts[2].when.flag==="saw_silver_ink_day0"&&T06.when.flag==="year1BrushFound"&&
+   noWakeSpot&&WAKE_CARDS.length===4&&T04.opts[2].when.flag==="saw_silver_ink_day0"&&T06.when.flag==="year1BrushFound"&&
    all.indexOf("奇洛")<0&&all.indexOf("功能解锁")<0&&all.indexOf("进入小游戏")<0&&
    !/今天上午|今天除了/.test(all)&&all.indexOf("头几天排着")>=0;
  }

@@ -48,7 +48,7 @@ function runTests(){
         const sortSaved=S,sortModal=window.showModal,sortRender=window.renderHUD,sortSave=window.saveGame;S=freshState("分院检定自检");S.stats.charm=100;S.stats.courage=100;S.stats.insight=100;window.showModal=function(){};window.renderHUD=function(){};window.saveGame=function(){};argueSorting("slytherin","gryffindor");const sortingOk=S.house==="slytherin"&&S.flags.sortingPersuasionPassed;check("分院帽交际与胆识争取检定",sortingOk,"高交际、胆识与洞察可说服分院帽尊重玩家选择");S=sortSaved;window.showModal=sortModal;window.renderHUD=sortRender;window.saveGame=sortSave;applyTheme();
         const statSnap={...S.stats};applyFx([["魔咒","+1"],["洞察","+1"],["胆识","+1"],["名气","+1"]]);check("五维与名气奖励正确生效",S.stats.magic===statSnap.magic+1&&S.stats.insight===statSnap.insight+1&&S.stats.courage===statSnap.courage+1&&S.stats.fame===statSnap.fame+1,"课堂、节庆与学年奖励写入真实属性");S.stats=statSnap;
     check("一年级38项核心事件已接入",!!window.HWStorylets&&window.HWStorylets.coreEvents&&window.HWStorylets.coreEvents()>=37&&!!window.HWYearOne,"37项可分支核心事件 + 第38项银墨画像/钟楼年度主线；前三天剧情卡为额外注册，不占用原核心事件数");
-    if(window.HWStorylets&&window.HWStorylets.choose){const oldModal=window.showModal;let feedback="";window.showModal=function(t){feedback=t};window.HWStorylets.choose("__missing_event__",0);window.showModal=oldModal;check("无效事件选项不会静默卡住",feedback==="事件已失效","无效事件点击必须显示明确反馈");}
+    if(window.HWStorylets&&window.HWStorylets.choose){const oldModal=window.showModal;let feedback="";window.showModal=function(t){feedback=t};window.HWStorylets.choose("__missing_event__",0);window.showModal=oldModal;check("无效事件选项不会静默卡住",feedback==="旧事不再","无效事件点击必须显示明确反馈");}
     const effectPreview=window.HWStorylets.effectSummary({knowledge:2,mana:-1,item:"测试物品",clue:"lion_key",relation2:[{id:"evelyn",delta:3}]},S);check("检定结果展示实际属性与关系变化",effectPreview.includes("学识 +2")&&effectPreview.includes("魔力 -1")&&effectPreview.includes("测试物品")&&effectPreview.includes("伊芙琳·雷德 好感 +3"),"成功或失败后明确列出属性、物品、线索与人物关系变化");
     const birdModal=window.showModal,birdSave=window.saveGame,birdRender=window.renderHUD,birdRandom=Math.random;let birdResult="";S.storylets={seen:{},cooldowns:{},flags:{},encounters:{day:S.day,places:{},count:0}};S.year=1;S.day=9;S.chapter=5;S.traits.magic=10;window.showModal=function(t,h){birdResult=h||t};window.saveGame=function(){};window.renderHUD=function(){};Math.random=function(){return 0};window.HWStorylets.choose("core_34_clock_bird",0);const birdRetry=!S.storylets.seen.core_34_clock_bird&&birdResult.includes("重新检查铜鸟零件");check("铜鸟修复失败可重新检定",birdRetry,"铜鸟零件失败不会永久消耗事件，结果页提供重新检查入口");window.showModal=birdModal;window.saveGame=birdSave;window.renderHUD=birdRender;Math.random=birdRandom;
     const matrix=window.HWStorylets&&window.HWStorylets.matrixStats?window.HWStorylets.matrixStats():null;
@@ -417,17 +417,18 @@ function runTests(){
     S=freshState("委托自检");
     let questOk=false;
     try{
-      questOk=!!q&&q.accept("ivia");
+      questOk=!!q&&q.accept("ivia")&&q.chooseStory("ivia",0)&&q.progress("ivia")===0;
       q.onEvent({type:"travel",place:"library"});
       const afterFirst=q.progress("ivia");
       q.onEvent({type:"travel",place:"library"});
       const noDouble=q.progress("ivia")===afterFirst;
+      const siteOk=!!q.sites.book&&q.interact("ivia","book")&&q.finishInteract("ivia","book",0)&&q.progress("ivia")===2;
       const goldBefore=S.gold;
       const turned=q.turnIn("ivia");
-      questOk=questOk&&afterFirst===1&&noDouble&&turned&&
+      questOk=questOk&&afterFirst===1&&noDouble&&siteOk&&turned&&
         !S.quests.active.ivia&&S.quests.done.indexOf("ivia:i1")>=0&&S.gold>goldBefore;
     }catch(e){questOk=false}
-    check("NPC委托接取与交付",questOk,"6位NPC共12件委托，同一天同件事只记一次，交付后发放报酬并解锁下一件");
+    check("NPC委托按剧情分镜接取与交付",questOk,"6位NPC共12件委托：开场两种应法→到现场点具体物件→回去交付；同一天同件事只记一次");
     check("委托入口与状态条",!!document.getElementById("questNavButton")&&!!q&&typeof q.test==="function"&&q.test(),
       "顶部委托入口可打开任务面板，探索状态条显示进行中/已完成数量");
     /* ===== 支线故事（独立模块） ===== */
@@ -438,7 +439,7 @@ function runTests(){
     check("支线世界扩展",worldOk,"新增猫头鹰棚屋/奖杯陈列室/东翼盔甲长廊/校史馆/有求必应屋与阿拉霍洞开/统统石化/障碍重重");
     let sideOk=false;
     try{
-      S=freshState("支线自检");S.year=1;S.house="gryffindor";
+      S=freshState("支线自检");S.year=1;S.house="gryffindor";S.scene="trophy";
       S.flags.sqFound=S.flags.sqFound||{};S.flags.sqFound.silver_fork=true;
       sq.accept("silver_fork");
       const started=!!S.sideQuests.active.silver_fork;
@@ -460,6 +461,37 @@ function runTests(){
     const sqDiscoverOk=(function(){const keep=S;try{S=freshState("支线发现自检");S.year=1;const b=document.getElementById("sideQuestNavButton");b.classList.add("fu-locked");const before=b.classList.contains("fu-locked");changeScene("hall");const after=!b.classList.contains("fu-locked")&&!!S.discoveries.sidequest;S=keep;return before&&after}catch(e){S=keep;return false}})();
     check("支线探索发现解锁",sqDiscoverOk,"支线入口起初隐藏，走进大礼堂/画像走廊后才在顶部出现");
 
+    /* 主楼梯上下分层、庭园四门、遮挡层与日记回看 */
+    try{
+      const up=SCENES.staircase_upper,low=SCENES.staircase,court=SCENES.courtyard;
+      const upOk=!!up&&up.exits.some(e=>e.to==="library")&&up.exits.some(e=>e.to==="classroom")&&
+        up.exits.some(e=>e.to==="astronomy")&&low.exits.some(e=>e.to==="staircase_upper");
+      check("主楼梯上下两层入口已重接",upOk,"下层接门厅/决斗俱乐部，上层接图书馆/教室/天文塔/钟楼");
+      const courtOk=!!court&&court.exits.length===4&&court.exits.some(e=>e.to==="entrance"&&e.y<150)&&
+        court.exits.some(e=>e.to==="forest"&&e.x<100)&&court.exits.some(e=>e.to==="quidditch"&&e.x>800)&&
+        court.exits.some(e=>e.to==="hogsmeade"&&e.y>480);
+      check("庭园四道门与底图对齐",courtOk,"上拱门回门厅、左右拱门去禁林/球场、下方拱门周末去霍格莫德");
+      const artApi=window.HWSceneArt;
+      const beforeFront=artApi.foreground("staircase");
+      artApi.applyLayout({staircase:{fronts:[{diag:true,x1:100,y1:200,x2:300,y2:200,t:12}]}});
+      const fg=artApi.foreground("staircase");
+      const frontOk=!!fg&&fg.rects.some(r=>r.diag)&&!!fg.src&&fg.src.indexOf("assets/maps/")===0;
+      artApi.applyLayout({staircase:{fronts:beforeFront&&beforeFront.rects?beforeFront.rects:[]}});
+      check("折线遮挡任意场景可生效",frontOk,"不用预先声明 foreground，工作台画的遮挡折线会把底图回贴到玩家身上");
+    }catch(e){check("主楼梯/庭园/遮挡层回归",false,String(e&&e.stack||e))}
+    try{
+      const keep=S,keepModal=window.showModal,keepSave=window.saveGame,keepRender=window.renderHUD;
+      S=freshState("日记回看自检");S.year=1;S.chapter=5;S.day=2;S.period=0;S.house="gryffindor";
+      S.flags={};S.storylets={seen:{},cooldowns:{},flags:{},encounters:{day:2,places:{},count:0}};
+      window.showModal=function(){};window.saveGame=function(){};window.renderHUD=function(){};
+      window.HWStorylets.openById("t01_wake_gryffindor");window.HWStorylets.choose("t01_wake_gryffindor",0);
+      const entry=(S.journal||[]).filter(j=>String(j.tag||"").indexOf("清晨")>=0).pop();
+      const diaryOk=!!entry&&String(entry.text).indexOf("你说道")>=0&&String(entry.text).indexOf("莉亚")>=0&&
+        !(SCENES.dorm.spots||[]).some(s=>s.label==="室友的清晨催促");
+      check("自动播剧情进日记且不留光点",diaryOk,"醒来演完的开场、选择与结果都在日记里，宿舍床边不再留 ✦ 光点");
+      S=keep;window.showModal=keepModal;window.saveGame=keepSave;window.renderHUD=keepRender;
+    }catch(e){check("自动播剧情进日记且不留光点",false,String(e&&e.stack||e))}
+
     /* 支线结构回归：到场才推进、不跳步、不泄底、NPC 落点一致 */
     try{
       const keep=S,keepModal=window.showModal,keepSave=window.saveGame,keepRender=window.renderHUD;
@@ -478,7 +510,8 @@ function runTests(){
       const siteOk=S.sideQuests.step.silver_fork===1;
       /* 3) 详情面板不列出未来步骤的做法 */
       sq.detail("silver_fork");
-      const noSpoiler=detail.indexOf("用强光（荧光闪烁）")<0&&detail.indexOf("把音叉还给骑士")<0&&detail.indexOf("未揭晓")>=0;
+      const noSpoiler=detail.indexOf("用强光（荧光闪烁）")<0&&detail.indexOf("把音叉还给骑士")<0&&
+        detail.indexOf("未揭晓")<0&&detail.indexOf(" DC ")<0;
       /* 4) 带战斗的步骤只推进一次 */
       S.sideQuests.step.silver_fork=1;
       sq.choose("silver_fork",1,0);
@@ -1395,7 +1428,7 @@ function runTests(){
         "长支线10条+委托链12条的现场描写/两种做法/奖励交付已落地；DC、敌人、奖励数值未改；支线战斗胜负改读真实战斗状态");
     }catch(e){check("支线剧情卡上下篇实装",false,String(e&&e.stack||e))}
 
-    /* 回归：委托接取对话只留口信，不塞入完成方式、结果或行走路线 */
+    /* 回归：委托接取演的是文本里的开场，两种应法都能选；不写机制说明 */
     try{
       const savedState=S,savedModal=window.showModal,savedSave=window.saveGame,savedRender=window.renderHUD;
       let html="";
@@ -1403,15 +1436,17 @@ function runTests(){
         S=freshState("委托接取文本自检");
         window.showModal=function(t,h){html=h||""};window.saveGame=function(){};window.renderHUD=function(){};
         window.HWQuests.accept("pipsqueak");
-        const clean=html.indexOf("你可以这么做")<0&&html.indexOf("完成条件")<0&&html.indexOf("回到皮皮鬼身边交付")<0&&html.indexOf("皮皮鬼")>=0;
-        const wiring=String(window.HWQuests.accept).indexOf("你可以这么做")<0&&
-          String(window.HWCommissionTextPack.apply).indexOf("q.intro=")<0&&
-          String(window.HWCommissionTextPack.apply).indexOf("q.opts=")<0;
-        check("委托接取对话只留口信",clean&&wiring,
-          "接取弹窗不出现做法/结果/路线；intro 与 opts 只留在设计稿数据中，不写入委托定义");
-      }catch(e){check("委托接取对话只留口信",false,String(e&&e.stack||e))}
+        const story=window.HWCommissionTextPack.texts.pipsqueak[0];
+        const hasStory=html.indexOf("主楼梯")>=0&&html.indexOf("皮皮鬼")>=0&&
+          html.indexOf("HWQuests.chooseStory")>=0&&html.indexOf(story.opts[0].label)>=0;
+        const clean=html.indexOf("你可以这么做")<0&&html.indexOf("完成条件")<0&&html.indexOf("进度可随时")<0;
+        const chose=!!window.HWQuests.chooseStory("pipsqueak",0)&&
+          (S.journal||[]).some(j=>String(j.text||"").indexOf(story.opts[0].ok.slice(0,12))>=0);
+        check("委托接取按文本开场并可应话",hasStory&&clean&&chose,
+          "接取弹窗演出文本包里的现场和两种应法，选择写进日记，没有做法/结果/路线等作者说明");
+      }catch(e){check("委托接取按文本开场并可应话",false,String(e&&e.stack||e))}
       S=savedState;window.showModal=savedModal;window.saveGame=savedSave;window.renderHUD=savedRender;
-    }catch(e){check("委托接取对话只留口信",false,String(e&&e.stack||e))}
+    }catch(e){check("委托接取按文本开场并可应话",false,String(e&&e.stack||e))}
 
     /* 本轮修复的回归断言：学院分上限、洞察奖励、支线即时加分、钩子标记继承 */
     try{
@@ -1462,9 +1497,9 @@ function runTests(){
       const pack=srcOf("side-quest-textpack.js"),events=srcOf("story-events.js");
       const all=["side-quest-textpack.js","commission-textpack.js","year1-main-story.js","integration-tests.js"].map(srcOf).join("\n");
       const textOk=pack.indexOf("防失误羽毛笔")>=0&&pack.indexOf("防墨水漏墨羽毛笔")<0&&
-        events.indexOf("汉娜·米勒好感+8")>=0&&events.indexOf("洞察+1。\",bad")>=0&&all.indexOf(String.fromCharCode(0x30FB))<0;
+        events.indexOf("汉娜·米勒好感+8")<0&&events.indexOf("洞察+1。\",bad")<0&&all.indexOf(String.fromCharCode(0x30FB))<0;
       check("奖励文案与姓名写法一致",textOk,
-        "羽毛笔名称对齐实际道具，汉娜统一为米勒，洞察文案与 fx.insight 对应，姓名统一用间隔号 ·");
+        "羽毛笔名称对齐实际道具，姓名统一为米勒与间隔号 ·，剧情文本不再写出好感/洞察等数值");
     }catch(e){check("奖励文案与姓名写法一致",false,String(e&&e.stack||e))}
     try{
       const probe={},base=function(){};

@@ -262,7 +262,7 @@ var DOOR_SIGN={
  classroom:{img:"card_charms.png",en:"CHARMS CLASS"},potions:{img:"card_dungeon.png",en:"POTIONS"},
  greenhouse:{img:"card_greenhouse.png",en:"GREENHOUSE"},corridor:{img:"card_corridor.png",en:"PORTRAIT GALLERY"},
  common:{img:"card_common_gryffindor.png",en:"COMMON ROOM"},dorm:{img:"card_castle.png",en:"DORMITORY"},
- staircase:{img:"card_castle.png",en:"GRAND STAIRCASE"},courtyard:{img:"card_castle.png",en:"COURTYARD"},
+ staircase:{img:"card_castle.png",en:"GRAND STAIRCASE · LOWER"},staircase_upper:{img:"card_castle.png",en:"GRAND STAIRCASE · UPPER"},courtyard:{img:"card_castle.png",en:"COURTYARD"},
  quidditch:{img:"place_quidditch.png",en:"QUIDDITCH"},duelroom:{img:"card_dungeon.png",en:"DUELING CLUB"},
  forest:{img:"card_greenhouse.png",en:"FORBIDDEN FOREST"},hogsmeade:{img:"map_hogsmeade_bg.png",en:"HOGSMEADE"},
  clocktower:{img:"card_castle.png",en:"CLOCK TOWER"},bathroom:{img:"card_bathroom.png",en:"BATHROOM"},
@@ -492,7 +492,7 @@ SCENES.library={name:"图书馆",spawn:{x:480,y:520},hint:"找到书架按 E 自
   {x:300,y:260,r:32,label:"自习 · 提升学识",icon:"◈",fn:study},
   {x:680,y:260,r:32,label:"翻阅旧书",icon:"✧",fn:openOldBook}
  ],
- exits:[{x:406,y:514,w:148,h:26,label:"主楼梯",to:"staircase"}]
+ exits:[{x:406,y:514,w:148,h:26,label:"主楼梯 · 上层",to:"staircase_upper"}]
 };
 
 SCENES.classroom={name:"教室",spawn:{x:480,y:520},hint:"走到讲台前按 E 选择今天要上的课",
@@ -506,7 +506,7 @@ SCENES.classroom={name:"教室",spawn:{x:480,y:520},hint:"走到讲台前按 E �
   ctx.fillStyle="rgba(255,210,140,.05)";ctx.fillRect(0,110,W,430);
  },
  spots:[{x:480,y:230,r:40,label:"今日课程",icon:"✦",fn:attendClass}],
- exits:[{x:406,y:514,w:148,h:26,label:"主楼梯",to:"staircase"}]
+ exits:[{x:406,y:514,w:148,h:26,label:"主楼梯 · 上层",to:"staircase_upper"}]
 };
 
 SCENES.courtyard={name:"庭院",spawn:{x:480,y:500},hint:"庭院连着球场与禁林 · 喷泉边适合和朋友聊天",
@@ -525,11 +525,12 @@ SCENES.courtyard={name:"庭院",spawn:{x:480,y:500},hint:"庭院连着球场与�
  spots:[
   {x:480,y:240,r:34,label:"在喷泉边坐坐",icon:"✦",fn:()=>{mod("charm",2);showModal("庭院的午后",`<p class="lead">阳光暖洋洋地落在肩上。水珠溅在手背上，凉丝丝的。</p>${fxHtml([["魅力","+2"]])}`);saveGame()}}
  ],
+ /* 底图上只画了四道门：上方拱门回门厅，左右两道通禁林与球场，下方拱门周末去霍格莫德 */
  exits:[
-  {x:40,y:280,w:56,h:80,label:"门厅 · 大理石厅",to:"entrance"},
-  {x:864,y:200,w:56,h:80,label:"魁地奇球场",to:"quidditch"},
-  {x:864,y:400,w:56,h:80,label:"禁林",to:"forest"},
-  {x:406,y:514,w:148,h:26,label:"霍格莫德（周末）",to:"hogsmeade",require:()=>{
+  {x:406,y:100,w:148,h:36,label:"门厅 · 大理石厅",to:"entrance",pos:[900,330]},
+  {x:40,y:280,w:56,h:80,label:"禁林",to:"forest"},
+  {x:864,y:280,w:56,h:80,label:"魁地奇球场",to:"quidditch"},
+  {x:406,y:514,w:148,h:30,label:"霍格莫德（周末）",to:"hogsmeade",require:()=>{
     if(!isWeekend()){showModal("周末才开放",`<p class="lead">通往霍格莫德的小路今天关着。<br>霍格莫德村只在<b>星期六、星期日</b>对三四年级以上的学生开放——看看右侧行程表，等到周末再来吧。</p>`);return false}return true}}
  ]
 };
@@ -546,7 +547,7 @@ SCENES.quidditch={name:"魁地奇球场",spawn:{x:480,y:520},hint:"走到球场�
   for(let i=0;i<4;i++){ctx.strokeStyle="#6b4a2c";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(820+i*22,480);ctx.lineTo(830+i*22,540);ctx.stroke()}
  },
  spots:[{x:480,y:330,r:44,label:"开始训练",icon:"⚡",fn:train}],
- exits:[{x:406,y:514,w:148,h:26,label:"回庭院",to:"courtyard"}]
+ exits:[{x:406,y:514,w:148,h:26,label:"回庭院",to:"courtyard",pos:[840,320]}]
 };
 
 SCENES.forest={name:"禁林边缘",spawn:{x:480,y:485},hint:"这里的树后藏着秘密 · 按 E 探索，但当心黑暗里的东西",
@@ -561,7 +562,7 @@ SCENES.forest={name:"禁林边缘",spawn:{x:480,y:485},hint:"这里的树后藏�
   ctx.fillStyle="rgba(8,12,20,.35)";ctx.fillRect(0,110,W,435);
  },
  spots:[{x:480,y:330,r:40,label:"深入探索",icon:"☾",fn:forest}],
- exits:[{x:406,y:514,w:148,h:26,label:"回庭院",to:"courtyard"}]
+ exits:[{x:406,y:514,w:148,h:26,label:"回庭院",to:"courtyard",pos:[120,320]}]
 };
 
 /* ===== 枢纽场景：把房间按真实城堡结构连起来 ===== */
@@ -583,7 +584,7 @@ SCENES.entrance={name:"大理石门厅",spawn:{x:480,y:500},
  exits:[
   {x:40,y:250,w:56,h:80,label:"大礼堂",to:"hall"},
   {x:432,y:118,w:96,h:26,label:"主楼梯 · 上楼",to:"staircase"},
-  {x:864,y:300,w:56,h:80,label:"庭院",to:"courtyard"},
+  {x:864,y:300,w:56,h:80,label:"庭院",to:"courtyard",pos:[480,170]},
   {x:406,y:514,w:148,h:26,label:"霍格沃茨特快（返程）",to:"train"}
  ]
 };
@@ -601,11 +602,33 @@ SCENES.staircase={name:"主楼梯",spawn:{x:480,y:490},
  },
  spots:[],
  exits:[
-  {x:406,y:114,w:148,h:26,label:"门厅 · 下楼",to:"entrance"},
-  {x:40,y:250,w:56,h:80,label:"图书馆",to:"library"},
-  {x:864,y:250,w:56,h:80,label:"教室",to:"classroom"},
+  {x:406,y:114,w:148,h:26,label:"门厅 · 下楼",to:"entrance",pos:[480,520]},
+  {x:864,y:200,w:96,h:70,label:"上层楼梯",to:"staircase_upper",pos:[480,520]},
   {x:40,y:400,w:56,h:80,label:"决斗俱乐部",to:"duelroom"},
   {x:406,y:514,w:148,h:26,label:"画像走廊",to:"corridor"}
+ ]
+};
+/* 主楼梯上层：和楼下是两张可分别布置的地图，入口按楼层重接 */
+SCENES.staircase_upper={name:"主楼梯 · 上层",spawn:{x:480,y:520},
+ hint:"高处的回廊连着图书馆、教室与画像塔楼 · 往下能回门厅这一层",
+ text:"楼梯在头顶转过半圈，把你送上更高的平台。这一段连着图书馆与几间教室，画像们正隔着栏杆互相抱怨。",
+ bounds:{x0:40,y0:100,x1:920,y1:548},walls:[],lights:[{x:480,y:260,r:190}],
+ draw(ctx,t){
+  ctx.fillStyle="#2b2622";ctx.fillRect(0,0,W,H);stone(0,100,W,448);
+  wall(0,100,W,20,"#443b30");wall(0,528,W,20,"#443b30");
+  stairsArt(250,220,t,-1);stairsArt(710,220,t,1);
+  for(let i=0;i<4;i++){const x=120+i*200;rr(x,120,130,86,3,"#5a4438","#2e2418",2);rr(x+12,132,106,62,2,"rgba(20,20,28,.62)")}
+  for(const x of [180,780])candle(x,470,t,.9);
+  txt("✦ 上层回廊 ✦",480,150,12,"rgba(235,220,190,.6)");
+ },
+ spots:[],
+ exits:[
+  {x:406,y:114,w:148,h:26,label:"下层楼梯",to:"staircase",pos:[480,140]},
+  {x:40,y:250,w:56,h:80,label:"图书馆",to:"library"},
+  {x:864,y:250,w:56,h:80,label:"教室",to:"classroom"},
+  {x:80,y:380,w:96,h:70,label:"天文塔",to:"astronomy"},
+  {x:784,y:380,w:96,h:70,label:"钟楼",to:"clocktower"},
+  {x:406,y:514,w:148,h:26,label:"画像走廊 · 高层",to:"corridor"}
  ]
 };
 SCENES.corridor={name:"画像走廊",spawn:{x:480,y:490},
@@ -628,7 +651,7 @@ SCENES.corridor={name:"画像走廊",spawn:{x:480,y:490},
    showModal("胖夫人画像",`<p class='lead'>胖夫人抱着双臂：「口令？」<br><br>你深吸一口气：「<b style='color:var(--house2)'>${pw}</b>」。<br><br>她满意地点点头，画像向前旋开，露出一个圆形的洞口。</p>`,()=>changeScene("common"));
  }}],
  exits:[
-  {x:406,y:114,w:148,h:26,label:"主楼梯",to:"staircase"},
+  {x:406,y:114,w:148,h:26,label:"主楼梯 · 上层",to:"staircase_upper"},
   {x:406,y:514,w:148,h:26,label:"钻过画像洞口 · 公共休息室",to:"common",require:()=>{if(!S.house){showModal("还不知道口令","<p class='lead'>你还没分院，不知道学院塔楼的口令。先完成分院仪式吧。</p>");return false}return true}}
  ]
 };
@@ -659,7 +682,7 @@ SCENES.hogsmeade={name:"霍格莫德村",spawn:{x:480,y:500},hint:"周末才开�
   {x:480,y:240,r:36,label:"三把扫帚",icon:"☕",fn:()=>{const fresh=dailyOnce("shop-broom");if(fresh){mod("energy",10);S.gold=Math.max(0,S.gold-2);if(S.clues.indexOf("butterbeer")<0)addClue("butterbeer")}showModal("三把扫帚",`<p class="lead">${fresh?"老板娘端来一杯冒着泡沫的黄油啤酒。邻桌几个高年级正压低声音聊「城堡里一间会消失的教室」——你竖起了耳朵。":"你又坐到老位置。老板娘朝你抬了抬下巴，今天没再聊什么新鲜事。"}</p>`+(fresh?fxHtml([["体力","+10"],["加隆","-2"]]):""));saveGame()}},
   {x:785,y:250,r:36,label:"佐科玩笑店",icon:"✧",fn:()=>{const fresh=dailyOnce("shop-zonko");if(fresh){mod("courage",3);mod("charm",2)}showModal("佐科玩笑店",`<p class="lead">${fresh?"一个会咬人的茶杯差点夹住你的手指。你笑着把它放回去，顺手买了两枚臭气弹。":"店员认出了你：「今天不整点新花样？」你摇摇头。"}</p>`+(fresh?fxHtml([["勇气","+3"],["魅力","+2"]]):""));saveGame()}}
  ],
- exits:[{x:406,y:514,w:148,h:26,label:"沿路回城堡",to:"courtyard"}]
+ exits:[{x:406,y:514,w:148,h:26,label:"沿路回城堡",to:"courtyard",pos:[480,500]}]
 };
 
 /* ===== 决斗俱乐部：战斗入口 ===== */
@@ -756,7 +779,7 @@ function npcSpots(){return visibleNpcs().map(n=>{
   return {x:n.x,y:n.y,r:30,label:"和"+n.name+"说话",icon:"❀",npc:n.id,fn:()=>npcTalk(n.id)};
 })}
 function findSpot(x,y){const sc=SCENES[S.scene];const near=activeSpots(sc).concat(npcSpots()).map(s=>({s,d:Math.hypot(s.x-x,s.y-y)})).filter(o=>o.d<(o.s.r||30)+12).sort((a,b)=>a.d-b.d);if(near.length)return near[0].s;for(const e of sc.exits||[]){if(e.__hwHidden)continue;if(x>=e.x-10&&x<=e.x+e.w+10&&y>=e.y-10&&y<=e.y+e.h+10)return e}return null}
-function interact(s){if(!s||interactCd>0)return;interactCd=.4;if(s.fn){s.fn();renderHUD()}else if(s.to){if(s.require&&!s.require())return;changeScene(s.to)}}
+function interact(s){if(!s||interactCd>0)return;interactCd=.4;if(s.fn){s.fn();renderHUD()}else if(s.to){if(s.require&&!s.require())return;changeScene(s.to,false,s.pos)}}
 function update(dt){
   interactCd=Math.max(0,interactCd-dt);
   if(modalOpen||cut||potion||battle)return;

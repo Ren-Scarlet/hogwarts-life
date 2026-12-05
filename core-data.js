@@ -134,14 +134,17 @@ const WEEKEND_SCHEDULE=[
 /* 真实霍格沃茨场景连通图 —— 房间之间必须经由枢纽 */
 const ROUTES={
  diagon:["platform"],platform:["diagon","train"],train:["entrance"],
- entrance:["hall","staircase","courtyard","train"],
+ entrance:["hall","staircase","staircase_upper","courtyard","train"],
  hall:["entrance"],
- staircase:["entrance","library","classroom","corridor","duelroom"],
- corridor:["staircase","common"],
+ staircase:["entrance","staircase_upper","corridor","duelroom"],
+ staircase_upper:["staircase","library","classroom","corridor","astronomy","clocktower"],
+ corridor:["staircase","staircase_upper","common"],
  common:["corridor","dorm"],
  dorm:["common"],
- library:["staircase"],
- classroom:["staircase"],
+ library:["staircase_upper"],
+ classroom:["staircase_upper"],
+ astronomy:["staircase_upper"],
+ clocktower:["staircase_upper"],
  duelroom:["staircase"],
  courtyard:["entrance","quidditch","forest","hogsmeade"],
  quidditch:["courtyard"],forest:["courtyard"],hogsmeade:["courtyard"]

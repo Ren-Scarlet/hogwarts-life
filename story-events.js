@@ -420,18 +420,18 @@ const EVENTS=[
 {label:"追向巷口一探究竟",stat:"courage",dc:15,ok:"你在巷口找到一枚黑羽，随后及时退回人多的街道。",bad:"巷内传来脚步声，你立刻退了回来，体力消耗不少。",fx:{item:"黑色猫头鹰羽毛",clue:"knockturn_shadow"},fail:{energy:-4}}
 ]},
 {id:"core_07_platform_wall",core:true,place:"street",title:"隔墙之前的最后一刻",when:{yearMax:1,after:"core_06_knockturn_owl"},text:"九又四分之三站台的入口就在眼前。身后的家人还在叮嘱你，行李车上的猫头鹰也开始不安地拍翅。你只剩下最后一点时间决定如何穿过那面看似普通的砖墙。",opts:[
-{label:"深吸一口气，坚定地推车冲向隔墙",stat:"courage",dc:5,ok:"你穿过砖墙时耳边响起列车汽笛。胆识+1，你第一次真正相信自己属于这个世界。",bad:"行李车撞在墙边，你踉跄着退了回来，列车员赶来帮忙。",fx:{courage:1},fail:{energy:-3}},
+{label:"深吸一口气，坚定地推车冲向隔墙",stat:"courage",dc:5,ok:"你穿过砖墙时耳边响起列车汽笛。你第一次真正相信自己属于这个世界。",bad:"行李车撞在墙边，你踉跄着退了回来，列车员赶来帮忙。",fx:{courage:1},fail:{energy:-3}},
 {label:"先安抚担心的家人，再寻找入口",stat:"charm",dc:12,ok:"你让家人放心后顺利穿过屏障，口袋里多了一块麻瓜巧克力。",bad:"告别拖得太久，最后由站台工作人员带你穿过入口。",fx:{item:"麻瓜巧克力"}},
 {label:"帮助一位迷路的家长找到正确入口",stat:"insight",dc:11,ok:"你发现对方一直盯着错误的砖墙，带他找到入口，也听到一则学院传闻。",bad:"你们一起绕了一圈，最终还是列车员指出了正确位置。",fx:{clue:"platform_rumor"}}
 ]},
 {id:"core_08_train_luggage",core:true,place:"train",title:"列车走廊的行李箱事故",when:{yearMax:1,chapterMin:1,after:"core_07_platform_wall"},text:"列车转弯时，一个沉重的行李箱从架子上滑落，正朝赛琳娜·弗利砸去。她手里的星图散了一地，另一只手还抓着快要掉下来的猫头鹰笼。",opts:[
-{label:"冲过去护住赛琳娜并接住行李箱",stat:"physique",dc:7,ok:"你稳稳接住箱子。赛琳娜好感+12，胆识+1。",bad:"箱子擦过你的肩膀，但赛琳娜及时躲开。她仍感谢你提醒，好感+3。",fx:{relation:{id:"selena",delta:12},courage:1},fail:{relation:{id:"selena",delta:3},energy:-3}},
-{label:"施展漂浮咒托住行李箱",stat:"magic",dc:10,ok:"箱子在半空停住，星图没有损坏。赛琳娜好感+15，魔力亲和+1。",bad:"咒语偏了一点，笔记边缘被烧黑。赛琳娜好感-2。",fx:{relation:{id:"selena",delta:15},magic:1},fail:{relation:{id:"selena",delta:-2},mana:-3}},
+{label:"冲过去护住赛琳娜并接住行李箱",stat:"physique",dc:7,ok:"你稳稳接住箱子。赛琳娜接过行李时，看你的眼神明显柔和了。",bad:"箱子擦过你的肩膀，但赛琳娜及时躲开。她仍低声道了谢。",fx:{relation:{id:"selena",delta:12},courage:1},fail:{relation:{id:"selena",delta:3},energy:-3}},
+{label:"施展漂浮咒托住行李箱",stat:"magic",dc:10,ok:"箱子在半空停住，星图完好无损。赛琳娜难得露出一点笑意。",bad:"咒语偏了一点，笔记边缘被烧黑。赛琳娜皱着眉把笔记收了起来。",fx:{relation:{id:"selena",delta:15},magic:1},fail:{relation:{id:"selena",delta:-2},mana:-3}},
 {label:"提醒她躲开，自己不冒险接箱",stat:"charm",dc:9,ok:"赛琳娜及时闪开，行李箱砸在空座位上。",bad:"你喊得太晚，箱子撞在座椅边缘。",fx:{charm:1}}
 ]},
 {id:"core_09_every_flavor_beans",core:true,place:"train",title:"餐车与比比多味豆的陷阱",when:{yearMax:1,chapterMin:1,after:"core_08_train_luggage"},text:"餐车推过车厢。汉娜·米勒把一盒比比多味豆递给你，笑着说里面有草莓、柠檬，也可能有耳垢、泥土和臭袜子味。",opts:[
-{label:"闭上眼睛，勇敢地直接吃一颗",stat:null,dc:0,ok:"你咬到一颗意外好吃的水果味豆子。汉娜好感+12。",bad:"一股臭袜子味直冲鼻腔，你差点把豆子吐出来。",fx:{relation:{id:"hannah",delta:12},courage:1},fail:{energy:-2}},
-{label:"先观察颜色与气味，挑一颗草莓味",stat:"insight",dc:9,ok:"你挑中了草莓味。汉娜·米勒好感+8，洞察+1。",bad:"你判断失误，咬到一颗辣椒味豆子。",fx:{relation:{id:"hannah",delta:8},insight:1},fail:{energy:-2}},
+{label:"闭上眼睛，勇敢地直接吃一颗",stat:null,dc:0,ok:"你咬到一颗意外好吃的水果味豆子。汉娜笑得眼睛都弯了。",bad:"一股臭袜子味直冲鼻腔，你差点把豆子吐出来。",fx:{relation:{id:"hannah",delta:12},courage:1},fail:{energy:-2}},
+{label:"先观察颜色与气味，挑一颗草莓味",stat:"insight",dc:9,ok:"你挑中了草莓味。汉娜·米勒惊喜地拍了拍你的胳膊。",bad:"你判断失误，咬到一颗辣椒味豆子。",fx:{relation:{id:"hannah",delta:8},insight:1},fail:{energy:-2}},
 {label:"拿出自己准备的三明治分享",stat:null,dc:0,ok:"你们交换了食物，汉娜称赞你的准备很周到。",fx:{relation:{id:"nora",delta:6},energy:3}}
 ]},
 {id:"core_10_frost_potion",core:true,place:"train",title:"车厢冷气与意外泄露的冰霜药剂",when:{yearMax:1,chapterMin:1,after:"core_09_every_flavor_beans"},text:"隔壁车厢突然冷得像冬夜。一个药剂瓶从行李袋里滚出，瓶口裂开，蓝白色冰霜沿着地板蔓延。格温和艾琳·韦斯特正试图让其他新生远离。",opts:[
@@ -440,7 +440,7 @@ const EVENTS=[
 {label:"关上车厢门，组织大家暂时等待",stat:"charm",dc:10,ok:"冷气没有扩散到其他车厢，艾琳向你点头致谢。",bad:"大家仍然冻得发抖，但没有人受伤。",fx:{relation:{id:"erin",delta:5},charm:1}}
 ]},
 {id:"core_11_black_lake_ferry",core:true,place:"hall",title:"暴风雨中的黑湖渡船",when:{yearMax:1,chapterMin:2,after:"core_10_frost_potion"},text:"抵达霍格沃茨前，暴风雨突然压向黑湖。渡船剧烈摇晃，一只蟾蜍从船沿滑落，诺拉伸手去抓，却差点失去平衡。湖面下有巨大的影子一闪而过。",opts:[
-{label:"冒险伸手捞回蟾蜍",stat:"courage",dc:14,ok:"你抓住蟾蜍，也被一股从水下托起的力量推回船内。胆识+1。",bad:"你没抓住蟾蜍，自己也被淋得透湿。",fx:{courage:1,relation:{id:"nora",delta:8}},fail:{energy:-4}},
+{label:"冒险伸手捞回蟾蜍",stat:"courage",dc:14,ok:"你抓住蟾蜍，也被一股从水下托起的力量推回船内。",bad:"你没抓住蟾蜍，自己也被淋得透湿。",fx:{courage:1,relation:{id:"nora",delta:8}},fail:{energy:-4}},
 {label:"用动物亲和安抚蟾蜍并召回它",stat:"insight",dc:13,ok:"蟾蜍顺着你的声音跳回船上。水下的巨影短暂托住船身，像是在回应你。",bad:"蟾蜍被浪花卷走，诺拉仍向你道谢。",fx:{relation:{id:"nora",delta:10},clue:"black_lake_shadow"}},
 {label:"抓紧船帮，提醒所有人降低重心",stat:"physique",dc:11,ok:"渡船平稳度过风浪，大家都没有落水。",bad:"你被浪花打湿，但成功稳住身体。",fx:{energy:2}}
 ]},
@@ -476,8 +476,8 @@ const EVENTS=[
 {label:"画一张两院共同参与事件的示意图",stat:"insight",dc:11,ok:"你发现双方引用的是不同年代的记录，误会终于解开。",bad:"图画得太复杂，旁边同学没看懂。",fx:{knowledge:1}}
 ]},
 {id:"core_19_bouncing_bulbs",core:true,place:"greenhouse",title:"草药课：跳跳球茎大逃亡",when:{yearMax:1,chapterMin:5},text:"一盆跳跳球茎突然从土里弹出，接连撞翻几只花盆。诺拉和菲比正试图拦住它，温室里的其他植物也开始跟着摇晃。",opts:[
-{label:"用软布包住球茎，顺着它弹跳的节奏接住",stat:"physique",dc:12,ok:"球茎安静下来，诺拉好感+8。",bad:"球茎弹到你的肩膀上，最后被教授收进箱子。",fx:{relation:{id:"nora",delta:8},item:"跳跳球茎种子"},fail:{energy:-2}},
-{label:"请菲比调整附近的固定装置",stat:"intellect",dc:12,ok:"装置成功限制了球茎的弹跳范围，菲比好感+8。",bad:"装置反而喷出一串水花，菲比赶紧关掉它。",fx:{relation:{id:"phoebe",delta:8},knowledge:1}},
+{label:"用软布包住球茎，顺着它弹跳的节奏接住",stat:"physique",dc:12,ok:"球茎安静下来。诺拉如释重负地笑了。",bad:"球茎弹到你的肩膀上，最后被教授收进箱子。",fx:{relation:{id:"nora",delta:8},item:"跳跳球茎种子"},fail:{energy:-2}},
+{label:"请菲比调整附近的固定装置",stat:"intellect",dc:12,ok:"装置成功限制了球茎的弹跳范围，菲比得意地冲你比了个手势。",bad:"装置反而喷出一串水花，菲比赶紧关掉它。",fx:{relation:{id:"phoebe",delta:8},knowledge:1}},
 {label:"保护周围脆弱的幼苗",stat:"charm",dc:10,ok:"你先保住了幼苗，教授称赞你有责任心。",bad:"几片叶子被撞落，但大部分植物安然无恙。",fx:{courage:1}}
 ]},
 {id:"core_20_moving_stairs",core:true,place:"staircase",title:"移动楼梯的恶作剧",when:{yearMax:1,chapterMin:5},text:"你走上熟悉的楼梯，平台却在脚下缓缓转向。原本通往图书馆的路变成一面墙，另一侧出现一段从未见过的台阶。",opts:[
@@ -506,18 +506,18 @@ const EVENTS=[
 {label:"把发现告诉同伴，约好下次一起探索",stat:null,dc:0,ok:"你没有擅自闯入，和伙伴约好以后再来。",fx:{relation:{id:"rowan_pike",delta:4}}}
 ]},
 {id:"core_25_duelling_practice",core:true,place:"duelroom",title:"决斗练习：第一次正面对招",when:{yearMax:1,chapterMin:5},text:"决斗练习开始前，艾琳·韦斯特提醒你不要只顾着攻击。对手已经举起魔杖，场边的学生屏住呼吸。",opts:[
-{label:"先用盔甲护身，再寻找反击时机",stat:"magic",dc:12,ok:"你稳稳挡住第一道咒语，并完成一次干净的反击。艾琳好感+8。",bad:"护盾出现裂纹，你及时认输，没有受伤。",fx:{relation:{id:"erin",delta:8},magic:1},fail:{energy:-2}},
+{label:"先用盔甲护身，再寻找反击时机",stat:"magic",dc:12,ok:"你稳稳挡住第一道咒语，并完成一次干净的反击。艾琳朝你点头致意。",bad:"护盾出现裂纹，你及时认输，没有受伤。",fx:{relation:{id:"erin",delta:8},magic:1},fail:{energy:-2}},
 {label:"快速施展缴械咒",stat:"courage",dc:14,ok:"对手的魔杖飞出手中，练习赛以漂亮的一击结束。",bad:"咒语擦过对手肩侧，教授叫停比赛。",fx:{courage:1}},
 {label:"观察对手的站姿与握杖习惯",stat:"insight",dc:12,ok:"你找到了对方的破绽，下一轮更容易应对。",bad:"你观察得太久，错过了出手时机。",fx:{knowledge:1}}
 ]},
 {id:"core_26_gobstones",core:true,place:"courtyard",title:"高布石赌局",when:{yearMax:1,chapterMin:5},text:"几名学生围着高布石棋盘下注。石子一旦落败就会喷出臭液，罗温提醒你这场赌局的规则似乎被人偷偷改过。",opts:[
 {label:"检查石子的排列与规则说明",stat:"intellect",dc:12,ok:"你发现对方把一条规则故意倒过来写，比赛重新开始。",bad:"你没发现问题，第一轮就被臭液喷了一身。",fx:{knowledge:1},fail:{energy:-2}},
 {label:"凭手感稳稳推出第一颗石子",stat:"physique",dc:13,ok:"石子沿着边缘停在最佳位置，你赢得一枚小奖章。",bad:"石子偏离棋盘，臭液溅到鞋面。",fx:{item:"高布石奖章"},fail:{charm:-1}},
-{label:"邀请罗温一起制定公平规则",stat:"charm",dc:11,ok:"大家同意重赛，罗温好感+8。",bad:"赌局散了，但罗温仍感谢你出面。",fx:{relation:{id:"rowan_pike",delta:8}}}
+{label:"邀请罗温一起制定公平规则",stat:"charm",dc:11,ok:"大家同意重赛，罗温笑着把球棒递还给你。",bad:"赌局散了，但罗温仍感谢你出面。",fx:{relation:{id:"rowan_pike",delta:8}}}
 ]},
 {id:"core_27_astronomy_prophecy",core:true,place:"astronomy",title:"天文塔的奇怪预言",when:{yearMax:1,chapterMin:5},text:"你在天文塔的旧星图抄本里看到一段被涂黑的预言：“当钟声少了一次，银色的墨便会寻找回家的路。”页边还画着一只铜鸟。",opts:[
 {label:"对照星图，推算预言提到的日期",stat:"intellect",dc:13,ok:"你发现预言对应一次罕见的星象排列，记下了日期。",bad:"星图缺页太多，暂时无法推算。",fx:{knowledge:2,clue:"astronomy_clock_prophecy"}},
-{label:"把铜鸟图案抄下来交给赛琳娜",stat:"charm",dc:10,ok:"赛琳娜认出它与古代钟表有关，好感+8。",bad:"她暂时没看出含义，但答应继续研究。",fx:{relation:{id:"selena",delta:8}}},
+{label:"把铜鸟图案抄下来交给赛琳娜",stat:"charm",dc:10,ok:"赛琳娜认出它与古代钟表有关，眼睛一下子亮了。",bad:"她暂时没看出含义，但答应继续研究。",fx:{relation:{id:"selena",delta:8}}},
 {label:"保存抄本，留待夜间调查",stat:null,dc:0,ok:"你把预言抄进日记，决定不在课堂上声张。",fx:{clue:"astronomy_clock_prophecy"}}
 ]},
 {id:"core_28_dada_cage",core:true,place:"classroom",title:"黑魔法防御术：笼子的漏洞",when:{yearMax:1,chapterMin:5},text:"课堂展示用的防护笼突然松开一道缝，里面的练习生物撞得铁栏嗡嗡作响。教授正在另一侧处理魔杖故障。",opts:[
@@ -526,28 +526,28 @@ const EVENTS=[
 {label:"疏散同学并提醒教授",stat:"charm",dc:10,ok:"没有学生靠近危险区域，教授称赞你的判断。",bad:"大家退得有些混乱，但无人受伤。",fx:{courage:1}}
 ]},
 {id:"core_29_red_lantern",core:true,place:"staircase",title:"转角处的红灯笼与绿眼睛",when:{yearMax:1,chapterMin:5,period:4,after:"core_14_midnight_sigh"},text:"夜游时，拐角处忽然亮起一盏红色巡夜灯。盔甲缝隙里映出两点绿色反光——洛丽丝夫人正从另一侧走来。",opts:[
-{label:"胆识过关后躲进空盔甲",stat:"courage",dc:8,ok:"你屏住呼吸躲过巡查，没被扣分，还能继续夜游。",bad:"盔甲发出刺耳声响，你被抓到，学院分-10，本晚调查结束。",fx:{clue:"night_patrol_evaded"},fail:{points:-10,flag:"night_patrol_caught",scene:"dorm"}},
-{label:"拿出蜂蜜馅饼或安抚小动物的办法引开猫",stat:"insight",dc:12,ok:"洛丽丝夫人被香味引向另一条走廊。洞察+1。",bad:"猫没有上当，你只好退回阴影。",fx:{insight:1}},
+{label:"胆识过关后躲进空盔甲",stat:"courage",dc:8,ok:"你屏住呼吸躲过巡查，整条走廊又安静下来。",bad:"盔甲发出刺耳声响，巡夜的脚步停在你身后。这一晚的调查到此为止。",fx:{clue:"night_patrol_evaded"},fail:{points:-10,flag:"night_patrol_caught",scene:"dorm"}},
+{label:"拿出蜂蜜馅饼或安抚小动物的办法引开猫",stat:"insight",dc:12,ok:"洛丽丝夫人被香味引向另一条走廊，尾巴轻轻一甩。",bad:"猫没有上当，你只好退回阴影。",fx:{insight:1}},
 {label:"不动声色地退回公共休息室",stat:null,dc:0,ok:"你安全回到休息室，没有冒险。",fx:{energy:2}}
 ]},
 {id:"core_30_gwen_patrol",core:true,place:"corridor",title:"撞上巡夜的高冷学姐",when:{yearMax:1,chapterMin:5,period:4,after:"core_29_red_lantern"},text:"四楼走廊尽头，格温·马科托举着巡夜灯拦住你。她注意到你鞋边沾着一点银色墨迹，语气严厉地问你为什么违反宵禁。",opts:[
-{label:"用银墨脚印解释自己正在调查异常",stat:"charm",dc:10,ok:"格温相信你不是在恶作剧，愿意听你说明情况。好感+10，不扣学院分。",bad:"她认为你在编故事，扣学院分5，并要求你回寝室。",fx:{relation:{id:"gwen",delta:10},flag:"gwen_knows_silver_ink"},fail:{points:-5,flag:"night_patrol_caught",scene:"dorm"}},
+{label:"用银墨脚印解释自己正在调查异常",stat:"charm",dc:10,ok:"格温相信你不是在恶作剧，愿意听你把话说完。",bad:"她认为你在编故事，冷着脸让你回寝室。",fx:{relation:{id:"gwen",delta:10},flag:"gwen_knows_silver_ink"},fail:{points:-5,flag:"night_patrol_caught",scene:"dorm"}},
 {label:"趁她转身时快速躲开",stat:"courage",dc:9,ok:"你成功脱身，但格温对你的印象变差。",bad:"你被当场拦住，只能回寝室。",fx:{relation:{id:"gwen",delta:-2},clue:"gwen_patrol_route"},fail:{points:-5,scene:"dorm"}},
 {label:"坦白夜游并请求她给一次机会",stat:"charm",dc:11,ok:"她警告你下不为例，允许你把线索记下来。",bad:"她坚持按校规处理，你被送回休息室。",fx:{relation:{id:"gwen",delta:4}},fail:{points:-5,scene:"dorm"}}
 ]},
 {id:"core_31_silver_footprints",core:true,place:"corridor",title:"墙角渗出的银墨脚印",when:{yearMax:1,chapterMin:5,period:4,after:"core_30_gwen_patrol"},text:"东翼废弃教室外，墙角渗出一串冰冷的银色脚印。它们不是留在地板上，而是沿着墙面向上延伸，像有人从画里走了出来。",opts:[
-{label:"施展荧光咒照出银墨画中灵",stat:"magic",dc:8,ok:"银墨轮廓显形，你驱散了画中灵，得到半截染墨画笔。学识+2。",bad:"光芒惊动了画中灵，它退回墙内，只留下冷意。",fx:{item:"半截染墨画笔",knowledge:2,clue:"silver_ink_spirit"},fail:{energy:-3}},
+{label:"施展荧光咒照出银墨画中灵",stat:"magic",dc:8,ok:"银墨轮廓显形，你驱散了画中灵，从墙缝边捡起半截染墨画笔。",bad:"光芒惊动了画中灵，它退回墙内，只留下冷意。",fx:{item:"半截染墨画笔",knowledge:2,clue:"silver_ink_spirit"},fail:{energy:-3}},
 {label:"用羊皮纸拓印脚印方向",stat:"insight",dc:12,ok:"拓印显示脚印指向西北方的钟楼。",bad:"墨迹在纸上迅速消失，只留下模糊轮廓。",fx:{clue:"silver_footprints_to_clocktower"}},
 {label:"沿着脚印追踪，不触碰墨迹",stat:"courage",dc:13,ok:"你找到一处被封住的旧门，记下了位置。",bad:"脚印突然消失，你只好先撤退。",fx:{clue:"silver_footprints_to_clocktower"},fail:{points:-2}}
 ]},
 {id:"core_32_armor_queue",core:true,place:"staircase",title:"午夜自发的盔甲队列",when:{yearMax:1,chapterMin:5,period:4,after:"core_31_silver_footprints"},text:"午夜钟声倒退的一瞬，四副古老盔甲同时转身，排成整齐队列向东翼移动。它们的脚步声没有回响，像在执行几百年前未完成的命令。",opts:[
-{label:"用魔咒正面击退活化白银盔甲",stat:"magic",dc:15,ok:"盔甲被击退，掉落一块旧骑士护手碎片。胆识+2。",bad:"盔甲太坚固，你被迫撤退。",fx:{item:"旧骑士护手碎片",courage:2},fail:{energy:-5}},
+{label:"用魔咒正面击退活化白银盔甲",stat:"magic",dc:15,ok:"盔甲被击退，地上留下一块旧骑士护手碎片。",bad:"盔甲太坚固，你被迫撤退。",fx:{item:"旧骑士护手碎片",courage:2},fail:{energy:-5}},
 {label:"分析它们的巡逻节拍，引开队列",stat:"intellect",dc:13,ok:"你让盔甲偏离原路线，无伤通过。",bad:"队列没有改变方向，你只好躲到墙后。",fx:{knowledge:1}},
 {label:"躲进侧廊，记下它们经过的时间",stat:"insight",dc:11,ok:"你记录下盔甲转向与钟声倒转完全同步。",bad:"你只记住了最后一副盔甲的编号。",fx:{clue:"armor_patrol_timing"}}
 ]},
 {id:"core_33_delayed_mirror",core:true,place:"corridor",title:"会延迟三秒的古怪老镜子",when:{yearMax:1,chapterMin:5,period:4,after:"core_32_armor_queue"},text:"走廊尽头挂着一面裂纹镀金镜。你抬手时，镜中的倒影迟了整整三秒才跟着动作，仿佛镜子里的时间走得更慢。",opts:[
 {label:"仔细观察镜面，找出延迟原因",stat:"insight",dc:13,ok:"你确认这是一面时间延迟恶作剧镜，并在镜框背面找到3枚加隆。",bad:"镜面突然恢复正常，你没能找到暗格。",fx:{gold:3,clue:"delayed_mirror"}},
-{label:"对镜子做个鬼脸，然后离开",stat:null,dc:0,ok:"镜中倒影迟了三秒才做出鬼脸。你忍不住笑了，体力+5。",fx:{energy:5}},
+{label:"对镜子做个鬼脸，然后离开",stat:null,dc:0,ok:"镜中倒影迟了三秒才做出鬼脸。你忍不住笑出了声。",fx:{energy:5}},
 {label:"用魔咒检查镜框是否有时间咒痕",stat:"magic",dc:14,ok:"你发现一处微弱的时间咒痕，抄下了符号。",bad:"咒光被镜面反射，你只好停手。",fx:{clue:"delayed_mirror_rune"},fail:{mana:-2}}
 ]},
 {id:"core_34_clock_bird",core:true,place:"clocktower",title:"钟楼塔梯间的铜鸟零件",when:{yearMax:1,chapterMin:5,dayMin:9},text:"钟楼塔梯间的石缝里卡着一只古老铜鸟的翅膀零件。它的齿轮与钟楼主轴同样刻着狮子纹章，羽片上还有未干的银色痕迹。",opts:[
@@ -556,17 +556,17 @@ const EVENTS=[
 {label:"记下图案，去找赛琳娜或菲比讨论",stat:"charm",dc:10,ok:"赛琳娜认出齿轮结构，菲比也提出改良方案。你获得钟楼机械弱点情报。",bad:"她们暂时没看出全部含义，但愿意继续研究。",fx:{relation2:[{id:"selena",delta:5},{id:"phoebe",delta:5}],clue:"clockwork_weakness"}}
 ]},
 {id:"core_35_midnight_companion",core:true,place:"corridor",title:"与某位女生的深夜“同伙偶遇”",when:{yearMax:1,chapterMin:5,period:4,after:"core_34_clock_bird"},text:"四楼拐角处，你撞见一位同级女生也在夜游。她先是一愣，随后把手指放在唇边，示意你别出声。巡夜灯正从楼梯另一端靠近。",opts:[
-{label:"和她一起躲进窗帘后，交换夜游情报",stat:"insight",dc:12,ok:"你们成功避开巡逻。她向你透露一条自己的夜游秘密线索，好感+12，共犯羁绊加深。",bad:"你们躲得有些狼狈，但仍互相替对方打了掩护。",fx:{bestRelation:12,item:"她的夜游秘密线索",flag:"midnight_accomplice"},fail:{bestRelation:4}},
-{label:"主动站出来望风，让她先离开",stat:"courage",dc:11,ok:"她安全离开后向你道谢。好感+8，交际+1。",bad:"巡夜者发现了你，你只能独自接受训诫。",fx:{bestRelation:8,charm:1},fail:{points:-3}},
+{label:"和她一起躲进窗帘后，交换夜游情报",stat:"insight",dc:12,ok:"你们成功避开巡逻。她凑近向你透露一条自己的夜游秘密。",bad:"你们躲得有些狼狈，但仍互相替对方打了掩护。",fx:{bestRelation:12,item:"她的夜游秘密线索",flag:"midnight_accomplice"},fail:{bestRelation:4}},
+{label:"主动站出来望风，让她先离开",stat:"courage",dc:11,ok:"她安全离开后向你道谢，声音比平时轻了许多。",bad:"巡夜者发现了你，你只能独自接受训诫。",fx:{bestRelation:8,charm:1},fail:{points:-3}},
 {label:"告诉她你正在调查银墨脚印",stat:"charm",dc:13,ok:"她愿意分享自己看到的异常，线索拼图更完整。",bad:"她暂时不愿透露身份，只提醒你小心盔甲。",fx:{bestRelation:6,clue:"midnight_partner_tip"}}
 ]},
 {id:"core_36_library_last_book",core:true,place:"library",title:"期末前图书馆的最后一本参考书",when:{yearMax:1,chapterMin:4,dayMin:14},text:"期末前三天，书架上只剩一本《初级变形术常见误区解析》。你和另一名学生同时伸手拿书，对方也急着准备考试。",opts:[
-{label:"提出两人合看并轮流做笔记",stat:"charm",dc:8,ok:"你们共享了参考书。学识+2，对方好感+8。",bad:"对方坚持先看，你们约好稍后交换笔记。",fx:{knowledge:2,relation:{id:"maeve_clarke",delta:8}}},
-{label:"用胆识或手速抢下参考书",stat:"physique",dc:9,ok:"你抢先拿到书，学识+3，但对方觉得你不够礼貌。",bad:"你伸手慢了一步，只能等下一轮借阅。",fx:{knowledge:3,relation:{id:"maeve_clarke",delta:-1}}},
+{label:"提出两人合看并轮流做笔记",stat:"charm",dc:8,ok:"你们共享了参考书，笔记上多出两种笔迹。",bad:"对方坚持先看，你们约好稍后交换笔记。",fx:{knowledge:2,relation:{id:"maeve_clarke",delta:8}}},
+{label:"用胆识或手速抢下参考书",stat:"physique",dc:9,ok:"你抢先拿到书，却看见对方把笔帽扣得轻轻一响。",bad:"你伸手慢了一步，只能等下一轮借阅。",fx:{knowledge:3,relation:{id:"maeve_clarke",delta:-1}}},
 {label:"请管理员安排公平借阅顺序",stat:"charm",dc:11,ok:"管理员登记了借阅时间，你们都能在考试前用到书。",bad:"管理员要求你们按原队列等待。",fx:{charm:1}}
 ]},
 {id:"core_37_fake_awake_potion",core:true,place:"dungeon",title:"考前地窖传出的“醒脑剂风波”",when:{yearMax:1,chapterMin:4,dayMin:14},text:"考试前夕，地窖里有高年级学生兜售每瓶5银西可的“巴费醒脑剂”。瓶身标签看起来正规，但药液颜色和气味都有些不对。",opts:[
-{label:"用魔药嗅觉和学识检查药液",stat:"intellect",dc:7,ok:"你识破了假冒醒脑剂，提醒同伴不要购买。对方好感+8，洞察+1。",bad:"你没能确定成分，决定不冒险饮用。",fx:{relation:{id:"nora",delta:8},insight:1,clue:"fake_awake_potion"}},
+{label:"用魔药嗅觉和学识检查药液",stat:"intellect",dc:7,ok:"你识破了假冒醒脑剂，提醒同伴不要购买。对方信任地点了点头。",bad:"你没能确定成分，决定不冒险饮用。",fx:{relation:{id:"nora",delta:8},insight:1,clue:"fake_awake_potion"}},
 {label:"询问卖家药剂来源和制作批次",stat:"charm",dc:12,ok:"对方说漏了配方来源，你确认这是劣质仿制品。",bad:"卖家避而不答，趁乱离开。",fx:{clue:"fake_awake_potion"}},
 {label:"花5银西可买下并饮用",stat:null,dc:0,ok:"药剂入口有刺鼻甜味。你很快开始腹痛，半夜都在地窖附近找盥洗室。",fx:{sickles:-5,energy:-20,flag:"awake_potion_sick"},fail:{sickles:-5,energy:-20,flag:"awake_potion_sick"}}
 ]},
@@ -634,23 +634,23 @@ function effectSummary(fx,s,before){
  if(fx.bestRelation&&s.flags.lastNightCompanionName)rows.push("同伙羁绊："+s.flags.lastNightCompanionName+" 好感 +"+fx.bestRelation);
  if(fx.flag)rows.push("剧情进度已更新");
  if(fx.scene)rows.push("前往地点："+((typeof SCENES!=="undefined"&&SCENES[fx.scene]&&SCENES[fx.scene].name)||fx.scene));
- return rows.length?"<div class='rule'></div><p><b>本次实际变化</b></p>"+rows.map(x=>"<p>· "+x+"</p>").join(""):"<p class='small'>本次没有额外数值奖励；事件结果已写入日记。</p>";
+ return rows.length?"<div class='rule'></div><p><b>事情带来的改变</b></p>"+rows.map(x=>"<p>· "+x+"</p>").join(""):"";
 }
 function allowed(o,s){if(!o.when)return true;if(o.when.notFlag&&s.flags&&s.flags[o.when.notFlag])return false;if(o.when.relation){const q=o.when.relation,id=q.id||(typeof q==="string"?q:null),min=Number(q.min)||0;if(id&&((s.relations||{})[id]||0)<min)return false;}if(o.when.gold!==undefined&&(s.gold||0)<o.when.gold)return false;if(o.when.origin){const og=s.origin||{};const tags=[og.bloodlineId,og.wealthId,og.bloodline,og.family].filter(Boolean);const legacy={old:"pure",comfortable:"half",ordinary:"half",poor:"poor",merchant:"welloff",muggle:"muggle"};o.when.origin.forEach(function(w){const mapped=legacy[w]||w;if(tags.indexOf(w)>=0||tags.indexOf(mapped)>=0)tags.push("__match__")});if(tags.indexOf("__match__")<0)return false;}if(o.when.item&&!hasItem(s,o.when.item))return false;if(o.when.flag&&!s.flags[o.when.flag])return false;if(o.when.perk&&!(s.sideQuests&&s.sideQuests.perks&&s.sideQuests.perks[o.when.perk]))return false;if(o.when.dayFlag&&s.flags&&s.flags[o.when.dayFlag]===s.day)return false;if(o.when.period!==undefined&&s.period!==o.when.period)return false;if(o.when.house&&s.house!==o.when.house)return false;return true}
 function showEvent(e){const s=state();if(!s)return;ensure();let html="<p class='lead'>"+e.text+"</p>";e.opts.forEach((o,i)=>{if(!allowed(o,s))return;html+="<button class='choice' onclick='window.HWStorylets.choose(\""+e.id+"\","+i+")'>"+o.label+"</button>"});window.showModal(e.title,html)}
-function reopen(id){const e=EVENTS.find(x=>x.id===id);if(e)showEvent(e);else window.showModal("事件已无法恢复","<p class='lead'>这条事件记录暂时无法重新打开。请关闭窗口后继续探索。</p>")}
+function reopen(id){const e=EVENTS.find(x=>x.id===id);if(e)showEvent(e);else window.showModal("回忆暂时模糊","<p class='lead'>这件事的细节一时想不起来了。先去别处走走吧。</p>")}
 function choose(id,index){
  const s=state();
- if(!s){window.showModal("无法处理选项","<p class='lead'>当前游戏状态尚未准备好。请关闭窗口后重试。</p>");return}
+ if(!s){window.showModal("还没准备好","<p class='lead'>现在不是说话的时候。</p>");return}
  const e=EVENTS.find(x=>x.id===id);
- if(!e){window.showModal("事件已失效","<p class='lead'>这条事件已经不存在或已被更新。请关闭窗口后继续探索。</p>");return}
+ if(!e){window.showModal("旧事不再","<p class='lead'>这件事已经和当初不一样了。继续往前走吧。</p>");return}
  const st=ensure();
- if(st.seen[id]){window.showModal("这件事已经处理过了","<p class='lead'>你的选择已经记录，不会重复结算。</p>");return}
+ if(st.seen[id]){window.showModal("已经说过了","<p class='lead'>这件事你已经表过态，不必再说第二遍。</p>");return}
  const o=e.opts[index];
- if(!o){window.showModal("选项已失效","<p class='lead'>这个选项已经不适用于当前事件。</p><button class='choice' onclick='window.HWStorylets.reopen(\""+id+"\")'>返回事件选项</button>");return}
- if(!allowed(o,s)){window.showModal("选项条件发生变化","<p class='lead'>选择条件已经变化，因此这次没有执行。你可以重新查看当前可用选项。</p><button class='choice' onclick='window.HWStorylets.reopen(\""+id+"\")'>重新查看选项</button>");return}
+ if(!o){window.showModal("话到嘴边","<p class='lead'>现在再提这件事，已经没有合适的说法了。</p><button class='choice' onclick='window.HWStorylets.reopen(\""+id+"\")'>回到刚才</button>");return}
+ if(!allowed(o,s)){window.showModal("情况变了","<p class='lead'>话到嘴边，情形已经和刚才不同。你停下来，重新想了想。</p><button class='choice' onclick='window.HWStorylets.reopen(\""+id+"\")'>再想一想</button>");return}
  st.processing=st.processing||{};
- if(st.processing[id]){window.showModal("正在处理","<p class='lead'>这条事件正在结算，请稍等片刻。</p>");return}
+ if(st.processing[id]){window.showModal("稍等","<p class='lead'>你还在琢磨刚才那句话。</p>");return}
  st.processing[id]=true;
  try{
   const r=roll(o.stat,o.dc),fx=r.ok?o.fx:o.fail;
@@ -663,7 +663,9 @@ function choose(id,index){
   const outcomeText=r.ok?(r.crit?"事情比预想中顺利得多。":"这次尝试奏效了。"):(r.crit?"这一下完全没按预想走。":"这次没能如愿。");
   /* 铜鸟零件是关键调查链：检定失败只扣代价，不消耗事件本身 */
   if(!(id==="core_34_clock_bird"&&!r.ok))st.seen[id]=true;
-  if(window.addJournal)window.addJournal("校园遭遇",e.title+"："+result);
+  /* 日记留完整分镜：开场、玩家的选择、结果，之后可以在「我的魔法日记」里重温 */
+  if(window.addJournal)window.addJournal("往事 · "+e.title,
+    String(e.text||"")+"<br><br>你说道："+String(o.label||"")+"<br><br>"+String(result||""));
   if(window.saveGame)window.saveGame();
   if(window.renderHUD)window.renderHUD();
   let html="<p class='lead'>"+result+"</p>"+(!r.ok&&window.HWCampusFlavor?"<p class='fl-fail'>"+window.HWCampusFlavor.failFlavor(result,e.title)+"</p>":"")+"<div class='rule'></div><p style='color:"+(r.ok?"#39734a":"#9b3b31")+"'>"+outcomeText+"</p>"+effectSummary(fx,s,fxBefore);
@@ -674,7 +676,7 @@ function choose(id,index){
   st.processing[id]=false;
   if(window.addJournal)window.addJournal("事件处理异常",e.title+"：本次选择未能正常结算");
   if(window.saveGame)window.saveGame();
-  window.showModal("这次选择没有顺利结算","<p class='lead'>系统遇到了一个处理问题。事件没有被标记为完成，你可以重新打开选项再试一次；如果再次发生，请告诉我事件名称。</p><button class='choice' onclick='window.HWStorylets.reopen(\""+id+"\")'>重新打开事件</button>");
+  window.showModal("话没说完","<p class='lead'>刚才那句话卡在喉咙里。你站在原地，打算从头再说一遍。</p><button class='choice' onclick='window.HWStorylets.reopen(\""+id+"\")'>从头说起</button>");
  }
 }
 const MATRIX_PLACES={

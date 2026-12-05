@@ -360,19 +360,19 @@ function advanceSaga(index){
   const variation=st.stat?(Math.floor(Math.random()*5)-2):0;
   const total=statCheck.value+variation;
   const strong=!st.stat||total>=statCheck.threshold;
-  const checkLine=st.stat?"<div class='rule'></div><p><b>能力检定："+stat+"</b></p><p>基础能力 "+statCheck.value.toFixed(1)+"　检定波动 "+(variation>=0?"+":"")+variation+"　= <b>"+total.toFixed(1)+" / DC "+statCheck.threshold+"</b></p><p style='font-weight:bold;color:"+(strong?"#39734a":"#9b3b31")+"'>"+(strong?"检定成功":"检定失败")+"</p>":"";
+  const checkLine="";
   if(st.relic&&!strong){
     S.flags.sagaAttempts=S.flags.sagaAttempts||{};
     S.flags.sagaAttempts[st.id]=(Number(S.flags.sagaAttempts[st.id])||0)+1;
     S.stats.energy=Math.max(0,(Number(S.stats.energy)||0)-2);
-    const failText="你尝试破解机关，但当前能力还不足以稳定完成。信物没有被取走，调查进度也没有推进。你可以先上课、训练或寻找伙伴帮助，再回来重试。";
-    addJournal("星穹检定",st.title+"："+failText+"（"+stat+" "+total.toFixed(1)+" / DC "+statCheck.threshold+"）");
+    const failText="你的手指停在最后一道刻痕上，机关轻轻合拢，信物还留在原处。改日再来看看，也许会有新的办法。";
+    addJournal("星穹调查",st.title+"："+failText);
     spendTime(1);saveGame();renderHUD();
-    showModal(st.title,"<p class='lead'>"+failText+"</p>"+checkLine+"<p class='small'>本次消耗一个行动时段，体力 -2。失败不会永久锁死事件，也不会扣除信物。</p>");
+    showModal(st.title,"<p class='lead'>"+failText+"</p>");
     return;
   }
   if(st.relic){
-    text+="<br><br>你通过了"+stat+"检定，找到了机关的正确解法。";
+    text+="<br><br>你顺着刻痕找到了机关的正确解法。";
     S.flags.relics=S.flags.relics||[];
     if(!S.flags.relics.includes(st.relic))S.flags.relics.push(st.relic);
     S.items=S.items||[];
