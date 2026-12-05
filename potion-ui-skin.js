@@ -96,7 +96,7 @@ function renderNew(){
         "<div class='brew-stage'><img src='"+A("brew_scene.png")+"' alt=''><div class='glow'></div><div class='tag'>坩埚里的"+P.name+"终于安静下来</div></div>"+
         "<div class='brew-right'><div class='panel'><div class='cap'>成品</div><div class='recipe'>"+q[1]+"<br>得分 <b class='score'>"+sc+"</b> / 300</div></div></div>"+
       "</div>"+
-      "<div class='brew-result'><div class='big'>"+q[0]+"</div><p class='lead'>"+(q[0]==="完美"?"斯内普教授走过来，破天荒地多看了一眼，什么也没说就走开了。":q[0]==="失败"?"你把坩埚刷干净，决定下次一定先把配方背熟。":"你把成品装进小瓶，塞进长袍口袋。")+"</p><div class='sc'>材料与火候都会影响成色</div>"+
+      "<div class='brew-result'><div class='big'>"+q[0]+"</div><p class='lead'>"+(q[0]==="完美"?"克罗夫特教授走过来，破天荒地多看了一眼，什么也没说就走开了。":q[0]==="失败"?"你把坩埚刷干净，决定下次一定先把配方背熟。":"你把成品装进小瓶，塞进长袍口袋。")+"</p><div class='sc'>材料与火候都会影响成色</div>"+
       "<div class='btn-row' style='margin-top:14px'><button class='ov-btn' onclick='potionFinish()'>收好药剂，下课 →</button></div></div>";
     return true;
   }

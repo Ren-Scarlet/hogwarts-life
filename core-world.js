@@ -374,7 +374,6 @@ SCENES.train={name:"霍格沃茨特快",spawn:{x:480,y:470},hint:"窗外风景�
  exits:[{x:406,y:514,w:148,h:26,label:"到站 · 进入城堡",fn:()=>playCut("arrival",()=>{
    S.chapter=2;addJournal("抵达","火车停在霍格沃茨站。我跟着人群上了渡船，黑湖的水黑得看不见底。城堡在山崖上亮着灯——那就是我要生活的地方。");
    changeScene("entrance",true);renderHUD();
-   setTimeout(()=>showModal("城堡门厅",`<p class="lead">你穿过大理石门厅。头顶是旋转的楼梯，右侧传来大礼堂里的说话声——开学宴正在进行。<br><br><b>走进大礼堂，轮到你分院了。</b></p>`),500);
  })}]
 };
 
@@ -418,7 +417,6 @@ SCENES.hall={name:"大礼堂",drawActors:hallActors,spawn:{x:480,y:520},hint:()=
   {x:700,y:455,r:42,label:function(){var h=(S&&HOUSES[S.house])||{};return "跟随级长前往"+(h.name||"本学院")+"塔楼"},icon:"➤",show:()=>S.chapter===3,__seatFollow:true,fn:()=>playCut("tour",()=>{
     S.chapter=4;addJournal("回到塔楼","级长带我穿过画像走廊与旋转楼梯，说出口令后钻进了"+HOUSES[S.house].name+"公共休息室。壁炉里的火烧得很旺。");
     changeScene("common");renderHUD();
-    setTimeout(()=>showModal("你的学院",`<p class="lead">火光在长袍上跳动。有人把一把扶手椅让给你，说：「新来的？坐吧。」<br><br><b>接下来，去宿舍放下行李，认识你的室友。</b></p>`),500);
   })}
  ],
  exits:[
@@ -490,7 +488,7 @@ SCENES.library={name:"图书馆",spawn:{x:480,y:520},hint:"找到书架按 E 自
   for(let i=0;i<4;i++)bookshelf(90+i*200,150,120,150);
   for(let i=0;i<3;i++)bookshelf(190+i*240,390,120,90);
   [[480,340],[480,470]].forEach(([x,y])=>{rr(x-90,y-30,180,60,3,"#6b4a2c","#382518",2);candle(x,y-42,t,.8);rr(x-70,y-24,60,40,2,"rgba(240,230,200,.5)")});
-  rr(60,110,120,60,3,"#4a3524");txt("平斯夫人",120,140,12,"#e8d4a4");
+  rr(60,110,120,60,3,"#4a3524");txt("格雷女士",120,140,12,"#e8d4a4");
   ctx.fillStyle="rgba(255,200,120,.04)";ctx.fillRect(0,110,W,430);
  },
  spots:[
@@ -632,6 +630,8 @@ SCENES.staircase_upper={name:"主楼梯 · 上层",spawn:{x:480,y:520},
   {x:406,y:114,w:148,h:26,label:"下层楼梯",to:"staircase",pos:[480,140]},
   {x:40,y:250,w:56,h:80,label:"图书馆",to:"library"},
   {x:864,y:250,w:56,h:80,label:"教室",to:"classroom"},
+  {x:260,y:250,w:96,h:66,label:"三楼魔咒教室",to:"charms_class"},
+  {x:604,y:250,w:96,h:66,label:"二楼防御术教室",to:"defense_class"},
   {x:80,y:380,w:96,h:70,label:"天文塔",to:"astronomy"},
   {x:784,y:380,w:96,h:70,label:"钟楼",to:"clocktower"},
   {x:406,y:514,w:148,h:26,label:"画像走廊 · 高层",to:"corridor"}

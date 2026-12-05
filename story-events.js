@@ -195,7 +195,7 @@ const EVENTS=[
 { id:"library_book_falls",place:"library",title:"高处落下的书",text:"书架顶层传来一声闷响，一本厚重的魔法生物图鉴正摇摇欲坠。下面坐着一个专心抄笔记的一年级学生。",opts:[
 {label:"冲过去接住书",stat:"physique",dc:12,ok:"你稳稳接住了书，学生连忙向你道谢。",bad:"书砸在桌边，幸好没有碰到人。",fx:{courage:1},fail:{energy:-2}},
 {label:"提醒学生躲开，再用魔法托住书",stat:"magic",dc:13,ok:"书在半空停住，平稳地落到桌面。",bad:"咒语只减缓了下落速度，书角还是磕出了凹痕。",fx:{magic:1},fail:{mana:-2}},
-{label:"请平斯夫人处理",stat:null,dc:0,ok:"平斯夫人用魔杖把书取下来，并警告所有人不要在书架间奔跑。",fx:{knowledge:1}}
+{label:"请格雷女士处理",stat:null,dc:0,ok:"格雷女士用魔杖把书取下来，并警告所有人不要在书架间奔跑。",fx:{knowledge:1}}
 ]},
 { id:"library_margin_argument",place:"library",title:"两种互相矛盾的批注",text:"你发现一本旧教材的页边写着两种完全相反的咒语解释。两种笔迹似乎来自不同年代，最后一行都写着同一个名字缩写。",opts:[
 {label:"逐句比较两种解释",stat:"intellect",dc:14,ok:"你发现其中一种批注是后来补上的纠错说明。",bad:"两种说法都像是有道理，你决定先不下结论。",fx:{clue:"contradictory_notes",knowledge:1}},
@@ -319,7 +319,7 @@ const EVENTS=[
 ]},
 { id:"year_exam_notes",place:"library",title:"考试前的复习桌",text:"考试周前，图书馆几乎找不到空位。桌上摊着一份整理得极好的复习提纲，旁边却没有署名。",opts:[
 {label:"借阅提纲并补上自己发现的错误",stat:"intellect",dc:13,ok:"你发现一处小错误并修正了它。第二天，提纲主人留下纸条向你道谢。",bad:"你没能确认内容是否准确，决定只把它当作参考。",fx:{knowledge:2,item:"一年级复习提纲"}},
-{label:"把提纲交给平斯夫人确认",stat:"charm",dc:10,ok:"她确认这不是禁借资料，并允许学生轮流抄录。",bad:"她暂时收走提纲，准备查明来源。",fx:{points:1}},
+{label:"把提纲交给格雷女士确认",stat:"charm",dc:10,ok:"她确认这不是禁借资料，并允许学生轮流抄录。",bad:"她暂时收走提纲，准备查明来源。",fx:{points:1}},
 {label:"按自己的笔记复习",stat:null,dc:0,ok:"你把桌面整理干净，开始复习自己的课程笔记。",fx:{knowledge:1}}
 ]},
 { id:"year_feast_seat",place:"hall",title:"学年末宴会的空位",text:"学年末宴会开始前，长桌边还空着一个位置。你看到一位平日不太说话的同学站在门边，似乎不知道该坐到哪里。",opts:[
@@ -470,7 +470,7 @@ const EVENTS=[
 {label:"用咒语减缓扫帚速度",stat:"magic",dc:14,ok:"扫帚速度下降，对方安全落地。",bad:"咒语擦过扫帚尾端，没有造成额外伤害。",fx:{magic:1}},
 {label:"大声提醒教授并清空降落区域",stat:"charm",dc:10,ok:"教授及时接手，其他学生也让开了空地。",bad:"场面一度混乱，但没人受伤。",fx:{charm:1}}
 ]},
-{id:"core_18_history_paper",core:true,place:"classroom",title:"魔法史课：纸条外交",when:{yearMax:1,chapterMin:5},text:"宾斯教授讲到一半，前排两名学生开始传纸条争论某位历史人物的学院归属。纸条越传越远，最后落到你的课本上。",opts:[
+{id:"core_18_history_paper",core:true,place:"classroom",title:"魔法史课：纸条外交",when:{yearMax:1,chapterMin:5},text:"莫斯教授讲到一半，前排两名学生开始传纸条争论某位历史人物的学院归属。纸条越传越远，最后落到你的课本上。",opts:[
 {label:"写下一条有出处的史料回应",stat:"intellect",dc:12,ok:"两人停止争吵，教授竟然补充了一段课本外的历史。",bad:"你的资料不够完整，争论暂时没有结果。",fx:{knowledge:2}},
 {label:"把纸条交给教授，请他裁定",stat:"charm",dc:10,ok:"教授用平淡的语气纠正了双方，课堂恢复秩序。",bad:"教授没收纸条，要求全班课后复习。",fx:{charm:1}},
 {label:"画一张两院共同参与事件的示意图",stat:"insight",dc:11,ok:"你发现双方引用的是不同年代的记录，误会终于解开。",bad:"图画得太复杂，旁边同学没看懂。",fx:{knowledge:1}}
@@ -485,9 +485,9 @@ const EVENTS=[
 {label:"跟随墙上的画像骑士寻找出口",stat:"charm",dc:11,ok:"画像骑士指给你一条安全路线。",bad:"骑士故意指错方向，你绕了远路。",fx:{relation:{id:"eli_winter",delta:3}}},
 {label:"快速跨过即将合拢的台阶",stat:"physique",dc:14,ok:"你及时跳到另一侧，安全抵达。",bad:"你差点滑倒，被路过的级长扶住。",fx:{courage:1},fail:{energy:-3}}
 ]},
-{id:"core_21_screaming_book",core:true,place:"library",title:"图书馆：尖叫的旧书",when:{yearMax:1,chapterMin:5},text:"一本旧书在书架深处发出尖锐叫声，书页像翅膀一样疯狂拍打。图书管理员平斯夫人警告你不要粗暴地拉扯书脊。",opts:[
+{id:"core_21_screaming_book",core:true,place:"library",title:"图书馆：尖叫的旧书",when:{yearMax:1,chapterMin:5},text:"一本旧书在书架深处发出尖锐叫声，书页像翅膀一样疯狂拍打。图书管理员格雷女士警告你不要粗暴地拉扯书脊。",opts:[
 {label:"按书脊上的编号找到对应目录",stat:"intellect",dc:13,ok:"你发现它被放错了书架，归位后尖叫停止。",bad:"目录页被书页夹住，你只好请管理员帮忙。",fx:{knowledge:2}},
-{label:"用安抚咒让书页慢慢合拢",stat:"magic",dc:12,ok:"旧书安静下来，里面夹着一张古老借阅卡。",bad:"咒语让它叫得更响，平斯夫人立刻赶来。",fx:{clue:"screaming_book_card"},fail:{mana:-2}},
+{label:"用安抚咒让书页慢慢合拢",stat:"magic",dc:12,ok:"旧书安静下来，里面夹着一张古老借阅卡。",bad:"咒语让它叫得更响，格雷女士立刻赶来。",fx:{clue:"screaming_book_card"},fail:{mana:-2}},
 {label:"先把附近学生带离书架",stat:"charm",dc:10,ok:"没有人被书页划伤，管理员对你的冷静表示认可。",bad:"大家撤离时撞倒了一摞书。",fx:{charm:1}}
 ]},
 {id:"core_22_howler_letter",core:true,place:"hall",title:"猫头鹰邮递：吼叫信",when:{yearMax:1,chapterMin:5},text:"一只猫头鹰把红色信封投到长桌上。信封突然膨胀，里面传出家长的吼声，整座礼堂都安静下来。收信的新生脸色发白。",opts:[
@@ -608,7 +608,7 @@ function rand(n){return Math.floor(Math.random()*n)}
 function state(){return S||null}
 function ensure(){const s=state();if(!s)return null;s.storylets=s.storylets||{seen:{},cooldowns:{},flags:{}};s.storylets.seen=s.storylets.seen||{};s.storylets.flags=s.storylets.flags||{};s.storylets.encounters=s.storylets.encounters||{day:0,places:{},count:0};return s.storylets}
 function hasItem(s,name){return Array.isArray(s.items)&&s.items.includes(name)}
-function eligible(e,s){if(s.storylets.seen[e.id])return false;if(e.id&&e.id.indexOf('matrix_')===0){var md=e.id.split('_');if(Number(md[2])!==(s.day||1))return false}if(e.when){if(e.when.origin&&e.when.origin.indexOf(s.origin)<0)return false;if(e.when.gold!==undefined&&(s.gold||0)<e.when.gold)return false;if(e.when.item&&!hasItem(s,e.when.item))return false;if(e.when.flag&&!s.flags[e.when.flag])return false;if(e.when.notFlag&&s.flags[e.when.notFlag])return false;if(e.when.after&&!s.storylets.seen[e.when.after])return false;if(e.when.period!==undefined&&s.period!==e.when.period)return false;if(e.when.house&&s.house!==e.when.house)return false;if(e.when.yearMax&&(s.year||1)>e.when.yearMax)return false;if(e.when.dayMin!==undefined&&(s.day||1)<e.when.dayMin)return false;if(e.when.chapterMin!==undefined&&(s.chapter||0)<e.when.chapterMin)return false;if(e.when.dayMax!==undefined&&(s.day||1)>e.when.dayMax)return false;if(e.when.books&&!s.books&&!hasItem(s,'《标准咒语，一级》'))return false;if(e.when.trait&&((s.traits||{})[e.when.trait.stat]||0)<e.when.trait.min)return false;if(e.when.relation&&((s.relations||{})[e.when.relation.id]||0)<e.when.relation.min)return false}return true}
+function eligible(e,s){if(s.storylets.seen[e.id])return false;if(e.id&&e.id.indexOf('matrix_')===0){var md=e.id.split('_');if(Number(md[2])!==(s.day||1))return false}if(e.when){if(e.when.origin&&e.when.origin.indexOf(s.origin)<0)return false;if(e.when.gold!==undefined&&(s.gold||0)<e.when.gold)return false;if(e.when.item&&!hasItem(s,e.when.item))return false;if(e.when.flag&&!s.flags[e.when.flag])return false;if(e.when.notFlag&&s.flags[e.when.notFlag])return false;if(e.when.after&&!s.storylets.seen[e.when.after])return false;if(e.when.period!==undefined&&s.period!==e.when.period)return false;if(e.when.house&&s.house!==e.when.house)return false;if(e.when.yearMax&&(s.year||1)>e.when.yearMax)return false;if(e.when.dayMin!==undefined&&(s.day||1)<e.when.dayMin)return false;if(e.when.dayMax!==undefined&&(s.day||1)>e.when.dayMax)return false;if(e.when.chapter!==undefined&&(s.chapter||0)!==e.when.chapter)return false;if(e.when.chapterMin!==undefined&&(s.chapter||0)<e.when.chapterMin)return false;if(e.when.chapterMax!==undefined&&(s.chapter||0)>e.when.chapterMax)return false;if(e.when.periodMin!==undefined&&(s.period||0)<e.when.periodMin)return false;if(e.when.periodMax!==undefined&&(s.period||0)>e.when.periodMax)return false;if(e.when.books&&!s.books&&!hasItem(s,'《标准咒语，一级》'))return false;if(e.when.trait&&((s.traits||{})[e.when.trait.stat]||0)<e.when.trait.min)return false;if(e.when.relation&&((s.relations||{})[e.when.relation.id]||0)<e.when.relation.min)return false}return true}
 function candidates(place){const s=state();if(!s)return[];ensure();if(typeof syncTraits==="function")syncTraits();return EVENTS.filter(e=>e.place===place&&eligible(e,s))}
 /* 洞察没有独立检定属性，按角色档案「检定对照」归入智识（此前 22 个洞察检定拿不到任何属性加成） */
 function traitKey(stat){return stat==="insight"?"intellect":stat}
@@ -677,10 +677,31 @@ function lockReason(o,s){
 }
 function allowed(o,s){return !lockReason(o,s)}
 function safeTag(x){return window.escHtml?window.escHtml(x):String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function showEvent(e){const s=state();if(!s)return;ensure();if(typeof syncTraits==="function")syncTraits();let html="<p class='lead'>"+e.text+"</p>";e.opts.forEach((o,i)=>{
- const why=lockReason(o,s),tag=o.stat&&o.dc?checkTag(o.stat,o.dc):"";
- if(why){html+="<button class='choice' disabled style='opacity:.55;cursor:not-allowed'>"+o.label+"<br><span class='small' style='color:#8a6a44'>（"+safeTag(why)+"）"+(tag?" · "+tag:"")+"</span></button>";return}
- html+="<button class='choice' onclick='window.HWStorylets.choose(\""+e.id+"\","+i+")'>"+o.label+(tag?"<br>"+tag:"")+"</button>"});window.showModal(e.title,html)}
+/* 剧情文本可以写成函数，按当前存档替换〔学院〕/〔你的名字〕；日记也用同一份结果，避免两处不一致。 */
+function fillNames(v,s){
+ const h=(typeof HOUSES!=="undefined"&&s&&HOUSES[s.house]&&HOUSES[s.house].name)||"学院";
+ const n=(s&&s.name)||"你";
+ return String(v==null?"":v).replace(/〔学院〕/g,h).replace(/〔你的名字〕/g,n);
+}
+function resolveText(e,s){return fillNames(typeof e.text==="function"?e.text(s):e.text,s)}
+function resolveOpt(o,s){return fillNames(typeof o==="function"?o(s):o,s)}
+function showEvent(e){
+ const s=state();if(!s)return;ensure();if(typeof syncTraits==="function")syncTraits();
+ let opts="";
+ (e.opts||[]).forEach((o,i)=>{
+  const why=lockReason(o,s),tag=o.stat&&o.dc?checkTag(o.stat,o.dc):"";
+  if(why){opts+="<button class='choice' disabled style='opacity:.55;cursor:not-allowed'>"+o.label+"<br><span class='small' style='color:#8a6a44'>（"+safeTag(why)+"）"+(tag?" · "+tag:"")+"</span></button>";return}
+  opts+="<button class='choice' onclick='window.HWStorylets.choose(\""+e.id+"\","+i+")'>"+o.label+(tag?"<br>"+tag:"")+"</button>";
+ });
+ const body=resolveText(e,s);
+ /* 剧情卡统一走对话框式逐段播放：正文每次只显示一段，选项压到最后一段底部。
+    没有分段模块时退回原来的单页弹窗，保证旧环境仍能完成选择。 */
+ if(window.HWPages&&typeof window.HWPages.show==="function"){
+  window.HWPages.show(e.title,body,opts||undefined);
+  return;
+ }
+ window.showModal(e.title,"<p class='lead'>"+body+"</p>"+opts);
+}
 function reopen(id){const e=EVENTS.find(x=>x.id===id);if(e)showEvent(e);else window.showModal("回忆暂时模糊","<p class='lead'>这件事的细节一时想不起来了。先去别处走走吧。</p>")}
 function choose(id,index){
  const s=state();
@@ -702,13 +723,13 @@ function choose(id,index){
   effect(fx);
   if(o.useFlag)s.flags[o.useFlag]=s.day;
   if(r.crit&&r.ok&&o.stat){const key=traitKey(o.stat);s.traitBonus=s.traitBonus||{};s.traitBonus[key]=(s.traitBonus[key]||0)+1;if(typeof syncTraits==="function")syncTraits()}
-  const result=(r.ok?o.ok:o.bad)||"你处理了眼前的事情，并记下了这次经历。";
+  const result=resolveOpt(r.ok?o.ok:o.bad,s)||"你处理了眼前的事情，并记下了这次经历。";
   const outcomeText=(r.ok?(r.crit?"事情比预想中顺利得多。":"这次尝试奏效了。"):(r.crit?"这一下完全没按预想走。":"这次没能如愿。"))+(r.luck?"（福灵剂生效：判定 +"+r.luck+"）":"");
   /* 铜鸟零件是关键调查链：检定失败只扣代价，不消耗事件本身 */
   if(!(id==="core_34_clock_bird"&&!r.ok))st.seen[id]=true;
   /* 日记留完整分镜：开场、玩家的选择、结果，之后可以在「我的魔法日记」里重温 */
   if(window.addJournal)window.addJournal("往事 · "+e.title,
-    String(e.text||"")+"<br><br>你说道："+String(o.label||"")+"<br><br>"+String(result||""));
+    resolveText(e,s)+"<br><br>你说道："+String(o.label||"")+"<br><br>"+String(result||""));
   if(window.saveGame)window.saveGame();
   if(window.renderHUD)window.renderHUD();
   let html="<p class='lead'>"+result+"</p>"+(!r.ok&&window.HWCampusFlavor?"<p class='fl-fail'>"+window.HWCampusFlavor.failFlavor(result,e.title)+"</p>":"")+"<div class='rule'></div><p style='color:"+(r.ok?"#39734a":"#9b3b31")+"'>"+outcomeText+"</p>"+effectSummary(fx,s,fxBefore);
@@ -901,5 +922,7 @@ function patchEvent(id,patch){
   });
   return true;
 }
-window.HWStorylets={open,choose,reopen,addEvents,openById,getEvent,patchEvent,effectSummary,allEvents(){return EVENTS},events(){return EVENTS.length},npcs(){return YEAR_ONE_NPCS.length},coreEvents(){return EVENTS.filter(e=>e.core).length},remaining(){const s=state();ensure();return EVENTS.filter(e=>!s.storylets.seen[e.id]).length},matrixStats(){const pairs=MATRIX_ROLES.reduce((n,r)=>n+r.places.length,0);return{places:Object.keys(MATRIX_PLACES).length,incidents:MATRIX_INCIDENTS.length,roles:MATRIX_ROLES.length,validRolePlacePairs:pairs,validCombinations:pairs*MATRIX_INCIDENTS.length,rawCombinations:Object.keys(MATRIX_PLACES).length*MATRIX_INCIDENTS.length*MATRIX_ROLES.length}},test(){return EVENTS.every(e=>e.id&&e.opts&&e.opts.length>=2)&&MATRIX_INCIDENTS.length>=20}};
+window.HWStorylets={open,choose,reopen,addEvents,openById,getEvent,patchEvent,effectSummary,
+ removeEvents(list){(Array.isArray(list)?list:[]).forEach(id=>{const i=EVENTS.findIndex(e=>e.id===id);if(i>=0)EVENTS.splice(i,1)});return EVENTS.length},
+ allEvents(){return EVENTS},events(){return EVENTS.length},npcs(){return YEAR_ONE_NPCS.length},coreEvents(){return EVENTS.filter(e=>e.core).length},remaining(){const s=state();ensure();return EVENTS.filter(e=>!s.storylets.seen[e.id]).length},matrixStats(){const pairs=MATRIX_ROLES.reduce((n,r)=>n+r.places.length,0);return{places:Object.keys(MATRIX_PLACES).length,incidents:MATRIX_INCIDENTS.length,roles:MATRIX_ROLES.length,validRolePlacePairs:pairs,validCombinations:pairs*MATRIX_INCIDENTS.length,rawCombinations:Object.keys(MATRIX_PLACES).length*MATRIX_INCIDENTS.length*MATRIX_ROLES.length}},test(){return EVENTS.every(e=>e.id&&e.opts&&e.opts.length>=2)&&MATRIX_INCIDENTS.length>=20}};
 })();

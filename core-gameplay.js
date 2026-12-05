@@ -81,14 +81,13 @@ function renderSort(){
 function finishSorting(h,success,attempted){
   S.house=h;applyTheme();const H=HOUSES[h];
   S.flags=S.flags||{};S.flags.sortingArgumentAttempted=!!attempted;S.flags.sortingPersuasionPassed=!!success;
-  const note=success?"你没有接受最初的推荐，而是清楚地说出了自己想成为怎样的人。分院帽沉默片刻，最终尊重了你的选择。":attempted?"你努力说服分院帽，但它仍认为"+H.name+"最适合你。它提醒你，勇气也包括接受自己的长处。":`分院帽在黑暗里压低声音嘀咕了两句，帽尖仿佛思索着微微挑了一挑：“喔……看得再明白不过了，这股性子跟那张长桌再般配不过！我就把你分去——”你没有犹豫，在心底坦然应下了帽子的判断。帽子满意地哼笑了一声，下一秒，帽檐那道打满补丁的大裂口朝整个礼堂震耳欲聋地大喊出声：「${H.name}！」麦格教授微笑着伸手替你掀开沉重的巫师帽。耀眼的烛光瞬间重新涌进眼帘——属于${H.name}的那张长桌骤然爆出排山倒海的拍桌子声、口哨声和欢呼！学长姐们纷纷在长椅上挤出一大片空位冲你使劲招手。你顶着微热的心跳小跑过去坐下，几名热情的同院新生立刻伸过手来跟你握手庆贺，热乎乎的苹果香和欢笑声一下子把你彻底拥进了霍格沃茨里。`;
-  showModal("分院仪式",`<p class="lead">帽子在你头顶停了很久。“嗯……我看到了你的心地，也看到了你的锋芒。”</p><p>${note}</p><p class="center" style="font-size:22px;color:${H.color};margin-top:12px">${H.name}</p><p class="small center">${H.desc}</p><p class="small center" style="margin-top:10px;opacity:.7">从现在起，这张长桌就是你的位置。</p><p class="small center" style="margin-top:8px;opacity:.6">分院只决定你属于哪里。真正的咒语，要等弗立维教授在魔咒课上亲口教你——现在你的咒语书还是空的。</p>`,()=>{
+  const note=success?"你没有接受最初的推荐，而是清楚地说出了自己想成为怎样的人。分院帽沉默片刻，最终尊重了你的选择。":attempted?"你努力说服分院帽，但它仍认为"+H.name+"最适合你。它提醒你，勇气也包括接受自己的长处。":`分院帽在黑暗里压低声音嘀咕了两句，帽尖仿佛思索着微微挑了一挑：“喔……看得再明白不过了，这股性子跟那张长桌再般配不过！我就把你分去——”你没有犹豫，在心底坦然应下了帽子的判断。帽子满意地哼笑了一声，下一秒，帽檐那道打满补丁的大裂口朝整个礼堂震耳欲聋地大喊出声：「${H.name}！」斯图尔特教授微笑着伸手替你掀开沉重的巫师帽。耀眼的烛光瞬间重新涌进眼帘——属于${H.name}的那张长桌骤然爆出排山倒海的拍桌子声、口哨声和欢呼！学长姐们纷纷在长椅上挤出一大片空位冲你使劲招手。你顶着微热的心跳小跑过去坐下，几名热情的同院新生立刻伸过手来跟你握手庆贺，热乎乎的苹果香和欢笑声一下子把你彻底拥进了霍格沃茨里。`;
+  showModal("分院仪式",`<p class="lead">帽子在你头顶停了很久。“嗯……我看到了你的心地，也看到了你的锋芒。”</p><p>${note}</p><p class="center" style="font-size:22px;color:${H.color};margin-top:12px">${H.name}</p><p class="small center">${H.desc}</p><p class="small center" style="margin-top:10px;opacity:.7">从现在起，这张长桌就是你的位置。</p><p class="small center" style="margin-top:8px;opacity:.6">分院只决定你属于哪里。真正的咒语，要等皮克林教授在魔咒课上亲口教你——现在你的咒语书还是空的。</p>`,()=>{
     /* 落座到本学院的长桌，不再固定 x=620（那是拉文克劳的蓝桌） */
     S.chapter=3;S.px=(HOUSES[h]||{}).seatX||480;S.py=470;
     /* 分院不授予咒语：五个基础咒式要等第一堂魔咒学课达标才解锁 */
     addJournal("开学宴","分院帽把我分到了"+H.name+"。"+note);
     renderHUD();saveGame();
-    setTimeout(()=>showModal("级长在等你",`<p class="lead">宴席快要散了。一位胸前别着${H.name}徽章的级长朝你走来：“新来的？跟我走，我带你回塔楼。”<br><br><b>走到级长面前按 E，跟着他回公共休息室。</b></p>`),450);
   });
 }
 function acceptSorting(h){finishSorting(h,false,false)}
@@ -184,11 +183,11 @@ function applyFx(fx){(fx||[]).forEach(f=>{if(!f)return;const label=f[0],raw=Stri
 const ACTION_TEXT={
  breakfast:"银盘里凭空堆满了烤牛肉、约克郡布丁和南瓜汁。你和新认识的同学边吃边聊，把早晨吃得很饱。",
  morningwalk:"喷泉的水珠溅在手背上，凉丝丝的。几个高年级从你身边走过，长袍下摆扫过石板路。",
- earlystudy:"平斯夫人还没来。你挑了靠窗的位置，就着晨光把昨天的笔记重新看了一遍。",
- class_charms:"弗立维教授踮着脚演示了一个让羽毛飞起来的咒语。你跟着念了三遍，羽毛终于颤巍巍地浮了起来。",
- class_potions:"坩埚里的药水从浑浊慢慢变得清澈。斯内普教授走过来瞥了一眼，破天荒地点了下头。",
+ earlystudy:"格雷女士还没来。你挑了靠窗的位置，就着晨光把昨天的笔记重新看了一遍。",
+ class_charms:"皮克林教授踮着脚演示了一个让羽毛飞起来的咒语。你跟着念了三遍，羽毛终于颤巍巍地浮了起来。",
+ class_potions:"坩埚里的药水从浑浊慢慢变得清澈。克罗夫特教授走过来瞥了一眼，破天荒地点了下头。",
  class_defense:"你举起魔杖喊出咒语，红光从杖尖弹出，在空中凝成一道屏障。这一刻你真的觉得自己像个巫师。",
- class_trans:"麦格教授把一只玻璃杯变成了一只猪。轮到你时，你至少让它长出了一条尾巴。",
+ class_trans:"斯图尔特教授把一只玻璃杯变成了一只猪。轮到你时，你至少让它长出了一条尾巴。",
  study:"图书馆安静得能听见羽毛笔划过羊皮纸的声音。你在书架间转了三圈，最后抱着五本书坐下。",
  train:"扫帚在风里发抖。你俯身冲刺，抓住飞贼的一瞬间，整个球场都在欢呼。",
  explore:"楼梯在你脚下忽然转了个方向。你扶住墙，等它停下来——在霍格沃茨，迷路是家常便饭。",
@@ -202,7 +201,7 @@ const ACTION_TEXT={
 };
 Object.assign(ACTION_TEXT,{
  class_herb:"温室里闷热潮湿。你给一盆会咬人的植物换土，它试图咬你的手套，被斯普劳特教授轻轻拍了一下。",
- class_hist:"宾斯教授飘进教室，用单调得能催眠的声音讲一六一二年的妖精叛乱。你努力睁着眼睛记笔记。",
+ class_hist:"莫斯教授走进教室，用平稳得能催眠的声音讲一六一二年的妖精叛乱。你努力睁着眼睛记笔记。",
  skip_study:"你没去上课，在图书馆靠窗坐下。翻开书时，远处教室传来同学们齐声念咒的声音，你有点走神。",
  skip_walk:"你逃了课，在庭院喷泉边坐了一整个时段。水声很好听，但心里总惦记着没点到的名。",
  skip_train:"你抱着扫帚溜去球场。风很痛快，只是飞过教室窗口时，你看见了教授站在讲台前的影子。",
@@ -278,7 +277,7 @@ function renderPotion(){
   if(potion.phase==="result"){
     const sc=potion.score,q=sc>=260?["完美","闪耀的一瓶",3]:sc>=200?["良好","成色不错",2]:sc>=120?["勉强","勉强能用",1]:["失败","一坨冒烟的糊状物",0];
     body='<div class="result-box"><div class="small">坩埚里的'+P.name+'终于安静下来。</div><div class="big">'+q[0]+'</div>'+
-      '<p class="lead">'+q[1]+'。'+(q[0]==="完美"?"斯内普教授走过来，破天荒地多看了一眼，什么也没说就走开了。":q[0]==="失败"?"你把坩埚刷干净，决定下次一定先把配方背熟。":"你把成品装进小瓶，塞进长袍口袋。")+'</p>'+
+      '<p class="lead">'+q[1]+'。'+(q[0]==="完美"?"克罗夫特教授走过来，破天荒地多看了一眼，什么也没说就走开了。":q[0]==="失败"?"你把坩埚刷干净，决定下次一定先把配方背熟。":"你把成品装进小瓶，塞进长袍口袋。")+'</p>'+
       '<p class="small" style="margin-top:10px">最终得分 '+sc+' / 300 · 材料与火候都会影响成色</p>'+
       '<div style="margin-top:16px"><button class="ov-btn" onclick="potionFinish()">收好药剂，下课 →</button></div></div>';
   }else{
@@ -337,7 +336,7 @@ function potionFinish(){
   if(q[2]>=2){S.items.push(q[1]);if(typeof unlockCardForSubject==="function")unlockCardForSubject("potions",q[2]===3?90:60);}
   if(!S.potionBook)S.potionBook={};S.potionBook[P.name]=Math.max(S.potionBook[P.name]||0,q[2]);
   if(q[2]===3)addClue("potion");
-  const text="坩埚里的"+P.name+"终于安静下来——"+q[1]+"。"+(q[2]===3?"斯内普教授走过来，破天荒地多看了一眼，什么也没说。":q[2]===0?"你把坩埚刷干净，决定下次一定先把配方背熟。":"你把成品装进小瓶，塞进长袍口袋。")+"（调制得分 "+sc+"/300 · "+q[0]+"）";
+  const text="坩埚里的"+P.name+"终于安静下来——"+q[1]+"。"+(q[2]===3?"克罗夫特教授走过来，破天荒地多看了一眼，什么也没说。":q[2]===0?"你把坩埚刷干净，决定下次一定先把配方背熟。":"你把成品装进小瓶，塞进长袍口袋。")+"（调制得分 "+sc+"/300 · "+q[0]+"）";
   $("miniWrap").classList.remove("on");potion=null;
   completeAction(A,{text:text,fx:q[3],extra:extra,silent:true});
   toast("魔药调制 · "+q[0]+" · "+sc+"/300");
@@ -359,6 +358,7 @@ const CARDS={
  protego:{n:"铁甲咒",cost:1,type:"defend",d:"获得 8 点护盾",block:8},
  stupefy:{n:"昏昏倒地",cost:2,type:"attack",d:"造成 13 点伤害",dmg:13},
  lumos:{n:"荧光闪烁",cost:0,type:"buff",d:"抽 1 张牌（本场决斗一次）",draw:1,exhaust:true},
+ red_spark:{n:"红火花冲击",cost:1,type:"attack",d:"抖腕甩出一道亮红火花，造成 7 点伤害并抢得先手",dmg:7,from:"黑魔法防御术"},
  accio:{n:"飞来咒",cost:1,type:"control",d:"抽 2 张牌",draw:2},
  leviosa:{n:"漂浮咒",cost:2,type:"control",d:"造成 6 点伤害，抽 1 张牌",dmg:6,draw:1,from:"魔咒学"},
  smoke:{n:"隐形烟雾",cost:1,type:"defend",d:"获得 10 点护盾，抽 1 张牌",block:10,draw:1,from:"魔药学"},
@@ -652,7 +652,7 @@ function battleFinish(){
   else{saveGame();renderHUD();toast(win?"决斗胜利 · 学院分已计入":"决斗结束")}
   if(win&&kind==="story")addClue("duel");
 }
-function study(){if(!spendOrBlock())return;mod("knowledge",7);mod("mana",3);const fx=[["学识","+7"],["魔力","+3"]];const t=pick(["图书馆安静得能听见羽毛笔划过羊皮纸的声音。你在书架间转了三圈，最后抱着五本书坐下。","平斯夫人瞪了你一眼，因为你差点把梯子推倒。你赶紧低头翻开书页。","你在《魔法史》的夹页里发现一行褪色的手写批注，字迹很认真。"]);
+function study(){if(!spendOrBlock())return;mod("knowledge",7);mod("mana",3);const fx=[["学识","+7"],["魔力","+3"]];const t=pick(["图书馆安静得能听见羽毛笔划过羊皮纸的声音。你在书架间转了三圈，最后抱着五本书坐下。","格雷女士瞪了你一眼，因为你差点把梯子推倒。你赶紧低头翻开书页。","你在《魔法史》的夹页里发现一行褪色的手写批注，字迹很认真。"]);
   const foundDiary=S.clues.indexOf("diary")<0,foundPage=!foundDiary&&S.clues.indexOf("clue1")<0;
   if(foundDiary)addClue("diary");else if(foundPage)addClue("clue1");
   const storyNote=foundDiary?"你在最里排书架的夹缝里摸到一本没有署名的旧日记，封皮已经磨软。":foundPage?"旧日记的夹页里滑出一张手绘楼梯图，背面写着「第七间教室」。":"你把今天的阅读笔记整理好，夹回书页。";
@@ -826,7 +826,7 @@ const STORY_CHAPTERS=[
     "霍格莫德的周末，邻桌一个老巫师压低声音讲起旧事：五十年前有个学生，一夜之间从所有照片、名册和记忆里消失。",
     "「没人记得他叫什么，」老巫师抿了口黄油啤酒，「可我总觉得，有本日记还记得。」"]},
    {art:ART.diary,title:"教授多看了一眼",lines:[
-    "那瓶完美的药剂交上去时，斯内普教授破天荒地多看了你一眼，什么也没说。",
+    "那瓶完美的药剂交上去时，克罗夫特教授破天荒地多看了你一眼，什么也没说。",
     "当天夜里，日记自己翻到新的一页，墨迹还没干：「魔药对了。现在，有人要来阻止你了。」"]}
   ]},
  {id:"ch5",title:"画像里的黑袍人",label:"第一学年 · 第五章",need:["duel"],grant:["mirror"],

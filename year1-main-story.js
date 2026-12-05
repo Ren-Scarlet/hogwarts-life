@@ -23,7 +23,7 @@ function grantBattleBlock(amount){if(typeof battle!=="undefined"&&battle&&battle
 function roll(stat,dc){const s=state(),raw=1+Math.floor(Math.random()*20),v=Number(s&&s.stats&&s.stats[stat]||0),total=raw+Math.floor(v/8);return{raw:raw,total:total,dc:dc,ok:total>=dc}}
 function firstYear(){const s=state();return !!s&&(typeof yearNumber==="function"?yearNumber()===1:Number(s.year||1)===1)}
 function firstYearDay(){const s=state();return typeof yearDay==="function"?yearDay():(s?((Number(s.day||1)-1)%16)+1:1)}
-const STAGE_EARLIEST=[3,5,6,7,13,13];
+const STAGE_EARLIEST=[5,5,6,7,13,13];
 function nightOnly(){const s=state();return !!s&&Number(s.period)===4}
 function requireScene(id){
  const s=state();if(!s)return false;
@@ -35,17 +35,13 @@ function requireScene(id){
  }
  return true;
 }
-function stageText(){
- const q=ensure();if(!q)return "先完成分院仪式与宿舍安顿。";
- return [
- "夜深后前往画像走廊，调查那幅不断渗出银色墨迹的古画",
- "深夜前往主楼梯，查明石像与盔甲为何开始列队巡逻",
- "循着倒转的钟声进入钟楼，检查失控的齿轮",
- "在钟楼里拼凑建筑学徒留下的记忆，弄清他为何被封进画像",
- "在钟楼校准齿轮，让时间重新向前流动",
- "回到东翼画像前，听见钟声并解开学徒的执念",
- "第一学年A线已完成；星穹主线B线将独立调查第一枚信物"
- ][q.stage];
+function currentArcText(){
+ const A=window.HWYearOneArc36;
+ if(!A||typeof A.cards!=="function"||typeof A.visible!=="function")return "按课表推进，剧情会在对应地点自动展开。";
+ const cards=A.cards(),next=cards.find(c=>A.visible(c.id));
+ if(!next)return cards.length&&cards.every(c=>{const s=state();return !!(s&&s.storylets&&s.storylets.seen&&s.storylets.seen[c.id])})?"学年剧情已走完。":"按课表推进，剧情会在对应地点自动展开。";
+ const place=(typeof SCENES!=="undefined"&&SCENES[next.place]&&SCENES[next.place].name)||next.place;
+ return next.title+" · 前往"+place+"会自动展开";
 }
 function reward(){
  const s=state(),q=ensure();if(!s||!q||q.done)return;
@@ -385,37 +381,40 @@ function addSpots(){
      const s=state();const got=!!(s&&Array.isArray(s.clues)&&(s.clues.indexOf("diary")>=0||s.clues.indexOf("clue1")>=0));
      return got?(typeof base==="function"?base():"自习 · 提升学识"):"翻看旧日记";};
  }
- const add=(scene,spot)=>{const sc=SCENES[scene];if(sc&&Array.isArray(sc.spots)&&!sc.spots.some(x=>{const l=typeof x.label==="function"?x.label():x.label;return l===spot.label}))sc.spots.push(spot)};
+ const add=(scene,spot)=>{
+  /* 新稿已改为按真实场景自动展开；旧 A 线只保留战斗与奖励骨架，不再留可见调查点。 */
+  if(firstYear()&&window.HWYearOneArc36)return;
+  const sc=SCENES[scene];if(sc&&Array.isArray(sc.spots)&&!sc.spots.some(x=>{const l=typeof x.label==="function"?x.label():x.label;return l===spot.label}))sc.spots.push(spot)};
  add("corridor",{x:480,y:250,r:40,label:"调查银墨画像",icon:"✦",show:()=>{const q=ensure();return !!q&&firstYear()&&q.stage===0&&!q.done},fn:action});
  add("staircase",{x:480,y:300,r:42,label:"观察列队巡逻",icon:"✦",show:()=>{const q=ensure();return !!q&&firstYear()&&q.stage===1&&!q.done},fn:action});
  add("clocktower",{x:480,y:350,r:45,label:"检查钟楼机关",icon:"⚙",show:()=>{const q=ensure();return !!q&&firstYear()&&q.stage>=2&&q.stage<=4&&!q.done},fn:action});
  add("corridor",{x:480,y:250,r:40,label:"与画像中的学徒告别",icon:"✦",show:()=>{const q=ensure();return !!q&&firstYear()&&q.stage===5&&!q.done},fn:action});
 }
 function openBook(){
- const q=ensure();if(!q)return;
- const s=state();
- /* 分阶段揭示：只写已经查到的现象，结局、执念真相、信物归属与画笔来历一律留到调查完成后，避免一进门就剧透。 */
- let html="<p class='lead'><b>第一学年年度事件：画像与钟楼的异变</b></p><p>入夜后，东翼走廊那幅古画总会渗出冰冷的银色墨迹。你隐约听说，深夜的石像与盔甲会自己列队走动，连钟楼的指针都不太对劲。事情的真相，得靠你一步步查出来。</p><div class='rule'></div><p><b>当前进度：</b>"+(q.done?"调查已完成":stageText())+"</p>";
- /* 已查到的线索随阶段推进逐条解锁；未推进前只留悬念 */
- const found=[
-   "画像上渗出的银墨不像普通颜料，摸上去凉得像结了霜。",
-   "午夜的主楼梯上，石像与盔甲果然在无声列队，像在重复某个很久以前的夜晚。",
-   "钟楼的齿轮在倒着转。老校工说，上一次这样还是很多年前的一个雨夜。",
-   "画像深处似乎困着一个建筑学徒的残影，他反复比划着一组齿轮的位置；你还找到半截刻着“L.A.”的古代画笔。",
-   "齿轮归位后，画像里的残影安静了下来，像是终于等到了什么。"
- ];
- const shown=q.done?found.length:Math.max(0,Math.min(found.length,q.stage));
- if(shown>0){
-  html+="<div class='rule'></div><p class='small' style='color:var(--gold)'>已经查到的事</p>";
-  for(let i=0;i<shown;i++)html+="<p class='small'>· "+found[i]+"</p>";
- }
- if(q.done){
-  html+="<div class='rule'></div><p style='color:#39734a'><b>✓ 调查完成</b></p><p class='small'>钟楼重新走时，画像里那位叫莱奥的学徒终于放下执念。但这件事只是一连串更大谜题的开头——顶部的「星穹主线」里还藏着六枚创始人信物，第一枚与钟楼有关，需要另行调查，不会随这次调查自动到手。</p><button class='btn sm' onclick='openSagaBook()'>查看星穹主线 →</button>";
+ const s=state();if(!s)return;
+ const q=ensure();
+ const A=window.HWYearOneArc36;
+ const cards=(A&&typeof A.cards==="function")?A.cards():[];
+ const seen=(s.storylets&&s.storylets.seen)||{};
+ const esc=x=>window.escHtml?window.escHtml(String(x||"")):String(x||"");
+ const done=cards.filter(c=>seen[c.id]);
+ const next=cards.find(c=>A&&typeof A.visible==="function"&&A.visible(c.id));
+ let html="<p class='lead'><b>第一学年 · 调查手记</b></p><p class='small'>剧情会在对应地点和时段自动展开，不必寻找地上的点；已经历过的内容可以从这里回看。</p><div class='rule'></div>";
+ if(next){
+  const place=(typeof SCENES!=="undefined"&&SCENES[next.place]&&SCENES[next.place].name)||next.place;
+  html+="<p><b>当前剧情：</b>"+esc(next.title)+"</p><p class='small'>下一段会在<b class='kw'>"+esc(place)+"</b>自动展开。</p>";
+ }else if(cards.length&&done.length===cards.length){
+  html+="<p><b>学年剧情：</b>已经走完。可以继续自由探索、上课、社交与完成支线。</p>";
  }else{
-  html+="<p class='small'>调查按阶段逐步开放，不会占满每天的行动。画像与盔甲的夜间异象只在夜晚时段（宵禁后）才能调查；未亲眼见过异常之前，手记只记传闻，不写地点和日期。你可以自由安排课程、兼职、社交与探索，线索够了自己去查。想问路时再点下面的路线提示，不会自动传送到调查现场。</p><button class='btn sm' onclick='HWYearOne.go()'>查看路线提示</button>";
+  html+="<p><b>学年剧情：</b>暂时没有新的自动剧情，先照常过完课表与日程。</p>";
  }
+ if(done.length){
+  html+="<div class='rule'></div><p class='small' style='color:var(--gold)'>已经经历过</p>";
+  done.forEach(c=>{html+="<p class='small'>· "+esc(c.title)+"</p>"});
+ }
+ if(q&&q.done)html+="<div class='rule'></div><p style='color:#39734a'><b>年度调查完成</b></p><p class='small'>星穹主线的第一枚信物需要另行追寻，不会随这段调查自动获得。</p><button class='btn sm' onclick='openSagaBook()'>查看星穹主线 →</button>";
  html+="<div class='rule'></div><button class='btn ghost sm' onclick='HWYearOne.sideStory()'>查看支线：《没有署名的日记》</button>";
- modal("第一学年主线",html);
+ modal("第一学年 · 调查手记",html);
 }
 function go(){
  const q=ensure(),s=state();if(!q||!s||q.done)return;
@@ -435,7 +434,7 @@ function install(){
  const btn=document.querySelector('button[onclick="openStoryBook()"]');
  if(btn){btn.textContent="调查手记";btn.title="查看年度调查进度与线索提示，不会自动传送"}
  const oldRender=window.renderBulletin;
-  if(typeof oldRender==="function")window.renderBulletin=function(){oldRender.apply(this,arguments);const s=state(),q=ensure(),el=document.getElementById("bulletinTip");if(!s||!el||s.chapter<5||!firstYear())return;el.innerHTML="<b>年度主线《哭泣的银墨画像与钟楼异变》：</b>"+stageText()+" · <a href='#' onclick='HWYearOne.open();return false' style='color:#c9a227'>查看</a><br><span class='small'>支线《没有署名的日记》仍保留，可通过图书馆探索与旧日记章节继续。</span>";};
+  if(typeof oldRender==="function")window.renderBulletin=function(){oldRender.apply(this,arguments);const s=state(),el=document.getElementById("bulletinTip");if(!s||!el||s.chapter<5||!firstYear())return;el.innerHTML="<b>学年剧情：</b>"+currentArcText()+" · <a href='#' onclick='HWYearOne.open();return false' style='color:#c9a227'>查看调查手记</a><br><span class='small'>支线《没有署名的日记》仍保留，可通过图书馆探索与旧日记章节继续。</span>";};
  window.openStoryBook=openBook;
 }
 window.HWYearOne={open:openBook,go,action,resolve,sideStory,ensureRoommate,bossBattle:startClockworkBattle,bossBattleResult,inkSpiritBattleResult,startInkSpiritBattle,armorBattle:startArmorBattle,armorBattleResult,progress:()=>{const q=ensure();return q?{stage:q.stage,done:q.done,bossDefeated:!!q.bossDefeated,gearAligned:!!q.gearAligned,armorPatrolDefeated:!!q.armorPatrolDefeated,inkSpiritsDefeated:!!q.inkSpiritsDefeated}:null},test:()=>!!(typeof SCENES!=="undefined"&&SCENES.clocktower&&SCENES.corridor&&SCENES.staircase&&SCENES.kitchen&&SCENES.astronomy&&SCENES.dungeon&&SCENES.duelroom&&typeof startBattle==="function"&&typeof ENEMIES!=="undefined"&&!!CARDS.bombarda&&typeof startBattle==="function")};

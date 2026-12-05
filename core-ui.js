@@ -33,12 +33,14 @@ function showModal(title,html,cb,locked){
 }
 function closeModal(){
   if(modalLocked)return;
+  if(window.HWPages&&typeof window.HWPages.cancel==="function")window.HWPages.cancel();
   $("modalBg").classList.remove("on");modalOpen=false;
   const cb=modalCb;modalCb=null;modalLocked=false;
   renderHUD();saveGame();if(cb)cb();
 }
 /* 兜底：卡住的强制弹窗也能安全退出，绝不让玩家困在某页面 */
 function forceCloseModal(){
+  if(window.HWPages&&typeof window.HWPages.cancel==="function")window.HWPages.cancel();
   modalLocked=false;modalCb=null;modalOpen=false;
   $("modalBg").classList.remove("on");
   try{renderHUD();saveGame()}catch(e){HWSoft.warn("core-ui",e)}
@@ -108,6 +110,17 @@ function renderGuide(){
 function renderActions(){
   const acts=S.house?todaySchedule()[S.period]:[];
   $("actPeriod").textContent=periodName()+(isWeekend()?" · 周末自由日":"");
+  /* 主线剧情窗口内：收起自由行动卡，避免误点别的行动被直接寻路到其它场景、打断沉浸。
+     只留一个跟随主线的入口，走到目标地点剧情会自动展开。 */
+  const flow=window.HWClassFlow;
+  if(flow&&typeof flow.classWindow==="function"&&flow.classWindow()){
+    const f=typeof flow.classFocus==="function"?flow.classFocus():null;
+    const tn=(typeof SCENES!=="undefined"&&f&&SCENES[f.place]&&SCENES[f.place].name)||(f?f.place:"当前地点");
+    $("actCards").innerHTML="<div class='acard req' style='cursor:default'><div class='an'>✦ 跟随主线</div>"+
+      "<div class='ad'>"+(f?escHtml(f.title):"继续当前剧情")+"</div>"+
+      "<div class='ad' style='color:#ffd98a'>前往「"+escHtml(tn)+"」会自动展开</div></div>";
+    return;
+  }
   if(!acts.length){$("actCards").innerHTML="<div style='font-size:11px;color:#8f876e;padding:6px'>入学前请先在对角巷购物，完成后前往车站分院。</div>";return}
   const done=periodDone();
   $("actCards").innerHTML=acts.map((a,i)=>{

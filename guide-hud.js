@@ -66,15 +66,39 @@ function guideTasks(){
   try{if(typeof currentObjective==="function")obj=currentObjective()||obj}catch(e){}
   function add(id,tag,title,point,steps,textOnly){if((point||textOnly)&&steps.length)list.push({id:id,tag:tag,title:title,point:point,steps:steps,textOnly:!!textOnly})}
 
-  if(ch===0){
+  /* 主线流程窗口（抵校~第一周正课）：只给唯一一条主线目标，指向真实场景。
+     绝不再把必修、日记、找人等并行任务一起列出来抢注意力。 */
+  var flow=window.HWClassFlow;
+  if(flow&&typeof flow.classWindow==="function"&&flow.classWindow()){
+    var f=typeof flow.classFocus==="function"?flow.classFocus():null;
+    if(f){
+      var sc=getScene(f.place),nm=(sc&&sc.name)||f.place;
+      var fp=scenePoint(f.place);
+      add("objective",f.tag||"主线",f.title,fp,[
+        "接下来只有一件事：<b class='kw'>"+safeHtml(f.title)+"</b>。",
+        "沿着指引走到<b class='kw'>"+safeHtml(nm)+"</b>；到了会自动展开剧情，不用找地上的点。",
+        "主线进行期间下方已收起自由日程，避免点错行动被打断。"
+      ]);
+      return list;
+    }
+  }
+
+  if(ch===0&&s.scene==="platform"){
+    var train=spotPoint("platform",function(l){return l.indexOf("登上火车")>=0})||scenePoint("platform");
+    add("objective","旅程","穿过砖墙 · 登上霍格沃茨特快",train,[
+      "你已经站在九又四分之三站台，深红色的霍格沃茨特快就停在眼前。",
+      "走到 ✦<b class='kw'>登上火车</b>按 E，旅程才真正开始。",
+      "上车后可以找同学说话，也可以顺着走廊往车尾找空隔间。"
+    ]);
+  }else if(ch===0){
     var need=[!s.wand&&"魔杖",!s.robe&&"长袍",!s.books&&"课本"].filter(Boolean);
-    /* 光点必须跟着真实进度：买齐后指向车站出口，不再倒回书店 */
-    var shop=!s.flags.bank?"gringotts":(!s.wand?"ollivander":(!s.robe?"malkin":"flourish"));
+    /* 光点必须跟着真实进度：先古灵阁换钱，再摩金夫人、奥利凡德，最后书店；买齐后指向车站出口 */
+    var shop=!s.flags.bank?"gringotts":(!s.robe?"malkin":(!s.wand?"ollivander":"flourish"));
     var label={gringotts:"古灵阁",ollivander:"奥利凡德魔杖",malkin:"摩金夫人长袍",flourish:"丽痕书店"}[shop];
     var sp=need.length?(spotPoint("diagon",function(l){return l===label})||scenePoint("diagon")):(exitPoint("diagon",function(l){return l==="前往车站"})||scenePoint("diagon"));
     add("objective","入学准备",need.length?("置办行装 · 还差"+need.join("、")):"行装齐了 · 前往站台",sp,[
-      need.length?("先用<b class='kw'>"+safeHtml(label)+"</b>的 ✦ 标记按 E：古灵阁取钱后，才能去店里买东西。"):"三样行装已经齐了，光点指向对角巷右侧的出口。",
-      need.length?"奥利凡德会替你挑一根与出身、天赋相合的魔杖（10 加隆）；摩金夫人量长袍（15 加隆）；丽痕书店买课本（20 加隆）。":"走到<b class='kw'>前往车站</b>的出口，按 E 去九又四分之三站台。",
+      need.length?("先去古灵阁换好钱，再一家家照清单买。<b class='kw'>"+safeHtml(label)+"</b>的 ✦ 标记按 E 即可进店。"):"三样行装已经齐了，光点指向对角巷右侧的出口。",
+      need.length?"下一步去摩金夫人长袍店、奥利凡德魔杖店采买入学物品：奥利凡德会替你挑一根与出身、天赋相合的魔杖（10 加隆）；摩金夫人量长袍（15 加隆）；丽痕书店买课本（20 加隆）。":"走到<b class='kw'>前往车站</b>的出口，按 E 去九又四分之三站台。",
       need.length?("当前还差：<b class='kw'>"+safeHtml(need.join("、"))+"</b>。"):"车站出口就在对角巷右侧。"
     ]);
   }else if(ch===1){
@@ -85,12 +109,21 @@ function guideTasks(){
       "下一段是大礼堂的开学宴——分院帽会等你。"
     ]);
   }else if(ch===2){
-    var hat=spotPoint("hall",function(l){return l.indexOf("分院帽")>=0})||scenePoint("hall");
-    add("objective","开学宴","接受分院帽的挑选",hat,[
-      "走进大礼堂，找到教授席前的 ✦「分院帽 · 开学宴」，按 E。",
-      "分院帽会问你几个问题，根据你的回答决定学院；选定后宴会才真正开始。",
-      "分院完成后，跟随级长回塔楼。"
-    ]);
+    if(!(s.flags&&s.flags.y1c1_arrival_done)){
+      var gate=exitPoint("entrance",function(l){return l==="大礼堂"})||scenePoint("entrance");
+      add("objective","抵达霍格沃茨","穿过门厅 · 走进大礼堂",gate,[
+        "渡船靠岸后，你会先出现在大理石门厅；抵校剧情会在这里自动展开。",
+        "看完门前的段落，从左侧「大礼堂」出口进入开学宴。",
+        "分院剧情会在礼堂里接着播放，不需要提前寻找地上的点。"
+      ]);
+    }else{
+      var hat=spotPoint("hall",function(l){return l.indexOf("分院帽")>=0})||scenePoint("hall");
+      add("objective","开学宴","接受分院帽的挑选",hat,[
+        "走进大礼堂，教授席前的分院剧情会自动展开。",
+        "接下来会进入分院帽问答；回答会决定你的学院。",
+        "分院完成后，宴席剧情会接着自动播放。"
+      ]);
+    }
   }else if(ch===3){
     var pref=spotPoint("hall",function(l){return l.indexOf("跟随级长")>=0})||scenePoint("hall");
     add("objective","回到塔楼","跟随级长前往公共休息室",pref,[
@@ -99,17 +132,68 @@ function guideTasks(){
       "进了公共休息室，去下方出口进宿舍，放下行李。"
     ]);
   }else if(ch===4){
-    var dorm=exitPoint("common",function(l){return l==="宿舍 · 睡觉"})||scenePoint("common");
-    add("objective","安顿下来","去宿舍度过第一夜",dorm,[
-      "在公共休息室走到下方「宿舍 · 睡觉」出口，进入新生宿舍。",
-      "床边的 ✦「床 · 睡觉」按 E：第一夜结束后章节推进，第二天早晨会显示本周课表。",
-      "从第二天起，年度调查、课程与支线才会陆续开放。"
-    ]);
+    if(!(s.flags&&s.flags.y1c1_walk_done)){
+      var rest=scenePoint("common");
+      add("objective","回到塔楼","跟着级长回学院休息室",rest,[
+        "回到塔楼的路上会先在这里展开；读完后才去宿舍。",
+        "公共休息室的壁炉已经点着，级长正指着通往宿舍的楼梯。",
+        "回程段落后，从下方「宿舍 · 睡觉」出口进入新生寝室。"
+      ]);
+    }else{
+      var dorm=exitPoint("common",function(l){return l==="宿舍 · 睡觉"})||scenePoint("common");
+      add("objective","安顿下来","去宿舍度过第一夜",dorm,[
+        "在公共休息室走到下方「宿舍 · 睡觉」出口，进入新生宿舍。",
+        "进屋后会直接展开室友与第一夜剧情；床边的 ✦ 只用于睡觉推进到下一天。",
+        "从第二天起，课程与第二章剧情会按清晨时段自动展开。"
+      ]);
+    }
   }else{
+    /* 第三～六章增量剧情：按下一张可见卡的真实地点指路；进入场景后会自动播放。 */
+    var arcTask=null,arcPlaceName="";
+    try{
+      var arcFirstYear=(typeof yearNumber==="function"?yearNumber()===1:Number(s.year||1)===1);
+      if(arcFirstYear&&window.HWYearOneExtra&&typeof window.HWYearOneExtra.wakeCard==="function"){
+        var wakeCardNow=window.HWYearOneExtra.wakeCard();
+        if(wakeCardNow){arcTask=wakeCardNow;arcPlaceName="新生宿舍";}
+      }
+      if(!arcTask&&arcFirstYear&&Number(s.day)===15&&s.flags&&s.flags.y1c4_gear_fix_done&&!s.flags.year1FinalDungeonDone){
+        var finalPt=scenePoint("clocktower");
+        add("objective","钟楼终局","宵禁后潜入钟楼内环",finalPt,[
+          "主齿轮已经复位，沉睡的守护机械也醒了。白天先撤离，夜里从钟楼内部进入终局通道。",
+          "终局行动包含三段潜入、小精灵、银甲守卫与核心机械齿轮偶；失败后可以在当前阶段继续。",
+          "打赢核心机械齿轮偶后，东翼画像才会出现银墨最后一滴的收尾剧情。"
+        ]);
+        arcTask={id:"y1c4_final_dungeon",title:"钟楼终局行动",place:"clocktower"};
+      }
+      if(!arcTask&&arcFirstYear&&window.HWYearOneArc36&&typeof window.HWYearOneArc36.cards==="function"&&typeof window.HWYearOneArc36.visible==="function"){
+        var arcCards=window.HWYearOneArc36.cards();
+        for(var ai=0;ai<arcCards.length;ai++){
+          if(window.HWYearOneArc36.visible(arcCards[ai].id)){arcTask=arcCards[ai];break}
+        }
+        if(arcTask){
+          var arcSc=getScene(arcTask.place);arcPlaceName=(arcSc&&arcSc.name)||arcTask.place;
+        }
+      }
+    }catch(e){arcTask=null}
+    if(arcTask){
+      var arcPt=scenePoint(arcTask.place);
+      add("objective","学年剧情",arcTask.title,arcPt,[
+        "下一段剧情会在<b class='kw'>"+safeHtml(arcPlaceName)+"</b>自动展开，不必寻找地上的点。",
+        "沿着指引走到对应地点；白天与夜晚的剧情会按当前时段自动判断。",
+        "剧情里的选择会影响线索、好感与后续玩法；已发生过的内容可以从日记回看。"
+      ]);
+    }else if((typeof yearNumber==="function"?yearNumber()===1:Number(s.year||1)===1)&&window.HWYearOneArc36&&typeof window.HWYearOneArc36.cards==="function"){
+      add("objective","学年剧情","按课表推进，剧情会自动展开",scenePoint(s.scene||"library"),[
+        "下一段学年剧情会在对应地点与时段自动展开，不必寻找地上的调查点。",
+        "白天先照常上课、社交和完成日程；夜里或指定日期到新地点继续剧情。",
+        "已经历过的内容可以从顶部「调查手记」回看。"
+      ]);
+    }else{
     var prog=mainProgress(),mst=prog&&!prog.done?Number(prog.stage):-1;
     var firstYear=(typeof yearNumber==="function"?yearNumber()===1:Number(s.year||1)===1);
-    /* 线索到位前只说现象不说地点/天数：第一夜亲眼见过银墨逆流、或紫尾虫事件后看到封锁线里的墨迹，才点亮调查点 */
-    var sawInk=!!(s.flags&&s.flags.saw_silver_ink_day0)||hasClue("silver_ink_reverse")||hasClue("silver_ink_spirit")||!!(s.flags&&s.flags.year1PurpleWormDefeated);
+    /* 线索到位前只说现象：第二章银粉汇合、维奥莱特警告或菲比的松节油气味都会点亮调查点 */
+    var sawInk=!!(s.flags&&(s.flags.y1c2_silver_done||s.flags.y1c2_violet_warn_done))||
+      hasClue("east_wing_odor")||hasClue("silver_ink_spirit")||!!(s.flags&&s.flags.year1PurpleWormDefeated);
     var known=!!(mst>=0&&firstYear)&&(mst>0||sawInk);
     if(!known){
       add("objective","校园传闻","留意异常的痕迹",null,[
@@ -134,7 +218,8 @@ function guideTasks(){
       var mtag=(prog&&prog.done)?"年度主线":(mst<0?"当前目标":"年度主线");
       var mtitle=(prog&&prog.done)?"调查完成 · 自由安排":(mst>=0?[
         "调查银墨画像","查明盔甲巡逻","查阅档案并进钟楼","拼出学徒的真相","修复逆转的齿轮","向学徒告别"][mst]:obj.text);
-      add("objective",mtag,mtitle,mp,[msteps[0],"打开顶部「调查手记」能看到已经查到的线索；下一步只在对应时段与地点开放。","光点只指路，不会替你开始事件——到了地点还要自己按 E 。"+safeHtml(obj.text)]);
+      add("objective",mtag,mtitle,mp,[msteps[0],"打开顶部「调查手记」能看到已经查到的线索；下一步只在对应时段与地点开放。","到了地点会自动展开相应剧情，调查点仍可按 E 重复查看。"+safeHtml(obj.text)]);
+    }
     }
   }
 

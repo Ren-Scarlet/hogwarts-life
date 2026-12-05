@@ -18,7 +18,7 @@ const ECHOES={
   echo_hufflepuff:{n:"獾院 · 坚忍回响",house:"hufflepuff",tip:"每回合结束获得 3 点护盾",unlock:"第一次决斗胜利后自动领悟所属学院的回响"},
   echo_hermione:{n:"赫敏 · 勤学回响",tip:"每打出 3 张咒语，下一张魔力 -2（最低 0）",unlock:"图书馆自习累计 5 次"},
   echo_harry:{n:"哈利 · 福星回响",tip:"打出防御咒后，下一张攻击咒伤害翻倍",unlock:"赢下 3 场决斗"},
-  echo_snape:{n:"斯内普 · 魔药回响",tip:"中毒伤害翻倍；敌人中毒时每回合回 1 点魔力",unlock:"魔药学课堂累计 3 次"},
+  echo_snape:{n:"克罗夫特 · 魔药回响",tip:"中毒伤害翻倍；敌人中毒时每回合回 1 点魔力",unlock:"魔药学课堂累计 3 次"},
   echo_longbottom:{n:"隆巴顿 · 草药回响",tip:"护盾被打碎时反弹 5 点伤害",unlock:"草药学课堂累计 3 次"}
 };
 const HOUSE_ECHO={gryffindor:"echo_gryffindor",slytherin:"echo_slytherin",ravenclaw:"echo_ravenclaw",hufflepuff:"echo_hufflepuff"};

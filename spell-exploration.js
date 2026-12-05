@@ -30,7 +30,7 @@ function SE_gain(fx,text,title){
   if(typeof showModal==="function")showModal(title,(fxHtml&&fxHtml(fx)?fxHtml(fx):"")+"<p class='lead'>"+text+"</p>");
 }
 function SE_noSpell(spellName,sceneHint){
-  showModal("还不会这个咒语","<p class='lead'>你盯着眼前的情况，却想起弗立维教授还没教过「"+spellName+"」。<br><br><span class='small'>"+(sceneHint||"等上了对应的课、真正学会咒语，再回来试试。")+"</span></p>");
+  showModal("还不会这个咒语","<p class='lead'>你盯着眼前的情况，却想起皮克林教授还没教过「"+spellName+"」。<br><br><span class='small'>"+(sceneHint||"等上了对应的课、真正学会咒语，再回来试试。")+"</span></p>");
 }
 
 /* 施法点清单：scene 场景、坐标、需要的咒语 id 与中文名 */

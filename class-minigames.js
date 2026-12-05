@@ -2,7 +2,7 @@
 let schoolGame=null;
 const SG={
 charms:{title:"魔咒学｜羽毛轨迹",intro:"记住符文顺序，在符文阵中依次点亮它们。",symbols:["✦","☾","◇","⌁","✧","⊙","♧","⌘","△"],seq:[4,0,3,8]},
-transfiguration:{title:"变形术｜火柴变银针",intro:"麦格教授要求你把火柴图案变形为银针结构。本次练习先学习最基础的镜像重构：把九宫格的上排与下排交换，中间一排保持不动；每个亮格代表一根火柴。观察左侧原始图案，再从右侧选择翻转后的图案。答错不会消耗题目，可以继续尝试。",p:[
+transfiguration:{title:"变形术｜火柴变银针",intro:"斯图尔特教授要求你把火柴图案变形为银针结构。本次练习先学习最基础的镜像重构：把九宫格的上排与下排交换，中间一排保持不动；每个亮格代表一根火柴。观察左侧原始图案，再从右侧选择翻转后的图案。答错不会消耗题目，可以继续尝试。",p:[
 {src:[1,0,0,1,1,0,0,1,0],o:[[0,1,1,0,1,0,0,0,1],[0,1,0,1,1,0,1,0,0],[1,1,0,0,1,1,0,0,0]],ok:1},
 {src:[1,1,0,0,1,0,0,0,1],o:[[0,0,1,0,1,0,1,1,0],[1,0,0,1,1,0,0,1,0],[0,1,1,0,1,0,1,0,0]],ok:0},
 {src:[1,0,1,1,1,0,0,1,0],o:[[0,1,1,0,1,1,0,0,1],[0,0,1,1,1,0,1,0,1],[0,1,0,1,1,0,1,0,1]],ok:2}]},
@@ -62,8 +62,8 @@ const grade=dlg?dlg.label:(g.abandoned?"未完成":score>=90?"优秀":score>=60?
  S.flags.year1BasicSpellsUnlocked=true;
  if(typeof grantBasicSpells==="function")grantBasicSpells(S);else["expelliarmus","protego","stupefy","lumos","accio"].forEach(id=>{if(!S.cards.includes(id))S.cards.push(id)});
  const learned=S.cards.length>before;
- g.extra=(g.extra||"")+(learned?" · 弗立维教授教会你五个基础咒式：除你武器、铁甲咒、昏昏倒地、荧光闪烁、飞来咒":" · 魔咒学课已达标，基础咒式已记入咒语书");
- if(learned&&typeof addJournal==="function")addJournal("咒语书","在弗立维教授的魔咒学课上，我第一次真正学会了咒语：除你武器、铁甲咒、昏昏倒地、荧光闪烁、飞来咒。它们已经记进咒语书。");
+ g.extra=(g.extra||"")+(learned?" · 皮克林教授教会你五个基础咒式：除你武器、铁甲咒、昏昏倒地、荧光闪烁、飞来咒":" · 魔咒学课已达标，基础咒式已记入咒语书");
+ if(learned&&typeof addJournal==="function")addJournal("咒语书","在皮克林教授的魔咒学课上，我第一次真正学会了咒语：除你武器、铁甲咒、昏昏倒地、荧光闪烁、飞来咒。它们已经记进咒语书。");
  toast(learned?"✦ 学会五个基础咒式 · 已记入咒语书":"魔咒学课达标 · 基础咒式已掌握");
 }if(!g.abandoned&&sub==="herbology"&&score>=60){S.items=S.items||[];S.items.push(score>=90?"健康曼德拉草幼苗":"曼德拉草幼苗")}if(!g.abandoned&&sub==="history"&&score>=90&&typeof addClue==="function")addClue("diary");$("miniWrap").classList.remove("on");schoolGame=null;completeAction(g.a,{text:text+"（"+grade+" · "+score+"分）",fx,extra:g.extra,silent:true});toast(g.abandoned?"课堂已结算 · 未完成":"课程结束 · "+grade+" · "+score+"分")}
 

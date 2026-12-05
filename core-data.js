@@ -51,10 +51,10 @@ const SCHEDULE=[
   {id:"earlystudy",n:"图书馆早读",i:"◈",place:"library",d:"趁人少背一会儿咒语",fx:[["学识","+4"],["魔力","+2"]]}
  ],
  [ /* 上午 —— 上课 */
-  {id:"class_charms",n:"魔咒学",i:"✦",place:"classroom",d:"弗立维教授的课",fx:[["魔力","+6"],["学识","+4"]]},
-  {id:"class_potions",n:"魔药学",i:"⚗",place:"classroom",d:"斯内普教授的课，别出错",fx:[["学识","+5"],["魔力","+2"]]},
+  {id:"class_charms",n:"魔咒学",i:"✦",place:"classroom",d:"皮克林教授的课",fx:[["魔力","+6"],["学识","+4"]]},
+  {id:"class_potions",n:"魔药学",i:"⚗",place:"classroom",d:"克罗夫特教授的课，别出错",fx:[["学识","+5"],["魔力","+2"]]},
   {id:"class_defense",n:"黑魔法防御术",i:"⚔",place:"classroom",d:"练习防御咒",fx:[["勇气","+5"],["魔力","+3"]]},
-  {id:"class_trans",n:"变形术",i:"✧",place:"classroom",d:"麦格教授的课",fx:[["学识","+5"],["魔力","+4"]]}
+  {id:"class_trans",n:"变形术",i:"✧",place:"classroom",d:"斯图尔特教授的课",fx:[["学识","+5"],["魔力","+4"]]}
  ],
  [ /* 下午 */
   {id:"study",n:"图书馆自习",i:"◈",place:"library",d:"安静地钻研课本与旧书",fx:[["学识","+7"],["魔力","+3"]]},
@@ -82,7 +82,7 @@ const TIMETABLE=[
  {1:"defense",2:"transfiguration"}   /* 星期五 */
 ];
 const CLASS_ACTION={charms:"class_charms",potions:"class_potions",defense:"class_defense",transfiguration:"class_trans",herbology:"class_herb",history:"class_hist"};
-const CLASS_MASTER={charms:"弗立维",potions:"斯内普",defense:"黑魔法防御术",transfiguration:"麦格",herbology:"斯普劳特",history:"宾斯"};
+const CLASS_MASTER={charms:"皮克林",potions:"克罗夫特",defense:"沃德",transfiguration:"斯图尔特",herbology:"阿普尔比",history:"莫斯"};
 const SKIP_OPTIONS=[
  {id:"skip_study",n:"图书馆自习",i:"◈",place:"library",d:"缺席必修课，独自看书",fx:[["学识","+7"],["魔力","+3"]],skip:true},
  {id:"skip_walk",n:"庭院散心",i:"❀",place:"courtyard",d:"缺席必修课，在喷泉边发呆",fx:[["魅力","+3"],["体力","+4"]],skip:true},
@@ -138,7 +138,9 @@ const ROUTES={
  entrance:["hall","staircase","staircase_upper","courtyard","train"],
  hall:["entrance"],
  staircase:["entrance","staircase_upper","corridor","duelroom"],
- staircase_upper:["staircase","library","classroom","corridor","astronomy","clocktower"],
+ staircase_upper:["staircase","library","classroom","charms_class","defense_class","corridor","astronomy","clocktower"],
+ charms_class:["staircase_upper"],
+ defense_class:["staircase_upper"],
  corridor:["staircase","staircase_upper","common"],
  common:["corridor","dorm"],
  dorm:["common"],

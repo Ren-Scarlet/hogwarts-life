@@ -18,6 +18,7 @@ const records=[
 ["清水如泉","清水如泉.png","spell","attack",1,"喷涌水流冲击目标。",8,{dmg:8}],
 ["火焰熊熊","火焰熊熊.png","spell","attack",2,"释放火焰，对目标造成高额伤害。",12,{dmg:13}],
 ["火盾护身","火盾护身.png","spell","defend",2,"以火焰屏障抵挡攻击。",10,{block:13}],
+["红火花冲击","红火花冲击.png","spell","attack",1,"沃德教授手写的实战卡：抖腕甩出亮红火花，造成 7 点伤害。",7,{dmg:7}],
 ["狼牙飞盘","狼牙飞盘.png","spell","attack",2,"投出危险飞盘，命中后造成伤害。",10,{dmg:10}],
 ["白鲜香精","白鲜香精.png","spell","buff",1,"使用白鲜香精恢复体力。",8,{heal:9}],
 ["盔甲护身","盔甲护身.png","skin","defend",1,"铁甲咒的另一张卡面。",null,{}],
@@ -67,7 +68,7 @@ const records=[
 ["闪电风暴·银色幻影","闪电风暴·银色幻影.png","skin","attack",3,"闪电风暴的稀有外观。",null,{}]
 ];
 const idMap={
-"万弹齐发":"manyshot","云雾缥缈":"mist","充气咒":"inflatus","八眼巨蛛的毒液":"spidervenom","冰冻咒":"freeze","多重冰冻咒":"multifreeze","愈合如初":"episkey","摄神取念":"legilimens","气象咒":"weather","水牢":"watercage","清水如泉":"aguamenti","火焰熊熊":"incendio","火盾护身":"fireguard","狼牙飞盘":"fangdisc","白鲜香精":"essence","神锋无影":"sectum","统统加护":"protego_maxima","肿胀药水":"swelling","速速禁锢":"incarcerous","闪回咒":"priori","闪电风暴":"thunderstorm","雪球咒":"snowball","霹雳爆炸":"confringo","飓风咒":"hurricane","飞沙走石":"depulso","随从显形":"apparition","韦斯莱烟花":"fireworks","昏昏倒地":"stupefy","除你武器":"expelliarmus","盔甲护身":"protego","飞来咒":"accio","呼神护卫":"expecto","变形咒":"transfig"
+"万弹齐发":"manyshot","云雾缥缈":"mist","充气咒":"inflatus","八眼巨蛛的毒液":"spidervenom","冰冻咒":"freeze","多重冰冻咒":"multifreeze","愈合如初":"episkey","摄神取念":"legilimens","气象咒":"weather","水牢":"watercage","清水如泉":"aguamenti","火焰熊熊":"incendio","火盾护身":"fireguard","红火花冲击":"red_spark","狼牙飞盘":"fangdisc","白鲜香精":"essence","神锋无影":"sectum","统统加护":"protego_maxima","肿胀药水":"swelling","速速禁锢":"incarcerous","闪回咒":"priori","闪电风暴":"thunderstorm","雪球咒":"snowball","霹雳爆炸":"confringo","飓风咒":"hurricane","飞沙走石":"depulso","随从显形":"apparition","韦斯莱烟花":"fireworks","昏昏倒地":"stupefy","除你武器":"expelliarmus","盔甲护身":"protego","飞来咒":"accio","呼神护卫":"expecto","变形咒":"transfig"
 };
 const all=[];
 records.forEach(r=>{
@@ -90,6 +91,10 @@ function makeFallbackArt(symbol,title){
  return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
 }
 Object.keys(CARDS).forEach(id=>{if(!CARDS[id].img)CARDS[id].img=makeFallbackArt(({lumos:"✦",leviosa:"羽",friend_finn:"奥",friend_ivia:"艾",friend_luca:"卢",friend_nina:"妮"})[id]||"✧",CARDS[id].n);});
+/* 新卡还没有正式卡面素材，先用矢量占位图，避免图鉴里出现碎图。 */
+const redSpark=all.find(x=>x.id==="red_spark");
+if(redSpark)redSpark.img=makeFallbackArt("火",redSpark.name);
+if(CARDS.red_spark)CARDS.red_spark.img=redSpark.img;
 const byId=Object.fromEntries(all.map(x=>[x.id,x]));
 const byName=Object.fromEntries(all.map(x=>[x.name,x]));
 window.HWCardLibrary={all,byId,byName,url};

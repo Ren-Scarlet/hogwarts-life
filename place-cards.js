@@ -32,7 +32,7 @@ const CARDS={
     tips:"饭点前后总有多出来的馅饼，也总有人在长桌间交换传闻。",
     gains:[["体力","+5"],["交际","+1"]],coin:false,gem:false,go:"走进大礼堂"},
   library:{art:img("place_library.png"),icon:"◈",tag:"霍格沃茨 · 图书馆",
-    desc:"成千上万本书沿着书架排开，安静得能听见羽毛笔划过羊皮纸。平斯夫人盯着每一排书架。",
+    desc:"成千上万本书沿着书架排开，安静得能听见羽毛笔划过羊皮纸。格雷女士盯着每一排书架。",
     tips:"这里适合补笔记、查资料，也适合撞见某些不该自己翻动的书页。",
     gains:[["学识","+3"],["魔力","+2"]],coin:false,gem:false,go:"走进图书馆"},
   common:{art:img("place_common_gryffindor.png"),icon:"♨",tag:"学院 · 公共休息室",
@@ -92,7 +92,7 @@ const CARDS={
     tips:"占卜未必准，但总能让人换个角度想事情。",
     gains:[["魔力","+2"],["洞察","+2"]],coin:false,gem:false,go:"走进占卜课教室"},
   potions:{art:img("place_potions.png"),icon:"⚗",tag:"霍格沃茨 · 魔药课教室",
-    desc:"地下教室的坩埚咕嘟作响，斯内普教授的袍角掠过一排排配料架。这里容不得半点差错。",
+    desc:"地下教室的坩埚咕嘟作响，克罗夫特教授的袍角掠过一排排配料架。这里容不得半点差错。",
     tips:"按配方来，别自作聪明；运气好能多熬出一份。",
     gains:[["学识","+3"],["魔力","+2"]],coin:false,gem:false,go:"走进魔药课教室"}
 };

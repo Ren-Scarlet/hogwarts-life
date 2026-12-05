@@ -199,11 +199,11 @@ function runTests(){
     S.day=10;S.flags.roomOfRequirementUnlocked=true;const roomActions=todaySchedule()[3].map(a=>a.id);const requirementOpen=["exp_room_workbench","exp_room_potions","exp_room_dummy"].every(id=>roomActions.includes(id));
     check("有求必应屋第十天解锁",requirementLocked&&requirementOpen,"三次往返后开放钟表工具台、魔药架与决斗人偶");
         check("第一学年完整日程模块",!!window.HWYearOneCalendar&&window.HWYearOneCalendar.test(),"日程、事件选择、考试与学院杯模块均已加载");
-        S.day=1;let y1d1=todaySchedule();check("第一天变形术与魔咒理论",y1d1[1].some(a=>a.subject==="transfiguration")&&y1d1[2].some(a=>a.subject==="charms"),"变形术小游戏与魔咒理论/咒语卡解锁");
-        S.day=2;let y1d2=todaySchedule();check("第二天魔药课与飞行课",y1d2[1].some(a=>a.subject==="potions")&&y1d2[2].some(a=>a.id==="train"),"魔药小游戏与魁地奇三位置训练");
-        S.day=3;S.flags.year1BasicSpellsUnlocked=false;const y1spellLocked=todaySchedule();
+        S.day=2;let y1d1=todaySchedule();check("第一天魔咒课与防御术",y1d1[1].some(a=>a.subject==="charms")&&y1d1[2].some(a=>a.subject==="defense"),"皮克林的荧光闪烁与沃德的铁皮木偶按新稿排课");
+        S.day=3;let y1d2=todaySchedule();check("第二天魔药课与飞行课",y1d2[1].some(a=>a.subject==="potions")&&y1d2[2].some(a=>a.subject==="herbology")&&y1d2[2].some(a=>a.id==="train"),"地窖魔药、温室草药与凯斯特教官的草坪飞行");
+        S.day=4;S.flags.year1BasicSpellsUnlocked=false;const y1spellLocked=todaySchedule();
         S.flags.year1BasicSpellsUnlocked=true;let y1d3=todaySchedule();
-        check("第三天防御课与紫尾虫实战",y1d3[1].some(a=>a.subject==="defense")&&y1d3[2].some(a=>a.enemyKind==="purple_worm")&&y1spellLocked[2].some(a=>a.id==="y1_spell_before_worm"),"学会咒语后才有紫尾虫PvE；没上魔咒学时该时段改为补课");
+        check("第三天紫尾虫实战",y1d3[2].some(a=>a.enemyKind==="purple_worm")&&y1spellLocked[2].some(a=>a.id==="y1_spell_before_worm"),"自由探索日保留紫尾虫PvE；没上魔咒学时该时段改为补课");
         S.day=4;check("第四天周末自由活动",todaySchedule()[1].some(a=>a.id==="we_duel")&&todaySchedule()[2].some(a=>a.id==="we_forest")&&todaySchedule()[2].some(a=>a.yearOneEvent==="gobstones"),"无必修课，可去高布石、霍格莫德、决斗俱乐部与自由探索");
     S.flags.year1BrushFound=true;check("第四天分析L.A.画笔",todaySchedule()[3].some(a=>a.yearOneEvent==="analyze_brush"),"调查银墨画灵后分析画笔残段，揭示莱奥姓名缩写");
         S.day=5;check("第五天魔法史与草药学",todaySchedule()[1].some(a=>a.subject==="history")&&todaySchedule()[2].some(a=>a.subject==="herbology"),"纸条档案与跳跳球茎课堂");
@@ -272,7 +272,7 @@ function runTests(){
         const trainSaved=S,trainModal=window.showModal,trainSave=window.saveGame,trainRender=window.renderHUD;let trainLast="";S=freshState("列车遭遇自检");window.showModal=function(t){trainLast=t};window.saveGame=function(){};window.renderHUD=function(){};for(let n=0;n<3;n++){HWYearOneCalendar.trainEncounter();HWYearOneCalendar.finishTrainEncounter();}const trainOk=S.flags.trainEncounterIndex===3&&Array.isArray(S.flags.trainActiveIds)&&new Set(S.flags.trainActiveIds).size===3&&S.flags.trainActiveIds.every(id=>!!S.flags["trainMet_"+id]);check("列车三段随机遭遇",trainOk,"五位同伴中随机抽取三位，走到各自位置交谈，不重复，完成后记录关系与日记");S=trainSaved;window.showModal=trainModal;window.saveGame=trainSave;window.renderHUD=trainRender;
     check("场景BGM映射",!!window.HWMusic&&["diagon","gringotts_interior","ollivanders_interior","flourish_interior","hogsmeade","duelroom"].every(id=>!!window.HWMusic.tracks[id]),"地点已有独立音乐资源路径，缺失曲目会列为待上传");
     check("地图与音乐清单入口",!!document.getElementById("worldMapNavButton")&&!!document.getElementById("musicStatusButton"),"顶部新增地图与音乐清单入口");
-    check("61张卡牌素材全部绑定",!!window.HWCardLibrary&&window.HWCardLibrary.all.length===61&&window.HWCardLibrary.all.every(c=>!!c.img),"卡牌图鉴中的61张图片均有仓库素材路径");
+    check("62张卡牌素材全部绑定",!!window.HWCardLibrary&&window.HWCardLibrary.all.length===62&&window.HWCardLibrary.all.every(c=>!!c.img),"卡牌图鉴中的62张图片均有仓库素材路径");
     check("基础决斗卡面已绑定",!!CARDS.expelliarmus.img&&!!CARDS.protego.img&&!!CARDS.stupefy.img&&!!CARDS.expecto.img,"除你武器、盔甲护身、昏昏倒地与呼神护卫均有对应卡面");
     check("全部可用决斗卡都有卡面",Object.values(CARDS).every(c=>!!c.img),"没有空白卡面；缺少独立素材的旧卡使用专属符文卡面");
     const forbidden=window.HWCardLibrary?window.HWCardLibrary.all.filter(c=>["阿瓦达","摧心咒","默默然"].includes(c.name)):[];
@@ -914,9 +914,9 @@ function runTests(){
       const ci=cd&&cd.intro("charms"),cr1=cd&&cd.result("defense",95),cr2=cd&&cd.result("herbology",65),cr3=cd&&cd.result("history",30);
       const wired=String(typeof renderSchoolGame==="function"?renderSchoolGame:"").indexOf("HWClassDialogue.intro")>=0&&
         String(typeof finishSchoolGame==="function"?finishSchoolGame:"").indexOf("HWClassDialogue.result")>=0;
-      check("课堂教授台词补齐",!!(cd&&cd.test()&&wired&&ci&&ci.indexOf("踮脚踩在一摞")>=0&&
+      check("课堂教授台词补齐",!!(cd&&cd.test()&&wired&&ci&&ci.indexOf("站在三摞精装厚书")>=0&&
         cr1&&cr1.key==="perfect"&&cr1.text.indexOf("眼睛毒")>=0&&cr1.points===5&&cr2&&cr2.key==="pass"&&
-        cr3&&cr3.key==="fail"&&cd.quick("potions").indexOf("豪猪刺")>=0&&cd.quick("flight").indexOf("霍琦夫人")>=0&&
+        cr3&&cr3.key==="fail"&&cd.quick("potions").indexOf("豪猪刺")>=0&&cd.quick("flight").indexOf("凯斯特教官")>=0&&
         cd.result("charms",95).points===10&&cd.result("herbology",95).points===5&&cd.result("defense",95).points===5&&
         cd.result("history",95).points===0&&cd.intro("defense").indexOf("奇洛")<0&&
         String(typeof finishSchoolGame==="function"?finishSchoolGame:"").indexOf("dlg.points")>=0),
@@ -931,17 +931,17 @@ function runTests(){
     try{
       const ex=window.HWYearOneExtra,cards=ex&&ex.cards()||[];
       const wake=cards.filter(c=>c.id.indexOf("t01_wake_")===0);
-      check("一年级补充剧情卡",!!(ex&&ex.test()&&ex.added()===7&&ex.ids().indexOf("t06_after_battle")>=0&&
+      check("一年级补充剧情卡",!!(ex&&ex.test()&&ex.added()===4&&ex.ids().indexOf("t06_after_battle")<0&&
         wake.length===4&&wake.every(c=>c.opts.some(o=>o.fx.relation&&o.fx.relation.id.indexOf("roommate_")===0))&&
         cards.every(c=>!/奇洛|功能解锁|进入小游戏|今天上午/.test(JSON.stringify(c)))),
-        "清晨室友、门厅传闻、楼梯警告与战后碰头共七张卡，按真实时间窗和学院分支发奖");
+        "清晨室友四张卡按真实时间窗和学院分支发奖；旧门厅传闻、楼梯警告与战后碰头已从源码删除");
     }catch(e){check("一年级补充剧情卡",false,String(e&&e.stack||e))}
     try{
-      const gate=window.HWClubGate,cards=window.HWYearOneExtra&&window.HWYearOneExtra.cards()||[];
-      const t06=cards.find(c=>c.id==="t06_after_battle");
-      check("决斗俱乐部剧情门禁",!!(gate&&gate.test()&&t06&&t06.opts.every(o=>o.fx.flag==="duelClubOpened")&&
+      const gate=window.HWClubGate,cards=window.HWYearOneArc36&&window.HWYearOneArc36.cards()||[];
+      const dark=cards.find(c=>c.id==="y1c3_dark_circles");
+      check("决斗俱乐部剧情门禁",!!(gate&&gate.test()&&dark&&dark.opts.every(o=>o.fx&&o.fx.duelClubOpenedFlag)&&
         window.HWHooks.marks("startBattle").indexOf("duelPrelude")>=0),
-        "完成 T-06 才真实写入开放进度；此前只提示未开放，不演对手登场也不弹战斗");
+        "第三章黑眼圈碰头的两个选项都真实写入开放进度；此前只提示未开放，不演对手登场也不弹战斗");
     }catch(e){check("决斗俱乐部剧情门禁",false,String(e&&e.stack||e))}
     try{
       const dg=window.HWDiagonDialogue;
@@ -1168,18 +1168,41 @@ function runTests(){
         S=freshState("分段自检");S.house="gryffindor";S.chapter=5;S.scene="hall";
         const pages=window.HWPages?window.HWPages.show("测试","<p>甲。</p><p>乙。</p><p>丙。</p>"):0;
         const paged=document.getElementById("modalFoot").innerHTML.indexOf("HWPages.next")>=0;
+        const hasNext=!!(window.HWPages&&typeof window.HWPages.hasNext==="function"&&window.HWPages.hasNext());
         forceCloseModal();
-        check("NPC 长对话分段阅读",pages===3&&paged&&!!(window.HWPages&&window.HWPages.test()),
+        check("NPC 长对话分段阅读",pages===3&&paged&&hasNext&&!!(window.HWPages&&window.HWPages.test()),
           "三段台词一次显示一段，底部按钮逐段推进；短对话仍走普通弹窗");
       }catch(e){check("NPC 长对话分段阅读",false,String(e&&e.message||e))}
       try{
+        S=freshState("剧情分段自检");S.year=1;S.chapter=0;S.day=1;S.scene="diagon";
+        forceCloseModal();
+        const opened=window.HWStorylets.openById("diagon_street_entrance");
+        const startText=document.getElementById("modalContent").innerHTML;
+        const startFoot=document.getElementById("modalFoot").innerHTML;
+        let steps=0;
+        while(window.HWPages&&typeof window.HWPages.hasNext==="function"&&window.HWPages.hasNext()&&steps<30){
+          window.HWPages.next();steps++;
+        }
+        const endFoot=document.getElementById("modalFoot").innerHTML;
+        const storyPaged=!!opened&&steps>=1&&startText.indexOf("HWStorylets.choose")<0&&
+          startFoot.indexOf("HWPages.next")>=0&&endFoot.indexOf("HWStorylets.choose")>=0;
+        forceCloseModal();
+        check("剧情卡对话框式逐段播放",storyPaged,
+          "长剧情正文逐段显示，选项只在最后一段出现；不再一次性铺满整页");
+      }catch(e){check("剧情卡对话框式逐段播放",false,String(e&&e.stack||e))}
+      try{
         S=freshState("初遇自检");S.house="gryffindor";S.chapter=1;S.scene="gringotts_interior";
+        forceCloseModal();
         window.npcTalk("enc_evelyn");
-        const firstMeetChoices=document.getElementById("modalContent").innerHTML.indexOf("HWStorylets.choose")>=0;
+        let steps=0;
+        while(window.HWPages&&typeof window.HWPages.hasNext==="function"&&window.HWPages.hasNext()&&steps<30){
+          window.HWPages.next();steps++;
+        }
+        const firstMeetChoices=document.getElementById("modalFoot").innerHTML.indexOf("HWStorylets.choose")>=0;
         const firstMeetNoPages=document.getElementById("modalFoot").innerHTML.indexOf("HWPages.next")<0;
         forceCloseModal();
         check("初遇走到本人带选项对话",firstMeetChoices&&firstMeetNoPages,
-          "古灵阁/摩金初遇改为走到 NPC 按 E 打开带选项原稿卡，选项真实发奖，不再纯文字念一遍");
+          "古灵阁/摩金初遇改为走到 NPC 按 E 打开原稿卡，正文逐段播放，末段选项真实发奖");
       }catch(e){check("初遇走到本人带选项对话",false,String(e&&e.message||e))}
       try{
         S=freshState("补习自检");S.house="gryffindor";S.chapter=5;S.scene="classroom";
@@ -1251,12 +1274,12 @@ function runTests(){
         const api=window.HWGuide;
         const okInstall=!!api&&api.test()&&!!document.getElementById("hwGuidePanel")&&!!document.getElementById("hwGuideMap");
         S=freshState("引导自检");S.house="gryffindor";S.day=3;S.period=1;S.chapter=5;S.scene="library";
-        S.flags.saw_silver_ink_day0=true; /* 已经亲眼见过第一夜银墨，才允许给出调查地点 */
+        S.flags.y1c2_silver_done=true; /* 银粉汇合后，才允许给出调查地点 */
         const tasks=api?api.tasks():[];
         const obj=tasks.find(t=>t.id==="objective"),cls=tasks.find(t=>t.id==="class"),diary=tasks.find(t=>t.id==="diary");
         const allSteps=tasks.flatMap(t=>t.steps||[]).join("");
-        const okReal=!!obj&&/调查银墨画像|年度主线/.test(obj.tag+obj.title)&&/夜晚|银墨/.test(obj.steps.join(""))&&
-          !!cls&&cls.title.indexOf("魔药学")>=0&&cls.steps.join("").indexOf("斯内普")>=0&&
+        const okReal=!!obj&&/学年剧情/.test(obj.tag+obj.title)&&/自动展开/.test(obj.steps.join(""))&&
+          !!cls&&cls.title.indexOf("魔药学")>=0&&cls.steps.join("").indexOf("克罗夫特")>=0&&
           !!diary&&diary.steps.join("").indexOf("没有署名的旧日记")>=0;
         const okText=!/示例|功能演示|待填写|待主线润色/.test(allSteps);
         const okHtml=(()=>{try{const src=document.getElementById("hwGuideBanner").innerHTML;return !/示例|功能演示/.test(src)}catch(e){return false}})();
@@ -1278,8 +1301,13 @@ function runTests(){
         /* 新回归：没有线索就不能先写地点和天数；买齐后光点改指车站；走到光点后线熄灭 */
         S=freshState("无线索引导");S.house="gryffindor";S.chapter=5;S.year=1;S.day=1;S.period=0;S.scene="common";S.clues=[];
         const hush=(api?api.tasks():[]).find(t=>t.id==="objective"),hushText=hush?(hush.steps||[]).join(""):"";
-        check("未见异常时不剧透调查地点",!!hush&&!hush.point&&!/第\s*[35]\s*天|画像走廊|主楼梯/.test(hushText)&&hushText.indexOf("异常")>=0,
-          "没有第一夜银墨或紫尾虫线索时，指引只说传闻，不给日期和调查地点");
+        check("未见异常时不剧透调查地点",!!hush&&!/第\s*[35]\s*天|画像走廊|主楼梯/.test(hushText)&&hushText.indexOf("自动展开")>=0,
+          "没有线索时只提示按课表推进，剧情到点自动展开，不提前给出旧调查地点");
+        S=freshState("清晨指引");S.year=1;S.chapter=5;S.day=2;S.period=0;S.scene="dorm";S.house="gryffindor";
+        S.flags={};S.storylets={seen:{},cooldowns:{},flags:{},encounters:{day:2,places:{},count:0}};
+        const morning=(api?api.tasks():[]).find(t=>t.id==="objective");
+        check("睡醒指引指向宿舍现场",!!morning&&!!morning.point&&morning.point.scene==="dorm"&&/清晨|第一堂/.test(morning.title+morning.steps.join("")),
+          "第二天清晨仍能看到第二章第一节的宿舍目标，而不是跳到后续章节地点");
         S=freshState("买齐引导");S.chapter=0;S.scene="diagon";S.flags.bank=true;S.wand="o";S.robe=true;S.books=true;
         const doneTask=(api?api.tasks():[]).find(t=>t.id==="objective");
         const okDonePoint=!!doneTask&&!!doneTask.point&&String(doneTask.point.name).indexOf("车站")>=0&&String(doneTask.steps.join("")).indexOf("丽痕书店")<0;
@@ -1458,21 +1486,202 @@ function runTests(){
           H.adjustPoison(pb,pb.enemy,2)===4;
       }
       check("咒语回响系统与引导",okTable&&okHook&&okEffect,
-        "八种可切换回响（四院+赫敏/哈利/斯内普/隆巴顿）注册表化，新增只需加一行；首次决斗胜利剧情点破并弹教学横幅；回响效果经引擎扩展点生效，未走全局函数包装");
+        "八种可切换回响（四院+赫敏/哈利/克罗夫特/隆巴顿）注册表化，新增只需加一行；首次决斗胜利剧情点破并弹教学横幅；回响效果经引擎扩展点生效，未走全局函数包装");
     }catch(e){check("咒语回响系统与引导",false,String(e&&e.stack||e))}
 
     /* 一年级前三天剧情卡 */
     try{
       const P=window.HWYearOnePrologue;
       const ids=P?P.ids():[];
-      const need=["prologue_ollivanders_box","prologue_toby_chocfrog","prologue_silver_ink_seep","day1_duel_erin","day1_hannah_candy","day2_phoebe_potions","day2_nora_balm","day2_selena_library","day2_evelyn_broom","day2_ophelia_window","day3_teamup_staircase"];
-      const okTable=!!P&&P.test()&&need.every(id=>ids.indexOf(id)>=0);
-      const okReg=!!window.HWStorylets&&typeof window.HWStorylets.addEvents==="function"&&typeof window.HWStorylets.openById==="function"&&!!P&&P.added()>=11;
+      const need=["prologue_ollivanders_box","prologue_kings_cross_platform","prologue_toby_chocfrog"];
+      const okTable=!!P&&P.test()&&need.every(id=>ids.indexOf(id)>=0)&&ids.length===3;
+      const okReg=!!window.HWStorylets&&typeof window.HWStorylets.addEvents==="function"&&typeof window.HWStorylets.openById==="function"&&!!P&&P.added()===3;
       const namesOk=(typeof FRIENDS!=="undefined"&&FRIENDS.some(f=>f.name==="奥利弗·雷德"))&&
         (typeof NPCS==="undefined"||!NPCS.some(n=>n.name==="奥利弗·瑞德"||n.name==="奥菲莉娅·塞尔温"));
       check("一年级前三天剧情卡与名字统一",okTable&&okReg&&namesOk,
-        "序章至第3天11张增量剧情卡以数据表注册，不包装全局函数；奥利弗统一为雷德、奥菲莉娅统一为林奇");
+        "序章三张仍在使用的剧情卡以数据表注册；旧前三天剧情卡已从源码删除；奥利弗统一为雷德、奥菲莉娅统一为林奇");
     }catch(e){check("一年级前三天剧情卡与名字统一",false,String(e&&e.stack||e))}
+
+    /* 第一学年重做 · 第一批 6 节：原文落点 + 站台自动播放 + 指引顺序 */
+    try{
+      const ev=id=>window.HWStorylets&&typeof window.HWStorylets.getEvent==="function"
+        ?window.HWStorylets.getEvent(id):null;
+      const marks=[
+        ["diagon_street_entrance",["铁皮垃圾桶","高年级巫师甲","紫水晶球"]],
+        ["diagon_gringotts_evelyn",["弗利特伍德高级扫帚柄擦光剂","奥利弗·雷德，四年级","薄荷硬糖"]],
+        ["diagon_malkin_violet",["站脚凳上别动哦","麻瓜彩色漫画","维奥莱特·卡文迪许"]],
+        ["prologue_ollivanders_box",["唯一一只落满薄灰的窄长木盒","魔杖选择巫师"]],
+        ["prologue_kings_cross_platform",["离十一点发车只剩十来分钟","红砖承重墙","伊芙琳"]],
+        ["prologue_toby_chocfrog",["山地巨怪摔跤","粗海盐当糖霜","斯图尔特教授"]]
+      ];
+      const cardsOk=marks.every(([id,need])=>{const e=ev(id);return !!e&&e.opts.length>=2&&
+        need.every(m=>e.text.indexOf(m)>=0||e.opts.some(o=>
+          String(o.ok||"").indexOf(m)>=0||String(o.label||"").indexOf(m)>=0))});
+      const wandOk=["prologue_ollivanders_box"].every(id=>{const e=ev(id);return !!e&&e.opts.every(o=>o.fx&&o.fx.wand)});
+      const dg=window.HWDiagonDialogue;
+      const src=f=>{try{const x=new XMLHttpRequest();x.open("GET","./"+f,false);x.send();return x.responseText||""}catch(e){return ""}};
+      const stationHook=!!dg&&typeof dg.playStation==="function"&&
+        src("diagon-dialogue.js").indexOf('cur==="platform")playStation()')>=0;
+      const guide=src("guide-hud.js");
+      const guideOrder=guide.indexOf('!s.flags.bank?"gringotts":(!s.robe?"malkin":(!s.wand?"ollivander"')>=0;
+      const noLead=!/队伍里的女孩|柜台后的眼睛|城堡门厅|级长在等你|你的学院/.test(
+        src("diagon-dialogue.js")+src("core-world.js")+src("core-gameplay.js"));
+      check("第一学年重做第一批剧情落点",cardsOk&&wandOk&&stationHook&&guideOrder&&noLead,
+        "六节原文写入对应卡片；站台卡进站自动播；奥利凡德两个选项都发魔杖；指引按古灵阁→摩金夫人→奥利凡德→书店");
+    }catch(e){check("第一学年重做第一批剧情落点",false,String(e&&e.stack||e))}
+    /* 开局时机：输入名字 / 捏脸 / 过场阶段不得弹对角巷剧情，只有真正进游戏且无其它弹窗才播 */
+    try{
+      const dg=window.HWDiagonDialogue;
+      const src=f=>{try{const x=new XMLHttpRequest();x.open("GET","./"+f,false);x.send();return x.responseText||""}catch(e){return ""}};
+      const srcD=src("diagon-dialogue.js"),srcC=src("core-story.js");
+      const guardFn=!!dg&&typeof dg.gameLive==="function"&&srcD.indexOf('if(!dgGameLive())return;')>=0;
+      const gameScreen=document.getElementById("s-game"),modalBg=document.getElementById("modalBg");
+      const keepGame=gameScreen.classList.contains("on"),keepModal=modalBg.classList.contains("on");
+      gameScreen.classList.remove("on");modalBg.classList.remove("on");
+      const notStarted=dg&&dg.gameLive()===false;
+      gameScreen.classList.add("on");modalBg.classList.add("on");
+      const modalBusy=dg&&dg.gameLive()===false;
+      modalBg.classList.remove("on");
+      const ready=dg&&dg.gameLive()===true;
+      if(!keepGame)gameScreen.classList.remove("on");
+      if(keepModal)modalBg.classList.add("on");
+      const welcomeSync=srcC.indexOf('S.flags.welcomed=true;/* 须知同步弹出')>=0&&srcC.indexOf('`),600)}}')<0;
+      check("输入名字后不在过场抢播剧情",guardFn&&notStarted&&modalBusy&&ready&&welcomeSync,
+        "场景剧情加了“已进游戏且无其它弹窗”守卫；新生须知同步弹出，输入名字/捏脸/过场阶段不抢播，进游戏关掉须知后才播");
+    }catch(e){check("输入名字后不在过场抢播剧情",false,String(e&&e.stack||e))}
+
+    /* 第一周主线：独立教室场景 + 上课剧情进场景自动播 + 下课续接 + 清单收起 */
+    try{
+      const CF=window.HWClassFlow;
+      const roomOk=!!CF&&CF.test&&CF.test()&&!!SCENES.charms_class&&!!SCENES.defense_class&&
+        ["charms_class","defense_class"].every(id=>ROUTES.staircase_upper.indexOf(id)>=0&&ROUTES[id].indexOf("staircase_upper")>=0);
+      const keep=S;
+      S=freshState("上课窗口自检");S.year=1;S.chapter=5;S.day=2;S.period=2;S.house="gryffindor";
+      S.flags={};S.storylets={seen:{},cooldowns:{},flags:{},encounters:{day:2,places:{},count:0}};
+      const winOk=!!(CF&&CF.classWindow&&CF.classWindow()&&CF.classFocus&&CF.classFocus().place==="defense_class");
+      forceCloseModal();
+      const rawP=window.HWClassPrelude&&typeof window.HWClassPrelude.raw==="function"?window.HWClassPrelude.raw():null;
+      const rawAll=rawP?JSON.stringify(rawP):"";
+      const textOk=!!(rawP&&rawP.charms&&rawP.defense&&rawAll.indexOf("荧光闪烁")>=0&&rawAll.indexOf("红火花冲击")>=0);
+      S=keep;
+      const src=f=>{try{const x=new XMLHttpRequest();x.open("GET","./"+f,false);x.send();return x.responseText||""}catch(e){return ""}};
+      const actSrc=src("core-ui.js"),guideSrc=src("guide-hud.js");
+      const hidden=actSrc.indexOf('flow.classWindow()')>=0&&guideSrc.indexOf('flow.classWindow()')>=0;
+      const chained=window.HWHooks.marks("renderHUD").indexOf("classFlowAuto")>=0;
+      check("第一周正课主线连贯",roomOk&&winOk&&textOk&&hidden&&chained,
+        "三楼魔咒/二楼防御独立教室接入路线；进教室自动播原稿上课剧情；下课接课后段落推进；主线窗口内收起此刻可做，指引单指目标");
+    }catch(e){check("第一周正课主线连贯",false,String(e&&e.stack||e))}
+    try{
+      const CF=window.HWClassFlow,keep=S;
+      S=freshState("上课自动播自检");S.year=1;S.chapter=5;S.day=2;S.period=1;S.house="gryffindor";
+      S.flags={t01_wake_done:true};S.storylets={seen:{},cooldowns:{},flags:{},encounters:{day:2,places:{},count:0}};
+      forceCloseModal();
+      const opened=!!(CF&&CF.tryAuto("charms_class"));
+      let foot=document.getElementById("modalFoot").innerHTML,steps=0;
+      while(window.HWPages&&typeof window.HWPages.hasNext==="function"&&window.HWPages.hasNext()&&steps<30){
+        window.HWPages.next();steps++;foot=document.getElementById("modalFoot").innerHTML;
+      }
+      const hasChoice=foot.indexOf("HWClassFlow.pick")>=0;
+      const noFreeAction=!!(CF&&CF.classWindow&&CF.classWindow());
+      forceCloseModal();S=keep;
+      check("进魔咒教室自动播上课剧情",opened&&hasChoice&&noFreeAction,
+        "睡醒后走到三楼魔咒教室自动展开原稿上课卡并给选项；此时此刻可做已收起，不会误点瞬移");
+    }catch(e){check("进魔咒教室自动播上课剧情",false,String(e&&e.stack||e))}
+
+    /* 第一学年重做 · 分院至第二章：自动触发 + 注释不进可见文本 */
+    try{
+      const W=window.HWYearOneRewrite;
+      const ev=id=>window.HWStorylets&&typeof window.HWStorylets.getEvent==="function"
+        ?window.HWStorylets.getEvent(id):null;
+      const marks=[
+        ["y1c1_arrival",["猎场看守格鲁布","黑湖","橡木门"]],
+        ["y1c1_sorting_hall",["格温·马科托","斯图尔特教授","〔你的名字〕"]],
+        ["y1c1_feast",["约克郡布丁","脸色青白的黑袍男教授"]],
+        ["y1c1_walk_back",["晚宴散场","级长身后","主楼梯"]],
+        ["y1c1_dorm_gryffindor",["莉亚","胖夫人唱着跑调高音","魔杖木盒"]],
+        ["y1c1_dorm_slytherin",["塞拉","墨绿波光","床头柜"]],
+        ["y1c2_duel_erin",["艾琳·韦斯特","麻瓜橡皮筋","除你武器"]],
+        ["y1c2_phoebe",["紫色浓烟","东翼","菲比·克洛弗"]],
+        ["y1c2_nora",["白鲜膏","圣芒戈魔法伤病医院"]],
+        ["y1c2_hannah",["凯斯特教官","三层大字标签","糖霜松饼"]],
+        ["y1c2_selena",["赛琳娜·弗利","羊皮纸星图","少印两个错字"]],
+        ["y1c2_evelyn_broom",["横扫六星","奥利弗·雷德","锁进院队器材柜"]],
+        ["y1c2_ophelia",["一蓝一黄","干银杏叶","亮银色的水"]],
+        ["y1c2_silver_powder",["格温级长","亮银色干粉","湿刷子蹭墙"]],
+        ["y1c2_violet_warning",["通往地下室阶梯转角","斯莱特林地窖","格温级长"]]
+      ];
+      const textOf=e=>typeof e.text==="function"?e.text({house:"gryffindor",name:"测试"}):String(e.text||"");
+      const cardsOk=!!W&&W.test()&&marks.every(([id,need])=>{const e=ev(id);return !!e&&e.opts.length>=2&&
+        need.every(m=>textOf(e).indexOf(m)>=0||e.opts.some(o=>String(o.ok||"").indexOf(m)>=0||String(o.label||"").indexOf(m)>=0))});
+      const retiredOk=!!W&&W.retired().every(id=>!ev(id));
+      const autoOk=!!W&&typeof W.tryAuto==="function"&&
+        !!window.HWScene&&window.HWScene.stats().entered>=2;
+      check("分院至第二章剧情重做",cardsOk&&retiredOk&&autoOk,
+        "17 张新卡覆盖抵校门厅、分院、晚宴、回塔楼、四院寝室与第二章 8 节；旧冲突卡退休；场景订阅自动播放，注释标记不进可见文本");
+    }catch(e){check("分院至第二章剧情重做",false,String(e&&e.stack||e))}
+    try{
+      const keep=S,W=window.HWYearOneRewrite;
+      S=freshState("流程落点自检");S.year=1;S.day=1;S.period=2;S.house="gryffindor";
+      S.flags={};S.storylets={seen:{},cooldowns:{},flags:{},encounters:{day:1,places:{},count:0}};
+      const at=(scene,chapter)=>{S.scene=scene;S.chapter=chapter;forceCloseModal();return !!(W&&W.tryAuto(scene,true))};
+      const a=at("entrance",2);
+      S.flags.y1c1_arrival_done=true;
+      const b=at("hall",2);
+      S.flags.y1c1_sorting_done=true;
+      const c=at("hall",3);
+      S.flags.y1c1_feast_done=true;
+      const d=at("common",4);
+      S.flags.y1c1_walk_done=true;
+      const e=at("dorm",4);
+      S.flags.y1c1_dorm_done=true;S.day=2;S.period=0;
+      S.flags={};S.storylets={seen:{},cooldowns:{},flags:{},encounters:{day:2,places:{},count:0}};
+      forceCloseModal();
+      const f=!!(window.HWYearOneExtra&&typeof window.HWYearOneExtra.tryAuto==="function"&&window.HWYearOneExtra.tryAuto());
+      forceCloseModal();S=keep;
+      check("第一章第七节到清晨流程落点",a&&b&&c&&d&&e&&f,
+        "抵校在门厅播、分院在礼堂播、回程在公共休息室播、寝室卡进屋后播、睡醒卡第二天清晨补播");
+    }catch(e){check("第一章第七节到清晨流程落点",false,String(e&&e.stack||e))}
+
+    /* 第一学年重做 · 第三～六章：第 5～55 天增量剧情卡 */
+    try{
+      const A=window.HWYearOneArc36;
+      const ev=id=>window.HWStorylets&&typeof window.HWStorylets.getEvent==="function"
+        ?window.HWStorylets.getEvent(id):null;
+      const textOf=e=>!e?"":(typeof e.text==="function"?e.text({house:"gryffindor",name:"测试"}):String(e.text||""));
+      const allOf=e=>!e?"":(String(e.title||"")+textOf(e)+e.opts.map(o=>String(o.label||"")+String(typeof o.ok==="function"?o.ok({house:"gryffindor",name:"测试"}):o.ok||"")).join(""));
+      const marks=[
+        ["y1c3_pry_board",["撬开黑木板","湿刷子","银墨"]],
+        ["y1c3_dark_circles",["黑眼圈碰头","决斗俱乐部","艾琳·韦斯特"]],
+        ["y1c3_brush_analysis",["格雷女士","Leo Ashford","主楼梯"]],
+        ["y1c3_armor_parade",["无声的列队","除你武器","银色干粉"]],
+        ["y1c3_archive",["塔楼与齿轮备忘录","十三岁","赛琳娜"]],
+        ["y1c3_clocktower",["倒转的钟楼","逆向转动","发条铜鸟"]],
+        ["y1c3_repair_plan",["修缮总图","请让钟声继续向前","少年残影"]],
+        ["y1c3_studio_standoff",["银墨暴走","格温·马科托","六天"]],
+        ["y1c4_halloween",["万圣节","臭墨水弹","皮皮鬼"]],
+        ["y1c4_copper_bird",["发条铜鸟","铜羽翼片","定位销"]],
+        ["y1c4_gobstones",["高布石","伊芙琳","彩色玻璃"]],
+        ["y1c4_room_discovery",["秘密基地","巨怪棒打傻巴拿巴","昏昏倒地"]],
+        ["y1c4_action_prep",["行动筹备","密道图","工程队"]],
+        ["y1c4_gear_fix",["修复逆转的齿轮","主齿轮","铜鸟"]],
+        ["y1c4_silver_dry",["银墨的最后一滴","狮心铜钥","画像"]],
+        ["y1c4_tea_party",["迟来茶会","汉娜","黄油啤酒"]],
+        ["y1c5_christmas",["圣诞节","雪仗","维奥莱特"]],
+        ["y1c5_lion_key",["狮心铜钥","表盘","四院纹样"]],
+        ["y1c5_showcase",["奖品陈列室","蛇与天平","黑湖"]],
+        ["y1c5_house_bias",["学院偏见","我哥","看台"]],
+        ["y1c5_cold_fog",["黑湖冷雾","斯图尔特","克罗夫特"]],
+        ["y1c6_revision",["期末复习","莫斯教授","敲指节羽毛笔"]],
+        ["y1c6_house_cup",["学院杯","霍格莫德","暑假留校"]]
+      ];
+      const cardsOk=!!A&&A.test()&&A.added()===23&&marks.every(([id,need])=>{const e=ev(id);return !!e&&e.opts.length>=2&&need.every(m=>allOf(e).indexOf(m)>=0)});
+      const autoOk=!!A&&typeof A.tryAuto==="function"&&!!window.HWScene&&window.HWScene.stats().entered>=2;
+      const noFrame=!!A&&A.cards().every(e=>{
+        const all=allOf(e);return !/【|挂载位置|玩家选项|自由移动引导|奖励：|▶|触发（/.test(all)
+      });
+      check("第三～六章剧情重做（第5～55天）",cardsOk&&autoOk&&noFrame,
+        "23 张增量卡覆盖撬木板/盔甲/钟楼/画室/万圣节/铜鸟/秘密基地/期末与送别；进入场景自动触发；说明注释不进可见文本");
+    }catch(e){check("第三～六章剧情重做（第5～55天）",false,String(e&&e.stack||e))}
 
     /* 一年级下篇剧情卡（第 4 ～ 55 天） */
     try{
@@ -1558,8 +1767,8 @@ function runTests(){
         S.storylets={seen:{},cooldowns:{},flags:{},encounters:{day:1,places:{},count:0}};
         html="";
         window.showModal=function(t,h){html=h||t||""};
-        window.HWStorylets.choose("prologue_silver_ink_seep",0);
-        check("剧情承诺的洞察奖励真实发放",S.stats.insight===11&&html.indexOf("洞察 +1")>=0,
+        window.HWStorylets.choose("y1c2_silver_powder",0);
+        check("剧情承诺的洞察奖励真实发放",S.stats.insight===12&&html.indexOf("洞察 +2")>=0,
           "fx.insight 走统一数值通道，结果面板不再误报无奖励");
       }catch(e){check("剧情承诺的洞察奖励真实发放",false,String(e&&e.stack||e))}
       S=savedState;window.showModal=savedModal;window.saveGame=savedSave;window.renderHUD=savedRender;

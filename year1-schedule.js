@@ -39,23 +39,25 @@ window.todaySchedule=function(){
  const d=day();
  if(d===4&&typeof WEEKEND_SCHEDULE!=="undefined"){for(let p=0;p<5;p++)base[p]=(WEEKEND_SCHEDULE[p]||[]).slice();}
  const replaceClass=(period,a)=>{const old=base[period]||[];base[period]=[a].concat(skipOptions(old));};
- if(d===1){
-  replaceClass(1,classAction("transfiguration","class_trans","变形术","麦格教授指导你把火柴变成银针，注意控制形态与长度","✧"));
-  replaceClass(2,classAction("charms","class_charms","魔咒基础理论","学习魔杖握法、发音与荧光闪烁的基础控制","✦"));
+ /* 游戏第 2 天 = 新稿「第 1 天」：三楼魔咒课 → 下午黑魔法防御术 → 放学决斗教室 */
+ if(d===2){
+  replaceClass(1,classAction("charms","class_charms","魔咒基础 · 荧光闪烁","皮克林教授站在厚书堆上示范银蓝光印的点亮顺序，跟着次序连点过去","✦"));
+  replaceClass(2,classAction("defense","class_defense","黑魔法防御术","沃德教授搬来铁皮训练木偶，学习看起手架势，判断该举盾还是抢先打断","⚔"));
   base[3]=base[3]||[];
-  /* 没上过魔咒学就不能安排任何咒语实战：换成先去上课的引导，不生成战斗 */
   if(s.flags&&s.flags.year1BasicSpellsUnlocked){
-    base[3].push(battleAction("year1_tutorial_duel","新生决斗实战教学","duelroom","newbie","在安全训练场与同级新生进行第一场咒语实战"));
+    base[3].push(battleAction("year1_tutorial_duel","新生决斗实战教学","duelroom","newbie","沃德教授安排两两配对，练习握杖站姿与平劈手势"));
   }else{
-    base[3].push(classAction("charms","y1_spell_first","魔咒基础理论 · 先学会咒语","先在课堂上学会荧光闪烁与除你武器，之后才有实战","✦"));
+    base[3].push(classAction("charms","y1_spell_first","魔咒基础理论 · 先学会咒语","先在课堂上学会荧光闪烁，之后才有实战","✦"));
   }
  }
- if(d===2){
-  replaceClass(1,classAction("potions","class_potions","魔药学","豪猪刺加入过早导致坩埚炸锅，学习控制火候与投料顺序","⚗"));
-  base[2]=base[2]||[];base[2].unshift({id:"train",n:"第一次飞行课",i:"⚡",place:"quidditch",d:"霍琦夫人带领新生完成起飞、转向与低空绕桩训练",fx:[]});
- }
+ /* 游戏第 3 天 = 新稿「第 2 天」：地窖魔药 → 温室草药 → 草坪飞行 */
  if(d===3){
-  replaceClass(1,classAction("defense","class_defense","黑魔法防御术","学习识别基础攻击咒与防御姿态","⚔"));
+  replaceClass(1,classAction("potions","class_potions","魔药学","克罗夫特教授盯着火候，干荨麻与豪猪刺的顺序错一步就会炸锅","⚗"));
+  replaceClass(2,classAction("herbology","class_herbology","草药学","阿普尔比教授带着新手翻黑泥土，照料跳跳球茎并观察根系湿度","❀"));
+  base[2]=base[2]||[];base[2].unshift({id:"train",n:"第一次飞行课",i:"⚡",place:"quidditch",d:"凯斯特教官吹响黄铜哨，教一年级召唤旧扫帚并练习悬停平衡",fx:[]});
+ }
+ /* 游戏第 4 天 = 新稿「第 3 天」：阴雨图书馆、庭园与训练赛后的自由探索 */
+ if(d===4){
   if(!s.flags.year1PurpleWormDefeated){
     const worm=(s.flags&&s.flags.year1BasicSpellsUnlocked)
       ?battleAction("year1_purple_worm","紫尾虫课堂实战","classroom","purple_worm","紫尾虫从防护笼中逃出。先观察它的蓄力，再用控制咒限制它")
@@ -88,11 +90,10 @@ window.todaySchedule=function(){
 window.todayClass=function(period){
  if(isFirst()){
   const d=day();
-  if(d===1&&period===1)return "transfiguration";
-  if(d===1&&period===2)return "charms";
-  if(d===2&&period===1)return "potions";
-  if(d===3&&period===1)return "defense";
-  if(d===5&&period===2)return "herbology";
+  if(d===2&&period===1)return "charms";
+  if(d===2&&period===2)return "defense";
+  if(d===3&&period===1)return "potions";
+  if(d===3&&period===2)return "herbology";
  }
  return originalClass.apply(this,arguments);
 };
@@ -131,7 +132,7 @@ function choose(choice){
  if(id==="analyze_brush"){
   s.flags.year1BrushAnalyzed=true;
   const options=[
-   "菲比飞快翻了翻旁边几排普通新书，摇摇头拿带灰的手背蹭了一下鼻尖：外头这几架全是近几十年的新录，真正记着四百年前修缮案的大部头还在深处校史典籍区呢，平斯夫人这几天好像在整理架子还没开放……不过你放心，等那片档案架一开，咱们直接查 Leo Ashford 准能摸清他的底细！对了，既然画框银墨全是指向东翼尽头的钟楼，如果晚上过去探路可千万盯紧周围石像，别走岔了道。",
+   "菲比飞快翻了翻旁边几排普通新书，摇摇头拿带灰的手背蹭了一下鼻尖：外头这几架全是近几十年的新录，真正记着四百年前修缮案的大部头还在深处校史典籍区呢，格雷女士这几天好像在整理架子还没开放……不过你放心，等那片档案架一开，咱们直接查 Leo Ashford 准能摸清他的底细！对了，既然画框银墨全是指向东翼尽头的钟楼，如果晚上过去探路可千万盯紧周围石像，别走岔了道。",
    "菲比：肯定有关！把东西先收好，等过两天深处校史典籍区开放了一准能查到他当年在钟楼出过什么事！她把清洁溶剂拧紧塞回兜里，微微压低嗓子：对了，你们晚上真要去东翼和钟楼那片转悠的话，记得走主楼梯的时候留心点——前天夜里我听几个巡夜高年级嘀咕，那边拐角壁龛里的装饰石像和铁甲老是自己发出嘎吱响呢！",
    "菲比赶紧捂住嘴冲你眨眨眼，笑弯了眼睛：明白明白，秘密研究嘛！这可比跟寝室里那些只知道背书拉帘子的家伙有趣多了。等深处典籍架过两天重开，咱们立刻把老档案翻出来！这几天夜里你如果要顺着银墨去钟楼探路，千万当心主楼梯那边！"
   ];
@@ -238,7 +239,7 @@ function choose(choice){
   const crest={gryffindor:"🦁",slytherin:"🐍",ravenclaw:"🦅",hufflepuff:"🦡"};
   const color={gryffindor:"#8b2e24",slytherin:"#24513e",ravenclaw:"#274b78",hufflepuff:"#b18a2d"};
   const ceremony=won?"<div style='text-align:center;padding:22px 12px;margin-bottom:14px;border:2px solid #b8892b;background:radial-gradient(circle at 50% 0%,#fff4cf,#dfc58d);color:#4b321b'><div style='font-size:54px'>🏆</div><div style='font-size:12px;letter-spacing:4px'>HOUSE CUP CHAMPIONS</div><div style='font-size:28px;margin:8px 0;color:"+color[house]+"'>"+crest[house]+" "+names[house]+"</div><div style='font-size:13px'>一年级 · 学院杯冠军</div><div style='display:inline-block;margin-top:12px;padding:6px 14px;border:1px solid #9b7428;background:#f8edcf'>✦ 冠军徽章已收入物品栏 ✦</div></div>":"<div style='text-align:center;padding:18px 12px;margin-bottom:14px;border:1px solid #b8892b;background:linear-gradient(135deg,#eee2c5,#d6c39b);color:#4b321b'><div style='font-size:42px'>✨</div><div style='font-size:22px'>属于你们的第一个学年</div><p>无论奖杯属于哪一学院，这一年结识的人与经历都将留在你的故事里。</p></div>";
-  const farewell="<div class='rule'></div><p class='lead'>次日清晨，你们拖着行李箱登上深红色的霍格沃茨特快。奥利弗·雷德夹着战术手册走过包厢外：「听说下学年你们就能报名校队选拔了？暑假别把扫帚扔在壁橱里生灰啊！」伊芙琳用力挥手，转头冲你挤眼：「开学第一周我们就去球场占位置！」维奥莱特抬起下巴，语气比开学第一天柔和了许多：「暑假别把魔咒全忘了。要是九月连漂浮咒都念不准，我可不承认跟你们一起钻过钟楼。」汉娜抱着点心篮子笑道：「别忘了写信呀，我的猫头鹰很认路的！」赛琳娜合上书签冲你点点头：「下学年的图书馆二楼见。」艾琳仔细把返程车票收进密密麻麻的旧笔记本夹层，朝你笃定点头：「假期我也每天练一小时挥杖，二年级决斗教室见。」诺拉帮你把窗边的披肩理好，温声嘱咐路上当心着凉；菲比探进半个炸毛脑袋摇着个铜发条喊：「暑假我改完新发明，开学找你当一号试用员！」托比早把鼻子贴在了车窗上：「真不想回去啊……一回去又得听我表哥吹牛了！你放假记得写信告诉我，不然我找猫头鹰半夜去啄你窗户！」</p><p class='small'>汽笛长鸣，深红色的列车驶出群山。第一年的门扉刚刚合上，属于你的魔法世界才真正拉开序幕。</p>";
+  const farewell="<div class='rule'></div><p class='lead'>次日一大早，走廊里满是拖着沉重箱子磕碰石阶的哐当声。你的床铺原封不动留着，只帮室友把鼓囊囊的皮扣勒紧。<br><br>你顺着人潮把同伴送到霍格莫德车站月台上。深红色的霍格沃茨特快正吐着滚烫白汽停在铁轨边。<br><br>奥利弗·雷德夹着战术手册从人群里走过，屈指敲了敲车厢窗框冲你扬下巴：听说你小子暑假要留在城堡里？下学年这帮一年级就能报院队选拔了——你留校可别光顾着吃布丁把体能丢了，顺带替我盯着点我家这小鬼，别让她在信里瞎吹自己练了多久！<br><br>伊芙琳把一只沉甸甸的箱子拖上车台阶，回过头冲哥哥的背影做了个鬼脸，随即两眼放光地攥紧你的胳膊：嫉妒死我啦——整个空荡荡的霍格沃茨都要成你的啦！替我多去球场草坪踩两圈！等九月一号我回来，开学第一周咱俩就去抢球场位置，看我把那把横扫六星取回来飞给他看！<br><br>维奥莱特抱着装满课本与那本厚彩漫的皮箱站在车厢门边，抬起下巴说话时语气比开学那天在摩金夫人店里柔和了许多：留在学校也好，省得像我一样在站台跟一群没头苍蝇挤车厢。暑假别光顾着晃荡把魔咒全忘了——要是九月回来我发现你连个漂浮咒都念歪，哪怕你在城堡多待了两个月，我也照样不承认跟你们一起钻过钟楼。<br><br>汉娜抱着这回烤得金黄齐整、系着蝴蝶结的点心篮子从车窗探出半个身子笑道：听说留校的时候厨房小精灵最闲啦，它们夏天做的冰镇果汁和柠檬酥饼可好吃了！别忘了给我也写信呀，我的猫头鹰鼻子灵着呢，怎么都不会认错路！<br><br>赛琳娜拎着猫头鹰笼从台阶上经过，合上书签冲你轻轻点点头：夏天的图书馆二楼最凉快清静。九月见。<br><br>艾琳仔细把车票收进那本正反面写得密密麻麻的旧笔记本夹层里，站在车门口朝你笃定点头：假期我也每天在家对着木棍练一小时挥杖，九月回来再比一场。诺拉探身替你理了理被站台风吹乱的衣领，温声嘱咐路上当心着凉；菲比探进半个炸毛脑袋摇着个铜发条喊：暑假我改完自动翻书机，九月第一个找你当试用员！托比早把鼻子贴在了车窗上：你放假记得写信告诉我，不然我找猫头鹰半夜去啄你窗户！<br><br>汽笛长鸣，深红色的列车驶出群山。你独自顺着石子斜坡走回城堡，钟楼塔顶传来一声沉稳的整点钟响。距离九月一日二年级新生到来，你还有整整一个漫长又安静的暑假。</p>";
   modal("第一学年 · 学院杯",ceremony+table+"<p class='lead'>"+result+"</p>"+farewell);
   return;
  }
@@ -285,7 +286,7 @@ function run(a){
  }
  else if(id==="christmas"){
   const gift=(who,min,txt)=>(Number(s.relations&&s.relations[who]||0)>=min?txt:"");
-  const intro="钟楼风波彻底平息，霍格沃茨落下厚厚一场大雪。不用夜里提心吊胆溜去封锁区后，留校的伙伴们难得清闲地聚在一起。院子里积雪踩上去咯吱作响，伊芙琳正团着大雪球蠢蠢欲动，壁炉边汉娜和艾琳烘着热牛奶聊起家里圣诞节的样子。<br><br>圣诞节清晨，女生宿舍四柱床的床尾堆满猫头鹰送来的包裹。你踩着厚毛袜拆完，抱着盒子下楼，刚到公共休息室门口就看见托比捂着屁股从女生宿舍楼梯底部狼狈爬起来：「梅林的胡子！我只是想把烤羊腿放楼梯口叫你一声，才踩上第三级台阶，它就变成滑梯把我甩下来了！对了，你楼上那些包装讲究的盒子是谁寄的？」"+gift("evelyn",10,"伊芙琳寄来一副擦得锃亮的魁地奇护腕贴纸和两根同款发带，纸条字迹龙飞凤舞：「别光顾着在地下室吃灰，下学期跟我去球场吹风！发带系上试试！」")+gift("violet",10,"维奥莱特寄来一只墨绿色绒布盒，里面是一支纯银笔帽的羽毛笔和一瓶昂贵雪花护手霜，卡片只有干巴巴一句：「作为盟友的基本体面，别让冬天的风把写笔记的手吹皲了。」")+gift("hannah",10,"汉娜寄来碎花布包裹：一罐略微烤焦却香气扑鼻的姜饼人，还有一条织得有点歪却无比厚实的毛线围巾。");
+  const intro="十二月中旬刚过，苏格兰高地接连下了三天大雪，城堡窗台外头积起一尺厚的雪檐，连黑湖岸边浅水区都结起了一层灰白薄冰。礼堂门口竖起十二棵挂满金色小铃铛和常青槲寄生的巨大冷杉，空气里整天飘着烤火鸡、肉桂热红酒和烤栗子的甜香。<br><br>返乡特快发车前那天傍晚，寝室里收拾箱子的声音噼里啪啦响成一团。莉亚踩着箱盖压扣子，塞拉拎着擦得反光的皮箱，奥莉薇娅把一包杏仁饼推到你手边，艾米塞给你一大罐家里寄来的蜂蜜黄油。<br><br>谁知第二天清晨走进只剩一小排人用餐的大礼堂时，那几个熟悉的脑袋全挤在靠壁炉那一端。托比嘴里塞满半块培根：我爸妈去罗马尼亚看我舅舅养的独角兽了，正好留下来陪你吃大火鸡！伊芙琳用力切着烤土豆：我只是懒得回去听亲戚围着我哥夸去年十月那场暴雨赛。维奥莱特端着热茶，连眼皮都没抬：家里已经写信准许我留在学校预习下学期变形术。<br><br>不用在夜里提心吊胆溜去封锁区后，留校的伙伴们难得清闲地聚在一起。院子里积雪踩上去咯吱作响，伊芙琳正蹲在石阶旁偷偷团着一颗快有洗脸盆大的雪球蠢蠢欲动；而大礼堂旁的暖壁炉边，同样没回家的汉娜和艾琳正烘着热牛奶，小声聊起各自家里圣诞节的样子。";
   openChoices(a,"圣诞节 · 雪夜聚会",intro,[
   {label:"到庭院打雪仗",hint:"体力与胆识"},
   {label:"留在壁炉边交换礼物",hint:"交际与休息"},
@@ -308,7 +309,7 @@ function run(a){
   {label:"心理战术",hint:"用交际扰乱对手节奏"}
  ]);
  else if(id==="archive"){
-  pending=a;modal("图书馆 · 四百年前的失踪记录","<p class='lead'>午休的图书馆静得能听见平斯夫人翻书页的沙沙声。你们四个挤在最角落的橡木桌旁，把那截刻着 L.A. 的画笔压在厚得像砖头的《霍格沃茨百年修缮志》上。<br><br>托比翻得满手是灰，忍不住打了个闷声喷嚏：「几百年来缩写叫 L.A. 的巫师，能装满半个礼堂！」维奥莱特的指尖忽然停在一行褪色的花体字上：「等等，别吵。看这一页——莱奥·阿什福德，四百年前的钟楼大修学徒。」<br><br>赛琳娜·弗利抱着几本星象书从书架走过，瞥见你们桌上的纸页，冷不丁停步，拿羽毛笔尾端在掌心轻点了两下：「如果你们在找钟楼修缮案，三排底下那本蓝皮《塔楼与齿轮备忘录》才画着真正的结构图。拿去看吧，别把书页折坏了。」</p><button class='choice' onclick='HWYearOneCalendar.choose(0)'>抽出蓝皮书，核对四百年前的档案</button>");
+  pending=a;modal("图书馆 · 四百年前的失踪记录","<p class='lead'>午休的图书馆静得能听见格雷女士翻书页的沙沙声。你们四个挤在最角落的橡木桌旁，把那截刻着 L.A. 的画笔压在厚得像砖头的《霍格沃茨百年修缮志》上。<br><br>托比翻得满手是灰，忍不住打了个闷声喷嚏：「几百年来缩写叫 L.A. 的巫师，能装满半个礼堂！」维奥莱特的指尖忽然停在一行褪色的花体字上：「等等，别吵。看这一页——莱奥·阿什福德，四百年前的钟楼大修学徒。」<br><br>赛琳娜·弗利抱着几本星象书从书架走过，瞥见你们桌上的纸页，冷不丁停步，拿羽毛笔尾端在掌心轻点了两下：「如果你们在找钟楼修缮案，三排底下那本蓝皮《塔楼与齿轮备忘录》才画着真正的结构图。拿去看吧，别把书页折坏了。」</p><button class='choice' onclick='HWYearOneCalendar.choose(0)'>抽出蓝皮书，核对四百年前的档案</button>");
  }
  else if(id==="revision")openChoices(a,"期末复习小组",`临近五十四天期末考，整座城堡都飘着浓重的羊皮纸与紧张感。托比抓着鸡窝头对着几百个魔法史年份哀嚎不止，菲比忙着调试自己新做的「打瞌睡就敲指节羽毛笔」，诺拉和汉娜顺路拎来甘菊热茶与吐司分给熬夜众人。`,[
   {label:"咒语理论与发音",hint:"魔咒与学识"},
@@ -317,7 +318,7 @@ function run(a){
  ]);
  else if(id==="exams"){
   pending=a;
-  modal("第一学年 · 期末考试","<p class='lead'>考试分为魔咒、变形、魔药与魔法史四项。系统会根据这一年的学习成果，分别给出 O、E、A 等级。</p><button class='choice' onclick='HWYearOneCalendar.choose(0)'>开始综合考试</button>");
+  modal("第一学年 · 期末考试","<p class='lead'>第 54 天清晨，大礼堂的单人考桌沿着长桌旧位置排开，每张桌面上都放着一支施过防作弊咒的新羽毛笔。托比把半张脸埋进《标准咒语，一级》里念念有词，伊芙琳一巴掌拍在他背上：慌什么，真挂了咱们就一起留校给阿普尔比教授铲一暑假巨型龙粪！赛琳娜抱着笔袋平静走过，头都没偏地丢下一句：顺时针画半圈，收尾手腕下压——别在考场发出奇怪的叹气声。</p><p class='small'>皮克林、斯图尔特、克罗夫特与莫斯四位教授分别主持魔咒、变形、魔药与魔法史四科考试。</p><button class='choice' onclick='HWYearOneCalendar.choose(0)'>走进单人考桌</button>");
  }
  else if(id==="house_cup"){
   modal("第一学年 · 学院杯","<p class='lead'>礼堂的天花板映出夏夜星空。四院沙漏里的宝石即将停止流动，学院杯马上揭晓。</p><button class='choice' onclick='HWYearOneCalendar.choose(0)'>见证学院杯揭晓</button>");
@@ -465,7 +466,7 @@ window.newDay=function(){
  const result=oldNewDay.apply(this,arguments);
  const s=state();if(!s||!isFirst())return result;
  const d=day();
- if(d===3&&!s.flags.year1EastWingSealed){
+ if(d===5&&!s.flags.year1EastWingSealed){
   s.flags.year1EastWingSealed=true;
   journal("东翼封锁","紫尾虫事件后，教授宣布暂时封锁东翼走廊。学生被要求远离旧画像与废弃教室；你却注意到封锁线后仍有银色墨迹在墙上移动。");
   toast("东翼暂时封锁 · 夜间仍有异常迹象");

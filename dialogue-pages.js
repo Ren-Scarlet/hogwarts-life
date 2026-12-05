@@ -39,11 +39,11 @@ function paint(){
  var p=state.pages[state.i]||"";
  var last=state.i>=state.pages.length-1;
  content.innerHTML="<div class='speaker'>"+state.title+"</div>"+
-  "<div style='font-size:14px;line-height:1.85'>"+p+"</div>"+
-  "<div class='small' style='margin-top:8px;opacity:.55'>"+(state.i+1)+" / "+state.pages.length+"</div>";
+  "<div class='hw-page-body'>"+p+"</div>"+
+  "<div class='hw-pager'>"+(state.i+1)+" / "+state.pages.length+"</div>";
  foot.innerHTML=last
   ? (state.foot||'<button class="btn sm" onclick="HWPages.next()">结束对话 →</button>')
-  : '<button class="btn sm" onclick="HWPages.next()">继续 ▼</button><div class="small" style="margin-top:6px;opacity:.6">按 Esc 可结束</div>';
+  : '<button class="btn sm" onclick="HWPages.next()">继续 ▼</button><div class="small" style="margin-top:6px;opacity:.6">按空格 / Enter 继续 · Esc 可结束</div>';
 }
 
 function show(title,html,footHtml){
@@ -57,20 +57,26 @@ function show(title,html,footHtml){
  paint();
  return pages.length;
 }
+function cancel(){
+ state.active=false;state.pages=[];state.foot="";state.i=0;
+}
+function hasNext(){return state.active&&state.i<state.pages.length-1}
+function count(){return state.active?state.pages.length:0}
+function current(){return state.active?state.i+1:0}
 function next(){
  if(!state.active||!state.pages.length)return;
  if(state.i<state.pages.length-1){state.i++;paint();return}
- state.active=false;state.pages=[];
+ cancel();
  if(typeof window.closeModal==="function")window.closeModal();
 }
 
 window.addEventListener("keydown",function(e){
  if(!state.active)return;
  var bg=document.getElementById("modalBg");
- if(!bg||!bg.classList.contains("on")){state.active=false;state.pages=[];return}
+ if(!bg||!bg.classList.contains("on")){cancel();return}
  if(e.key===" "||e.key==="Enter"){e.preventDefault();next()}
 });
 
-window.HWPages={__installed:true,show:show,next:next,split:split,
- test:function(){var a=split("<p>甲。</p><p>乙。</p><p>丙。</p>");return a.length===3&&typeof show==="function"}};
+window.HWPages={__installed:true,show:show,next:next,cancel:cancel,hasNext:hasNext,count:count,current:current,split:split,
+ test:function(){var a=split("<p>甲。</p><p>乙。</p><p>丙。</p>");return a.length===3&&typeof show==="function"&&typeof hasNext==="function"}};
 })();

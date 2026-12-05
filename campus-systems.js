@@ -47,7 +47,7 @@
   function render(){
     const s=st();if(!s)return;
     const day=Number(s.day||1),done=Number((s.flags&&s.flags.brewDay)||0)===day;
-    let h="<p class='lead'>坩埚、火苗、几瓶说不清来历的零碎材料。菲比说这叫「半自由魔药」，斯内普教授大概会叫它「灾难」。</p>";
+    let h="<p class='lead'>坩埚、火苗、几瓶说不清来历的零碎材料。菲比说这叫「半自由魔药」，克罗夫特教授大概会叫它「灾难」。</p>";
     if(done){h+="<p class='small center'>今天已经熬过一锅了，明天再来。</p><button class='btn ghost' onclick='closeModal()'>返回</button>";showModal("乱炖作坊",h);return}
     h+="<p class='small'>选两样主料：</p>";
     Object.keys(ING).forEach(function(k){
@@ -109,7 +109,7 @@
     const day=Number(s.day||1),ch=Number(s.chapter||0),perks=(s.sideQuests&&s.sideQuests.perks)||{};
     if(s.flags&&s.flags.gwen_knows_silver_ink)return "礼堂长桌下有人压低声音：二楼东翼那扇封死的门昨夜又传出打斗声，值夜的级长被叫去了两趟。";
     if(perks.duel_star)return "四年级那桌有人拍着桌子说：地下决斗圈前两天来了个一年级，硬是把三年级级长挡了回去。";
-    if(ch>=7&&(s.clues||[]).indexOf("diary")>=0)return "两个一年级整晚占着图书馆同一张桌子抄书，平斯夫人今天早上还在抱怨墨水味。";
+    if(ch>=7&&(s.clues||[]).indexOf("diary")>=0)return "两个一年级整晚占着图书馆同一张桌子抄书，格雷女士今天早上还在抱怨墨水味。";
     if(Number(s.warnings||0)>0)return "托比咬着吐司笑话你：昨天那锅魔药炸得像烟花，地下室的天花板到现在还留着焦印。";
     if(perks.ghost_warning)return "画像骑士跟邻框抱怨：昨晚巡夜的提灯莫名其妙拐去了地窖，害他没听见有人夜游。";
     return NORMAL[(day-1)%NORMAL.length];
