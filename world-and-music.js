@@ -145,7 +145,10 @@ owlPost:"Yeah-Sir - 场景 - 猫头鹰邮局.mp3"
 };
 let currentAudio=null,currentScene="",musicEnabled=true,cueTimer=null;
 const audioCache=new Map();
-function preloadAudio(file){if(!file)return null;let a=audioCache.get(file);if(a)return a;a=new Audio();a.preload="auto";a.src=file;a.loop=true;a.volume=.32;a.load();audioCache.set(file,a);return a}
+/* 只登记 Audio 对象，不预下载：50 首曲子合计 113MB，旧版 preload="auto"+load()
+   会在进游戏时把整座音乐库全拉下来，比所有地图像素加起来还重得多，是首屏卡顿主因。
+   改成 none 后由 play() 流式加载，该播哪首才下哪首，切场景几乎无感。 */
+function preloadAudio(file){if(!file)return null;let a=audioCache.get(file);if(a)return a;a=new Audio();a.preload="none";a.src=file;a.loop=true;a.volume=.32;audioCache.set(file,a);return a}
 function preloadAllMusic(){const files=new Set(musicCatalog.map(t=>musicBase+t[0]));files.forEach(preloadAudio)}
 function playCached(file,id,loop){const a=preloadAudio(file);if(!a)return null;if(currentAudio===a&&a.dataset.file===file){a.dataset.scene=id||a.dataset.scene||"";return a}if(currentAudio&&currentAudio!==a){currentAudio.pause();currentAudio.currentTime=0}currentAudio=a;a.dataset.file=file;a.dataset.scene=id||"";a.loop=loop!==false;a.volume=.32;if(musicEnabled)a.play().catch(()=>{});return a}
 window.HWMusic={
