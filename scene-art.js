@@ -11,7 +11,7 @@
     /* 坐标按游戏画布 960x600 量取；原图 1344x756 按高度铺满后左右各裁约 67px。
        互动点放在画出来的门前一两级台阶上，不在门正中，玩家走到街上就能按 E。 */
     diagon: {
-      src: "assets/maps/diagon.png",
+      src: "assets/maps/对角巷.png",
       /* 招牌贴近标记下沿，不再悬在门外的街面上 */
       labelNear: true,
       spots: {
@@ -35,7 +35,7 @@
       exit: { "前往车站": { x: 878, y: 250, w: 48, h: 92 } }
     },
     platform: {
-      src: "assets/maps/platform.png",
+      src: "assets/maps/车站.png",
       /* 火车与轨道不可站，站台地面才是可走区域；登车点对准画出来的黄色箭头 */
       bounds: { x0: 30, y0: 225, x1: 930, y1: 560 },
       walls: [ { x: 230, y: 0, w: 730, h: 225 } ],
@@ -45,7 +45,7 @@
       foreground: { src: "assets/maps/platform.png", rects: [[0, 310, 960, 30], [0, 550, 960, 50]] }
     },
     train: {
-      src: "assets/maps/train.png",
+      src: "assets/maps/列车内部.png",
       /* 座椅/车门区域不可站，只能走在过道地板上；观景点放在窗下过道边 */
       bounds: { x0: 60, y0: 300, x1: 900, y1: 460 },
       spots: { "看窗外的风景": [[150, 330], [430, 330]] },
@@ -55,7 +55,7 @@
 
     /* ===== 六家对角巷店铺室内（玩家新画）：柜台、货架、桌椅不可走，入口留在画面底部门洞 ===== */
     gringotts_interior: {
-      src: "assets/maps/gringotts.png", labelNear: true,
+      src: "assets/maps/古灵阁.png", labelNear: true,
       /* 大厅中央空地可走；妖精柜台在上半部 y<300，两侧长椅不可走 */
       bounds: { x0: 40, y0: 300, x1: 920, y1: 558 },
       walls: [{ x: 0, y: 310, w: 130, h: 200 }, { x: 830, y: 310, w: 130, h: 200 }],
@@ -64,7 +64,7 @@
       exit: { "返回对角巷": { x: 410, y: 522, w: 140, h: 28 } }
     },
     ollivanders_interior: {
-      src: "assets/maps/ollivanders.png", labelNear: true,
+      src: "assets/maps/魔杖店.png", labelNear: true,
       /* 柜台在中央上方，四周是高书架；站在柜台前的地毯区域互动 */
       bounds: { x0: 60, y0: 180, x1: 900, y1: 558 },
       walls: [{ x: 300, y: 240, w: 340, h: 90 }],
@@ -72,7 +72,7 @@
       exit: { "返回对角巷": { x: 410, y: 522, w: 140, h: 28 } }
     },
     malkin_interior: {
-      src: "assets/maps/malkin.png", labelNear: true,
+      src: "assets/maps/服装店.png", labelNear: true,
       /* 工作台在左上、试衣台在右上，地毯中央可走 */
       bounds: { x0: 50, y0: 210, x1: 910, y1: 558 },
       walls: [{ x: 200, y: 235, w: 220, h: 100 }, { x: 545, y: 205, w: 200, h: 150 }],
@@ -81,7 +81,7 @@
       exit: { "返回对角巷": { x: 410, y: 522, w: 140, h: 28 } }
     },
     flourish_interior: {
-      src: "assets/maps/flourish.png", labelNear: true,
+      src: "assets/maps/丽痕书店.png", labelNear: true,
       /* 两张长桌与两边书架不可走，站在桌前过道互动 */
       bounds: { x0: 50, y0: 220, x1: 910, y1: 558 },
       walls: [{ x: 390, y: 215, w: 250, h: 75 }, { x: 390, y: 320, w: 250, h: 90 },
@@ -90,7 +90,7 @@
       exit: { "返回对角巷": { x: 410, y: 522, w: 140, h: 28 } }
     },
     petshop_interior: {
-      src: "assets/maps/petshop.png", labelNear: true,
+      src: "assets/maps/神奇动物商店.png", labelNear: true,
       /* 中央柜台、两侧货架与壁炉不可走 */
       bounds: { x0: 50, y0: 260, x1: 910, y1: 558 },
       walls: [{ x: 420, y: 225, w: 190, h: 95 }, { x: 150, y: 300, w: 205, h: 80 },
@@ -99,7 +99,7 @@
       exit: { "返回对角巷": { x: 410, y: 522, w: 140, h: 28 } }
     },
     leaky_interior: {
-      src: "assets/maps/leaky.png", labelNear: true,
+      src: "assets/maps/破釜酒吧.png", labelNear: true,
       /* 吧台、壁炉和圆桌不可走，站在地毯前的空地互动 */
       bounds: { x0: 40, y0: 280, x1: 920, y1: 558 },
       walls: [{ x: 280, y: 155, w: 300, h: 115 }, { x: 775, y: 245, w: 160, h: 155 },
@@ -110,7 +110,7 @@
 
     /* ===== 主楼梯：出口贴到画出来的拱门/平台，楼梯与栏杆仍可走（本场景就是要爬楼梯探索） ===== */
     staircase: {
-      src: "assets/maps/staircase.png",
+      src: "assets/maps/主楼梯下层.png",
       bounds: { x0: 40, y0: 100, x1: 920, y1: 548 },
       exit: {
         "门厅 · 下楼": { x: 430, y: 100, w: 100, h: 40 },
@@ -121,7 +121,7 @@
     },
     /* 主楼梯上层：另一张俯瞰底图，入口与下层分开摆 */
     staircase_upper: {
-      src: "assets/maps/1e9a4da1-ed8d-4500-990a-bf3f555cc3ea.png",
+      src: "assets/maps/主楼梯上层.png",
       bounds: { x0: 40, y0: 100, x1: 920, y1: 548 },
       exit: {
         "下层楼梯": { x: 406, y: 114, w: 148, h: 26 },
@@ -164,7 +164,7 @@
 
     /* ===== 大礼堂：玩家新画的四院长桌底图。矢量角色层（教授席/分院帽/级长）单独叠加保留 ===== */
     hall: {
-      src: "assets/maps/大礼堂.png", labelNear: true, overlayActors: true,
+      src: "assets/maps/霍格沃兹礼堂.png", labelNear: true, overlayActors: true,
       bounds: { x0: 40, y0: 80, x1: 920, y1: 552 },
       spawn: [480, 520],
       spots: { "吃点东西 · 恢复体力": [480, 490], "城堡闲逛": [300, 250], "分院帽 · 开学宴": [480, 180] },
@@ -202,6 +202,33 @@
       bounds: { x0: 70, y0: 120, x1: 890, y1: 540 }, walls: [],
       spots: { "床 · 睡觉": [[200, 320], [760, 320]] },
       exit: { "回公共休息室": { x: 406, y: 514, w: 148, h: 26 } }
+    },
+
+    /* ===== 玩家新画的手绘底图：互动点/出口沿用场景原生坐标，这里只挂底图 =====
+       坐标与碰撞可在 layout-editor.html 里继续拖；配置层 (layout-config.json) 的 src 会覆盖这里。 */
+    entrance: {
+      src: "assets/maps/大理石厅.png", labelNear: true
+    },
+    astronomy: {
+      src: "assets/maps/天文塔.png", labelNear: true
+    },
+    clocktower: {
+      src: "assets/maps/钟楼内部.png", labelNear: true
+    },
+    dungeon: {
+      src: "assets/maps/地窖.png", labelNear: true
+    },
+    bathroom: {
+      src: "assets/maps/盥洗室.png", labelNear: true
+    },
+    greenhouse: {
+      src: "assets/maps/温室.png", labelNear: true
+    },
+    forest: {
+      src: "assets/maps/禁林入口.png", labelNear: true
+    },
+    quidditch: {
+      src: "assets/maps/魁地奇球场.png", labelNear: true
     }
   };
 
@@ -504,18 +531,10 @@
     } catch (e) { warn("unstick", e); }
   }
 
-  function install() {
-    if (installed) return;
-    installed = true;
-    /* 出口小门牌不再套旧截图背景：只保留羊皮金边与文字，和手绘地图不打架 */
-    try {
-      if (typeof DOOR_SIGN !== "undefined") {
-        Object.keys(DOOR_SIGN).forEach(function (k) {
-          if (DOOR_SIGN[k] && DOOR_SIGN[k].img) delete DOOR_SIGN[k].img;
-        });
-      }
-    } catch (e) { warn("door sign", e); }
-    Object.keys(ART).forEach(function (id) {
+  /* 给单个场景套上手绘底图；幂等（__sceneArt 守卫）。供 install() 与 refresh() 共用。
+     有些场景由 lore-places.js 等晚于本文件的脚本注册，首次 install 时还没出现，
+     需要在同步脚本全部跑完后再 refresh() 补装，否则那几张底图永远不会显示。 */
+  function installScene(id) {
       var sc = SCENES[id];
       if (!sc || typeof sc.draw !== "function" || sc.__sceneArt) return;
       var orig = sc.draw;
@@ -565,12 +584,33 @@
         }
       };
       sc.__sceneArt = true;
-    });
+  }
+
+  function install() {
+    if (installed) return;
+    installed = true;
+    /* 出口小门牌不再套旧截图背景：只保留羊皮金边与文字，和手绘地图不打架 */
+    try {
+      if (typeof DOOR_SIGN !== "undefined") {
+        Object.keys(DOOR_SIGN).forEach(function (k) {
+          if (DOOR_SIGN[k] && DOOR_SIGN[k].img) delete DOOR_SIGN[k].img;
+        });
+      }
+    } catch (e) { warn("door sign", e); }
+    Object.keys(ART).forEach(installScene);
     unstick();
     applyRemoteLayout();
-    /* 剧情模块可能在后面才加互动点，延迟同步两轮让调整工具能一次拿到全部 */
-    setTimeout(publishLiveLayout, 300);
-    setTimeout(publishLiveLayout, 1500);
+    /* 剧情模块可能在后面才加互动点，延迟同步两轮让调整工具能一次拿到全部。
+       每轮先 refresh() 补装晚注册的场景（lore-places.js 等在本文件之后加载），
+       再 publishLiveLayout，这样新底图既能显示也能同步进工作台。幂等，不会重复套。 */
+    setTimeout(function () { refresh(); publishLiveLayout(); }, 300);
+    setTimeout(function () { refresh(); publishLiveLayout(); }, 1500);
+  }
+
+  /* 补装晚注册的场景并重新套用本机布局。供 install() 尾部与外部调用。 */
+  function refresh() {
+    Object.keys(ART).forEach(installScene);
+    try { applyUserLayout(); } catch (e) { warn("refresh applyUserLayout", e); }
   }
 
   window.HWSceneArt = {
@@ -580,6 +620,7 @@
     applyUserLayout: applyUserLayout,
     applyRemoteLayout: applyRemoteLayout,
     applyLayout: applyLayout,
+    refresh: refresh,
     defaultLayout: defaultLayout,
     publish: publishLiveLayout,
     editorUrl: "layout-editor.html",

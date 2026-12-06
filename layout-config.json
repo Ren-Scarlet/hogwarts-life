@@ -1,6 +1,6 @@
 {
   "diagon": {
-    "src": "assets/maps/diagon.png",
+    "src": "assets/maps/对角巷.png",
     "labelNear": true,
     "spots": [
       {
@@ -153,7 +153,7 @@
     ]
   },
   "platform": {
-    "src": "assets/maps/platform.png",
+    "src": "assets/maps/车站.png",
     "spots": [
       {
         "label": "登上火车",
@@ -203,7 +203,7 @@
     ]
   },
   "train": {
-    "src": "assets/maps/train.png",
+    "src": "assets/maps/列车内部.png",
     "spots": [
       {
         "label": "看窗外的风景",
@@ -308,7 +308,7 @@
     "fronts": []
   },
   "gringotts_interior": {
-    "src": "assets/maps/gringotts.png",
+    "src": "assets/maps/古灵阁.png",
     "labelNear": true,
     "spots": [],
     "exits": [
@@ -347,7 +347,7 @@
     "fronts": []
   },
   "ollivanders_interior": {
-    "src": "assets/maps/ollivanders.png",
+    "src": "assets/maps/魔杖店.png",
     "labelNear": true,
     "spots": [],
     "exits": [
@@ -411,7 +411,7 @@
     ]
   },
   "malkin_interior": {
-    "src": "assets/maps/malkin.png",
+    "src": "assets/maps/服装店.png",
     "labelNear": true,
     "spots": [],
     "exits": [
@@ -481,7 +481,7 @@
     ]
   },
   "flourish_interior": {
-    "src": "assets/maps/flourish.png",
+    "src": "assets/maps/丽痕书店.png",
     "labelNear": true,
     "spots": [],
     "exits": [
@@ -575,7 +575,7 @@
     ]
   },
   "petshop_interior": {
-    "src": "assets/maps/petshop.png",
+    "src": "assets/maps/神奇动物商店.png",
     "labelNear": true,
     "spots": [
       {
@@ -650,7 +650,7 @@
     ]
   },
   "leaky_interior": {
-    "src": "assets/maps/leaky.png",
+    "src": "assets/maps/破釜酒吧.png",
     "labelNear": true,
     "spots": [
       {
@@ -742,7 +742,7 @@
     "fronts": []
   },
   "staircase": {
-    "src": "assets/maps/staircase.png",
+    "src": "assets/maps/主楼梯下层.png",
     "spots": [
       {
         "label": "挡路的沉重木箱（需要咒语）",
@@ -1442,7 +1442,7 @@
     "fronts": []
   },
   "staircase_upper": {
-    "src": "assets/maps/1e9a4da1-ed8d-4500-990a-bf3f555cc3ea.png",
+    "src": "assets/maps/主楼梯上层.png",
     "spots": [],
     "exits": [
       {
@@ -1544,7 +1544,7 @@
     "fronts": []
   },
   "hall": {
-    "src": "assets/maps/大礼堂.png",
+    "src": "assets/maps/霍格沃兹礼堂.png",
     "spots": [
       {
         "label": "吃点东西 · 恢复体力",
@@ -2028,7 +2028,7 @@
     "fronts": []
   },
   "common_slytherin": {
-    "src": "assets/maps/格兰芬多公共休息室.png",
+    "src": "assets/maps/斯莱特林公共休息室.png",
     "spots": [
       {
         "label": "在壁炉边休息",
@@ -2095,7 +2095,7 @@
     "fronts": []
   },
   "common_ravenclaw": {
-    "src": "assets/maps/格兰芬多公共休息室.png",
+    "src": "assets/maps/拉文克劳公共休息室.png",
     "spots": [
       {
         "label": "在壁炉边休息",
@@ -2162,7 +2162,7 @@
     "fronts": []
   },
   "common_hufflepuff": {
-    "src": "assets/maps/格兰芬多公共休息室.png",
+    "src": "assets/maps/赫奇帕奇公共休息室.png",
     "spots": [
       {
         "label": "在壁炉边休息",
@@ -2285,7 +2285,7 @@
     "fronts": []
   },
   "dorm_slytherin": {
-    "src": "assets/maps/格兰芬多寝室.png",
+    "src": "assets/maps/斯莱特林寝室.png",
     "spots": [
       {
         "label": "床 · 睡觉",
@@ -2341,7 +2341,7 @@
     "fronts": []
   },
   "dorm_ravenclaw": {
-    "src": "assets/maps/格兰芬多寝室.png",
+    "src": "assets/maps/拉文克劳寝室.png",
     "spots": [
       {
         "label": "床 · 睡觉",
@@ -2397,7 +2397,7 @@
     "fronts": []
   },
   "dorm_hufflepuff": {
-    "src": "assets/maps/格兰芬多寝室.png",
+    "src": "assets/maps/赫奇帕奇寝室.png",
     "spots": [
       {
         "label": "床 · 睡觉",
@@ -2886,5 +2886,117 @@
       "y1": 540
     },
     "fronts": []
+  },
+  "entrance": {
+    "src": "assets/maps/大理石厅.png",
+    "spots": [],
+    "exits": [],
+    "walls": [],
+    "bounds": {
+      "x0": 40,
+      "y0": 100,
+      "x1": 920,
+      "y1": 552
+    },
+    "fronts": [],
+    "removed": []
+  },
+  "astronomy": {
+    "src": "assets/maps/天文塔.png",
+    "spots": [],
+    "exits": [],
+    "walls": [],
+    "bounds": {
+      "x0": 40,
+      "y0": 100,
+      "x1": 920,
+      "y1": 552
+    },
+    "fronts": [],
+    "removed": []
+  },
+  "clocktower": {
+    "src": "assets/maps/钟楼内部.png",
+    "spots": [],
+    "exits": [],
+    "walls": [],
+    "bounds": {
+      "x0": 40,
+      "y0": 100,
+      "x1": 920,
+      "y1": 552
+    },
+    "fronts": [],
+    "removed": []
+  },
+  "dungeon": {
+    "src": "assets/maps/地窖.png",
+    "spots": [],
+    "exits": [],
+    "walls": [],
+    "bounds": {
+      "x0": 40,
+      "y0": 100,
+      "x1": 920,
+      "y1": 552
+    },
+    "fronts": [],
+    "removed": []
+  },
+  "bathroom": {
+    "src": "assets/maps/盥洗室.png",
+    "spots": [],
+    "exits": [],
+    "walls": [],
+    "bounds": {
+      "x0": 40,
+      "y0": 100,
+      "x1": 920,
+      "y1": 552
+    },
+    "fronts": [],
+    "removed": []
+  },
+  "greenhouse": {
+    "src": "assets/maps/温室.png",
+    "spots": [],
+    "exits": [],
+    "walls": [],
+    "bounds": {
+      "x0": 40,
+      "y0": 100,
+      "x1": 920,
+      "y1": 552
+    },
+    "fronts": [],
+    "removed": []
+  },
+  "forest": {
+    "src": "assets/maps/禁林入口.png",
+    "spots": [],
+    "exits": [],
+    "walls": [],
+    "bounds": {
+      "x0": 40,
+      "y0": 100,
+      "x1": 920,
+      "y1": 552
+    },
+    "fronts": [],
+    "removed": []
+  },
+  "quidditch": {
+    "src": "assets/maps/魁地奇球场.png",
+    "spots": [],
+    "exits": [],
+    "walls": [],
+    "bounds": {
+      "x0": 40,
+      "y0": 100,
+      "x1": 920,
+      "y1": 552
+    },
+    "fronts": [],
+    "removed": []
   }
 }
