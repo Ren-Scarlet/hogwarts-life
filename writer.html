@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>写剧情 · 一步步来</title>
+<style>
+:root{--bg:#f7f2e8;--card:#fffdf8;--ink:#2c241b;--muted:#776a56;--line:#e5d9c2;--gold:#a97b2f;--blue:#3e6c8c;--err:#b33}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "Microsoft YaHei",system-ui,sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:12px 22px;background:#fffdf8;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header b{font-size:20px;color:var(--gold)}
+header .grow{flex:1}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 16px;cursor:pointer;color:var(--ink)}
+button:hover{border-color:var(--gold)}
+button.primary{background:var(--gold);border-color:var(--gold);color:#fff}
+button:disabled{opacity:.55;cursor:default}
+a{color:var(--blue)}
+.wrap{max-width:860px;margin:26px auto 60px;padding:0 16px}
+.steps{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.steps span{flex:1;min-width:100px;text-align:center;padding:7px 4px;border-radius:8px;background:#eee5d3;color:var(--muted);font-size:13px}
+.steps span.on{background:var(--gold);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:30px 34px;box-shadow:0 3px 14px #00000008}
+.card h1{font-size:26px;margin:0 0 6px}
+.card h2{font-size:20px;margin:24px 0 8px}
+.lead{color:var(--muted);margin:0 0 22px}
+label{display:block;font-size:15px;color:var(--muted);margin:18px 0 6px}
+input,select,textarea{width:100%;font:inherit;padding:11px 13px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+textarea{min-height:150px;resize:vertical;line-height:1.7}
+input.big{font-size:22px;padding:14px}
+.hint{font-size:14px;color:var(--muted)}
+.navbar{display:flex;gap:12px;margin-top:22px;align-items:center}
+.navbar .grow{flex:1}
+.msg{margin-top:14px;color:var(--gold);min-height:24px}
+.msg.err{color:var(--err)}
+.seg{border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:16px 0;background:#fff}
+.seg .segHead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.seg .segHead b{font-size:19px;color:var(--gold)}
+.seg .segHead .grow{flex:1}
+.seg textarea{min-height:110px}
+.choiceRow{display:grid;grid-template-columns:1fr 1.6fr 40px;gap:8px;margin:8px 0;align-items:start}
+.choiceRow input,.choiceRow textarea{min-height:56px}
+.storyboard{border:1px dashed var(--line);border-radius:12px;padding:16px 20px;background:#fff}
+.storyboard .segm{padding:10px 0 16px;border-bottom:1px solid var(--line)}
+.storyboard .segm:last-child{border-bottom:0}
+.storyboard .segm b{color:var(--gold)}
+.storyboard .segm p{margin:6px 0;white-space:pre-wrap}
+.storyboard .segm .opt{margin-left:18px;color:var(--muted);font-size:15px}
+.alt{border-top:1px solid var(--line);margin-top:34px;padding-top:22px}
+.alt textarea{min-height:130px}
+.listRow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.listRow .grow{flex:1}
+.tag{display:inline-block;background:#efe1bd;border-radius:20px;padding:1px 10px;font-size:12px;color:#6a5220}
+.preview{display:none;margin-top:16px;padding:18px 20px;border:1px solid var(--line);border-radius:10px;background:#fdf8ec;white-space:pre-wrap}
+.preview.on{display:block}
+</style>
+</head>
+<body>
+<header>
+  <b>写剧情</b>
+  <span class="hint">一步一步来，不懂代码也能写</span>
+  <span class="grow"></span>
+  <a href="layout-editor.html">地图编辑器（老版，照常用）</a>
+  <a href="studio.html?full=1">高级工作台</a>
+  <button id="btnTest">试玩</button>
+  <button class="primary" id="btnPublish">发布到游戏</button>
+</header>
+<div class="wrap">
+  <div class="steps" id="steps"></div>
+  <div class="card" id="stage"></div>
+  <div class="navbar">
+    <button id="btnBack">上一步</button>
+    <span class="grow"></span>
+    <button class="primary" id="btnNext">下一步</button>
+  </div>
+  <div class="msg" id="msg"></div>
+</div>
+
+<script>
+"use strict";
+var KEY="hw_author_v1", TOKEN_KEY="hw_github_token", PATH="author-content.json";
+var REPO="Ren-Scarlet/hogwarts-life", BRANCH="main";
+var DAT=null, CAT=null, W={stage:0,line:null};
+
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function say(t,err){var e=$("msg");e.textContent=t||"";e.className="msg"+(err?" err":"")}
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function blank(){return{version:1,npcs:{},dialogue:{},scenes:{},items:{},quests:{},storylines:{},story:{events:{},npcs:{},scenes:{},strings:{},newEvents:[]}}}
+function newLine(){return{id:"my_plot_"+Date.now().toString(36),name:"",kind:"main",enabled:true,
+  trigger:{place:"",dayMin:1,dayMax:"",period:"",mode:"auto",spot:""},start:"s1",
+  steps:[{id:"s1",title:"第 1 段",place:"",text:"",guide:[],choices:[]}],source:"writer"}}
+
+/* ===== 读线上内容做底，再叠本机修改 ===== */
+function loadAll(){
+  return fetch(PATH+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(remote){
+    var base=remote&&typeof remote==="object"?remote:blank();
+    DAT=clone(base);
+    var local=null;try{local=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+    if(local&&typeof local==="object"){
+      ["npcs","dialogue","scenes","items","quests","storylines"].forEach(function(k){
+        if(local[k]&&typeof local[k]==="object")DAT[k]=Object.assign({},DAT[k]||{},local[k]);
+      });
+      if(local.story&&typeof local.story==="object"){
+        DAT.story=DAT.story||{};
+        Object.keys(local.story).forEach(function(k){
+          if(k==="newEvents"&&Array.isArray(local.story[k]))DAT.story[k]=local.story[k].concat((DAT.story[k]||[]).filter(function(e){return!local.story[k].some(function(x){return x.id===e.id})}));
+          else if(local.story[k]&&typeof local.story[k]==="object")DAT.story[k]=Object.assign({},DAT.story[k]||{},local.story[k]);
+        });
+      }
+    }
+  }).catch(function(){DAT=blank()});
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DAT))}catch(e){say("本机保存失败："+e.message,1)}}
+function loadCatalog(){
+  return fetch("text-catalog.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null})
+    .then(function(c){CAT=c&&c.scenes?c:null}).catch(function(){CAT=null});
+}
+function sceneName(id){
+  if(CAT&&CAT.scenes)for(var i=0;i<CAT.scenes.length;i++)if(CAT.scenes[i].id===id)return CAT.scenes[i].name||id;
+  if(DAT&&DAT.scenes&&DAT.scenes[id])return DAT.scenes[id].name||id;
+  return id||"";
+}
+function sceneOpts(sel,withBlank){
+  var ids=[],seen={};
+  if(CAT&&CAT.scenes)CAT.scenes.forEach(function(s){if(s.id&&!seen[s.id]){seen[s.id]=1;ids.push(s.id)}});
+  Object.keys(DAT.scenes||{}).forEach(function(id){if(!seen[id]){seen[id]=1;ids.push(id)}});
+  if(sel&&!seen[sel])ids.unshift(sel);
+  return (withBlank?'<option value="">（选一个地点）</option>':"")+ids.map(function(id){
+    return '<option value="'+esc(id)+'"'+(id===sel?" selected":"")+">"+esc(sceneName(id))+"</option>";
+  }).join("");
+}
+function findScene(word){
+  word=String(word||"").trim();if(!word)return"";
+  if(CAT&&CAT.scenes)for(var i=0;i<CAT.scenes.length;i++){
+    var s=CAT.scenes[i],n=s.name||"";
+    if(n===word||s.id===word)return s.id;
+    if(word.length>=2&&(n.indexOf(word)>=0||word.indexOf(n)>=0))return s.id;
+  }
+  return word;
+}
+
+/* ===== 步骤条 ===== */
+var STAGE_NAMES=["开始","名字","地点","什么时候","写内容","完成"];
+function renderSteps(){
+  $("steps").innerHTML=STAGE_NAMES.map(function(n,i){return '<span class="'+(i===W.stage?"on":"")+'">'+(i+1)+". "+n+"</span>"}).join("");
+  $("btnBack").style.visibility=W.stage?"visible":"hidden";
+  $("btnNext").textContent=W.stage===5?"存进游戏":(W.stage===4?"写好了，下一步 →":"下一步 →");
+}
+
+/* ===== 每一屏 ===== */
+function render(){
+  renderSteps();var h="";
+  if(W.stage===0){
+    h='<h1>写一条自己的剧情</h1><p class="lead">我会一步一步问你：叫什么、在什么地方、什么时候发生、然后一段一段写它。不用管代号、坐标、数字。</p>'+
+      '<button class="primary" id="goWizard" style="font-size:19px;padding:13px 28px">开始写一条新剧情</button>'+
+      '<h2>已经写过的剧情</h2><div id="myList"></div>'+
+      '<div class="alt"><h2>或者，直接把你想写的剧情说给我</h2>'+
+      '<p class="hint">照着平常说话写就行，例如：<br>名字：哭泣的画像<br>地点：东翼走廊<br>第2天，白天，一走到就自动发生<br>第一段：你听见一阵哭声……<br>选项：上前询问 → 画像说她被困住了<br>第二段：你决定去钟楼看看。</p>'+
+      '<textarea id="rawText" placeholder="把你想写的剧情粘贴在这里"></textarea>'+
+      '<div style="margin-top:10px"><button id="goParse">帮我排成一段一段</button></div></div>';
+  }else if(W.stage===1){
+    var L=W.line;
+    h='<h1>这条剧情叫什么名字？</h1><p class="lead">玩家会在游戏里的「剧情线」列表看到这个名字。写你自己的话就行。</p>'+
+      '<label>名字</label><input class="big" id="fName" placeholder="比如：哭泣的画像" value="'+esc(L.name)+'">'+
+      '<label>这是主线还是支线？</label><select id="fKind">'+
+        '<option value="main"'+(L.kind!=="side"?" selected":"")+">主线</option>"+
+        '<option value="side"'+(L.kind==="side"?" selected":"")+">支线</option></select>";
+  }else if(W.stage===2){
+    h='<h1>玩家在什么地方遇到它？</h1><p class="lead">从下面的中文地点里选一个。你写的剧情会在那个地方发生。</p>'+
+      '<label>地点</label><select id="fPlace">'+sceneOpts(W.line.trigger.place,true)+"</select>"+
+      '<p class="hint">想让玩家在多个地方经历这段剧情？先选第一个，后面写内容时每一段还能单独改地点。</p>';
+  }else if(W.stage===3){
+    var t=W.line.trigger;
+    h='<h1>什么时候、怎么开始？</h1><p class="lead">这里决定玩家怎样遇到这段剧情。</p>'+
+      '<label>从第几天开始</label><input id="fDayMin" type="number" min="1" placeholder="比如 1" value="'+esc(t.dayMin)+'">'+
+      '<p class="hint">留空就是不限天数。</p>'+
+      '<label>到第几天结束（可不填）</label><input id="fDayMax" type="number" min="1" placeholder="留空表示一直有效" value="'+esc(t.dayMax)+'">'+
+      '<label>什么时段（可不选）</label><select id="fPeriod">'+
+        [["","不限时段"],["day","白天"],["night","夜晚"],[0,"清晨"],[1,"上午"],[2,"下午"],[3,"傍晚"],[4,"夜晚"]].map(function(p){
+          return '<option value="'+esc(p[0])+'"'+(String(t.period)===String(p[0])?" selected":"")+">"+p[1]+"</option>";
+        }).join("")+"</select>"+
+      '<label>怎么开始</label><select id="fMode">'+
+        [["auto","玩家一走到这个地方，剧情自动发生"],["spot","走到地图上的互动点，按 E 发生"],["manual","玩家自己点按钮才开始"]].map(function(m){
+          return '<option value="'+m[0]+'"'+(t.mode===m[0]?" selected":"")+">"+m[1]+"</option>";
+        }).join("")+"</select>"+
+      '<div id="spotBox" style="'+(t.mode==="spot"?"":"display:none")+'"><label>互动点叫什么名字</label>'+
+        '<input id="fSpot" placeholder="比如：哭泣的画像" value="'+esc(t.spot||"")+'"></div>';
+  }else if(W.stage===4){
+    h='<h1>一段一段写发生了什么</h1><p class="lead">每一段就是玩家看到的一屏文字。想让他选，就写按钮上的话和选了以后显示什么。</p>'+
+      '<div id="stepList"></div><div style="margin-top:14px"><button id="addStep">＋ 再加一段</button></div>'+
+      '<p class="hint" style="margin-top:18px">写完点下面「写好了，下一步」，可以先预览再存进游戏。</p>';
+  }else{
+    h='<h1>写好了，看看对不对</h1><p class="lead">这是玩家会看到的样子。没问题就点右上角「存进游戏」，然后点「试玩」。</p>'+
+      '<div class="storyboard" id="storyboard"></div>'+
+      '<div style="margin-top:20px"><button id="btnPreview">预览玩家看到的样子</button></div>'+
+      '<div class="preview" id="previewBox"></div>'+
+      '<div style="margin-top:26px;border-top:1px solid var(--line);padding-top:18px">'+
+        '<label>GitHub 令牌（只在发布到仓库时用，存在你自己电脑里）</label>'+
+        '<input id="fToken" type="password" placeholder="第一次发布要填，之后会自动记住" value="'+esc(token())+'">'+
+        '<p class="hint">填了令牌，点右上角「发布到游戏」就能让别人也看到。</p></div>';
+  }
+  $("stage").innerHTML=h;
+  bind();if(W.stage===4)renderSteps4();if(W.stage===5)renderStoryboard();
+  if(W.stage===0)renderMyList();
+}
+function bind(){
+  var g=function(id,fn){if($(id))$(id).onclick=fn};
+  g("goWizard",function(){W.line=newLine();go(1)});
+  g("goParse",function(){parseRaw($("rawText").value)});
+  g("addStep",function(){collectSteps();W.line.steps.push({id:"s"+(W.line.steps.length+1),title:"第 "+(W.line.steps.length+1)+" 段",place:W.line.trigger.place,text:"",guide:[],choices:[]});render()});
+  g("btnPreview",function(){var b=$("previewBox");b.innerHTML=previewHtml();b.className="preview on"});
+  var m=$("fMode");if(m)m.onchange=function(){$("spotBox").style.display=m.value==="spot"?"":"none"};
+  if($("fMode"))$("fMode").value=W.line.trigger.mode;
+}
+
+/* ===== 第 4 屏：一段一段 ===== */
+function renderSteps4(){
+  var host=$("stepList");if(!host)return;
+  host.innerHTML=W.line.steps.map(function(s,i){
+    var choices=s.choices||[];
+    return '<div class="seg" data-i="'+i+'"><div class="segHead"><b>第 '+(i+1)+' 段</b><span class="grow"></span>'+
+      (W.line.steps.length>1?'<button class="delSeg">删掉这段</button>':"")+"</div>"+
+      '<label>这一段玩家看到什么</label><textarea class="segText" placeholder="直接写玩家看到的文字，想分段就空一行">'+esc(s.text||"")+"</textarea>"+
+      '<label>这一段发生在哪（和上面一样就不用改）</label><select class="segPlace">'+sceneOpts(s.place||W.line.trigger.place,true)+"</select>"+
+      '<label>玩家要做选择吗？</label><select class="choiceMode">'+
+        '<option value="0"'+(choices.length?"":" selected")+">不用选，自动往下走</option>"+
+        '<option value="1"'+(choices.length?" selected":"")+">要给玩家几个选择</option></select>"+
+      '<div class="choices" style="'+(choices.length?"":"display:none")+'">'+
+        choices.map(function(c,j){return choiceRow(c,j)}).join("")+
+        '<button class="addChoice">＋ 加一个选择</button></div></div>';
+  }).join("");
+  Array.prototype.forEach.call(host.querySelectorAll(".seg"),function(seg){
+    var i=+seg.dataset.i;
+    var cm=seg.querySelector(".choiceMode");
+    cm.onchange=function(){seg.querySelector(".choices").style.display=cm.value==="1"?"":"none";if(cm.value==="1"&&!seg.querySelectorAll(".choiceRow").length)seg.querySelector(".addChoice").click()};
+    seg.querySelector(".addChoice").onclick=function(){
+      var box=seg.querySelector(".choices"),div=document.createElement("div");
+      div.innerHTML=choiceRow({},box.querySelectorAll(".choiceRow").length);box.insertBefore(div,seg.querySelector(".addChoice"));bindDel(seg);
+    };
+    var del=seg.querySelector(".delSeg");if(del)del.onclick=function(){collectSteps();W.line.steps.splice(i,1);renumber();render()};
+    bindDel(seg);
+  });
+}
+function choiceRow(c,j){
+  return '<div class="choiceRow"><div><input class="cLabel" placeholder="按钮上写什么" value="'+esc(c.label||"")+'"></div>'+
+    '<div><textarea class="cReply" placeholder="选了以后显示什么">'+esc(c.reply||"")+"</textarea></div>"+
+    '<div><button class="cDel">删</button></div></div>';
+}
+function bindDel(seg){
+  Array.prototype.forEach.call(seg.querySelectorAll(".cDel"),function(b){
+    b.onclick=function(){b.parentNode.parentNode.remove()};
+  });
+}
+function renumber(){
+  W.line.steps.forEach(function(s,i){s.id="s"+(i+1);s.title="第 "+(i+1)+" 段"});
+  W.line.start=W.line.steps.length?"s1":"";
+}
+function collectSteps(){
+  var host=$("stepList");if(!host)return;
+  var out=[];
+  Array.prototype.forEach.call(host.querySelectorAll(".seg"),function(seg,i){
+    var withChoice=seg.querySelector(".choiceMode").value==="1";
+    var choices=[];
+    if(withChoice)Array.prototype.forEach.call(seg.querySelectorAll(".choiceRow"),function(row){
+      var label=row.querySelector(".cLabel").value.trim(),reply=row.querySelector(".cReply").value.trim();
+      if(label||reply)choices.push({label:label,reply:reply,next:""});
+    });
+    out.push({id:"s"+(i+1),title:"第 "+(i+1)+" 段",text:seg.querySelector(".segText").value,
+      place:seg.querySelector(".segPlace").value||W.line.trigger.place,guide:[],choices:choices});
+  });
+  W.line.steps=out;renumber();
+  out.forEach(function(s,i){
+    var nxt=i+1<out.length?out[i+1].id:"";
+    if(s.choices.length)s.choices.forEach(function(c){c.next=nxt});
+    else s.next=nxt;
+  });
+}
+
+/* ===== 读当前屏输入回内存 ===== */
+function collect(){
+  if(W.stage===1){
+    W.line.name=$("fName").value.trim();W.line.kind=$("fKind").value;
+  }else if(W.stage===2){
+    var p=$("fPlace").value;W.line.trigger.place=p;
+    W.line.steps.forEach(function(s){if(!s.place)s.place=p});
+  }else if(W.stage===3){
+    var t=W.line.trigger;
+    t.dayMin=$("fDayMin").value.trim();t.dayMax=$("fDayMax").value.trim();
+    t.period=$("fPeriod").value;t.mode=$("fMode").value;
+    t.spot=$("fSpot")?$("fSpot").value.trim():"";
+    if(t.mode==="spot"){
+      W.line.steps.forEach(function(s){if(!s.spot)s.spot=t.spot||"剧情互动点"});
+    }else W.line.steps.forEach(function(s){delete s.spot});
+  }else if(W.stage===4)collectSteps();
+  else if(W.stage===5){try{localStorage.setItem(TOKEN_KEY,$("fToken").value.trim())}catch(e){}}
+}
+function go(n){W.stage=n;say("");render();window.scrollTo(0,0)}
+$("btnNext").onclick=function(){
+  collect();
+  if(W.stage===1&&!W.line.name){say("先给这条剧情起个名字吧。",1);return}
+  if(W.stage===2&&!W.line.trigger.place){say("选一个地点。",1);return}
+  if(W.stage===4){
+    if(!W.line.steps.some(function(s){return s.text.trim()})){say("至少写一段玩家能看到的话。",1);return}
+    DAT.storylines[W.line.id]=W.line;save();go(5);return;
+  }
+  if(W.stage===5){store();return}
+  go(W.stage+1);
+};
+$("btnBack").onclick=function(){if(!W.stage)return;collect();go(W.stage-1)};
+function store(){
+  DAT.storylines[W.line.id]=W.line;save();
+  say("已存进游戏，点右上角「试玩」就能看到。");
+}
+$("btnTest").onclick=function(){store();window.open("index.html?debug=1","_blank")};
+$("btnPublish").onclick=function(){collect();store();publish()};
+
+/* ===== 预览 / 故事板 ===== */
+function previewHtml(){
+  var L=W.line,out="<b>"+esc(L.name||"剧情")+"</b>\n"+esc(sceneName(L.trigger.place))+" · "+esc(triggerWords(L.trigger))+"\n\n";
+  L.steps.forEach(function(s,i){
+    out+="【第 "+(i+1)+" 段】\n"+esc(s.text||"")+"\n";
+    (s.choices||[]).forEach(function(c){out+="  ["+esc(c.label)+"] → "+esc(c.reply||"")+"\n"});
+    out+="\n";
+  });
+  return out;
+}
+function renderStoryboard(){
+  var b=$("storyboard");if(!b)return;
+  b.innerHTML='<p style="margin-top:0"><b>'+esc(W.line.name)+"</b> <span class='tag'>"+(W.line.kind==="side"?"支线":"主线")+"</span>"+
+    '<br><span class="hint">'+esc(sceneName(W.line.trigger.place))+" · "+esc(triggerWords(W.line.trigger))+" · 共 "+W.line.steps.length+" 段</span></p>"+
+    W.line.steps.map(function(s,i){
+      return '<div class="segm"><b>第 '+(i+1)+" 段 · "+esc(sceneName(s.place||W.line.trigger.place))+"</b>"+
+        "<p>"+esc(s.text||"（还没写）")+"</p>"+
+        (s.choices||[]).map(function(c){return '<div class="opt">按钮「'+esc(c.label)+"」→ "+esc(c.reply||"")+"</div>"}).join("")+"</div>";
+    }).join("");
+}
+function triggerWords(t){
+  var a=[];if(t.dayMin||t.dayMax)a.push("第"+(t.dayMin||1)+(t.dayMax?"~"+t.dayMax:"")+"天");
+  if(t.period==="night"||t.period===4)a.push("夜晚");else if(t.period==="day")a.push("白天");
+  else if(t.period!==""&&t.period!=="any")a.push(["清晨","上午","下午","傍晚","夜晚"][+t.period]||t.period);
+  a.push(t.mode==="auto"?"自动发生":t.mode==="spot"?"按 E 发生":"点按钮发生");
+  return a.join(" · ");
+}
+
+/* ===== 直接说给我：把大白话排成一段一段 ===== */
+function parseRaw(raw){
+  var text=String(raw||"").trim();if(!text){say("先把你想写的剧情写下来。",1);return}
+  var L=newLine(),cur=null;
+  text.split(/\r?\n/).forEach(function(line){
+    var s=line.trim();if(!s)return;
+    var m;
+    if((m=s.match(/^(?:名字|标题|主线|任务|剧情名)[:：]\s*(.+)$/))){L.name=m[1].trim();return}
+    if((m=s.match(/^(?:地点|场景|在)[:：]?\s*(.+)$/))){L.trigger.place=findScene(m[1]);return}
+    if((m=s.match(/^第\s*(\d+)\s*(?:个)?天(?:\s*[~至到-]\s*(\d+)\s*天?)?/))){L.trigger.dayMin=m[1];if(m[2])L.trigger.dayMax=m[2];return}
+    if(/白天|清晨|上午|下午|傍晚|夜晚|晚上/.test(s)&&!/段|选项|按钮/.test(s)){
+      var p=/清晨/.test(s)?0:/上午/.test(s)?1:/下午/.test(s)?2:/傍晚/.test(s)?3:/夜晚|晚上/.test(s)?4:"day";
+      L.trigger.period=p;return;
+    }
+    if(/自动|一走到|走到就/.test(s)&&!/段|选项|按钮/.test(s)){L.trigger.mode="auto";return}
+    if(/按\s*E|互动点/.test(s)){L.trigger.mode="spot";var q=s.match(/互动点(?:叫|名字)?[:：]?\s*(.+)/);L.trigger.spot=q?q[1].trim():"剧情互动点";return}
+    if(/点按钮|手动/.test(s)){L.trigger.mode="manual";return}
+    if((m=s.match(/^第?\s*([0-9一二三四五六七八九十]+)\s*段[:：]?\s*(.*)$/))){
+      cur={id:"s"+(L.steps.length+1),title:"第 "+(L.steps.length+1)+" 段",place:L.trigger.place,text:m[2]||"",guide:[],choices:[]};
+      L.steps.push(cur);return;
+    }
+    if((m=s.match(/^(?:选项|按钮|选择)[:：]?\s*(.+?)\s*(?:→|->|：)\s*(.+)$/))){
+      if(!cur){cur={id:"s1",title:"第 1 段",place:L.trigger.place,text:"",guide:[],choices:[]};L.steps.push(cur)}
+      cur.choices.push({label:m[1].trim(),reply:m[2].trim(),next:""});return;
+    }
+    if(!cur){cur={id:"s1",title:"第 1 段",place:L.trigger.place,text:"",guide:[],choices:[]};L.steps.push(cur)}
+    cur.text+=(cur.text?"\n":"")+s;
+  });
+  if(!L.name)L.name="我写的剧情";
+  if(!L.steps.length)L.steps.push({id:"s1",title:"第 1 段",place:L.trigger.place,text:"",guide:[],choices:[]});
+  L.steps.forEach(function(s,i){
+    var n=i+1<L.steps.length?L.steps[i+1].id:"";
+    if(s.choices.length)s.choices.forEach(function(c){c.next=n});else s.next=n;
+  });
+  W.line=L;DAT.storylines[L.id]=L;save();go(4);say("排好了：一共 "+L.steps.length+" 段。检查一下，再往下走。");
+}
+
+/* ===== 已有剧情 ===== */
+function renderMyList(){
+  var host=$("myList");if(!host)return;
+  var ids=Object.keys(DAT.storylines||{}).filter(function(id){var l=DAT.storylines[id];return l&&(l.source==="writer"||/^my_plot_/.test(id))});
+  if(!ids.length){host.innerHTML='<p class="hint">还没有。点上面「开始写一条新剧情」。</p>';return}
+  host.innerHTML=ids.map(function(id){var l=DAT.storylines[id];
+    return '<div class="listRow"><span class="grow"><b>'+esc(l.name||id)+"</b> <span class='tag'>"+((l.steps||[]).length)+" 段</span></span>"+
+      '<button class="editPlot" data-id="'+esc(id)+'">继续改</button>'+
+      '<button class="delPlot" data-id="'+esc(id)+'">删掉</button></div>';
+  }).join("");
+  Array.prototype.forEach.call(host.querySelectorAll(".editPlot"),function(b){b.onclick=function(){W.line=clone(DAT.storylines[b.dataset.id]);go(1)}});
+  Array.prototype.forEach.call(host.querySelectorAll(".delPlot"),function(b){b.onclick=function(){delete DAT.storylines[b.dataset.id];save();render()}});
+}
+
+/* ===== 发布到仓库 ===== */
+function token(){try{return localStorage.getItem(TOKEN_KEY)||""}catch(e){return""}}
+function b64(str){return btoa(unescape(encodeURIComponent(str)))}
+async function putFile(tok,path,obj,message){
+  var api="https://api.github.com/repos/"+REPO+"/contents/"+path;
+  var head={Authorization:"Bearer "+tok,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};
+  var sha=null,cur=await fetch(api+"?ref="+BRANCH,{headers:head});
+  if(cur.ok){var j=await cur.json();sha=j.sha}else if(cur.status!==404)throw new Error("读取失败 HTTP "+cur.status);
+  var body={message:message,content:b64(JSON.stringify(obj,null,2)+"\n"),branch:BRANCH};if(sha)body.sha=sha;
+  var put=await fetch(api,{method:"PUT",headers:Object.assign({},head,{"Content-Type":"application/json"}),body:JSON.stringify(body)});
+  if(!put.ok){var e=await put.json().catch(function(){return{}});throw new Error("上传失败 HTTP "+put.status+(e.message?" · "+e.message:""))}
+}
+async function publish(){
+  var tok=token();if(!tok){say("先在「完成」那一页填上 GitHub 令牌。",1);return}
+  say("正在发布，请稍候…");$("btnPublish").disabled=true;
+  try{await putFile(tok,PATH,DAT,"chore: 通过写剧情向导更新剧情");say("已发布！约 30 秒后线上更新。")}
+  catch(e){say("发布失败："+e.message,1)}
+  finally{$("btnPublish").disabled=false}
+}
+
+/* ===== 启动 ===== */
+loadAll().then(loadCatalog).then(function(){W.line=newLine();render()});
+</script>
+</body>
+</html>
