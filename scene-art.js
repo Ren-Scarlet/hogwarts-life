@@ -209,6 +209,7 @@
   var USER_KEY = "hw_layout_v1", LIVE_KEY = "hw_layout_current";
   var REMOTE_URL = "layout-config.json";  /* 调整工具一键发布后写进仓库的共享布局 */
   var userFronts = {};   /* 玩家在调整工具里拖出来的前景遮挡矩形 */
+  var removedLedger = {}; /* 每个场景被「真删除」的元素，写回 LIVE 供工作台恢复 */
 
   function spotLabelSafe(s) {
     /* 动态标签（如决斗台的「还没开放/发起对决」）用稳定的 key 供布局工具识别，
@@ -230,6 +231,29 @@
       var sc = SCENES[id]; if (!sc || !o[id]) return;
       /* 编辑器里换的底图：改 ART.src，绘制时按当前 src 取图，刷新即生效 */
       if (typeof o[id].src === "string" && /^assets\//.test(o[id].src) && ART[id]) ART[id].src = o[id].src;
+      /* 「真删除」：工作台移入回收站的自带互动点/出口，这里从场景里彻底移除。
+         按 kind + key + 同名序号匹配，和编辑器侧 takeOne 的 counts 规则一致；
+         找不到就跳过，保证 applyLayout 被多次调用时幂等。删除账本 (removedLedger)
+         供 publishLiveLayout 写回，让工作台「从游戏同步」也能拿到回收站内容恢复。 */
+      /* 账本直接反映配置声明的删除，多次 applyLayout 也不漂移（同步时据此还原回收站）。 */
+      removedLedger[id] = (o[id].removed || []).filter(function (r) {
+        return r && (r.kind === "spot" || r.kind === "exit") && r.key;
+      }).map(function (r) {
+        return { kind: r.kind, key: r.key, label: r.label || r.key, item: r.item };
+      });
+      var rmCount = {};
+      (o[id].removed || []).forEach(function (r) {
+        if (!r || (r.kind !== "spot" && r.kind !== "exit") || !r.key) return;
+        var arr = r.kind === "exit" ? sc.exits : sc.spots;
+        if (!Array.isArray(arr)) return;
+        var n = rmCount[r.key] || 0; rmCount[r.key] = n + 1;
+        var hits = [];
+        for (var i = 0; i < arr.length; i++) {
+          var lab = r.kind === "exit" ? arr[i].label : spotLabelSafe(arr[i]);
+          if (lab === r.key) hits.push(i);
+        }
+        if (hits[n] !== undefined) arr.splice(hits[n], 1);
+      });
       var counts = {};
       (o[id].spots || []).forEach(function (s) {
         /* key 是元素原来的名字：编辑器里改了显示文字，也还能对回场景里那个点 */
@@ -387,6 +411,10 @@
           }) : [])).map(function (r) {
             if (r.diag) return { diag: true, x1: r.x1, y1: r.y1, x2: r.x2, y2: r.y2, t: r.t || 12 };
             return { x: r.x, y: r.y, w: r.w, h: r.h };
+          }),
+          /* 回收站：被真删除的自带元素，工作台同步后能列出并恢复 */
+          removed: (removedLedger[id] || []).map(function (r) {
+            return { kind: r.kind, key: r.key, label: r.label || r.key, item: r.item };
           })
         };
       });

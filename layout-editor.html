@@ -27,6 +27,8 @@
   .item.wall{color:#ffb4a8}
   .item.front{color:#9ad9ff}
   .item.bounds{color:#ffe08a}
+  .item.trash-hint{color:#b9c2d0;cursor:default;border-top:1px dashed #4a5160;margin-top:8px;padding-top:8px}
+  .item.trash{color:#8fe0a8}
   .coords{display:grid;grid-template-columns:34px 1fr;gap:5px;align-items:center;font-size:12px;margin:6px 0}
   .coords input,.coords select{width:100%;padding:4px 6px}
   .hint{font-size:11px;color:#8c887d;line-height:1.6;padding:4px 0}
@@ -66,6 +68,7 @@
       <button id="undoPoly" disabled>退一点</button>
       <button id="dedupe">清理重复层</button>
       <button id="newScene">＋ 新场景</button>
+      <button id="dup">复制所选</button>
       <button id="del">删除所选</button>
       <button id="sync">从游戏同步</button>
     </div>
@@ -429,6 +432,8 @@ function applyWalls(o,id){
 function takeOne(id,c){
   if(!data[id]||!c)return;
   if(typeof c.src==="string"&&c.src.indexOf("assets/")===0)data[id].src=c.src;
+  /* 回收站：游戏侧真删的元素记在 removed 里，同步回来后供工作台列出/恢复 */
+  if(Array.isArray(c.removed))data[id].removed=c.removed.map(r=>({kind:r.kind,key:r.key,label:r.label||r.key,item:r.item||null}));
   if(Array.isArray(c.spots))data[id].spots=c.spots.map(s=>({label:s.label,key:s.key||s.label,x:+s.x||0,y:+s.y||0,r:+s.r||32,hidden:!!s.hidden,add:!!s.add,text:s.text||""}));
   if(Array.isArray(c.exits))data[id].exits=c.exits.map(e=>{
     const o={label:e.label,key:e.key||e.label,x:+e.x||0,y:+e.y||0,w:+e.w||100,h:+e.h||40,to:e.to||"",hidden:!!e.hidden,add:!!e.add};
@@ -453,7 +458,7 @@ function applyConfig(o){
   Object.keys(o).forEach(id=>{
     const c=o[id];
     if(!c||typeof c!=="object")return;
-    if(!data[id])data[id]={src:"",spots:[],exits:[],walls:[],bounds:{x0:40,y0:80,x1:920,y1:552},fronts:[]};
+    if(!data[id])data[id]={src:"",spots:[],exits:[],walls:[],bounds:{x0:40,y0:80,x1:920,y1:552},fronts:[],removed:[]};
     takeOne(id,c);
   });
 }
@@ -646,10 +651,18 @@ function renderList(){
   (data[cur].walls||[]).forEach((w,i)=>{html+=mark("wall",i,w.diag?`╱ 斜线碰撞 ${i+1}`:`▨ 碰撞区 ${i+1} · ${num(w.w)}×${num(w.h)}`,"wall")});
   (data[cur].fronts||[]).forEach((f,i)=>{html+=mark("front",i,`▤ 遮挡区 ${i+1} · ${num(f.x)},${num(f.y)}`,"front")});
   html+=mark("bounds",undefined,"◇ 可走范围","bounds");
+  const bin=data[cur].removed||[];
+  if(bin.length){
+    html+='<div class="item trash-hint">♻ 回收站（点恢复）：</div>';
+    bin.forEach((r,i)=>{html+=`<div class="item trash" data-ri="${i}">↩ ${r.kind==="exit"?"▣ 出口":"◉ 互动点"} ${r.label||r.key}</div>`});
+  }
   box.innerHTML=html;
-  [...box.children].forEach(el=>el.onclick=()=>{
-    sel={kind:el.dataset.k,i:el.hasAttribute("data-i")?+el.dataset.i:undefined};
-    renderList();renderInputs();draw();
+  [...box.children].forEach(el=>{
+    if(el.hasAttribute("data-ri")){el.onclick=()=>restoreRemoved(+el.dataset.ri);return}
+    el.onclick=()=>{
+      sel={kind:el.dataset.k,i:el.hasAttribute("data-i")?+el.dataset.i:undefined};
+      renderList();renderInputs();draw();
+    };
   });
 }
 function renderInputs(){
@@ -822,18 +835,38 @@ $("addFront").onclick=()=>{
   sel={kind:"front",i:data[cur].fronts.length-1};
   renderList();renderInputs();draw();msg("已新增遮挡区，拖到栏杆/横梁上盖住玩家；右下角白块可拉大小");
 };
+/* 用递增序号找未被占用的名字：同名会让游戏侧按 key 匹配时只认第一个，
+   导致后加的互动点/出口「加了却没生效」。 */
+function uniqueName(arr,base){
+  let n=1,nm=base;
+  while(arr.some(x=>(x.key||x.label)===nm)){n++;nm=base+n}
+  return nm;
+}
 $("addSpot").onclick=()=>{
   data[cur].spots=data[cur].spots||[];
-  const nm="新互动点"+(data[cur].spots.length+1);
+  const nm=uniqueName(data[cur].spots,"新互动点");
   data[cur].spots.push({label:nm,key:nm,x:480,y:400,r:34,add:true,hidden:false,text:"这里可以仔细看看。"});
   sel={kind:"spot",i:data[cur].spots.length-1};
-  renderList();renderInputs();draw();msg("已新增互动点：右侧可改名称与说明，游戏里按 E 能触发");
+  renderList();renderInputs();draw();msg("已新增互动点「"+nm+"」：右侧可改名称与说明，游戏里按 E 能触发");
 };
 $("addExit").onclick=()=>{
   data[cur].exits=data[cur].exits||[];
-  data[cur].exits.push({label:"新出口",key:"新出口",x:420,y:520,w:100,h:40,to:"hall",add:true,hidden:false});
+  const nm=uniqueName(data[cur].exits,"新出口");
+  data[cur].exits.push({label:nm,key:nm,x:420,y:520,w:100,h:40,to:"hall",add:true,hidden:false});
   sel={kind:"exit",i:data[cur].exits.length-1};
-  renderList();renderInputs();draw();msg("已新增出口：在右侧「目标场景」用中文下拉选要去的地方");
+  renderList();renderInputs();draw();msg("已新增出口「"+nm+"」：右侧「目标场景」用中文下拉选要去的地方，拖金牌调位置");
+};
+/* 复制所选互动点/出口：基于现有坐标派生新入口，命名唯一、目标场景可再改 */
+$("dup").onclick=()=>{
+  if(!sel){msg("先选中一个互动点或出口再复制");return}
+  const key={spot:"spots",exit:"exits"}[sel.kind];
+  if(!key){msg("只能复制互动点或出口");return}
+  const arr=data[cur][key]||[],o=arr[sel.i];if(!o)return;
+  const nm=uniqueName(arr,sel.kind==="exit"?"新出口":"新互动点");
+  const c=clone(o);c.label=nm;c.key=nm;c.add=true;delete c.hidden;
+  c.x=(+o.x||480)+30;c.y=(+o.y||400)+30;
+  arr.push(c);sel={kind:sel.kind,i:arr.length-1};
+  renderList();renderInputs();draw();msg("已复制为「"+nm+"」并挪开 30px；改目标场景、拖到想要的位置即可");
 };
 $("addDiag").onclick=()=>{
   data[cur].walls=data[cur].walls||[];
@@ -846,10 +879,27 @@ $("del").onclick=()=>{
   if(sel.kind==="bounds"){msg("可走范围不能删除");return}
   const key={spot:"spots",exit:"exits",wall:"walls",front:"fronts"}[sel.kind];
   const arr=data[cur][key]||[],o=arr[sel.i];if(!o)return;
-  if((sel.kind==="spot"||sel.kind==="exit")&&!o.add){o.hidden=true;msg("剧情自带的元素不真删，已设为隐藏（游戏里不再出现）")}
-  else{arr.splice(sel.i,1);msg("已删除")}
+  if(sel.kind==="spot"||sel.kind==="exit"){
+    /* 真删除：从可见数组拿掉，连同完整对象存进回收站。游戏侧读到 removed 后，
+       会把源码里这个自带点彻底移除；想反悔可在下方回收站一键恢复。 */
+    data[cur].removed=data[cur].removed||[];
+    const rk=o.key||spotName(o);
+    data[cur].removed.push({kind:sel.kind,key:rk,label:spotName(o),item:clone(o)});
+    arr.splice(sel.i,1);
+    msg("已删除「"+spotName(o)+"」（游戏里也不再出现）；反悔可在下方回收站恢复");
+  }else{arr.splice(sel.i,1);msg("已删除")}
   sel=null;renderList();renderInputs();draw();
 };
+/* 回收站：一键恢复被真删的自带互动点/出口 */
+function restoreRemoved(i){
+  const bin=data[cur].removed||[],r=bin[i];if(!r)return;
+  const key=r.kind==="exit"?"exits":"spots";
+  const arr=data[cur][key]=data[cur][key]||[];
+  arr.push(clone(r.item||{label:r.key,key:r.key,x:480,y:400,r:34,add:true}));
+  bin.splice(i,1);
+  sel={kind:r.kind,i:arr.length-1};
+  renderList();renderInputs();draw();msg("已恢复「"+(r.label||r.key)+"」；保存后回游戏生效");
+}
 function pub(t,err){const el=$("pubMsg");el.textContent=t;el.className="saved"+(err?" err":"")}
 function b64(str){
   const bytes=new TextEncoder().encode(str);let bin="";
@@ -898,7 +948,7 @@ $("newScene").onclick=()=>{
   data[id]={src:"assets/maps/格兰芬多公共休息室.png",name:name,
     spots:[{label:"仔细看看",x:480,y:400,r:36,add:true,text:"这里可以仔细看看。"}],
     exits:[{label:"返回走廊",x:406,y:514,w:148,h:26,to:"corridor",add:true}],
-    walls:[],bounds:{x0:40,y0:100,x1:920,y1:548},fronts:[],custom:true};
+    walls:[],bounds:{x0:40,y0:100,x1:920,y1:548},fronts:[],removed:[],custom:true};
   SCENE_NAME[id]=name;cur=id;sel=null;refreshSceneList($("scene"));refreshBgList();
   loadImage();renderList();renderInputs();refreshStorySpotList();
   msg("已新建场景「"+name+"」；给它设出口目标、摆互动点，再写对话");
