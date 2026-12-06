@@ -13,7 +13,7 @@
   if (window.HWAuthorContent && window.HWAuthorContent.__installed) return;
 
   var LOCAL_KEY = "hw_author_v1", REMOTE_URL = "author-content.json";
-  var data = { npcs: {}, dialogue: {}, scenes: {}, items: {}, quests: {} };
+  var data = { npcs: {}, dialogue: {}, scenes: {}, items: {}, quests: {}, storylines: {} };
   var installed = false, applied = false;
 
   function warn(m, e) { try { if (window.HWSoft && HWSoft.warn) HWSoft.warn("content-runtime " + m, e); } catch (_) {} }
@@ -197,10 +197,17 @@
   function apply(o) {
     if (!o || typeof o !== "object" || Array.isArray(o)) return false;
     data = { npcs: obj(o.npcs), dialogue: obj(o.dialogue), scenes: obj(o.scenes),
-      items: obj(o.items), quests: obj(o.quests) };
+      items: obj(o.items), quests: obj(o.quests), storylines: obj(o.storylines) };
     var r = { npcs: installNpcs(), scenes: installScenes(), dialogue: installDialogue() };
     applied = true;
     try { ensureButtons(); } catch (e) { warn("ensureButtons", e); }
+    /* 剧情线运行时接同一份数据的 storylines 段——单一入口，与内容同一次 apply */
+    try {
+      if (window.HWStoryline && typeof HWStoryline.apply === "function") {
+        r.storylines = HWStoryline.apply(o);
+        if (typeof HWStoryline.onApplied === "function") HWStoryline.onApplied();
+      }
+    } catch (e) { warn("storyline", e); }
     return r;
   }
   function loadLocal() {
@@ -227,7 +234,8 @@
     acceptQuest: acceptQuest, turnIn: turnIn, applyFx: applyFx,
     data: function () { return data; },
     counts: function () { return { npcs: Object.keys(data.npcs).length, scenes: Object.keys(data.scenes).length,
-      dialogue: Object.keys(data.dialogue).length, items: Object.keys(data.items).length, quests: Object.keys(data.quests).length }; },
+      dialogue: Object.keys(data.dialogue).length, items: Object.keys(data.items).length,
+      quests: Object.keys(data.quests).length, storylines: Object.keys(data.storylines).length }; },
     test: function () { return installed && applied && typeof apply === "function"; }
   };
 

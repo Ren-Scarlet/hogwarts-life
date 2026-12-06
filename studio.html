@@ -70,6 +70,7 @@ iframe{width:100%;height:760px;border:1px solid var(--line);border-radius:12px;b
     <button class="on" data-p="help">① 新手指南</button>
     <button data-p="npc">人物</button>
     <button data-p="dlg">对话</button>
+    <button data-p="story">★ 剧情线</button>
     <button data-p="scene">场景</button>
     <button data-p="item">道具</button>
     <button data-p="quest">委托</button>
@@ -134,6 +135,44 @@ iframe{width:100%;height:760px;border:1px solid var(--line);border-radius:12px;b
       <div class="msg" id="dMsg"></div>
     </div>
     <div class="card"><h2>已写的对话 <span class="badge" id="dlgCount">0</span></h2><div class="list" id="dlgList"></div></div>
+  </div>
+
+  <!-- 剧情线 -->
+  <div class="pane" id="p-story">
+    <div class="card"><h2>剧情线列表 <span class="badge" id="stCount">0</span></h2>
+      <p class="hint">做主线、支线都用它。一条线由好几"步"组成，每步一个场景、一段对话、几个选择。玩家在游戏里点「剧情线」接取，跟着指引走。</p>
+      <div class="list" id="stList"></div>
+      <div class="tools"><button id="stAdd">＋ 新建剧情线</button><button id="stCopy">复制这条</button><button id="stDel" class="danger">删除这条</button></div>
+    </div>
+    <div class="card" id="stEdit"><h2>编辑剧情线</h2>
+      <div class="row"><label>代号</label><input id="stId" placeholder="英文小写，如 silver_ink（建好别改）"></div>
+      <div class="row"><label>名字</label><input id="stName" placeholder="比如：主线 · 哭泣的银墨画像"></div>
+      <div class="row"><label>类型</label><select id="stKind"><option value="main">主线</option><option value="side">支线</option></select></div>
+      <div class="row"><label>指引标签</label><input id="stTag" placeholder="留空自动用主线/支线"></div>
+      <div class="row"><label>简介</label><input id="stDesc" placeholder="一句话说明这条线讲什么"></div>
+      <div class="tools"><button class="primary" id="stSave">保存剧情线</button></div>
+      <div class="msg" id="stMsg"></div>
+    </div>
+    <div class="card"><h2>步骤 <span class="badge" id="stepCount">0</span></h2>
+      <p class="hint">按从上到下的顺序演。每步写：在哪个地点、点哪个任务点、说什么、玩家能选什么、给什么奖励、指引写什么。</p>
+      <div class="list" id="stepList"></div>
+      <div class="tools"><button id="stepAdd">＋ 加一步</button></div>
+      <div class="msg" id="stepMsg"></div>
+    </div>
+    <div class="card" id="stepEdit"><h2>编辑步骤</h2>
+      <div class="row"><label>步骤代号</label><input id="spId" placeholder="英文/数字小写，如 s1（建好别改）"></div>
+      <div class="row"><label>步骤标题</label><input id="spTitle" placeholder="比如：调查画像"></div>
+      <div class="row"><label>地点</label><select id="spPlace"></select></div>
+      <div class="row"><label>任务点名字<br><small>留空=到地点自动展开</small></label><input id="spSpot" placeholder="比如：哭泣的画像（要跟地图里的互动点同名）"></div>
+      <div class="row"><label>位置 X / Y<br><small>任务点坐标</small></label><div style="display:flex;gap:8px"><input id="spX" type="number" value="480"><input id="spY" type="number" value="390"></div></div>
+      <div class="row"><label>对话正文<br><small>一行一段</small></label><textarea id="spText" placeholder="画像里的女子抬起头，银色的墨迹顺着画框往下淌……&#10;「终于有人愿意听我说话了。」"></textarea></div>
+      <div class="row"><label>任务指引<br><small>一行一条，会显示在左侧指引面板</small></label><textarea id="spGuide" placeholder="前往画像走廊&#10;找到哭泣的画像，按 E 查看"></textarea></div>
+      <div class="row"><label>完成奖励</label><input id="spFx" placeholder="学院分+5　给道具：古代画笔"></div>
+      <div class="row"><label>完成后写入日记</label><input id="spJournal" placeholder="可选，记录到剧情日志"></div>
+      <div class="row"><label>选项<br><small>玩家点的按钮；无选项则只显示"继续"</small></label><div id="spChoices"></div></div>
+      <div class="tools"><button id="spAddChoice">＋ 加选项</button><button class="primary" id="spSave">保存步骤</button><button id="spDel" class="danger">删除这步</button></div>
+      <div class="msg" id="spMsg"></div>
+    </div>
   </div>
 
   <!-- 场景 -->
@@ -214,7 +253,7 @@ iframe{width:100%;height:760px;border:1px solid var(--line);border-radius:12px;b
 "use strict";
 var KEY="hw_author_v1", TOKEN_KEY="hw_github_token";
 var REPO="Ren-Scarlet/hogwarts-life", BRANCH="main", PATH="author-content.json";
-var d={version:1,npcs:{},dialogue:{},scenes:{},items:{},quests:{}};
+var d={version:1,npcs:{},dialogue:{},scenes:{},items:{},quests:{},storylines:{}};
 var sceneIds=[], curNpc=null, curItem=null, curQuest=null;
 
 function $(id){return document.getElementById(id)}
@@ -226,11 +265,11 @@ function clone(o){return JSON.parse(JSON.stringify(o))}
 function load(){
   var o=null;try{var r=localStorage.getItem(KEY);o=r?JSON.parse(r):null}catch(e){}
   if(!o||typeof o!=="object"){o=null;try{var x=localStorage.getItem("hw_layout_v1");if(x)o={}}catch(e){}}
-  if(o){["npcs","dialogue","scenes","items","quests"].forEach(function(k){if(o[k]&&typeof o[k]==="object")d[k]=o[k]})}
+  if(o){["npcs","dialogue","scenes","items","quests","storylines"].forEach(function(k){if(o[k]&&typeof o[k]==="object")d[k]=o[k]})}
   fetch(PATH+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(remote){
     if(!remote||typeof remote!=="object")return;
     var added=0;
-    ["npcs","dialogue","scenes","items","quests"].forEach(function(k){
+    ["npcs","dialogue","scenes","items","quests","storylines"].forEach(function(k){
       if(!remote[k]||typeof remote[k]!=="object")return;
       Object.keys(remote[k]).forEach(function(id){if(!(id in d[k])){d[k][id]=remote[k][id];added++}});
     });
@@ -324,6 +363,104 @@ function renderDlg(){
   }});
 }
 
+/* ===== 剧情线（主线/支线，多步骤） ===== */
+var curStory=null, curStep=null;
+function storyChoiceRow(c){
+  var div=document.createElement("div");div.className="chos";
+  div.innerHTML='<button class="x" title="删除">✕</button>'+
+    '<div class="row"><label>按钮文字</label><input class="cl" placeholder="玩家点什么" value="'+esc(c&&c.label||"")+'"></div>'+
+    '<div class="row"><label>选了之后</label><textarea class="cr" placeholder="显示什么">'+esc(c&&c.reply||"")+'</textarea></div>'+
+    '<div class="row"><label>奖励</label><input class="cf" placeholder="学院分+5　给道具：羽毛笔" value="'+esc((c&&c.fxText)||"")+'"></div>'+
+    '<div class="row"><label>跳到步骤<br><small>留空=下一步；end=结束</small></label><input class="cn" placeholder="如 s3 / end" value="'+esc(c&&c.next||"")+'"></div>';
+  div.querySelector(".x").onclick=function(){div.remove()};$("spChoices").appendChild(div);
+}
+function renderStory(){
+  var ids=Object.keys(d.storylines);$("stCount").textContent=ids.length;
+  $("stList").innerHTML=ids.length?ids.map(function(id){var L=d.storylines[id];return '<div class="item'+(curStory===id?" sel":"")+'" data-id="'+esc(id)+'"><span class="nm">'+esc(L.name||id)+'</span><span class="meta">'+esc(L.kind==="side"?"支线":"主线")+' · '+((L.steps||[]).length)+'步</span></div>'}).join(""):'<div class="meta">还没有剧情线，点「新建剧情线」开始</div>';
+  Array.prototype.forEach.call($("stList").querySelectorAll(".item"),function(el){el.onclick=function(){editStory(el.dataset.id)}});
+}
+function editStory(id){
+  curStory=id;curStep=null;var L=d.storylines[id]||{};
+  $("stId").value=id;$("stId").disabled=!!id;$("stName").value=L.name||"";
+  $("stKind").value=L.kind==="side"?"side":"main";$("stTag").value=L.tag||"";$("stDesc").value=L.desc||"";
+  renderSteps();$("stepEdit").style.display="none";renderStory();
+}
+function renderSteps(){
+  var ss=(curStory&&d.storylines[curStory]&&d.storylines[curStory].steps)||[];
+  $("stepCount").textContent=ss.length;
+  $("stepList").innerHTML=ss.length?ss.map(function(s,i){return '<div class="item'+(curStep===s.id?" sel":"")+'" data-id="'+esc(s.id)+'"><span class="nm">'+(i+1)+'. '+esc(s.title||s.id)+'</span><span class="meta">'+esc(s.place||"")+(s.spot?" · ✦"+esc(s.spot):" · 自动")+'</span></div>'}).join(""):'<div class="meta">还没有步骤，点「加一步」</div>';
+  Array.prototype.forEach.call($("stepList").querySelectorAll(".item"),function(el){el.onclick=function(){editStep(el.dataset.id)}});
+}
+function editStep(id){
+  if(!curStory){msg("stepMsg","先选中一条剧情线",1);return}
+  var ss=d.storylines[curStory].steps||[],s=null;
+  ss.forEach(function(x){if(x.id===id)s=x});
+  if(!s){msg("stepMsg","找不到这步",1);return}
+  curStep=id;$("stepEdit").style.display="";
+  $("spId").value=s.id;$("spId").disabled=!!id;$("spTitle").value=s.title||"";
+  fillSelect($("spPlace"),sceneIds,s.place||sceneIds[0]||"hall");
+  $("spSpot").value=s.spot||"";$("spX").value=s.x||480;$("spY").value=s.y||390;
+  $("spText").value=s.text||"";$("spGuide").value=(s.guide||[]).join("\n");
+  $("spFx").value=s.fxText||"";$("spJournal").value=s.journal||"";
+  $("spChoices").innerHTML="";
+  (s.choices||[]).forEach(function(c){
+    var fxText=c.fxText||(c.fx||[]).map(function(f){return f[0]==="item"?"给道具："+f[1]:f[0]+(f[1]>0?"+":"")+f[1]}).join("　");
+    storyChoiceRow({label:c.label,reply:c.reply,fxText:fxText,next:c.next});
+  });
+  if(!$("spChoices").children.length)storyChoiceRow(null);
+  msg("stepMsg","正在改第 "+(ss.indexOf(s)+1)+" 步");renderSteps();
+}
+$("stAdd").onclick=function(){editStory("")};
+$("stDel").onclick=function(){if(!curStory){msg("stMsg","先选中一条",1);return}delete d.storylines[curStory];curStory=null;curStep=null;save();renderStory();$("stepEdit").style.display="none";renderSteps();msg("stMsg","已删除")};
+$("stCopy").onclick=function(){
+  if(!curStory||!d.storylines[curStory]){msg("stMsg","先选中一条",1);return}
+  var base=curStory,nid=base+"_2",n=2;
+  while(d.storylines[nid]){n++;nid=base+"_"+n}
+  var cp=JSON.parse(JSON.stringify(d.storylines[base]));cp.name=(cp.name||base)+"（副本）";
+  d.storylines[nid]=cp;save();editStory(nid);msg("stMsg","已复制，记得改名字和代号");
+};
+$("stSave").onclick=function(){
+  var id=$("stId").value.trim().replace(/\s+/g,"_");
+  if(!/^[a-z][a-z0-9_]{1,28}$/.test(id)){msg("stMsg","代号要小写字母开头，只能用小写字母/数字/下划线",1);return}
+  var name=$("stName").value.trim();if(!name){msg("stMsg","名字不能空",1);return}
+  var old=d.storylines[id]||{};
+  d.storylines[id]={name:name,kind:$("stKind").value,tag:$("stTag").value.trim(),
+    desc:$("stDesc").value.trim(),steps:old.steps||[]};
+  save();editStory(id);msg("stMsg","已保存「"+name+"」，现在到下面加步骤");
+};
+$("stepAdd").onclick=function(){
+  if(!curStory||!d.storylines[curStory]){msg("stepMsg","先建并保存一条剧情线",1);return}
+  var ss=d.storylines[curStory].steps||[];var base="s"+(ss.length+1),id=base,n=1;
+  while(ss.some(function(x){return x.id===id})){n++;id=base+n}
+  ss.push({id:id,title:"新步骤 "+(ss.length+1),place:sceneIds[0]||"hall",spot:"",x:480,y:390,
+    text:"",guide:[],fxText:"",fx:[],journal:"",choices:[]});
+  d.storylines[curStory].steps=ss;save();editStep(id);msg("stepMsg","加了一步，填好内容点「保存步骤」");
+};
+$("spSave").onclick=function(){
+  if(!curStory||!curStep){msg("spMsg","先选中一步",1);return}
+  var ss=d.storylines[curStory].steps||[],s=null;ss.forEach(function(x){if(x.id===curStep)s=x});
+  if(!s)return;
+  var fxIn=$("spFx").value.trim();
+  var choices=Array.prototype.map.call($("spChoices").children,function(b){return {
+    label:b.querySelector(".cl").value.trim(),reply:b.querySelector(".cr").value.trim(),
+    fxText:b.querySelector(".cf").value.trim(),fx:parseFx(b.querySelector(".cf").value),
+    next:b.querySelector(".cn").value.trim()
+  }}).filter(function(c){return c.label});
+  s.title=$("spTitle").value.trim()||s.id;s.place=$("spPlace").value;
+  s.spot=$("spSpot").value.trim();s.x=+$("spX").value||480;s.y=+$("spY").value||390;
+  s.text=$("spText").value.trim();s.guide=lines($("spGuide").value);
+  s.fxText=fxIn;s.fx=parseFx(fxIn);s.journal=$("spJournal").value.trim();
+  s.choices=choices;
+  save();editStep(curStep);msg("spMsg","步骤已保存。选项里的『跳到步骤』可回到任意一步做循环/分支");
+};
+$("spDel").onclick=function(){
+  if(!curStory||!curStep){msg("spMsg","先选中一步",1);return}
+  var ss=d.storylines[curStory].steps||[];
+  d.storylines[curStory].steps=ss.filter(function(x){return x.id!==curStep});
+  curStep=null;save();renderSteps();$("stepEdit").style.display="none";msg("spMsg","已删除这步");
+};
+$("spAddChoice").onclick=function(){if($("spChoices").children.length<6)storyChoiceRow(null);else msg("spMsg","最多 6 个选项",1)};
+
 /* ===== 场景 ===== */
 function renderScenes(){
   var ids=Object.keys(d.scenes);$("sceneCount").textContent=ids.length;
@@ -396,11 +533,15 @@ var TPLS=[
   }},
   {t:"纪念品道具",d:"一件有特殊说明的收藏品",p:"item",go:function(){
     $("iName").value="旧怀表";$("iDesc").value="表盘停在午夜十二点，据说是某位毕业生留下的。";switchTab("item");
+  }},
+  {t:"三步小剧情线",d:"一条带任务点、分支、奖励的完整主线/支线，照着改成你自己的",p:"story",go:function(){
+    editStory("");$("stName").value="新剧情线 · 神秘来信";$("stKind").value="main";$("stDesc").value="一封没有署名的信，引出接下来的故事。";
+    switchTab("story");msg("stMsg","先改名字→点「保存剧情线」→再到下面加步骤。这条模板只填了线，步骤请按下面的说明加。");
   }}
 ];
 function renderTpls(){
   $("tplList").innerHTML=TPLS.map(function(t,i){return '<div class="t"><h3>'+esc(t.t)+'</h3><p>'+esc(t.d)+'</p><button data-i="'+i+'">用这个</button></div>'}).join("");
-  Array.prototype.forEach.call($("tplList").querySelectorAll("button"),function(b){b.onclick=function(){TPLS[+b.dataset.i].go();msg("npcMsg","模板已填入，改成你想要的就行")}});
+  Array.prototype.forEach.call($("tplList").querySelectorAll("button"),function(b){b.onclick=function(){TPLS[+b.dataset.i].go()}});
 }
 
 /* ===== 发布 ===== */
@@ -439,7 +580,7 @@ $("exportBtn").onclick=function(){
 };
 $("importBtn").onclick=function(){
   try{var o=JSON.parse($("ioBox").value);if(!o||typeof o!=="object")throw new Error("格式不对");
-    ["npcs","dialogue","scenes","items","quests"].forEach(function(k){if(o[k]&&typeof o[k]==="object")d[k]=o[k]});
+    ["npcs","dialogue","scenes","items","quests","storylines"].forEach(function(k){if(o[k]&&typeof o[k]==="object")d[k]=o[k]});
     save();refreshAll();msg("ioMsg","已恢复，点「试玩一下」看效果");
   }catch(e){msg("ioMsg","恢复失败："+e.message,1)}
 };
@@ -449,7 +590,7 @@ $("testBtn").onclick=function(){try{localStorage.setItem(KEY,JSON.stringify(d))}
 function switchTab(p){
   Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(b){b.classList.toggle("on",b.dataset.p===p)});
   Array.prototype.forEach.call(document.querySelectorAll(".pane"),function(e){e.classList.toggle("on",e.id==="p-"+p)});
-  if(p==="scene")renderScenes();if(p==="dlg")renderDlg();if(p==="quest")renderQuests();if(p==="item")renderItems();
+  if(p==="scene")renderScenes();if(p==="dlg")renderDlg();if(p==="quest")renderQuests();if(p==="item")renderItems();if(p==="story"){renderStory();renderSteps()}
 }
 Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(b){b.onclick=function(){switchTab(b.dataset.p)}});
 
@@ -457,7 +598,7 @@ function mapFiles(){return window.HW_MAP_FILES?window.HW_MAP_FILES.slice():["hal
 function refreshAll(){
   sceneIds=allSceneIds();
   fillSelect($("nScene"),sceneIds);fillSelect($("dScene"),sceneIds);fillSelect($("sSrc"),mapFiles());
-  renderNpcs();fillSpots();renderDlg();renderScenes();renderItems();renderQuests();renderTpls();
+  renderNpcs();fillSpots();renderDlg();renderScenes();renderItems();renderQuests();renderTpls();renderStory();renderSteps();
 }
 load();refreshAll();
 </script>
