@@ -228,7 +228,7 @@
       src: "assets/maps/禁林入口.png", labelNear: true
     },
     quidditch: {
-      src: "assets/maps/魁地奇球场全景.png", labelNear: true
+      src: "assets/maps/魁地奇球场.png", labelNear: true
     }
   };
 

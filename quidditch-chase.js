@@ -247,6 +247,8 @@
 
   function start(action) {
     if (G) return;
+    /* 只有真的打开小游戏才拉背景图：启动阶段不抢带宽和解码，主游戏保持秒开 */
+    loadField();
     var match = !!(action && action.id === "we_quidditch");
     if (match && !flagOn("year1FlightLessonDone")) {
       showModal("先上飞行课", "<p class='lead'>霍琦夫人还没登记你的飞行课成绩。一年级不能没通过飞行课就代表学院上场——先去上飞行课，合格后再来报名学院杯。</p>");
@@ -542,9 +544,6 @@
     if (k === "arrowup" || k === "w") keys.up = false;
     if (k === "arrowdown" || k === "s") keys.down = false;
   }, true);
-
-  /* 进场前先起手绘球场的请求，打开小游戏时底图基本已经就绪 */
-  loadField();
 
   /* 接管入口：核心结算仍由本脚本按原规则完成 */
   window.startQuidditch = start;
