@@ -1366,9 +1366,9 @@
       {
         "diag": true,
         "x1": 830,
-        "y1": 160,
-        "x2": 879,
-        "y2": 273,
+        "y1": 161,
+        "x2": 912,
+        "y2": 317,
         "t": 12
       },
       {
@@ -1427,21 +1427,10 @@
     "spots": [],
     "exits": [
       {
-        "label": "下层楼梯",
-        "key": "下层楼梯",
-        "x": 404,
-        "y": 461,
-        "w": 148,
-        "h": 26,
-        "to": "staircase",
-        "hidden": false,
-        "add": false
-      },
-      {
         "label": "图书馆",
         "key": "图书馆",
-        "x": 0,
-        "y": 417,
+        "x": 6,
+        "y": 431,
         "w": 56,
         "h": 80,
         "to": "library",
@@ -1462,9 +1451,9 @@
       {
         "label": "三楼魔咒教室",
         "key": "三楼魔咒教室",
-        "x": 177,
-        "y": 138,
-        "w": 96,
+        "x": 195,
+        "y": 139,
+        "w": 50,
         "h": 66,
         "to": "charms_class",
         "hidden": false,
@@ -1473,57 +1462,111 @@
       {
         "label": "二楼防御术教室",
         "key": "二楼防御术教室",
-        "x": 685,
-        "y": 130,
-        "w": 96,
+        "x": 713,
+        "y": 138,
+        "w": 50,
         "h": 66,
         "to": "defense_class",
         "hidden": false,
         "add": false
       },
       {
+        "label": "主楼梯·下层",
+        "key": "新出口",
+        "x": 428,
+        "y": 453,
+        "w": 100,
+        "h": 40,
+        "to": "staircase",
+        "add": true,
+        "hidden": false
+      },
+      {
         "label": "天文塔",
-        "key": "天文塔",
-        "x": 431,
-        "y": 22,
-        "w": 96,
-        "h": 70,
+        "key": "新出口2",
+        "x": 429,
+        "y": 59,
+        "w": 100,
+        "h": 40,
         "to": "astronomy",
-        "hidden": false,
-        "add": false
-      },
-      {
-        "label": "钟楼",
-        "key": "钟楼",
-        "x": 864,
-        "y": 450,
-        "w": 96,
-        "h": 70,
-        "to": "clocktower",
-        "hidden": false,
-        "add": false
-      },
-      {
-        "label": "画像走廊 · 高层",
-        "key": "画像走廊 · 高层",
-        "x": 406,
-        "y": 514,
-        "w": 148,
-        "h": 26,
-        "to": "corridor",
-        "hidden": true,
-        "add": false
+        "add": true,
+        "hidden": false
       }
     ],
     "walls": [],
     "bounds": {
       "x0": 0,
-      "y0": 69.2743288590604,
-      "x1": 957.9916317991632,
+      "y0": 57.19379194630873,
+      "x1": 952.9707112970711,
       "y1": 600
     },
     "fronts": [],
-    "removed": []
+    "removed": [
+      {
+        "kind": "exit",
+        "key": "钟楼",
+        "label": "钟楼",
+        "item": {
+          "label": "钟楼",
+          "key": "钟楼",
+          "x": 864,
+          "y": 450,
+          "w": 96,
+          "h": 70,
+          "to": "clocktower",
+          "hidden": false,
+          "add": false
+        }
+      },
+      {
+        "kind": "exit",
+        "key": "下层楼梯",
+        "label": "下层楼梯",
+        "item": {
+          "label": "下层楼梯",
+          "key": "下层楼梯",
+          "x": 403,
+          "y": 461,
+          "w": 148,
+          "h": 26,
+          "to": "staircase",
+          "hidden": false,
+          "add": false
+        }
+      },
+      {
+        "kind": "exit",
+        "key": "天文塔",
+        "label": "天文塔",
+        "item": {
+          "label": "天文塔",
+          "key": "天文塔",
+          "x": 431,
+          "y": 22,
+          "w": 96,
+          "h": 70,
+          "to": "astronomy",
+          "hidden": false,
+          "add": false
+        }
+      },
+      {
+        "kind": "exit",
+        "key": "画像走廊 · 高层",
+        "label": "画像走廊 · 高层",
+        "item": {
+          "label": "画像走廊 · 高层",
+          "key": "画像走廊 · 高层",
+          "x": 416,
+          "y": 527,
+          "w": 148,
+          "h": 26,
+          "to": "corridor",
+          "hidden": true,
+          "add": false
+        }
+      }
+    ]
   },
   "hall": {
     "src": "assets/maps/大礼堂.png",
