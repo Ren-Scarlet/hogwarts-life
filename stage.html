@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>游戏工具 · 地图与剧情编排</title>
+<style>
+:root{--bg:#f6f1e7;--card:#fffdf8;--ink:#2c241b;--muted:#776a56;--line:#e2d5bb;--gold:#a97b2f;--err:#b33;--blue:#3e6c8c;--teal:#2c7a72}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Microsoft YaHei",system-ui,sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:11px 20px;background:#fffdf8;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header b{font-size:19px;color:var(--gold)}
+header .grow{flex:1}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:7px;padding:7px 14px;cursor:pointer;color:var(--ink)}
+button:hover{border-color:var(--gold)}
+button.primary{background:var(--gold);border-color:var(--gold);color:#fff}
+button.danger{color:var(--err)}
+a{color:var(--blue)}
+.wrap{max-width:1240px;margin:18px auto 60px;padding:0 14px}
+.tip{background:#fffdf8;border:1px solid var(--line);border-radius:12px;padding:13px 18px;margin-bottom:14px;font-size:14px}
+.tip b{color:var(--gold)}
+.cols{display:grid;grid-template-columns:210px 1fr;gap:16px}
+.panel{background:#fffdf8;border:1px solid var(--line);border-radius:12px;padding:14px}
+.maplist{display:flex;flex-direction:column;gap:3px;max-height:70vh;overflow:auto}
+.maplist div{padding:7px 10px;border-radius:7px;cursor:pointer}
+.maplist div:hover{background:#f3ead6}
+.maplist div.on{background:var(--gold);color:#fff}
+.rule{border:1px solid var(--line);border-radius:10px;margin-bottom:12px;background:#fff}
+.rule .head{display:flex;gap:8px;align-items:center;padding:10px 14px;background:#faf4e6;border-radius:10px 10px 0 0;cursor:pointer}
+.rule .head b{flex:1}
+.rule .body{display:none;padding:14px}
+.rule.open .body{display:block}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.grid label,.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+input,select,textarea{width:100%;font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+.field{margin:12px 0}
+.npcrow{display:grid;grid-template-columns:150px 70px 70px 1fr 34px;gap:6px;margin:6px 0;align-items:start}
+.npcrow input,.npcrow textarea{font-size:12px}
+.mini{font-size:12px;padding:4px 9px}
+.tag{display:inline-block;background:#efe1bd;border-radius:20px;padding:1px 9px;font-size:11px;color:#6a5220;margin-left:6px}
+.msg{margin-top:12px;color:var(--gold);min-height:22px}
+.msg.err{color:var(--err)}
+.hint{font-size:12px;color:var(--muted)}
+.cond-title,.npc-title,.evt-title{font-size:13px;color:var(--teal);margin:14px 0 6px;border-bottom:1px dashed var(--line);padding-bottom:4px}
+</style>
+</head>
+<body>
+<header>
+  <b>游戏工具</b>
+  <span>选地图 → 配规则：什么时候、放哪些人、演什么</span>
+  <span class="grow"></span>
+  <a href="writer.html">写剧情台词</a>
+  <a href="layout-editor.html">画地图</a>
+  <button id="btnTest">试玩</button>
+  <button class="primary" id="btnPublish">发布到游戏</button>
+</header>
+<div class="wrap">
+  <div class="tip">
+    <b>怎么用：</b>左边选一张地图 → 右边点一条规则展开 → 改「第几天 / 来过几次 / 放哪些 NPC / 演哪段剧情」。
+    玩家进这张地图时，引擎自动挑条件成立的规则来演。改完点「试玩」，满意了点「发布到游戏」。
+    <span class="hint">每条规则各写各的条件，互不依赖——改一条不会影响别的。</span>
+  </div>
+  <div class="cols">
+    <div class="panel"><div class="maplist" id="mapList"></div></div>
+    <div class="panel">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <h2 id="mapTitle" style="margin:0;font-size:18px">选择地图</h2>
+        <span class="grow"></span>
+        <button class="mini" id="btnAddRule">＋ 加一条规则</button>
+        <button class="mini" id="btnSave">保存</button>
+      </div>
+      <div id="rules"></div>
+      <div class="msg" id="msg"></div>
+    </div>
+  </div>
+</div>
+<script>
+"use strict";
+var KEY="hw_author_v1",TOKEN_KEY="hw_github_token",PATH="stage-config.json";
+var REPO="Ren-Scarlet/hogwarts-life",BRANCH="main";
+var DAT=null,BASE=null,cur=null;
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function say(t,err){var e=$("msg");e.textContent=t||"";e.className="msg"+(err?" err":"")}
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function token(){try{return localStorage.getItem(TOKEN_KEY)||""}catch(e){return""}}
+function loadAll(){
+  return Promise.all([
+    fetch(PATH+"?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null),
+    fetch("text-catalog.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null)
+  ]).then(function(a){
+    BASE=a[0]||{version:1,maps:{}};
+    DAT=clone(BASE);
+    var local=null;try{local=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+    if(local&&local.stage&&local.stage.maps)DAT=clone(local.stage);
+    var maps=DAT.maps||{};
+    var keys=Object.keys(maps);
+    cur=keys[0]||null;
+  });
+}
+function renderMapList(){
+  var maps=DAT.maps||{};
+  $("mapList").innerHTML=Object.keys(maps).map(function(id){
+    return '<div data-id="'+esc(id)+'" class="'+(id===cur?"on":"")+'">'+esc(maps[id].name||id)+
+      ' <span class="tag">'+(maps[id].rules||[]).length+'</span></div>';
+  }).join("");
+  Array.prototype.forEach.call($("mapList").children,function(el){
+    el.onclick=function(){readAll();cur=el.dataset.id;renderMapList();renderRules()};
+  });
+}
+function npcRowHtml(r){
+  return '<div class="npcrow"><input class="nid" placeholder="NPC 名字或代号" value="'+esc(r.id||"")+'">'+
+    '<input class="nx" type="number" placeholder="X" value="'+esc(r.x==null?"":r.x)+'">'+
+    '<input class="ny" type="number" placeholder="Y" value="'+esc(r.y==null?"":r.y)+'">'+
+    '<textarea class="nlines" placeholder="这个 NPC 在这里说的话，一行一句">'+esc((r.lines||[]).join("\n"))+'</textarea>'+
+    '<button class="danger mini ndel">×</button></div>';
+}
+function ruleHtml(r,i){
+  var npcs=(r.npcs||[]).map(npcRowHtml).join("");
+  return '<div class="rule" data-i="'+i+'">'+
+    '<div class="head"><b>'+esc(r.name||"规则 "+(i+1))+'</b>'+
+      '<span class="hint">第'+(r.dayMin||"—")+(r.dayMax?"~"+r.dayMax:"")+'天 · '+
+      (r.visitsMin!==undefined?"来过≥"+r.visitsMin:"不限次数")+'</span>'+
+      '<button class="mini rdel">删除</button></div>'+
+    '<div class="body">'+
+      '<div class="cond-title">什么时候出现</div>'+
+      '<div class="grid">'+
+        '<div><label>从第几天</label><input data-f="dayMin" type="number" value="'+esc(r.dayMin==null?"":r.dayMin)+'"></div>'+
+        '<div><label>到第几天</label><input data-f="dayMax" type="number" value="'+esc(r.dayMax==null?"":r.dayMax)+'"></div>'+
+        '<div><label>至少来过几次</label><input data-f="visitsMin" type="number" value="'+esc(r.visitsMin==null?"":r.visitsMin)+'"></div>'+
+        '<div><label>最多来过几次</label><input data-f="visitsMax" type="number" value="'+esc(r.visitsMax==null?"":r.visitsMax)+'"></div>'+
+        '<div><label>时段从</label><select data-f="periodMin">'+periodOpts(r.periodMin)+'</select></div>'+
+        '<div><label>时段到</label><select data-f="periodMax">'+periodOpts(r.periodMax)+'</select></div>'+
+        '<div><label>需要标记</label><input data-f="flag" value="'+esc(r.flag||"")+'" placeholder="有标记才出现"></div>'+
+        '<div><label>排除标记</label><input data-f="notFlag" value="'+esc(r.notFlag||"")+'" placeholder="有就不出现"></div>'+
+      '</div>'+
+      '<div class="field"><label>规则名字</label><input data-f="name" value="'+esc(r.name||"")+'"></div>'+
+      '<div class="npc-title">这张地图上放哪些人</div>'+
+      '<div class="npcs">'+npcs+'</div>'+
+      '<button class="mini addnpc">＋ 加一个 NPC</button>'+
+      '<div class="evt-title">进地图时演什么</div>'+
+      '<div class="grid">'+
+        '<div style="grid-column:span 2"><label>触发哪段剧情（可留空）</label><input data-f="event" value="'+esc(r.event||"")+'" placeholder="剧情代号"></div>'+
+        '<div style="grid-column:span 2"><label>优先级（大的先判断）</label><input data-f="priority" type="number" value="'+esc(r.priority==null?0:r.priority)+'"></div>'+
+      '</div>'+
+      '<div class="field"><label>显示什么指引（玩家看的提示，一行一条）</label><textarea data-f="guide">'+esc((r.guide||[]).join("\n"))+'</textarea></div>'+
+    '</div></div>';
+}
+function periodOpts(v){
+  var o=[["","不限"],[0,"清晨"],[1,"上午"],[2,"下午"],[3,"傍晚"],[4,"夜晚"]];
+  return o.map(function(p){return '<option value="'+p[0]+'"'+(String(v==null?"":v)===String(p[0])?" selected":"")+">"+p[1]+"</option>"}).join("");
+}
+function renderRules(){
+  var m=DAT.maps[cur]||{rules:[]};
+  $("mapTitle").textContent=(m.name||cur)+" · 规则";
+  $("rules").innerHTML=(m.rules||[]).length?m.rules.map(ruleHtml).join(""):'<div class="hint">这张地图还没有规则，点「加一条规则」。</div>';
+  Array.prototype.forEach.call($("rules").querySelectorAll(".rule"),function(el){
+    var i=+el.dataset.i;
+    el.querySelector(".head").onclick=function(e){if(e.target.tagName==="BUTTON")return;el.classList.toggle("open")};
+    el.querySelector(".rdel").onclick=function(){readAll();DAT.maps[cur].rules.splice(i,1);renderRules();say("已删除这条规则，记得点保存")};
+    el.querySelector(".addnpc").onclick=function(){readAll();DAT.maps[cur].rules[i].npcs=DAT.maps[cur].rules[i].npcs||[];DAT.maps[cur].rules[i].npcs.push({id:"",x:480,y:360,lines:[]});renderRules()};
+    Array.prototype.forEach.call(el.querySelectorAll(".ndel"),function(b,j){b.onclick=function(){readAll();DAT.maps[cur].rules[i].npcs.splice(j,1);renderRules()}});
+  });
+}
+function readAll(){
+  if(!cur||!DAT.maps[cur])return;
+  var rules=DAT.maps[cur].rules||[];
+  Array.prototype.forEach.call($("rules").querySelectorAll(".rule"),function(el){
+    var r=rules[+el.dataset.i]||{};
+    Array.prototype.forEach.call(el.querySelectorAll("[data-f]"),function(inp){
+      var f=inp.dataset.f,v=inp.value.trim(),n=Number(v);
+      if(["dayMin","dayMax","visitsMin","visitsMax","periodMin","periodMax","priority"].indexOf(f)>=0){
+        if(v==="")delete r[f];else if(isFinite(n))r[f]=n;
+      }else if(f==="guide"){r.guide=v.split("\n").map(function(x){return x.trim()}).filter(Boolean)}
+      else r[f]=v;
+    });
+    var npcs=[];
+    Array.prototype.forEach.call(el.querySelectorAll(".npcrow"),function(row){
+      var id=row.querySelector(".nid").value.trim();if(!id)return;
+      var xs=row.querySelector(".nx").value,ys=row.querySelector(".ny").value;
+      npcs.push({id:id,x:xs===""?undefined:Number(xs),y:ys===""?undefined:Number(ys),
+        scene:cur,lines:row.querySelector(".nlines").value.split("\n").map(function(x){return x.trim()}).filter(Boolean)});
+    });
+    r.npcs=npcs;rules[+el.dataset.i]=r;
+  });
+  DAT.maps[cur].rules=rules;
+}
+function saveLocal(){
+  var o=null;try{o=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+  if(!o||typeof o!=="object")o={};o.stage=clone(DAT);
+  localStorage.setItem(KEY,JSON.stringify(o));
+}
+$("btnSave").onclick=function(){readAll();saveLocal();say("已存到本机，点「试玩」进游戏看效果")};
+$("btnAddRule").onclick=function(){
+  readAll();DAT.maps[cur].rules=DAT.maps[cur].rules||[];
+  DAT.maps[cur].rules.push({name:"新规则",priority:0,dayMin:null,dayMax:null,visitsMin:null,visitsMax:null,
+    flag:"",notFlag:"",event:"",guide:[],npcs:[]});
+  renderRules();say("加好了，展开写条件");
+};
+$("btnTest").onclick=function(){readAll();saveLocal();window.open("index.html?debug=1","_blank")};
+$("btnPublish").onclick=function(){readAll();saveLocal();publish()};
+
+function b64(str){return btoa(unescape(encodeURIComponent(str)))}
+async function putFile(tok,path,obj,message){
+  var api="https://api.github.com/repos/"+REPO+"/contents/"+path;
+  var head={Authorization:"Bearer "+tok,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};
+  var sha=null,cur2=await fetch(api+"?ref="+BRANCH,{headers:head});
+  if(cur2.ok){var j=await cur2.json();sha=j.sha}else if(cur2.status!==404)throw new Error("读取失败 HTTP "+cur2.status);
+  var body={message:message,content:b64(JSON.stringify(obj,null,2)+"\n"),branch:BRANCH};if(sha)body.sha=sha;
+  var put=await fetch(api,{method:"PUT",headers:Object.assign({},head,{"Content-Type":"application/json"}),body:JSON.stringify(body)});
+  if(!put.ok){var e=await put.json().catch(function(){return{}});throw new Error("上传失败 HTTP "+put.status+(e.message?" · "+e.message:""))}
+}
+async function publish(){
+  var tok=token();if(!tok){say("先在别的工具里填过 GitHub 令牌；这里共用。",1);return}
+  say("正在发布…");$("btnPublish").disabled=true;
+  try{await putFile(tok,PATH,DAT,"chore: 通过游戏工具更新地图规则");say("已发布！约 30 秒后线上更新。")}
+  catch(e){say("发布失败："+e.message,1)}
+  finally{$("btnPublish").disabled=false}
+}
+loadAll().then(function(){renderMapList();renderRules()});
+</script>
+</body>
+</html>

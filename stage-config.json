@@ -1,0 +1,1124 @@
+{
+  "version": 1,
+  "maps": {
+    "ollivanders_interior": {
+      "name": "奥利凡德魔杖店",
+      "rules": [
+        {
+          "id": "rule_prologue_ollivanders_box",
+          "name": "奥利凡德魔杖店 · 唯一的木盒",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "prologue_ollivanders_box",
+          "guide": [],
+          "npcs": []
+        }
+      ]
+    },
+    "train": {
+      "name": "霍格沃茨特快",
+      "rules": [
+        {
+          "id": "rule_prologue_toby_chocfrog",
+          "name": "霍格沃茨特快 · 逃跑的巧克力蛙",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "prologue_toby_chocfrog",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_core_08_train_luggage",
+          "name": "列车走廊的行李箱事故",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_08_train_luggage",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_core_09_every_flavor_beans",
+          "name": "餐车与比比多味豆的陷阱",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_09_every_flavor_beans",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_core_10_frost_potion",
+          "name": "车厢冷气与意外泄露的冰霜药剂",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_10_frost_potion",
+          "guide": [],
+          "npcs": []
+        }
+      ]
+    },
+    "platform": {
+      "name": "九又四分之三站台",
+      "rules": [
+        {
+          "id": "rule_prologue_kings_cross_platform",
+          "name": "国王十字车站 · 九又四分之三站台",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "kings_cross_platform_done",
+          "event": "prologue_kings_cross_platform",
+          "guide": [],
+          "npcs": []
+        }
+      ]
+    },
+    "entrance": {
+      "name": "大理石门厅",
+      "rules": [
+        {
+          "id": "rule_y1c1_arrival",
+          "name": "抵达霍格沃茨 · 礼堂门前",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "y1c1_arrival_done",
+          "event": "y1c1_arrival",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_y1c2_silver_powder",
+          "name": "抹不掉的银粉",
+          "priority": 10,
+          "dayMin": 5,
+          "dayMax": 5,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "y1c2_silver_done",
+          "event": "y1c2_silver_powder",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_y1c5_house_bias",
+          "name": "早春风波 · 学院偏见与看台微风",
+          "priority": 10,
+          "dayMin": 43,
+          "dayMax": 46,
+          "yearMax": 1,
+          "flag": "y1c5_showcase_done",
+          "notFlag": "y1c5_bias_done",
+          "event": "y1c5_house_bias",
+          "guide": [],
+          "npcs": []
+        }
+      ]
+    },
+    "hall": {
+      "name": "大礼堂",
+      "rules": [
+        {
+          "id": "rule_y1c1_sorting_hall",
+          "name": "礼堂分院 · 你的名字",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "y1c1_arrival_done",
+          "notFlag": "y1c1_sorting_done",
+          "event": "y1c1_sorting_hall",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_y1c1_feast",
+          "name": "开学宴 · 你所属的长桌",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "y1c1_feast_done",
+          "event": "y1c1_feast",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_y1c4_halloween",
+          "name": "万圣节晚宴 · 绿墨水与尖帽子",
+          "priority": 10,
+          "dayMin": 10,
+          "dayMax": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "y1c4_halloween_done",
+          "event": "y1c4_halloween",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_y1c6_house_cup",
+          "name": "学院杯与远去的尖顶",
+          "priority": 10,
+          "dayMin": 55,
+          "dayMax": 55,
+          "yearMax": 1,
+          "flag": "y1c6_revision_done",
+          "notFlag": "y1c6_house_cup_done",
+          "event": "y1c6_house_cup",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_core_11_black_lake_ferry",
+          "name": "暴风雨中的黑湖渡船",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_11_black_lake_ferry",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_core_22_howler_letter",
+          "name": "猫头鹰邮递：吼叫信",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_22_howler_letter",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_core_24_kitchen_fruit_portrait",
+          "name": "厨房果盘画框",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_24_kitchen_fruit_portrait",
+          "guide": [],
+          "npcs": []
+        }
+      ]
+    },
+    "common": {
+      "name": "公共休息室",
+      "rules": [
+        {
+          "id": "rule_y1c1_walk_back",
+          "name": "回塔楼的路",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "y1c1_walk_done",
+          "event": "y1c1_walk_back",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_y1c5_christmas",
+          "name": "圣诞节 · 冬日庭院与暖炉",
+          "priority": 10,
+          "dayMin": 17,
+          "dayMax": 25,
+          "yearMax": 1,
+          "flag": "y1c4_tea_done",
+          "notFlag": "y1c5_christmas_done",
+          "event": "y1c5_christmas",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_core_13_house_welcome",
+          "name": "第一夜的公共休息室迎新",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_13_house_welcome",
+          "guide": [],
+          "npcs": []
+        }
+      ]
+    },
+    "duelroom": {
+      "name": "决斗俱乐部",
+      "rules": [
+        {
+          "id": "rule_y1c2_duel_erin",
+          "name": "决斗教室 · 艾琳·韦斯特",
+          "priority": 10,
+          "dayMin": 2,
+          "dayMax": 2,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "y1c2_duel_done",
+          "event": "y1c2_duel_erin",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_core_25_duelling_practice",
+          "name": "决斗练习：第一次正面对招",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_25_duelling_practice",
+          "guide": [],
+          "npcs": []
+        }
+      ]
+    },
+    "dorm": {
+      "name": "新生宿舍",
+      "rules": [
+        {
+          "id": "rule_y1c2_bedtime",
+          "name": "深夜 · 回宿舍",
+          "priority": 10,
+          "dayMin": 2,
+          "dayMax": 2,
+          "yearMax": 1,
+          "flag": "t03_defense_prelude_done",
+          "notFlag": "y1c2_bedtime_done",
+          "event": "y1c2_bedtime",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_dorm_talk_gryffindor",
+          "name": "熄灯后的塔楼夜话",
+          "priority": 10,
+          "dayMin": 2,
+          "dayMax": 45,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "dorm_talk_gryffindor",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_dorm_talk_ravenclaw",
+          "name": "鹰塔的午夜谜题",
+          "priority": 10,
+          "dayMin": 2,
+          "dayMax": 45,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "dorm_talk_ravenclaw",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_dorm_talk_hufflepuff",
+          "name": "地下室的热牛奶",
+          "priority": 10,
+          "dayMin": 2,
+          "dayMax": 45,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "dorm_talk_hufflepuff",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_dorm_talk_slytherin",
+          "name": "黑湖窗外的暗影",
+          "priority": 10,
+          "dayMin": 2,
+          "dayMax": 45,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "dorm_talk_slytherin",
+          "guide": [],
+          "npcs": []
+        }
+      ]
+    },
+    "greenhouse": {
+      "name": "温室",
+      "rules": [
+        {
+          "id": "rule_y1c2_phoebe",
+          "name": "魔药课 · 菲比·克洛弗",
+          "priority": 10,
+          "dayMin": 3,
+          "dayMax": 3,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "y1c2_phoebe_done",
+          "event": "y1c2_phoebe",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_y1c2_nora",
+          "name": "温室门前 · 诺拉·芬奇",
+          "priority": 10,
+          "dayMin": 3,
+          "dayMax": 3,
+          "yearMax": 1,
+          "flag": "y1c2_phoebe_done",
+          "notFlag": "y1c2_nora_done",
+          "event": "y1c2_nora",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_core_19_bouncing_bulbs",
+          "name": "草药课：跳跳球茎大逃亡",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_19_bouncing_bulbs",
+          "guide": [],
+          "npcs": []
+        }
+      ]
+    },
+    "courtyard": {
+      "name": "庭院",
+      "rules": [
+        {
+          "id": "rule_y1c2_hannah",
+          "name": "赔罪的甜糖 · 汉娜·米勒",
+          "priority": 10,
+          "dayMin": 3,
+          "dayMax": 3,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "y1c2_hannah_done",
+          "event": "y1c2_hannah",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_y1c2_ophelia",
+          "name": "窗台上的怪姑娘 · 奥菲莉娅·林奇",
+          "priority": 10,
+          "dayMin": 4,
+          "dayMax": 9,
+          "yearMax": 1,
+          "periodMin": 3,
+          "flag": "",
+          "notFlag": "met_ophelia",
+          "event": "y1c2_ophelia",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_y1c4_gobstones",
+          "name": "庭院草坪 · 高布石俱乐部",
+          "priority": 10,
+          "dayMin": 11,
+          "dayMax": 13,
+          "yearMax": 1,
+          "flag": "y1c4_halloween_done",
+          "notFlag": "y1c4_gobstones_done",
+          "event": "y1c4_gobstones",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_core_17_flying_comet",
+          "name": "飞行课：老化的横扫星",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_17_flying_comet",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_core_26_gobstones",
+          "name": "高布石赌局",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_26_gobstones",
+          "guide": [],
+          "npcs": []
+        }
+      ]
+    },
+    "library": {
+      "name": "图书馆",
+      "rules": [
+        {
+          "id": "rule_y1c2_selena",
+          "name": "阴雨天的图书馆 · 赛琳娜·弗利",
+          "priority": 10,
+          "dayMin": 4,
+          "dayMax": 4,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "y1c2_selena_done",
+          "event": "y1c2_selena",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_y1c3_brush_analysis",
+          "name": "图书馆解析古代画笔残段",
+          "priority": 10,
+          "dayMin": 6,
+          "dayMax": 6,
+          "yearMax": 1,
+          "flag": "y1c3_dark_circles_done",
+          "notFlag": "y1c3_brush_analyzed",
+          "event": "y1c3_brush_analysis",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_y1c3_archive",
+          "name": "百年修缮志 · 四百年前的失踪记录",
+          "priority": 10,
+          "dayMin": 8,
+          "dayMax": 8,
+          "yearMax": 1,
+          "flag": "y1c3_armor_seen",
+          "notFlag": "y1c3_archive_done",
+          "event": "y1c3_archive",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_y1c6_revision",
+          "name": "期末复习周 · 考前抱佛脚地狱",
+          "priority": 10,
+          "dayMin": 50,
+          "dayMax": 53,
+          "yearMax": 1,
+          "flag": "y1c5_cold_fog_done",
+          "notFlag": "y1c6_revision_done",
+          "event": "y1c6_revision",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_core_21_screaming_book",
+          "name": "图书馆：尖叫的旧书",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_21_screaming_book",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_core_36_library_last_book",
+          "name": "期末前图书馆的最后一本参考书",
+          "priority": 10,
+          "dayMin": 14,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_36_library_last_book",
+          "guide": [],
+          "npcs": []
+        }
+      ]
+    },
+    "quidditch": {
+      "name": "魁地奇球场",
+      "rules": [
+        {
+          "id": "rule_y1c2_evelyn_broom",
+          "name": "偷带扫帚被抓包 · 伊芙琳与奥利弗·雷德",
+          "priority": 10,
+          "dayMin": 4,
+          "dayMax": 4,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "y1c2_broom_done",
+          "event": "y1c2_evelyn_broom",
+          "guide": [],
+          "npcs": []
+        }
+      ]
+    },
+    "staircase": {
+      "name": "主楼梯",
+      "rules": [
+        {
+          "id": "rule_y1c2_violet_warning",
+          "name": "通往地窖的转角",
+          "priority": 10,
+          "dayMin": 5,
+          "dayMax": 5,
+          "yearMax": 1,
+          "periodMin": 3,
+          "flag": "y1c2_silver_done",
+          "notFlag": "y1c2_violet_warn_done",
+          "event": "y1c2_violet_warning",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_y1c3_armor_parade",
+          "name": "主楼梯 · 无声的列队",
+          "priority": 10,
+          "dayMin": 7,
+          "dayMax": 7,
+          "yearMax": 1,
+          "periodMin": 4,
+          "flag": "y1c3_brush_analyzed",
+          "notFlag": "y1c3_armor_seen",
+          "event": "y1c3_armor_parade",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_core_20_moving_stairs",
+          "name": "移动楼梯的恶作剧",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_20_moving_stairs",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_core_29_red_lantern",
+          "name": "转角处的红灯笼与绿眼睛",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_29_red_lantern",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_core_32_armor_queue",
+          "name": "午夜自发的盔甲队列",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_32_armor_queue",
+          "guide": [],
+          "npcs": []
+        }
+      ]
+    },
+    "corridor": {
+      "name": "画像走廊",
+      "rules": [
+        {
+          "id": "rule_y1c3_pry_board",
+          "name": "撬开黑木板 · 初遇银墨画灵",
+          "priority": 10,
+          "dayMin": 5,
+          "dayMax": 5,
+          "yearMax": 1,
+          "periodMin": 4,
+          "flag": "",
+          "notFlag": "y1c3_pry_board_done",
+          "event": "y1c3_pry_board",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_y1c3_dark_circles",
+          "name": "黑眼圈碰头 · 决斗俱乐部开启",
+          "priority": 10,
+          "dayMin": 6,
+          "dayMax": 6,
+          "yearMax": 1,
+          "flag": "y1c3_pry_board_done",
+          "notFlag": "y1c3_dark_circles_done",
+          "event": "y1c3_dark_circles",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_y1c4_room_discovery",
+          "name": "八楼挂毯 · 秘密基地诞生",
+          "priority": 10,
+          "dayMin": 12,
+          "dayMax": 14,
+          "yearMax": 1,
+          "flag": "y1c4_halloween_done",
+          "notFlag": "y1c4_room_done",
+          "event": "y1c4_room_discovery",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_y1c4_silver_dry",
+          "name": "银墨的最后一滴",
+          "priority": 10,
+          "dayMin": 15,
+          "dayMax": 15,
+          "yearMax": 1,
+          "flag": "y1c4_gear_fix_done",
+          "notFlag": "y1c4_silver_dry_done",
+          "event": "y1c4_silver_dry",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_y1c5_cold_fog",
+          "name": "春末暗涌 · 铜钥发烫与黑湖冷雾",
+          "priority": 10,
+          "dayMin": 47,
+          "dayMax": 49,
+          "yearMax": 1,
+          "flag": "y1c5_bias_done",
+          "notFlag": "y1c5_cold_fog_done",
+          "event": "y1c5_cold_fog",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_core_14_midnight_sigh",
+          "name": "午夜走廊里的第一声叹息",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_14_midnight_sigh",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_core_23_peeves_ink",
+          "name": "皮皮鬼的臭墨水弹",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_23_peeves_ink",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_core_30_gwen_patrol",
+          "name": "撞上巡夜的高冷学姐",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_30_gwen_patrol",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_core_31_silver_footprints",
+          "name": "墙角渗出的银墨脚印",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_31_silver_footprints",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_core_33_delayed_mirror",
+          "name": "会延迟三秒的古怪老镜子",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_33_delayed_mirror",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_core_35_midnight_companion",
+          "name": "与某位女生的深夜“同伙偶遇”",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_35_midnight_companion",
+          "guide": [],
+          "npcs": []
+        }
+      ]
+    },
+    "clocktower": {
+      "name": "钟楼内部",
+      "rules": [
+        {
+          "id": "rule_y1c3_clocktower",
+          "name": "下午 · 倒转的钟楼",
+          "priority": 10,
+          "dayMin": 8,
+          "dayMax": 8,
+          "yearMax": 1,
+          "flag": "y1c3_archive_done",
+          "notFlag": "y1c3_clocktower_done",
+          "event": "y1c3_clocktower",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_y1c3_repair_plan",
+          "name": "被封进画中的学徒 · 修缮总图",
+          "priority": 10,
+          "dayMin": 9,
+          "dayMax": 9,
+          "yearMax": 1,
+          "flag": "y1c3_clocktower_done",
+          "notFlag": "y1c3_repair_plan_done",
+          "event": "y1c3_repair_plan",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_y1c4_copper_bird",
+          "name": "发条铜鸟 · 零件搜集与修复",
+          "priority": 10,
+          "dayMin": 11,
+          "dayMax": 49,
+          "yearMax": 1,
+          "flag": "y1c3_deadline_set",
+          "notFlag": "clock_bird_repaired",
+          "event": "y1c4_copper_bird",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_y1c4_gear_fix",
+          "name": "第 15 天白天 · 修复逆转的齿轮",
+          "priority": 10,
+          "dayMin": 15,
+          "dayMax": 15,
+          "yearMax": 1,
+          "flag": "y1c4_action_prep_done",
+          "notFlag": "y1c4_gear_fix_done",
+          "event": "y1c4_gear_fix",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_y1c5_lion_key",
+          "name": "重返钟楼 · 表盘后的狮心铜钥",
+          "priority": 10,
+          "dayMin": 26,
+          "dayMax": 35,
+          "yearMax": 1,
+          "flag": "y1c4_tea_done",
+          "notFlag": "y1c5_lion_key_done",
+          "event": "y1c5_lion_key",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_core_34_clock_bird",
+          "name": "钟楼塔梯间的铜鸟零件",
+          "priority": 10,
+          "dayMin": 9,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_34_clock_bird",
+          "guide": [],
+          "npcs": []
+        }
+      ]
+    },
+    "portrait_studio": {
+      "name": "东翼废弃画室",
+      "rules": [
+        {
+          "id": "rule_y1c3_studio_standoff",
+          "name": "东翼画室 · 银墨暴走与六天死线",
+          "priority": 10,
+          "dayMin": 9,
+          "dayMax": 9,
+          "yearMax": 1,
+          "periodMin": 4,
+          "flag": "y1c3_repair_plan_done",
+          "notFlag": "y1c3_studio_standoff_done",
+          "event": "y1c3_studio_standoff",
+          "guide": [],
+          "npcs": []
+        }
+      ]
+    },
+    "requirement": {
+      "name": "有求必应屋",
+      "rules": [
+        {
+          "id": "rule_y1c4_action_prep",
+          "name": "钟楼危机 · 行动筹备",
+          "priority": 10,
+          "dayMin": 14,
+          "dayMax": 14,
+          "yearMax": 1,
+          "flag": "y1c4_room_done",
+          "notFlag": "y1c4_action_prep_done",
+          "event": "y1c4_action_prep",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_y1c4_tea_party",
+          "name": "秘密基地的迟来茶会",
+          "priority": 10,
+          "dayMin": 16,
+          "dayMax": 16,
+          "yearMax": 1,
+          "flag": "y1c4_silver_dry_done",
+          "notFlag": "y1c4_tea_done",
+          "event": "y1c4_tea_party",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_requirement_bird_tune",
+          "name": "有求必应屋 · 铜鸟的最后校准",
+          "priority": 10,
+          "dayMin": 10,
+          "yearMax": 1,
+          "flag": "year1CopperBirdVisited",
+          "notFlag": "requirementBirdTuned",
+          "event": "requirement_bird_tune",
+          "guide": [],
+          "npcs": []
+        }
+      ]
+    },
+    "trophy": {
+      "name": "奖杯陈列室",
+      "rules": [
+        {
+          "id": "rule_y1c5_showcase",
+          "name": "奖品陈列室的密匣与蛇与天平",
+          "priority": 10,
+          "dayMin": 36,
+          "dayMax": 42,
+          "yearMax": 1,
+          "flag": "y1c5_lion_key_done",
+          "notFlag": "y1c5_showcase_done",
+          "event": "y1c5_showcase",
+          "guide": [],
+          "npcs": []
+        }
+      ]
+    },
+    "diagon": {
+      "name": "对角巷",
+      "rules": [
+        {
+          "id": "rule_core_01_owl_window",
+          "name": "猫头鹰的敲窗方式",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_01_owl_window",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_core_07_platform_wall",
+          "name": "隔墙之前的最后一刻",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_07_platform_wall",
+          "guide": [],
+          "npcs": []
+        }
+      ]
+    },
+    "leaky_interior": {
+      "name": "破釜酒吧",
+      "rules": [
+        {
+          "id": "rule_core_02_fireplace_ash",
+          "name": "破釜酒吧的壁炉灰",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_02_fireplace_ash",
+          "guide": [],
+          "npcs": []
+        }
+      ]
+    },
+    "gringotts_interior": {
+      "name": "古灵阁",
+      "rules": [
+        {
+          "id": "rule_core_03_gringotts_queue",
+          "name": "古灵阁的“排队插曲”",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_03_gringotts_queue",
+          "guide": [],
+          "npcs": []
+        }
+      ]
+    },
+    "malkin_interior": {
+      "name": "摩金夫人长袍店",
+      "rules": [
+        {
+          "id": "rule_core_05_malkin_bench",
+          "name": "摩金夫人长袍店的并排木凳",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_05_malkin_bench",
+          "guide": [],
+          "npcs": []
+        }
+      ]
+    },
+    "petshop_interior": {
+      "name": "神奇动物商店",
+      "rules": [
+        {
+          "id": "rule_core_06_knockturn_owl",
+          "name": "翻倒巷路口的阴影与咿啦猫头鹰商店",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_06_knockturn_owl",
+          "guide": [],
+          "npcs": []
+        }
+      ]
+    },
+    "classroom": {
+      "name": "教室",
+      "rules": [
+        {
+          "id": "rule_core_15_potions_quills",
+          "name": "魔药课：豪猪刺炸锅",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_15_potions_quills",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_core_16_transfiguration_matches",
+          "name": "变形术课：活体火柴",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_16_transfiguration_matches",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_core_18_history_paper",
+          "name": "魔法史课：纸条外交",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_18_history_paper",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_core_28_dada_cage",
+          "name": "黑魔法防御术：笼子的漏洞",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_28_dada_cage",
+          "guide": [],
+          "npcs": []
+        }
+      ]
+    },
+    "astronomy": {
+      "name": "天文塔",
+      "rules": [
+        {
+          "id": "rule_core_27_astronomy_prophecy",
+          "name": "天文塔的奇怪预言",
+          "priority": 10,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_27_astronomy_prophecy",
+          "guide": [],
+          "npcs": []
+        }
+      ]
+    },
+    "dungeon": {
+      "name": "地窖走廊",
+      "rules": [
+        {
+          "id": "rule_core_37_fake_awake_potion",
+          "name": "考前地窖传出的“醒脑剂风波”",
+          "priority": 10,
+          "dayMin": 14,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "",
+          "event": "core_37_fake_awake_potion",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_corridor_callback_potions",
+          "name": "烧焦的袍角与级长的名册",
+          "priority": 10,
+          "dayMin": 2,
+          "dayMax": 7,
+          "yearMax": 1,
+          "flag": "potions_exploded",
+          "notFlag": "",
+          "event": "corridor_callback_potions",
+          "guide": [],
+          "npcs": []
+        },
+        {
+          "id": "rule_corridor_callback_quiet",
+          "name": "午休尽头的两人",
+          "priority": 10,
+          "dayMin": 2,
+          "dayMax": 7,
+          "yearMax": 1,
+          "flag": "",
+          "notFlag": "potions_exploded",
+          "event": "corridor_callback_quiet",
+          "guide": [],
+          "npcs": []
+        }
+      ]
+    }
+  }
+}

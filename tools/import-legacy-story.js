@@ -1,6 +1,6 @@
 /* 把 year1-main-story.js 里写死的旧主线原样抽成 author-content.json 的剧情线数据。
  * 只在迁移/更新旧主线时跑一次：node tools/import-legacy-story.js
- * 抽完后作者在 studio.html 里就像普通剧情线一样改，不需要再碰这个文件。 */
+ * 抽完后作者在「游戏工具」里就像普通剧情线一样改，不需要再碰这个文件。 */
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

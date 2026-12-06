@@ -212,6 +212,10 @@
     try {
       if (window.HWText && typeof HWText.apply === "function") r.text = HWText.apply(o);
     } catch (e) { warn("text", e); }
+    /* 地图规则层：按地点挑条件成立的规则，换 NPC / 演剧情 */
+    try {
+      if (window.HWStage && typeof HWStage.apply === "function") r.stage = HWStage.apply(o);
+    } catch (e) { warn("stage", e); }
     return r;
   }
   function loadLocal() {

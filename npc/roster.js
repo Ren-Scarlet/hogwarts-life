@@ -32,6 +32,8 @@ if(window.HWRoster&&window.HWRoster.__installed)return;
  * HWRoster.extend("evelyn", { lines:["……"] });
  */
 const EXTENDS={};
+/* 整段替换台词：地图规则层按条件换人时用，优先级高于原型/扩展叠加 */
+const REPLACE={};
 
 /* 自定义新 NPC 区：加全新人物时写这里。默认空。
  * HWRoster.define({ id:"xxx", name:"名字", scene:"hall", x:400, y:300, lines:[...] });
@@ -128,9 +130,12 @@ function profile(id,raw){
     meetScene:def.meetScene||(R&&R.MEET_SCENE&&R.MEET_SCENE[bare])||"",
     homeScene:def.homeScene||(R&&R.HOME_SCENE&&R.HOME_SCENE[bare])||(saga&&saga.scene)||"",
     schedule:(ext.schedule&&arr(ext.schedule).length)?arr(ext.schedule):(def.schedule?arr(def.schedule):scheduleOf(bare)),
-    /* 台词：原型 + 扩展叠加（不覆盖原台词） */
-    lines:arr(npc&&npc.lines).concat(arr(def.lines)).concat(arr(ext.lines)),
-    close:arr(npc&&npc.close).concat(arr(def.close)).concat(arr(ext.close)),
+    /* 台词：原型 + 扩展叠加（不覆盖原台词）。
+       若作者用 HWRoster.replaceLines 明确要求整段替换，则用替换表（地图规则层用）。 */
+    lines:REPLACE[bare]&&Array.isArray(REPLACE[bare].lines)?REPLACE[bare].lines.slice():
+      arr(npc&&npc.lines).concat(arr(def.lines)).concat(arr(ext.lines)),
+    close:REPLACE[bare]&&Array.isArray(REPLACE[bare].close)?REPLACE[bare].close.slice():
+      arr(npc&&npc.close).concat(arr(def.close)).concat(arr(ext.close)),
     /* 羁绊剧情：原型 + 扩展（同 rank 扩展覆盖，方便改某一档） */
     moments:Object.assign({},obj(saga&&saga.moments),obj(def.moments),obj(ext.moments)),
     final:ext.final||def.final||(saga&&saga.final)||"",
@@ -233,6 +238,11 @@ window.HWRoster={
   ids:allIds,
   extend:extend,
   define:define,
+  replaceLines:function(id,lines,close){
+    const bare=idOf(id);if(!bare)return false;
+    REPLACE[bare]={lines:Array.isArray(lines)?lines.slice():null,close:Array.isArray(close)?close.slice():null};
+    return true;
+  },
   allNpcs:allNpcs,
   linesFor:linesFor,
   dump:dump,
