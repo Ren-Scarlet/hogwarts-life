@@ -1,5 +1,8 @@
 /* Hogwarts Life · core-world.js */
 "use strict";
+/* 地图人物统一缩放：玩家/NPC 像素小人与手绘回退共用，脚底对齐、名牌随身高下移。
+   想整体调大小只改这里；1 为原始尺寸。 */
+if (typeof window.HW_CHAR_SCALE !== "number") window.HW_CHAR_SCALE = 0.86;
 function rr(x,y,w,h,r,fill,stroke,lw){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.lineWidth=lw||1;ctx.strokeStyle=stroke;ctx.stroke()}}
 function txt(s,x,y,size,color,align,weight){ctx.font=(weight||"")+" "+size+"px Georgia,serif";ctx.fillStyle=color;ctx.textAlign=align||"center";ctx.textBaseline="middle";ctx.fillText(s,x,y)}
 function hash(x,y){return Math.abs((x*73856093)^(y*19349663))%7}
@@ -19,8 +22,11 @@ function drawChar(x,y,color,t,moving,label,hat,opts){
  const scarf=opts.scarf||null,uniform=!!opts.uniform,tie=opts.tie||color;
  const stride=moving?Math.sin(t*11)*1.6:0;
  const bob=moving?Math.abs(Math.sin(t*11))*.8:Math.sin(t*1.8)*.18;
+ const cs=window.HW_CHAR_SCALE||1;
  ctx.save();
  ctx.translate(Math.round(x),Math.round(y+bob));
+ /* 以脚底(y=14)为轴缩放，脚底仍贴地，头顶和名牌相应下移 */
+ if(cs!==1){ctx.translate(0,14);ctx.scale(cs,cs);ctx.translate(0,-14)}
 
  /* 地面投影：柔和双层，让角色"落"在地上 */
  ctx.fillStyle="rgba(0,0,0,.22)";

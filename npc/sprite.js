@@ -79,7 +79,8 @@ function draw(c,n,t,near,labelDy){
  if(!img||!img.complete||!img.naturalWidth)return false; /* 回退给手绘 */
 
  const x=n.x,y=n.y;
- const sz=cfg.source/cfg.divisor;
+ const cs=(typeof window.HW_CHAR_SCALE==="number"&&window.HW_CHAR_SCALE>0)?window.HW_CHAR_SCALE:1;
+ const sz=cfg.source/cfg.divisor*cs;
  const foot=14;
  const sx=Math.round(x),sy=Math.round(y+foot);
  const seed=seedOf(cfg.id);
@@ -91,11 +92,11 @@ function draw(c,n,t,near,labelDy){
  c.save();
  c.imageSmoothingEnabled=false;
 
- /* 地面投影 */
+ /* 地面投影：半径随人物一起缩 */
  c.fillStyle="rgba(0,0,0,.22)";
- c.beginPath();c.ellipse(sx,sy+2,13,4.4,0,0,7);c.fill();
+ c.beginPath();c.ellipse(sx,sy+2,13*cs,4.4*cs,0,0,7);c.fill();
  c.fillStyle="rgba(0,0,0,.16)";
- c.beginPath();c.ellipse(sx,sy+1.4,9,2.6,0,0,7);c.fill();
+ c.beginPath();c.ellipse(sx,sy+1.4,9*cs,2.6*cs,0,0,7);c.fill();
 
  /* 主体：整体呼吸/倾斜，内部像素不重绘 */
  c.translate(sx,Math.round(sy+bob));

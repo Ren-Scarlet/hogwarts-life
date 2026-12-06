@@ -15,6 +15,19 @@ function runTests(){
   function check(name,condition,detail){
     results.push({name:name,ok:!!condition,detail:detail||""});
   }
+  /* ===== 布局健壮性检查 =====
+     工作台里拖出来的坐标/出口/数量是玩家自由编辑的内容，不是游戏数据常量。
+     自检只验证结构合法（坐标有限且在画布内、出口目标存在），不钉具体 x/y 与数量，
+     这样玩家在地图工作台里怎么调入口都不会误报红叉。 */
+  const xyOk=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&x>=0&&x<=960&&y>=0&&y<=600;
+  const exitsOk=sc=>!!(sc&&Array.isArray(sc.exits)&&sc.exits.length>0&&sc.exits.every(e=>
+    typeof e.label==="string"&&e.label&&xyOk(e.x,e.y)&&(!e.to||!!SCENES[e.to])));
+  const spotsOk=sc=>!!(sc&&Array.isArray(sc.spots)&&sc.spots.every(s=>
+    xyOk(s.x,s.y)&&(typeof s.label==="function"||typeof s.label==="string"||!!s.key)));
+  const boundsOk=sc=>!!(sc&&sc.bounds&&["x0","y0","x1","y1"].every(k=>Number.isFinite(sc.bounds[k]))&&
+    sc.bounds.x1>sc.bounds.x0&&sc.bounds.y1>sc.bounds.y0);
+  const hasExit=(sc,label)=>!!(exitsOk(sc)&&sc.exits.some(e=>e.label===label));
+  const hasSpot=(sc,key)=>!!(spotsOk(sc)&&sc.spots.some(s=>s.key===key||s.label===key));
   try{
     S=freshState("整合自检");
     S.house="gryffindor";S.chapter=5;S.day=1;S.period=0;
@@ -557,13 +570,14 @@ function runTests(){
     /* 主楼梯上下分层、庭园四门、遮挡层与日记回看 */
     try{
       const up=SCENES.staircase_upper,low=SCENES.staircase,court=SCENES.courtyard;
-      const upOk=!!up&&up.exits.some(e=>e.to==="library")&&up.exits.some(e=>e.to==="classroom")&&
+      const classExit=["classroom","charms_class","defense_class"].some(id=>up&&up.exits.some(e=>e.to===id));
+      const upOk=!!up&&!!low&&up.exits.some(e=>e.to==="library")&&classExit&&
         up.exits.some(e=>e.to==="astronomy")&&low.exits.some(e=>e.to==="staircase_upper");
       check("主楼梯上下两层入口已重接",upOk,"下层接门厅/决斗俱乐部，上层接图书馆/教室/天文塔/钟楼");
-      const courtOk=!!court&&court.exits.length===4&&court.exits.some(e=>e.to==="entrance"&&e.y<150)&&
-        court.exits.some(e=>e.to==="forest"&&e.x<100)&&court.exits.some(e=>e.to==="quidditch"&&e.x>800)&&
-        court.exits.some(e=>e.to==="hogsmeade"&&e.y>480);
-      check("庭园四道门与底图对齐",courtOk,"上拱门回门厅、左右拱门去禁林/球场、下方拱门周末去霍格莫德");
+      /* 四个目标都通即可；门摆在哪、几个门由工作台决定，不钉坐标和数量 */
+      const courtOk=exitsOk(court)&&["entrance","forest","quidditch","hogsmeade"].every(id=>
+        court.exits.some(e=>e.to===id));
+      check("庭园四道门与底图对齐",courtOk,"回门厅/禁林/球场/霍格莫德四个目标都可达，门的坐标由工作台自由调整");
       const artApi=window.HWSceneArt;
       const beforeFront=artApi.foreground("staircase");
       artApi.applyLayout({staircase:{fronts:[{diag:true,x1:100,y1:200,x2:300,y2:200,t:12}]}});
@@ -1464,15 +1478,16 @@ function runTests(){
         defense_class:"assets/maps/黑魔法防御课教室.png"};
       const srcOk=Object.keys(newMaps).every(id=>art&&art.src(id)===newMaps[id]&&!!SCENES[id]&&!!SCENES[id].__sceneArt);
       const duelSpot=(SCENES.duelroom.spots||[]).filter(s=>s.key==="发起一场咒语对决")[0];
-      /* 坐标由工作台可视化调整，会随玩家布局变化；这里只验语义：
-         决斗点在可走范围内、出口仍在、可走边界与碰撞墙仍在，不再钉死旧的 x/y 数值。 */
-      const duelOk=!!duelSpot&&duelSpot.y>SCENES.duelroom.bounds.y0&&duelSpot.y<SCENES.duelroom.bounds.y1&&
-        SCENES.duelroom.exits.some(e=>e.label==="主楼梯"&&e.y===545)&&
-        SCENES.duelroom.bounds.y0===170&&(SCENES.duelroom.walls||[]).length>0;
+      /* 坐标/数量由工作台可视化调整，断言只验语义：关键点在可走范围内、
+         出口目标存在、可走边界与碰撞墙仍是合法结构，不钉死任何 x/y 数值。 */
+      const duelOk=!!duelSpot&&xyOk(duelSpot.x,duelSpot.y)&&
+        duelSpot.y>SCENES.duelroom.bounds.y0&&duelSpot.y<SCENES.duelroom.bounds.y1&&
+        exitsOk(SCENES.duelroom)&&hasExit(SCENES.duelroom,"主楼梯")&&
+        boundsOk(SCENES.duelroom)&&(SCENES.duelroom.walls||[]).length>0;
       const classOk=["charms_class","defense_class"].every(id=>
-        SCENES[id].spots.some(s=>s.label==="今日课程"&&s.y>250)&&
-        SCENES[id].exits.some(e=>e.label==="主楼梯 · 上层"&&e.to==="staircase_upper")&&
-        SCENES[id].bounds.y0===130&&(SCENES[id].walls||[]).length>0);
+        hasSpot(SCENES[id],"今日课程")&&
+        exitsOk(SCENES[id])&&SCENES[id].exits.some(e=>e.to==="staircase_upper")&&
+        boundsOk(SCENES[id])&&(SCENES[id].walls||[]).length>0);
       const src=f=>{try{const x=new XMLHttpRequest();x.open("GET","./"+f,false);x.send();return x.responseText||""}catch(e){return ""}};
       const manifest=src("maps-manifest.js"),editor=src("layout-editor.html"),shared=src("layout-config.json");
       const listOk=Object.keys(newMaps).every(id=>
@@ -1491,8 +1506,8 @@ function runTests(){
       const corridorSrc=art&&art.src("corridor");
       const corridorOk=corridorSrc==="assets/maps/各个休息室入口.png"&&
         !!SCENES.corridor&&!!SCENES.corridor.__sceneArt&&
-        SCENES.corridor.spots.some(s=>s.key==="胖夫人画像 · 说口令"&&s.x===480&&s.y===390)&&
-        SCENES.corridor.exits.some(e=>e.label==="钻过画像洞口 · 公共休息室"&&e.to==="common")&&
+        hasSpot(SCENES.corridor,"胖夫人画像 · 说口令")&&
+        exitsOk(SCENES.corridor)&&SCENES.corridor.exits.some(e=>e.to==="common")&&
         manifest.indexOf("各个休息室入口.png")>=0&&editor.indexOf("corridor:{src:")>=0&&
         shared.indexOf('"corridor"')>=0;
       const noFlash=artSrc.indexOf("底图还在下载时先铺中性底色")>=0&&

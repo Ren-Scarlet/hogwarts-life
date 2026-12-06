@@ -30,7 +30,8 @@
   var img = getImg("gryffindor");
 
   var st = { enabled: true, divisor: DIVISOR, facing: 1, lastX: null, house: null, cfg: HOUSE_SRC.gryffindor, lastDrawT: null, lastDrawCtx: null };
-  function spriteSize() { return st.cfg.source / st.cfg.divisor; }
+  function charScale() { return (typeof window.HW_CHAR_SCALE === "number" && window.HW_CHAR_SCALE > 0) ? window.HW_CHAR_SCALE : 1; }
+  function spriteSize() { return st.cfg.source / st.cfg.divisor * charScale(); }
 
   function fallback(c, S, t) {
     if (typeof drawChar !== "function") return;
@@ -91,11 +92,12 @@
     c.save();
     c.imageSmoothingEnabled = false;
 
-    /* 地面投影：不随翻转与倾斜，让人物始终“踩在地上” */
+    /* 地面投影：不随翻转与倾斜，让人物始终“踩在地上”；半径随人物一起缩 */
+    var sc = charScale();
     c.fillStyle = "rgba(0,0,0,.22)";
-    c.beginPath(); c.ellipse(sx, sy + 2, 13, 4.4, 0, 0, 7); c.fill();
+    c.beginPath(); c.ellipse(sx, sy + 2, 13 * sc, 4.4 * sc, 0, 0, 7); c.fill();
     c.fillStyle = "rgba(0,0,0,.16)";
-    c.beginPath(); c.ellipse(sx, sy + 1.4, 9, 2.6, 0, 0, 7); c.fill();
+    c.beginPath(); c.ellipse(sx, sy + 1.4, 9 * sc, 2.6 * sc, 0, 0, 7); c.fill();
 
     /* 行走残影：整数像素偏移，仍是同一张原图，不生成新帧 */
     if (moving) {
