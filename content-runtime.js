@@ -13,7 +13,7 @@
   if (window.HWAuthorContent && window.HWAuthorContent.__installed) return;
 
   var LOCAL_KEY = "hw_author_v1", REMOTE_URL = "author-content.json";
-  var data = { npcs: {}, dialogue: {}, scenes: {}, items: {}, quests: {}, storylines: {} };
+  var data = { npcs: {}, dialogue: {}, scenes: {}, items: {}, quests: {}, storylines: {}, story: {} };
   var installed = false, applied = false;
 
   function warn(m, e) { try { if (window.HWSoft && HWSoft.warn) HWSoft.warn("content-runtime " + m, e); } catch (_) {} }
@@ -197,7 +197,7 @@
   function apply(o) {
     if (!o || typeof o !== "object" || Array.isArray(o)) return false;
     data = { npcs: obj(o.npcs), dialogue: obj(o.dialogue), scenes: obj(o.scenes),
-      items: obj(o.items), quests: obj(o.quests), storylines: obj(o.storylines) };
+      items: obj(o.items), quests: obj(o.quests), storylines: obj(o.storylines), story: obj(o.story) };
     var r = { npcs: installNpcs(), scenes: installScenes(), dialogue: installDialogue() };
     applied = true;
     try { ensureButtons(); } catch (e) { warn("ensureButtons", e); }
@@ -208,6 +208,10 @@
         if (typeof HWStoryline.onApplied === "function") HWStoryline.onApplied();
       }
     } catch (e) { warn("storyline", e); }
+    /* 「写剧情」工作台的文本覆盖：剧情卡 / NPC 台词 / 地点描述 / 通用文本 */
+    try {
+      if (window.HWText && typeof HWText.apply === "function") r.text = HWText.apply(o);
+    } catch (e) { warn("text", e); }
     return r;
   }
   function loadLocal() {

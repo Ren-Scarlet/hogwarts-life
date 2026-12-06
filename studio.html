@@ -50,6 +50,23 @@ textarea{min-height:88px;resize:vertical;line-height:1.6}
 code{background:#f0e6cf;padding:1px 6px;border-radius:4px;font-size:12px}
 iframe{width:100%;height:760px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .badge{display:inline-block;background:#efe1bd;border-radius:20px;padding:2px 10px;font-size:12px;margin-left:6px}
+.writeWrap{display:grid;grid-template-columns:290px 1fr;gap:16px;align-items:start}
+.writeList{max-height:640px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px}
+.writeList .item{display:block;cursor:pointer;padding:10px 12px;margin-bottom:6px}
+.writeList .item .nm{display:block;font-size:14px}
+.writeList .item .meta{display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.writeForm label{font-size:13px;color:#5a4a34}
+.writeForm .row{grid-template-columns:120px 1fr}
+.writeForm textarea{min-height:150px}
+.kindTabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.kindTabs button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 14px;font-size:13px}
+.kindTabs button.on{background:var(--gold);border-color:var(--gold);color:#241c18;font-weight:600}
+.choiceRow{display:grid;grid-template-columns:1fr 1fr 34px;gap:8px;margin:8px 0;align-items:center}
+.choiceRow textarea{min-height:62px}
+.preview{background:#2b2119;color:#f4e6c4;border-radius:12px;padding:18px;margin-top:12px;white-space:pre-wrap;line-height:1.9}
+.preview b{color:#ffd98a}
+.pill{display:inline-block;background:#f0e2bd;border-radius:16px;padding:1px 9px;font-size:11px;margin-right:5px}
+.bigInput{font-size:15px;line-height:1.8}
 </style>
 </head>
 <body>
@@ -63,31 +80,56 @@ iframe{width:100%;height:760px;border:1px solid var(--line);border-radius:12px;b
 
 <div class="wrap">
   <div class="help" style="margin-bottom:16px">
-    <b>怎么用：</b>左边选分类 → 点「新增」→ 填表 → 点「保存」。改完点右上角「试玩一下」立刻看效果，满意了再点「发布到游戏」让别人也能看到。<b>发布</b>需要一次 GitHub 令牌（只存在你自己电脑里）。
+    <b>怎么用：</b>打开就是「✍️ 写剧情」——左边选一段，右边用大白话改：玩家在哪、怎么触发、显示什么、玩家选什么。改完点「试玩一下」，满意了再点「发布到游戏」。旧主线、对角巷、NPC 台词、地点描述全都在这里，不用找代码。
   </div>
 
   <div class="tabs">
-    <button class="on" data-p="help">① 新手指南</button>
+    <button class="on" data-p="write">✍️ 写剧情（从这里开始）</button>
     <button data-p="npc">人物</button>
     <button data-p="dlg">对话</button>
-    <button data-p="story">★ 剧情线</button>
+    <button data-p="story">剧情线 · 高级</button>
     <button data-p="scene">场景</button>
     <button data-p="item">道具</button>
     <button data-p="quest">委托</button>
-    <button data-p="tpl">④ 作业抄模板</button>
-    <button data-p="map">② 地图编辑器</button>
-    <button data-p="pub">③ 发布与备份</button>
+    <button data-p="tpl">作业抄模板</button>
+    <button data-p="map">地图编辑器</button>
+    <button data-p="pub">发布与备份</button>
+    <button data-p="help">新手指南</button>
+  </div>
+
+  <!-- 写剧情：大白话界面 -->
+  <div class="pane on" id="p-write">
+    <div class="card writeForm">
+      <h2>写剧情 · 用你自己的话讲</h2>
+      <p class="hint">左边选一段已有剧情，右边直接改。不用管英文代号、坐标、数字——你只管写「玩家在哪、怎么触发、看到什么」。</p>
+      <div class="kindTabs" id="wKinds">
+        <button class="on" data-k="event">剧情卡（开场 / 对角巷 / 主线 / 日常）</button>
+        <button data-k="npc">NPC 说的话</button>
+        <button data-k="scene">地点描述</button>
+        <button data-k="string">其他文字</button>
+      </div>
+      <div class="tools" style="margin-top:0">
+        <input id="wSearch" placeholder="搜索剧情名字、地点或正文里的词" style="flex:1;min-width:220px">
+        <select id="wGroup" style="width:180px"><option value="">全部分类</option><option value="开场">开场与对角巷</option><option value="主线">主线剧情</option><option value="日常">校园日常</option></select>
+        <button id="wNew">＋ 写一段全新剧情</button>
+      </div>
+      <div class="writeWrap" style="margin-top:14px">
+        <div class="writeList" id="wList"></div>
+        <div id="wEditor"></div>
+      </div>
+      <div class="msg" id="wMsg"></div>
+    </div>
   </div>
 
   <!-- 新手指南 -->
-  <div class="pane on" id="p-help">
+  <div class="pane" id="p-help">
     <div class="card"><h2>三步做出你想要的东西</h2>
-      <p class="hint">这个工作台就是给你的"RPG 制作大师"。你把想发生的事填进表里，游戏就会照着演。</p>
+      <p class="hint">这个工作台就是给你的"RPG 制作大师"。现在默认打开「写剧情」，你只管讲故事，英文代号和坐标都不用管。</p>
       <div class="help">
-        <p><b>第 1 步 · 加人：</b>「人物」页 → 新增 → 写名字、放在哪个场景、说哪些话 → 保存。回游戏就能在那儿看到他，点他说话。</p>
-        <p><b>第 2 步 · 加对话：</b>「对话」页 → 选场景和互动点 → 写正文和选项（每个选项还能写奖励，比如"学院分+5"）→ 保存。</p>
-        <p><b>第 3 步 · 加地点：</b>「地图编辑器」页 → 新建场景、拖互动点和出口、画碰撞 → 保存。回游戏就能走进去。</p>
-        <p><b>做完了：</b>点右上角「试玩一下」→ 游戏里立刻能看到；满意了点「发布到游戏」，填上 GitHub 令牌（第一次要，之后自动记住）。</p>
+        <p><b>第 1 步 · 选一段：</b>左边列表里已经装好了开场、对角巷、一年级主线和校园日常。搜索框能按名字或正文找。</p>
+        <p><b>第 2 步 · 用大白话写：</b>右边只问四件事——玩家在什么地方、怎么开始（自动 / 按 E / 点按钮）、触发后显示什么、玩家能选什么。</p>
+        <p><b>第 3 步 · NPC 和地点：</b>上面切到「NPC 说的话」「地点描述」，同样一行一句直接改。想改零碎文字就用「其他文字」。</p>
+        <p><b>做完了：</b>点「预览玩家看到的样子」先看看，再点右上角「试玩一下」进游戏；满意了点「发布到游戏」，填一次 GitHub 令牌就行。</p>
       </div>
     </div>
     <div class="card"><h2>哪些能点鼠标做，哪些要写代码</h2>
@@ -260,7 +302,8 @@ iframe{width:100%;height:760px;border:1px solid var(--line);border-radius:12px;b
 "use strict";
 var KEY="hw_author_v1", TOKEN_KEY="hw_github_token";
 var REPO="Ren-Scarlet/hogwarts-life", BRANCH="main", PATH="author-content.json";
-var d={version:1,npcs:{},dialogue:{},scenes:{},items:{},quests:{},storylines:{}};
+var d={version:1,npcs:{},dialogue:{},scenes:{},items:{},quests:{},storylines:{},story:{events:{},npcs:{},scenes:{},strings:{},newEvents:[]}};
+var CAT=null, W={kind:"event",id:null,src:null,touched:false};
 var sceneIds=[], curNpc=null, curItem=null, curQuest=null;
 
 function $(id){return document.getElementById(id)}
@@ -282,7 +325,10 @@ function clone(o){return JSON.parse(JSON.stringify(o))}
 function load(){
   var o=null;try{var r=localStorage.getItem(KEY);o=r?JSON.parse(r):null}catch(e){}
   if(!o||typeof o!=="object"){o=null;try{var x=localStorage.getItem("hw_layout_v1");if(x)o={}}catch(e){}}
-  if(o){["npcs","dialogue","scenes","items","quests","storylines"].forEach(function(k){if(o[k]&&typeof o[k]==="object")d[k]=o[k]})}
+  if(o){["npcs","dialogue","scenes","items","quests","storylines","story"].forEach(function(k){if(o[k]&&typeof o[k]==="object")d[k]=o[k]})}
+  if(!d.story||typeof d.story!=="object")d.story={events:{},npcs:{},scenes:{},strings:{},newEvents:[]};
+  ["events","npcs","scenes","strings"].forEach(function(k){if(!d.story[k]||typeof d.story[k]!=="object")d.story[k]={}});
+  if(!Array.isArray(d.story.newEvents))d.story.newEvents=[];
   fetch(PATH+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(remote){
     if(!remote||typeof remote!=="object")return;
     var added=0;
@@ -290,8 +336,17 @@ function load(){
       if(!remote[k]||typeof remote[k]!=="object")return;
       Object.keys(remote[k]).forEach(function(id){if(!(id in d[k])){d[k][id]=remote[k][id];added++}});
     });
+    if(remote.story&&typeof remote.story==="object"){
+      ["events","npcs","scenes","strings"].forEach(function(k){
+        var m=remote.story[k];if(!m||typeof m!=="object")return;
+        Object.keys(m).forEach(function(id){if(!(id in d.story[k])){d.story[k][id]=m[id];added++}});
+      });
+      (remote.story.newEvents||[]).forEach(function(e){if(!d.story.newEvents.some(function(x){return x.id===e.id})){d.story.newEvents.push(e);added++}});
+    }
     if(added){save();refreshAll();}
   }).catch(function(){});
+  fetch("text-catalog.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null})
+    .then(function(c){if(c){CAT=c;if(!W.touched){W.id=null;W.src=null}renderWriteList()}}).catch(function(){});
 }
 
 function allSceneIds(){
@@ -639,17 +694,238 @@ $("exportBtn").onclick=function(){
 };
 $("importBtn").onclick=function(){
   try{var o=JSON.parse($("ioBox").value);if(!o||typeof o!=="object")throw new Error("格式不对");
-    ["npcs","dialogue","scenes","items","quests","storylines"].forEach(function(k){if(o[k]&&typeof o[k]==="object")d[k]=o[k]});
+    ["npcs","dialogue","scenes","items","quests","storylines","story"].forEach(function(k){if(o[k]&&typeof o[k]==="object")d[k]=o[k]});
+    if(!d.story)d.story={events:{},npcs:{},scenes:{},strings:{},newEvents:[]};
     save();refreshAll();msg("ioMsg","已恢复，点「试玩一下」看效果");
   }catch(e){msg("ioMsg","恢复失败："+e.message,1)}
 };
 $("testBtn").onclick=function(){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){};window.open("index.html?debug=1","_blank")};
+
+/* ===== 写剧情：给作者看的白话界面 ===== */
+function wHash(s){s=String(s||"");var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=(h*16777619)>>>0}return "h"+h.toString(36)}
+function wSceneName(id){
+  if(CAT){for(var i=0;i<CAT.scenes.length;i++)if(CAT.scenes[i].id===id)return CAT.scenes[i].name||id}
+  return id||" unspecified";
+}
+function wSceneOpts(sel){
+  var ids=[],seen={};
+  if(CAT)CAT.scenes.forEach(function(s){if(s.id&&!seen[s.id]){seen[s.id]=1;ids.push(s.id)}});
+  sceneIds.forEach(function(id){if(id&&!seen[id]){seen[id]=1;ids.push(id)}});
+  if(sel&&!seen[sel])ids.unshift(sel);
+  return ids.map(function(id){return '<option value="'+esc(id)+'"'+(id===sel?" selected":"")+'>'+esc(wSceneName(id))+"</option>"}).join("");
+}
+function wGroupOf(e){
+  var t=(e.title||"")+(e.id||"");
+  if(/diagon|ollivander|malkin|gringotts|flourish|prologue|train|platform|wand/i.test(t))return "开场";
+  if(e.core||/^core_|^y1c|^year1/.test(e.id||""))return "主线";
+  return "日常";
+}
+function wItems(){
+  var q=($("wSearch").value||"").trim().toLowerCase(), grp=$("wGroup").value, out=[];
+  function push(id,src,name,meta,group,text){
+    if(grp&&group!==grp)return;
+    if(q&&(name+" "+meta+" "+String(text||"")).toLowerCase().indexOf(q)<0)return;
+    out.push({id:id,src:src,name:name,meta:meta,group:group});
+  }
+  if(W.kind==="event"){
+    (CAT&&CAT.events||[]).forEach(function(e){push(e.id,"event",e.title||e.id,wSceneName(e.place)+" · "+wGroupOf(e),wGroupOf(e),e.text)});
+    d.story.newEvents.forEach(function(e){push(e.id,"new",e.title||"新剧情",wSceneName(e.place)+" · 我写的",wGroupOf(e),e.text)});
+    Object.keys(d.storylines).forEach(function(id){var L=d.storylines[id];push(id,"storyline",L.name||id,(L.kind==="side"?"支线":"主线")+" · 我写的","主线",(L.steps||[]).map(function(s){return s.text||""}).join(" "))});
+  }else if(W.kind==="npc"){
+    (CAT&&CAT.npcs||[]).forEach(function(p){push(p.id,"npc",p.name||p.id,wSceneName(p.scene)+" · 台词"+(p.lines||[]).length,"人物",(p.lines||[]).join(" "))});
+    Object.keys(d.story.npcs).forEach(function(id){if(!(CAT&&CAT.npcs.some(function(p){return p.id===id})))push(id,"npc",(d.story.npcs[id].name||id)+"（改过）",wSceneName(d.story.npcs[id].scene),"人物","")});
+  }else if(W.kind==="scene"){
+    (CAT&&CAT.scenes||[]).forEach(function(s){push(s.id,"scene",s.name||s.id,s.id,"地点",s.text)});
+  }else{
+    (CAT&&CAT.strings||[]).forEach(function(s,i){if(i<400)push(s.id,"string",s.text.slice(0,30)+"…",s.file+" 第"+s.line+"行","其他",s.text)});
+    Object.keys(d.story.strings).forEach(function(h){var o=d.story.strings[h];push(h,"string",String(o.from||"").slice(0,30)+"…","已改过","其他",o.from)});
+  }
+  return out;
+}
+function renderWriteList(){
+  if(!$("wList"))return;
+  var items=wItems();
+  if(!W.id&&items.length)W.id=items[0].id,W.src=items[0].src;
+  if(W.id&&!items.some(function(x){return x.id===W.id&&x.src===W.src})){W.id=null;W.src=null}
+  $("wList").innerHTML=items.length?items.map(function(x){
+    return '<div class="item'+(x.id===W.id&&x.src===W.src?" sel":"")+'" data-id="'+esc(x.id)+'" data-src="'+x.src+'">'+
+      '<span class="nm">'+esc(x.name)+'</span><span class="meta">'+esc(x.meta)+'</span></div>';
+  }).join(""):'<div class="meta" style="padding:14px">没找到，换个词试试。</div>';
+  Array.prototype.forEach.call($("wList").children,function(el){
+    if(!el.dataset.id)return;
+    el.onclick=function(){W.id=el.dataset.id;W.src=el.dataset.src;W.touched=true;renderWriteList();renderWriteForm()};
+  });
+  renderWriteForm();
+}
+function wEventRec(){
+  var base=null;
+  if(W.src==="event"&&CAT)CAT.events.some(function(e){if(e.id===W.id){base=e;return true}return false});
+  if(W.src==="new")d.story.newEvents.some(function(e){if(e.id===W.id){base=e;return true}return false});
+  if(W.src==="storyline"){
+    var L=d.storylines[W.id]||{},T=L.trigger||{},S0=(L.steps||[])[0]||{};
+    return {title:L.name||W.id,place:T.place||S0.place||"hall",when:T,text:S0.text||"",
+      opts:(S0.choices||[]).map(function(c){return{label:c.label||"",ok:c.reply||"",bad:""}}),
+      mode:T.mode||"auto",spot:S0.spot||"",enabled:true,src:"storyline"};
+  }
+  var ov=d.story.events[W.id]||{};
+  base=base||{title:W.id,place:"hall",when:{},text:"",opts:[]};
+  return {title:ov.title!==undefined?ov.title:(base.title||W.id),place:ov.place||base.place||"hall",
+    when:Object.assign({},base.when||{},ov.when||{}),text:ov.text!==undefined?ov.text:(base.text||""),
+    opts:ov.opts||base.opts||[],mode:ov.mode||"auto",spot:ov.spot||"",enabled:ov.enabled!==false,
+    src:W.src,original:base};
+}
+function wChoicesHtml(opts){
+  opts=opts||[];
+  while(opts.length<2)opts.push({label:"",ok:"",bad:""});
+  return opts.map(function(c,i){
+    return '<div class="choiceRow"><div><input class="cLabel" placeholder="按钮上写什么" value="'+esc(c.label||"")+'"></div>'+
+      '<div><textarea class="cOk" placeholder="选了以后显示什么">'+esc(c.ok||"")+'</textarea></div>'+
+      '<div><button class="danger cDel" title="删掉这个选项">×</button></div></div>';
+  }).join("");
+}
+function renderWriteForm(){
+  var box=$("wEditor");if(!box)return;
+  if(!W.id){box.innerHTML='<div class="help">左边选一段剧情，或者点上面「写一段全新剧情」。</div>';return}
+  var html="";
+  if(W.kind==="event"){
+    var r=wEventRec(),w=r.when||{};
+    html='<h2>'+esc(r.title||"新剧情")+'</h2>'+
+      '<div class="row"><label>这段剧情叫什么</label><input id="wTitle" class="bigInput" value="'+esc(r.title||"")+'"></div>'+
+      '<div class="row"><label>玩家在什么地方</label><select id="wPlace">'+wSceneOpts(r.place)+'</select></div>'+
+      '<div class="row"><label>怎么开始</label><select id="wMode">'+
+        '<option value="auto"'+(r.mode==="auto"?" selected":"")+'>一走到这个地方就自动发生</option>'+
+        '<option value="spot"'+(r.mode==="spot"?" selected":"")+'>走到地图上的互动点，按 E 发生</option>'+
+        '<option value="manual"'+(r.mode==="manual"?" selected":"")+'>玩家点按钮才发生</option></select></div>'+
+      '<div class="row"><label>互动点名字<br><small>只有选「按 E」才用</small></label><input id="wSpot" placeholder="比如：哭泣的画像" value="'+esc(r.spot||"")+'"></div>'+
+      '<div class="row"><label>什么时候发生</label><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'+
+        '<span>第</span><input id="wDayMin" type="number" style="width:90px" value="'+(w.dayMin!==undefined?w.dayMin:"")+'">'+
+        '<span>天 到 第</span><input id="wDayMax" type="number" style="width:90px" value="'+(w.dayMax!==undefined?w.dayMax:"")+'">'+
+        '<span>天</span><select id="wPeriod" style="width:120px"><option value="">不限时段</option>'+
+        [["清晨",0],["上午",1],["下午",2],["傍晚",3],["夜晚",4]].map(function(p){return '<option value="'+p[1]+'"'+(w.period===p[1]?" selected":"")+'>'+p[0]+"</option>"}).join("")+
+        '</select><select id="wYear" style="width:130px"><option value="">不限学年</option>'+
+        [1,2,3,4,5,6,7].map(function(y){return '<option value="'+y+'"'+(w.yearMax===y?" selected":"")+'>第'+y+"学年及以前</option>"}).join("")+
+        '</select></div></div>'+
+      '<div class="row"><label>触发后显示什么</label><textarea id="wText" style="min-height:220px" placeholder="直接写玩家看到的文字，想分段就空一行">'+esc(r.text||"")+'</textarea></div>'+
+      '<div class="row"><label>玩家能选什么<br><small>不填选项就是自动演完</small></label><div id="wChoices">'+wChoicesHtml(r.opts)+'</div>'+
+        '<button id="wAddChoice">＋ 加一个选择</button></div>'+
+      '<div class="row"><label>这段剧情</label><select id="wEnabled"><option value="1"'+(r.enabled?" selected":"")+'>正常播放</option><option value="0"'+(r.enabled?"":" selected")+'>暂停（不让玩家看到）</option></select></div>'+
+      '<div class="tools"><button class="primary" id="wSave">保存这一段</button><button id="wPreview">预览玩家看到的样子</button></div>'+
+      '<div class="preview" id="wPreviewBox" style="display:none"></div>';
+  }else if(W.kind==="npc"){
+    var p=null;(CAT&&CAT.npcs||[]).some(function(x){if(x.id===W.id){p=x;return true}return false});
+    var o=Object.assign({},p||{},d.story.npcs[W.id]||{});
+    html='<h2>'+esc(o.name||W.id)+'</h2>'+
+      '<div class="row"><label>这个人叫什么</label><input id="wNpcName" value="'+esc(o.name||"")+'"></div>'+
+      '<div class="row"><label>他在什么地方</label><select id="wNpcScene">'+wSceneOpts(o.scene)+'</select></div>'+
+      '<div class="row"><label>平常说的话<br><small>一行一句，随机说</small></label><textarea id="wNpcLines" style="min-height:200px">'+esc((o.lines||[]).join("\n"))+'</textarea></div>'+
+      '<div class="row"><label>熟了以后说<br><small>一行一句</small></label><textarea id="wNpcClose">'+esc((o.close||[]).join("\n"))+'</textarea></div>'+
+      '<div class="tools"><button class="primary" id="wSave">保存这个人物</button><button id="wPreview">预览说话</button></div>'+
+      '<div class="preview" id="wPreviewBox" style="display:none"></div>';
+  }else if(W.kind==="scene"){
+    var s=null;(CAT&&CAT.scenes||[]).some(function(x){if(x.id===W.id){s=x;return true}return false});
+    var so=Object.assign({},s||{},d.story.scenes[W.id]||{});
+    html='<h2>'+esc(so.name||W.id)+'</h2>'+
+      '<div class="row"><label>这个地方叫什么</label><input id="wScName" value="'+esc(so.name||"")+'"></div>'+
+      '<div class="row"><label>玩家到这里看到什么</label><textarea id="wScText" style="min-height:200px">'+esc(so.text||"")+'</textarea></div>'+
+      '<div class="row"><label>底部小提示</label><input id="wScHint" value="'+esc(so.hint||"")+'"></div>'+
+      '<div class="tools"><button class="primary" id="wSave">保存这个地点</button></div>';
+  }else{
+    var st=null,key=W.id;
+    if(CAT)(CAT.strings||[]).some(function(x){if(x.id===key){st=x;return true}return false});
+    var so2=d.story.strings[key]||{};
+    html='<h2>改一句话</h2>'+
+      '<div class="row"><label>游戏里原来的话</label><textarea id="wStrFrom" readonly style="min-height:120px">'+esc(st?st.text:(so2.from||""))+'</textarea></div>'+
+      '<div class="row"><label>改成什么</label><textarea id="wStrTo" style="min-height:120px">'+esc(so2.to||"")+'</textarea></div>'+
+      '<div class="help">留空就是恢复原话。这里适合改那些不在剧情卡里的零碎文字。</div>'+
+      '<div class="tools"><button class="primary" id="wSave">保存这句话</button></div>';
+  }
+  box.innerHTML=html;
+  if($("wSave"))$("wSave").onclick=wSave;
+  if($("wPreview"))$("wPreview").onclick=wPreview;
+  if($("wAddChoice"))$("wAddChoice").onclick=function(){
+    var host=$("wChoices"),div=document.createElement("div");
+    div.className="choiceRow";div.innerHTML='<div><input class="cLabel" placeholder="按钮上写什么"></div><div><textarea class="cOk" placeholder="选了以后显示什么"></textarea></div><div><button class="danger cDel">×</button></div>';
+    host.appendChild(div);bindChoiceDel();
+  };
+  bindChoiceDel();
+}
+function bindChoiceDel(){
+  Array.prototype.forEach.call(document.querySelectorAll("#wChoices .cDel"),function(b){
+    b.onclick=function(){if(document.querySelectorAll("#wChoices .choiceRow").length<=2){msg("wMsg","至少留两个选择",1);return}b.parentNode.parentNode.remove()};
+  });
+}
+function wReadChoices(){
+  return Array.prototype.map.call(document.querySelectorAll("#wChoices .choiceRow"),function(r){
+    return {label:r.querySelector(".cLabel").value.trim(),ok:r.querySelector(".cOk").value.trim(),bad:""};
+  }).filter(function(c){return c.label||c.ok});
+}
+function wSave(){
+  if(!W.id)return;
+  var text="";
+  if(W.kind==="event"){
+    var w={dayMin:numOrBlank($("wDayMin").value),dayMax:numOrBlank($("wDayMax").value),
+      period:numOrBlank($("wPeriod").value),yearMax:numOrBlank($("wYear").value)};
+    var rec={title:$("wTitle").value.trim(),text:$("wText").value,place:$("wPlace").value,
+      mode:$("wMode").value,spot:$("wSpot").value.trim(),when:w,opts:wReadChoices(),
+      enabled:$("wEnabled").value==="1"};
+    if(W.src==="new"){
+      var e=d.story.newEvents.filter(function(x){return x.id===W.id})[0];if(!e)return;
+      Object.assign(e,rec,{id:W.id,fx:e.fx||[],fail:e.fail||[]});
+    }else if(W.src==="storyline"){
+      var L=d.storylines[W.id]||{};L.name=rec.title;L.trigger=rec;L.steps=L.steps||[];
+      var S0=L.steps[0]||{};S0.place=rec.place;S0.spot=rec.spot;S0.text=rec.text;
+      S0.choices=rec.opts.map(function(c){return{label:c.label,reply:c.ok}});L.steps[0]=S0;d.storylines[W.id]=L;
+    }else d.story.events[W.id]=rec;
+    text="已保存「"+rec.title+"」。点右上角「试玩一下」看效果。";
+  }else if(W.kind==="npc"){
+    d.story.npcs[W.id]={name:$("wNpcName").value.trim(),scene:$("wNpcScene").value,
+      lines:lines($("wNpcLines").value),close:lines($("wNpcClose").value)};
+    text="已保存这个人物的台词。";
+  }else if(W.kind==="scene"){
+    d.story.scenes[W.id]={name:$("wScName").value.trim(),text:$("wScText").value,hint:$("wScHint").value.trim()};
+    text="已保存这个地点的描述。";
+  }else{
+    var from=$("wStrFrom").value,to=$("wStrTo").value;
+    if(to.trim())d.story.strings[W.id]={from:from,to:to};else delete d.story.strings[W.id];
+    text=to.trim()?"已保存这句话。":"已恢复原话。";
+  }
+  save();renderWriteList();msg("wMsg",text);
+}
+function wPreview(){
+  var box=$("wPreviewBox");if(!box)return;
+  var html="";
+  if(W.kind==="event"){
+    var title=$("wTitle").value,place=wSceneName($("wPlace").value),mode=$("wMode").selectedOptions[0].text;
+    html="<b>"+esc(title||"剧情标题")+"</b>\n"+esc(place)+" · "+esc(mode)+"\n\n"+esc($("wText").value)+"\n\n";
+    wReadChoices().forEach(function(c,i){html+="【"+(i+1)+"】"+esc(c.label||"继续")+"\n"+(c.ok?esc(c.ok)+"\n":"")});
+  }else{
+    html="<b>"+esc($("wNpcName")?$("wNpcName").value:"人物")+"</b>\n\n"+esc($("wNpcLines")?$("wNpcLines").value:"");
+  }
+  box.innerHTML=html;box.style.display="block";
+}
+Array.prototype.forEach.call(document.querySelectorAll("#wKinds button"),function(b){
+  b.onclick=function(){
+    Array.prototype.forEach.call(document.querySelectorAll("#wKinds button"),function(x){x.classList.toggle("on",x===b)});
+    W.kind=b.dataset.k;W.id=null;W.src=null;W.touched=true;renderWriteList();
+  };
+});
+$("wSearch").oninput=renderWriteList;
+$("wGroup").onchange=renderWriteList;
+$("wNew").onclick=function(){
+  var id="my_story_"+Date.now().toString(36);
+  d.story.newEvents.push({id:id,title:"新剧情 · 点这里改名",text:"",place:"hall",when:{dayMin:1},
+    mode:"auto",spot:"",opts:[{label:"继续",ok:"你点了点头。"},{label:"算了",ok:"你转身走开。"}],fx:[],fail:[]});
+  save();W.kind="event";W.id=id;W.src="new";W.touched=true;
+  Array.prototype.forEach.call(document.querySelectorAll("#wKinds button"),function(x){x.classList.toggle("on",x.dataset.k==="event")});
+  renderWriteList();msg("wMsg","新剧情已建好，右边直接写就行。");
+};
 
 /* ===== 标签切换 ===== */
 function switchTab(p){
   Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(b){b.classList.toggle("on",b.dataset.p===p)});
   Array.prototype.forEach.call(document.querySelectorAll(".pane"),function(e){e.classList.toggle("on",e.id==="p-"+p)});
   if(p==="scene")renderScenes();if(p==="dlg")renderDlg();if(p==="quest")renderQuests();if(p==="item")renderItems();if(p==="story"){renderStory();renderSteps()}
+  if(p==="write")renderWriteList();
 }
 Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(b){b.onclick=function(){switchTab(b.dataset.p)}});
 
@@ -657,7 +933,7 @@ function mapFiles(){return window.HW_MAP_FILES?window.HW_MAP_FILES.slice():["hal
 function refreshAll(){
   sceneIds=allSceneIds();
   fillSelect($("nScene"),sceneIds);fillSelect($("dScene"),sceneIds);fillSelect($("sSrc"),mapFiles());
-  renderNpcs();fillSpots();renderDlg();renderScenes();renderItems();renderQuests();renderTpls();renderStory();renderSteps();
+  renderNpcs();fillSpots();renderDlg();renderScenes();renderItems();renderQuests();renderTpls();renderStory();renderSteps();renderWriteList();
 }
 load();refreshAll();
 </script>

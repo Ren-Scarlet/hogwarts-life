@@ -2397,6 +2397,34 @@ function runTests(){
         "同一段故事不会在代码卡片和工作台剧情线里各演一次");
     }
   }catch(e){check("工作台剧情线自检",false,String(e&&e.stack||e))}
+  /* 写剧情工作台：文本覆盖是否真的作用到剧情卡 / NPC / 地点 */
+  try{
+    const T=window.HWText;
+    if(T&&typeof T.apply==="function"){
+      const evs=window.HWStorylets&&typeof window.HWStorylets.allEvents==="function"?window.HWStorylets.allEvents():[];
+      const ev=evs.find(e=>e&&e.opts&&e.opts.length>=2);
+      const npc=(typeof NPCS!=="undefined"&&NPCS[0])||null;
+      const sid=(typeof SCENES!=="undefined")?Object.keys(SCENES)[0]:null;
+      if(ev&&npc&&sid){
+        const snap={title:ev.title,text:ev.text,place:ev.place,when:Object.assign({},ev.when||{}),
+          opts:ev.opts.map(o=>Object.assign({},o)),lines:(npc.lines||[]).slice(),close:(npc.close||[]).slice(),
+          sceneText:SCENES[sid].text};
+        const sample="工作台测试原文·"+Date.now();
+        T.apply({story:{events:{[ev.id]:{title:"工作台测试标题",text:"工作台测试正文",place:ev.place,
+          mode:"auto",when:{dayMin:999},opts:[{label:"工作台测试选项",ok:"工作台测试结果"}]}},
+          npcs:{[npc.id]:{lines:["工作台测试台词"],close:["工作台测试亲密台词"]}},
+          scenes:{[sid]:{text:"工作台测试地点描述"}},
+          strings:{[T.hash(sample)]:{from:sample,to:"工作台替换成功"}}}});
+        const ok=T.test()&&ev.title==="工作台测试标题"&&String(ev.text).indexOf("工作台测试正文")>=0&&
+          ev.opts[0].label==="工作台测试选项"&&(npc.lines||[]).indexOf("工作台测试台词")>=0&&
+          SCENES[sid].text==="工作台测试地点描述"&&T.patch(sample)==="工作台替换成功";
+        check("写剧情的文本覆盖生效",ok,"剧情卡、NPC 台词、地点描述和零碎文字都能被工作台改写");
+        ev.title=snap.title;ev.text=snap.text;ev.place=snap.place;ev.when=snap.when;ev.opts=snap.opts;
+        npc.lines=snap.lines;npc.close=snap.close;SCENES[sid].text=snap.sceneText;
+        T.apply({story:{}});
+      }
+    }
+  }catch(e){check("写剧情工作台自检",false,String(e&&e.stack||e))}
   return {passed:results.filter(x=>x.ok).length,failed:results.filter(x=>!x.ok).length,results:results};
 }
 window.runHogwartsIntegrationTests=runTests;
