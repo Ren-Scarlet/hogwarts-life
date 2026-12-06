@@ -14,8 +14,21 @@
   var G = null, keys = {}, raf = 0, last = 0;
   var cv = null, ctx = null;
   var floaters = [], particles = [], banner = null;
+  /* 追逐战背景改用工作台那张魁地奇球场全景手绘图；加载不出来时仍退回原矢量球场 */
+  var fieldImg = null, fieldFailed = false;
 
   function q(id) { return document.getElementById(id); }
+  /* 和地图/工作台共用 WebP 映射；新图还没生成 WebP 时原样按 PNG 加载。 */
+  function loadField() {
+    if (fieldImg || fieldFailed) return;
+    var src = "assets/maps/魁地奇球场全景.png";
+    try { if (window.HW_MAP_SRC) src = window.HW_MAP_SRC(src); } catch (_) {}
+    try {
+      fieldImg = new Image();
+      fieldImg.addEventListener("error", function () { fieldFailed = true; fieldImg = null; });
+      fieldImg.src = src;
+    } catch (e) { fieldFailed = true; fieldImg = null; }
+  }
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function dist(x1, y1, x2, y2) { return Math.hypot(x2 - x1, y2 - y1); }
@@ -347,6 +360,18 @@
   }
 
   function drawField() {
+    var img = fieldImg;
+    if (img && img.complete && (img.naturalWidth || img.width) > 0) {
+      /* 手绘全景球场按 cover 铺满追逐画布，图里自带球门不再重复描线 */
+      var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+      var k = Math.max(W / iw, H / ih);
+      var sw = Math.min(iw, W / k), sh = Math.min(ih, H / k);
+      ctx.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, W, H);
+      /* 压暗一档：浅色草地上的金色飞贼和扫帚才不会被背景吃掉 */
+      ctx.fillStyle = "rgba(8,15,24,.30)"; ctx.fillRect(0, 0, W, H);
+      return;
+    }
+    /* 底图还没下载或加载失败：保留原来的矢量球场，不闪空白 */
     var g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, "#0e1b2c"); g.addColorStop(.55, "#0c1a20"); g.addColorStop(1, "#0a1418");
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -517,6 +542,9 @@
     if (k === "arrowup" || k === "w") keys.up = false;
     if (k === "arrowdown" || k === "s") keys.down = false;
   }, true);
+
+  /* 进场前先起手绘球场的请求，打开小游戏时底图基本已经就绪 */
+  loadField();
 
   /* 接管入口：核心结算仍由本脚本按原规则完成 */
   window.startQuidditch = start;

@@ -51,6 +51,7 @@
     "assets/maps/钟楼内部.png": "assets/maps/钟楼内部.webp",
     "assets/maps/霍格沃兹礼堂.png": "assets/maps/霍格沃兹礼堂.webp",
     "assets/maps/魁地奇球场.png": "assets/maps/魁地奇球场.webp",
+    "assets/maps/魁地奇球场全景.png": "assets/maps/魁地奇球场全景.webp",
     "assets/maps/魔咒课教室.png": "assets/maps/魔咒课教室.webp",
     "assets/maps/魔杖店.png": "assets/maps/魔杖店.webp",
     "assets/maps/黑魔法防御课教室.png": "assets/maps/黑魔法防御课教室.webp",

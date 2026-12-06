@@ -463,6 +463,14 @@ function applyConfig(o){
     takeOne(id,c);
   });
 }
+/* 只补线上有、本机没有的场景：新实装的地点不会因为旧存档而永远进不了场景下拉；
+   本机已经摆过的场景完全不碰，用户自定义排版不会被线上配置覆盖。 */
+function applyMissing(o){
+  if(!o||typeof o!=="object")return;
+  const fresh={};
+  Object.keys(o).forEach(id=>{if(!data[id]&&o[id]&&typeof o[id]==="object")fresh[id]=o[id]});
+  applyConfig(fresh);
+}
 function applySaved(){
   try{applyConfig(JSON.parse(localStorage.getItem(KEY)||"null"))}catch(e){console.warn(e)}
 }
@@ -476,15 +484,14 @@ function syncFromGame(){
 function msg(t){$("msg").textContent=t;clearTimeout(msg._t);msg._t=setTimeout(()=>$("msg").textContent="",4000)}
 async function initScene(){
   data=clone(DEFAULT);
-  const hasLocal=!!localStorage.getItem(KEY);
   applySaved();
-  /* 本机没保存过就读线上已发布的配置；用线上绝对地址，本地打开也能看到玩家实际版本 */
-  if(!hasLocal){
-    try{
-      const r=await fetch(REMOTE_CONFIG+"?t="+Date.now(),{cache:"no-store"});
-      if(r.ok){const o=await r.json();if(o&&typeof o==="object"&&!Array.isArray(o))applyConfig(o)}
-    }catch(e){}
-  }
+  /* 不管本机存没存过都要读线上配置：旧存档里没有后来新加的场景，
+     以前只在 !hasLocal 时读取，导致新场景一直不出现在下拉框。
+     这里只补缺失场景，不覆盖本机已有排版。 */
+  try{
+    const r=await fetch(REMOTE_CONFIG+"?t="+Date.now(),{cache:"no-store"});
+    if(r.ok){const o=await r.json();if(o&&typeof o==="object"&&!Array.isArray(o))applyMissing(o)}
+  }catch(e){}
   const s=$("scene");refreshSceneList(s);
   const bg=$("bgSel");refreshBgList();
   bg.onchange=()=>{data[cur].src=bg.value;loadImage();msg("底图已换成："+bg.options[bg.selectedIndex].text+"（记得保存）")};

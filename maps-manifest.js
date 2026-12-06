@@ -48,6 +48,7 @@ window.HW_MAP_FILES = [
   "钟楼内部.png",
   "霍格沃兹礼堂.png",
   "魁地奇球场.png",
+  "魁地奇球场全景.png",
   "魔咒课教室.png",
   "魔杖店.png",
   "黑魔法防御课教室.png"
