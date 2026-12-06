@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "npcs": {},
+  "dialogue": {},
+  "scenes": {},
+  "items": {},
+  "quests": {},
+  "notes": "作者工作台生成的内容。npcs 走 HWRoster.define，dialogue/scenes 走 HWStoryStudio.apply，items/quests 由 content-runtime 读取。改这个文件不需要动任何核心代码。"
+}
