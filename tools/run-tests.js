@@ -17,6 +17,18 @@ function staticCheck() {
     if (/window\.changeScene\s*=(?!=)/.test(src)) bad.push(f + "：直接改写 window.changeScene");
     if (/HWHooks\.chain\(\s*["']changeScene["']/.test(src)) bad.push(f + "：再次包装 changeScene");
   });
+  const stage = fs.readFileSync(path.join(root, "stage.html"), "utf8");
+  const mustHave = [
+    ["规则里显示剧情原文", /剧情对话[\s\S]*text-catalog\.json/],
+    ["原文可写回 author-content.json", /AUTH_PATH\s*=\s*["']author-content\.json["']/],
+    ["剧情用人话标题选择，不让作者填代号", /class="evsel"/],
+    ["NPC 用中文姓名选择并显示台词", /class="nid"[\s\S]*class="nlines"/],
+    ["条件用人话写明第几天/来过几次", /从第几天[\s\S]*至少来过几次/],
+    ["发布同时更新规则与台词", /putFile\(tok,STAGE_PATH[\s\S]*putFile\(tok,AUTH_PATH/]
+  ];
+  mustHave.forEach(([name, re]) => { if (!re.test(stage)) bad.push("stage.html：" + name + " 缺失"); });
+  if (/placeholder=["']剧情代号["']/.test(stage)) bad.push("stage.html：又出现了让作者填代号的输入框");
+
   if (bad.length) {
     console.error("静态检查未通过：");
     bad.forEach(x => console.error("  - " + x));
