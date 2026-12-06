@@ -150,13 +150,19 @@ iframe{width:100%;height:760px;border:1px solid var(--line);border-radius:12px;b
       <div class="row"><label>类型</label><select id="stKind"><option value="main">主线</option><option value="side">支线</option></select></div>
       <div class="row"><label>指引标签</label><input id="stTag" placeholder="留空自动用主线/支线"></div>
       <div class="row"><label>简介</label><input id="stDesc" placeholder="一句话说明这条线讲什么"></div>
-      <div class="tools"><button class="primary" id="stSave">保存剧情线</button></div>
+      <div class="row"><label>启用?</label><select id="stEnabled"><option value="1">启用 · 玩家能遇到</option><option value="0">暂停 · 只在这里保存，不在游戏里触发</option></select></div>
+      <div class="row"><label>触发方式</label><select id="stMode"><option value="auto">走到地点自动展开</option><option value="spot">点地图上的任务点展开</option><option value="manual">只在「剧情线」面板手动接取</option></select></div>
+      <div class="row"><label>触发地点<br><small>自动展开时填场景代号，如 corridor</small></label><input id="stPlace" placeholder="留空=任意地点"></div>
+      <div class="row"><label>第几天 / 学年<br><small>留空=不限制；按学年内天数算</small></label><div style="display:flex;gap:6px;flex-wrap:wrap"><input id="stDayMin" type="number" placeholder="最早第几天"><input id="stDayMax" type="number" placeholder="最晚第几天"><input id="stYear" type="number" placeholder="第几学年"></div></div>
+      <div class="row"><label>时段 / 前置</label><div style="display:flex;gap:6px;flex-wrap:wrap"><select id="stPeriod" style="flex:1;min-width:120px"><option value="">不限时段</option><option value="day">白天</option><option value="4">夜晚（宵禁后）</option><option value="1">清晨</option><option value="2">上午</option><option value="3">下午</option></select><input id="stFlag" placeholder="要有这个标记"><input id="stNotFlag" placeholder="不能有这个标记"></div></div>
+      <div class="row"><label>让出的剧情卡<br><small>旧主线专用：启用后暂停这些写死的卡片，逗号隔开</small></label><input id="stSuppress" placeholder="如 y1c3_pry_board,y1c3_archive"></div>
+      <div class="tools"><button class="primary" id="stSave">保存剧情线</button><button id="stRestoreLegacy">恢复旧主线模板</button></div>
       <div class="msg" id="stMsg"></div>
     </div>
     <div class="card"><h2>步骤 <span class="badge" id="stepCount">0</span></h2>
       <p class="hint">按从上到下的顺序演。每步写：在哪个地点、点哪个任务点、说什么、玩家能选什么、给什么奖励、指引写什么。</p>
       <div class="list" id="stepList"></div>
-      <div class="tools"><button id="stepAdd">＋ 加一步</button></div>
+      <div class="tools"><button id="stepAdd">＋ 加一步</button><button id="stepUp">↑ 上移</button><button id="stepDown">↓ 下移</button></div>
       <div class="msg" id="stepMsg"></div>
     </div>
     <div class="card" id="stepEdit"><h2>编辑步骤</h2>
@@ -165,6 +171,7 @@ iframe{width:100%;height:760px;border:1px solid var(--line);border-radius:12px;b
       <div class="row"><label>地点</label><select id="spPlace"></select></div>
       <div class="row"><label>任务点名字<br><small>留空=到地点自动展开</small></label><input id="spSpot" placeholder="比如：哭泣的画像（要跟地图里的互动点同名）"></div>
       <div class="row"><label>位置 X / Y<br><small>任务点坐标</small></label><div style="display:flex;gap:8px"><input id="spX" type="number" value="480"><input id="spY" type="number" value="390"></div></div>
+      <div class="row"><label>这一步的触发<br><small>留空=跟随剧情线设置</small></label><div style="display:flex;gap:6px;flex-wrap:wrap"><input id="spDayMin" type="number" placeholder="最早第几天"><input id="spDayMax" type="number" placeholder="最晚第几天"><select id="spPeriod" style="flex:1;min-width:110px"><option value="">不限时段</option><option value="day">白天</option><option value="4">夜晚</option><option value="1">清晨</option><option value="2">上午</option><option value="3">下午</option></select><input id="spFlag" placeholder="前置标记"><input id="spNotFlag" placeholder="排除标记"></div></div>
       <div class="row"><label>对话正文<br><small>一行一段</small></label><textarea id="spText" placeholder="画像里的女子抬起头，银色的墨迹顺着画框往下淌……&#10;「终于有人愿意听我说话了。」"></textarea></div>
       <div class="row"><label>任务指引<br><small>一行一条，会显示在左侧指引面板</small></label><textarea id="spGuide" placeholder="前往画像走廊&#10;找到哭泣的画像，按 E 查看"></textarea></div>
       <div class="row"><label>完成奖励</label><input id="spFx" placeholder="学院分+5　给道具：古代画笔"></div>
@@ -259,6 +266,16 @@ var sceneIds=[], curNpc=null, curItem=null, curQuest=null;
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function lines(s){return String(s||"").split(/\n/).map(function(x){return x.trim()}).filter(Boolean)}
+function numOrBlank(v){v=String(v||"").trim();return v===""?"":Number(v)}
+function readTrigger(){
+  return {mode:$("stMode").value,place:$("stPlace").value.trim(),year:numOrBlank($("stYear").value),
+    dayMin:numOrBlank($("stDayMin").value),dayMax:numOrBlank($("stDayMax").value),period:$("stPeriod").value,
+    flag:$("stFlag").value.trim(),notFlag:$("stNotFlag").value.trim()};
+}
+function readStepWhen(){
+  return {dayMin:numOrBlank($("spDayMin").value),dayMax:numOrBlank($("spDayMax").value),period:$("spPeriod").value,
+    flag:$("spFlag").value.trim(),notFlag:$("spNotFlag").value.trim()};
+}
 function msg(id,t,err){var e=$(id);e.textContent=t;e.className="msg"+(err?" err":"")}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(d));return true}catch(e){return false}}
 function clone(o){return JSON.parse(JSON.stringify(o))}
@@ -335,6 +352,7 @@ function parseFx(text){
   while((m=re.exec(s))){if(map[m[1]])out.push([map[m[1]],m[2]==="-"?-Number(m[3]):Number(m[3])])}
   var it=s.match(/给道具[:：]\s*([^\s,，。]+)/);if(it)out.push(["item",it[1]]);
   var q=s.match(/委托[:：]\s*([A-Za-z0-9_]+)/);if(q)out.push(["quest",q[1]]);
+  var bt=s.match(/战斗[:：]\s*([A-Za-z0-9_]+)/);if(bt)out.push(["battle",bt[1]]);
   return out;
 }
 function editDlg(){
@@ -376,19 +394,31 @@ function storyChoiceRow(c){
 }
 function renderStory(){
   var ids=Object.keys(d.storylines);$("stCount").textContent=ids.length;
-  $("stList").innerHTML=ids.length?ids.map(function(id){var L=d.storylines[id];return '<div class="item'+(curStory===id?" sel":"")+'" data-id="'+esc(id)+'"><span class="nm">'+esc(L.name||id)+'</span><span class="meta">'+esc(L.kind==="side"?"支线":"主线")+' · '+((L.steps||[]).length)+'步</span></div>'}).join(""):'<div class="meta">还没有剧情线，点「新建剧情线」开始</div>';
+  $("stList").innerHTML=ids.length?ids.map(function(id){var L=d.storylines[id],t=L.trigger||{},w=[];
+    if(t.dayMin||t.dayMax)w.push("第"+(t.dayMin||1)+(t.dayMax&&t.dayMax!==t.dayMin?"~"+t.dayMax:"")+"天");
+    if(t.period)w.push(t.period==="4"?"夜晚":t.period==="day"?"白天":t.period);
+    if(t.place)w.push(t.place);
+    return '<div class="item'+(curStory===id?" sel":"")+'" data-id="'+esc(id)+'"><span class="nm">'+esc(L.name||id)+'</span><span class="meta">'+esc(L.kind==="side"?"支线":"主线")+' · '+((L.steps||[]).length)+'步 · '+(L.enabled===false?"已暂停":(w.join("·")||"手动"))+'</span></div>'}).join(""):'<div class="meta">还没有剧情线，点「新建剧情线」开始</div>';
   Array.prototype.forEach.call($("stList").querySelectorAll(".item"),function(el){el.onclick=function(){editStory(el.dataset.id)}});
 }
 function editStory(id){
   curStory=id;curStep=null;var L=d.storylines[id]||{};
   $("stId").value=id;$("stId").disabled=!!id;$("stName").value=L.name||"";
   $("stKind").value=L.kind==="side"?"side":"main";$("stTag").value=L.tag||"";$("stDesc").value=L.desc||"";
+  var t=L.trigger||{};
+  $("stEnabled").value=L.enabled===false?"0":"1";$("stMode").value=t.mode||"manual";
+  $("stPlace").value=t.place||"";$("stYear").value=t.year||"";$("stDayMin").value=t.dayMin||"";$("stDayMax").value=t.dayMax||"";
+  $("stPeriod").value=t.period||"";$("stFlag").value=t.flag||"";$("stNotFlag").value=t.notFlag||"";
+  $("stSuppress").value=(L.suppressArcIds||[]).join(",");
   renderSteps();$("stepEdit").style.display="none";renderStory();
 }
 function renderSteps(){
   var ss=(curStory&&d.storylines[curStory]&&d.storylines[curStory].steps)||[];
   $("stepCount").textContent=ss.length;
-  $("stepList").innerHTML=ss.length?ss.map(function(s,i){return '<div class="item'+(curStep===s.id?" sel":"")+'" data-id="'+esc(s.id)+'"><span class="nm">'+(i+1)+'. '+esc(s.title||s.id)+'</span><span class="meta">'+esc(s.place||"")+(s.spot?" · ✦"+esc(s.spot):" · 自动")+'</span></div>'}).join(""):'<div class="meta">还没有步骤，点「加一步」</div>';
+  $("stepList").innerHTML=ss.length?ss.map(function(s,i){var w=s.when||{};
+    var tag=(w.dayMin||w.dayMax)?" · 第"+(w.dayMin||1)+(w.dayMax&&w.dayMax!==w.dayMin?"~"+w.dayMax:"")+"天":"";
+    if(w.period)tag+=w.period==="4"?" · 夜晚":w.period==="day"?" · 白天":" · "+w.period;
+    return '<div class="item'+(curStep===s.id?" sel":"")+'" data-id="'+esc(s.id)+'"><span class="nm">'+(i+1)+'. '+esc(s.title||s.id)+'</span><span class="meta">'+esc(s.place||"")+(s.spot?" · ✦"+esc(s.spot):" · 自动")+esc(tag)+'</span></div>'}).join(""):'<div class="meta">还没有步骤，点「加一步」</div>';
   Array.prototype.forEach.call($("stepList").querySelectorAll(".item"),function(el){el.onclick=function(){editStep(el.dataset.id)}});
 }
 function editStep(id){
@@ -400,11 +430,18 @@ function editStep(id){
   $("spId").value=s.id;$("spId").disabled=!!id;$("spTitle").value=s.title||"";
   fillSelect($("spPlace"),sceneIds,s.place||sceneIds[0]||"hall");
   $("spSpot").value=s.spot||"";$("spX").value=s.x||480;$("spY").value=s.y||390;
+  var w=s.when||{};$("spDayMin").value=w.dayMin||"";$("spDayMax").value=w.dayMax||"";
+  $("spPeriod").value=w.period||"";$("spFlag").value=w.flag||"";$("spNotFlag").value=w.notFlag||"";
   $("spText").value=s.text||"";$("spGuide").value=(s.guide||[]).join("\n");
   $("spFx").value=s.fxText||"";$("spJournal").value=s.journal||"";
   $("spChoices").innerHTML="";
   (s.choices||[]).forEach(function(c){
-    var fxText=c.fxText||(c.fx||[]).map(function(f){return f[0]==="item"?"给道具："+f[1]:f[0]+(f[1]>0?"+":"")+f[1]}).join("　");
+    var fxText=c.fxText||(c.fx||[]).map(function(f){
+      if(f[0]==="item")return "给道具："+f[1];
+      if(f[0]==="quest")return "委托："+f[1];
+      if(f[0]==="battle")return "战斗："+f[1];
+      return f[0]+(f[1]>0?"+":"")+f[1];
+    }).join("　");
     storyChoiceRow({label:c.label,reply:c.reply,fxText:fxText,next:c.next});
   });
   if(!$("spChoices").children.length)storyChoiceRow(null);
@@ -419,20 +456,32 @@ $("stCopy").onclick=function(){
   var cp=JSON.parse(JSON.stringify(d.storylines[base]));cp.name=(cp.name||base)+"（副本）";
   d.storylines[nid]=cp;save();editStory(nid);msg("stMsg","已复制，记得改名字和代号");
 };
+$("stRestoreLegacy").onclick=function(){
+  fetch(PATH+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(remote){
+    var L=remote&&remote.storylines&&remote.storylines.legacy_y1_silver_ink;
+    if(!L){msg("stMsg","线上还没有旧主线模板",1);return}
+    d.storylines.legacy_y1_silver_ink=clone(L);save();refreshAll();editStory("legacy_y1_silver_ink");
+    msg("stMsg","旧主线已恢复到工作台（默认暂停，改好后把『启用』选成启用）");
+  }).catch(function(e){msg("stMsg","恢复失败："+e.message,1)});
+};
 $("stSave").onclick=function(){
   var id=$("stId").value.trim().replace(/\s+/g,"_");
   if(!/^[a-z][a-z0-9_]{1,28}$/.test(id)){msg("stMsg","代号要小写字母开头，只能用小写字母/数字/下划线",1);return}
   var name=$("stName").value.trim();if(!name){msg("stMsg","名字不能空",1);return}
   var old=d.storylines[id]||{};
   d.storylines[id]={name:name,kind:$("stKind").value,tag:$("stTag").value.trim(),
-    desc:$("stDesc").value.trim(),steps:old.steps||[]};
-  save();editStory(id);msg("stMsg","已保存「"+name+"」，现在到下面加步骤");
+    desc:$("stDesc").value.trim(),enabled:$("stEnabled").value==="1",trigger:readTrigger(),
+    suppressArcIds:lines($("stSuppress").value.replace(/,/g,"\n")),
+    source:old.source||"studio",start:old.start||"",steps:old.steps||[],
+    mirrorStage:!!old.mirrorStage,completionFlags:old.completionFlags||[]};
+  save();editStory(id);msg("stMsg","已保存「"+name+"」：触发条件填好后，到步骤里写剧情");
 };
 $("stepAdd").onclick=function(){
   if(!curStory||!d.storylines[curStory]){msg("stepMsg","先建并保存一条剧情线",1);return}
   var ss=d.storylines[curStory].steps||[];var base="s"+(ss.length+1),id=base,n=1;
   while(ss.some(function(x){return x.id===id})){n++;id=base+n}
   ss.push({id:id,title:"新步骤 "+(ss.length+1),place:sceneIds[0]||"hall",spot:"",x:480,y:390,
+    when:{dayMin:"",dayMax:"",period:"",flag:"",notFlag:""},
     text:"",guide:[],fxText:"",fx:[],journal:"",choices:[]});
   d.storylines[curStory].steps=ss;save();editStep(id);msg("stepMsg","加了一步，填好内容点「保存步骤」");
 };
@@ -448,6 +497,7 @@ $("spSave").onclick=function(){
   }}).filter(function(c){return c.label});
   s.title=$("spTitle").value.trim()||s.id;s.place=$("spPlace").value;
   s.spot=$("spSpot").value.trim();s.x=+$("spX").value||480;s.y=+$("spY").value||390;
+  s.when=readStepWhen();
   s.text=$("spText").value.trim();s.guide=lines($("spGuide").value);
   s.fxText=fxIn;s.fx=parseFx(fxIn);s.journal=$("spJournal").value.trim();
   s.choices=choices;
@@ -460,6 +510,15 @@ $("spDel").onclick=function(){
   curStep=null;save();renderSteps();$("stepEdit").style.display="none";msg("spMsg","已删除这步");
 };
 $("spAddChoice").onclick=function(){if($("spChoices").children.length<6)storyChoiceRow(null);else msg("spMsg","最多 6 个选项",1)};
+function moveStep(dir){
+  if(!curStory||!curStep){msg("stepMsg","先选中一步",1);return}
+  var ss=d.storylines[curStory].steps||[],at=-1;
+  ss.forEach(function(s,i){if(s.id===curStep)at=i});
+  var to=at+dir;if(at<0||to<0||to>=ss.length){msg("stepMsg","已经到头了",1);return}
+  var tmp=ss[at];ss[at]=ss[to];ss[to]=tmp;save();renderSteps();editStep(curStep);msg("stepMsg","顺序已调整");
+}
+$("stepUp").onclick=function(){moveStep(-1)};
+$("stepDown").onclick=function(){moveStep(1)};
 
 /* ===== 场景 ===== */
 function renderScenes(){

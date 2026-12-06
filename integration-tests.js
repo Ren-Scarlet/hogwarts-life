@@ -2364,6 +2364,39 @@ function runTests(){
       check("功能随剧情逐步开放",gateApi&&guided&&!!fp&&fp.place==="dorm"&&single&&collapsed&&lockedTasks&&free&&y1Deck,
         "第一周正课走完前此刻可做只留跟随主线、支线指引不铺开；睡醒指回宿舍；走完后恢复自由；一年级实战牌库只有基础咒与红火花，无呼神护卫");
     }catch(e){check("功能随剧情逐步开放",false,String(e&&e.stack||e))}
+  /* 工作台剧情线：旧主线原文已数据化，触发条件只验结构，不钉具体坐标/天数，
+     作者在工作台改了地点、天数、选项后自检依然成立。 */
+  try{
+    const SL=window.HWStoryline,all=SL&&typeof SL.lines==="function"?SL.lines():{};
+    const ids=Object.keys(all),imported=ids.filter(id=>all[id]&&all[id].source==="legacy-import");
+    const legacy=imported[0]?all[imported[0]]:null;
+    const ss=legacy&&Array.isArray(legacy.steps)?legacy.steps:[];
+    const shape=!!legacy&&ss.length>0&&ss.every(s=>s&&s.id&&s.title&&s.place&&
+      String(s.text||"").length>10&&Array.isArray(s.choices)&&s.choices.length>=2&&
+      s.choices.every(c=>c&&c.label&&String(c.reply||"").length>10)&&s.when&&s.when.dayMin!==undefined);
+    check("旧主线已导入工作台且可编辑",shape,
+      "原文与分支都存进 author-content.json，地点/天数/选项都能在剧情线页直接改");
+    const keepState=S;
+    S=freshState("剧情触发自检");S.year=1;S.day=5;S.period=4;S.scene="corridor";
+    const c={place:"corridor"},w={year:1,dayMin:5,dayMax:9,period:"night",place:"corridor"};
+    const dayOk=SL.checkTrigger(w,c)&&!SL.checkTrigger(Object.assign({},w,{dayMin:6}),c)&&
+      !SL.checkTrigger(Object.assign({},w,{place:"library"}),c)&&
+      !SL.checkTrigger(Object.assign({},w,{period:"day"}),c)&&
+      SL.checkTrigger({dayMin:5,notFlag:"never_set"},c)&&
+      !SL.checkTrigger({dayMin:5,flag:"never_set"},c);
+    S=keepState;
+    check("剧情按地点/天数/时段/标记触发",dayOk,
+      "触发条件在运行时生效，作者改表不用改代码");
+    if(legacy){
+      const was=legacy.enabled;
+      legacy.enabled=true;SL.applySuppression();
+      const sup=SL.suppressedArcIds(),arc=window.HWYearOneArc36;
+      const handoff=sup.length>=6&&(!arc||typeof arc.visible!=="function"||!arc.visible(sup[0]));
+      legacy.enabled=was;SL.applySuppression();
+      check("启用旧主线会自动让出旧剧情卡",handoff,
+        "同一段故事不会在代码卡片和工作台剧情线里各演一次");
+    }
+  }catch(e){check("工作台剧情线自检",false,String(e&&e.stack||e))}
   return {passed:results.filter(x=>x.ok).length,failed:results.filter(x=>!x.ok).length,results:results};
 }
 window.runHogwartsIntegrationTests=runTests;
