@@ -1,6 +1,6 @@
 {
   "diagon": {
-    "src": "assets/maps/对角巷.png",
+    "src": "assets/maps/diagon.png",
     "labelNear": true,
     "spots": [
       {
@@ -150,10 +150,11 @@
         "w": 22,
         "h": 87
       }
-    ]
+    ],
+    "removed": []
   },
   "platform": {
-    "src": "assets/maps/车站.png",
+    "src": "assets/maps/platform.png",
     "spots": [
       {
         "label": "登上火车",
@@ -200,10 +201,11 @@
         "w": 970,
         "h": 28
       }
-    ]
+    ],
+    "removed": []
   },
   "train": {
-    "src": "assets/maps/列车内部.png",
+    "src": "assets/maps/train.png",
     "spots": [
       {
         "label": "看窗外的风景",
@@ -305,10 +307,11 @@
       "x1": 960,
       "y1": 473.9723154362416
     },
-    "fronts": []
+    "fronts": [],
+    "removed": []
   },
   "gringotts_interior": {
-    "src": "assets/maps/古灵阁.png",
+    "src": "assets/maps/gringotts.png",
     "labelNear": true,
     "spots": [],
     "exits": [
@@ -344,10 +347,11 @@
       "x1": 920,
       "y1": 558
     },
-    "fronts": []
+    "fronts": [],
+    "removed": []
   },
   "ollivanders_interior": {
-    "src": "assets/maps/魔杖店.png",
+    "src": "assets/maps/ollivanders.png",
     "labelNear": true,
     "spots": [],
     "exits": [
@@ -408,10 +412,11 @@
         "w": 138,
         "h": 77
       }
-    ]
+    ],
+    "removed": []
   },
   "malkin_interior": {
-    "src": "assets/maps/服装店.png",
+    "src": "assets/maps/malkin.png",
     "labelNear": true,
     "spots": [],
     "exits": [
@@ -478,10 +483,11 @@
         "w": 76,
         "h": 33
       }
-    ]
+    ],
+    "removed": []
   },
   "flourish_interior": {
-    "src": "assets/maps/丽痕书店.png",
+    "src": "assets/maps/flourish.png",
     "labelNear": true,
     "spots": [],
     "exits": [
@@ -572,10 +578,11 @@
         "w": 52,
         "h": 95
       }
-    ]
+    ],
+    "removed": []
   },
   "petshop_interior": {
-    "src": "assets/maps/神奇动物商店.png",
+    "src": "assets/maps/petshop.png",
     "labelNear": true,
     "spots": [
       {
@@ -647,10 +654,11 @@
         "w": 378,
         "h": 122
       }
-    ]
+    ],
+    "removed": []
   },
   "leaky_interior": {
-    "src": "assets/maps/破釜酒吧.png",
+    "src": "assets/maps/leaky.png",
     "labelNear": true,
     "spots": [
       {
@@ -739,10 +747,11 @@
       "x1": 920,
       "y1": 558
     },
-    "fronts": []
+    "fronts": [],
+    "removed": []
   },
   "staircase": {
-    "src": "assets/maps/主楼梯下层.png",
+    "src": "assets/maps/staircase.png",
     "spots": [
       {
         "label": "挡路的沉重木箱（需要咒语）",
@@ -1439,10 +1448,11 @@
       "x1": 950.1473387588446,
       "y1": 600
     },
-    "fronts": []
+    "fronts": [],
+    "removed": []
   },
   "staircase_upper": {
-    "src": "assets/maps/主楼梯上层.png",
+    "src": "assets/maps/1e9a4da1-ed8d-4500-990a-bf3f555cc3ea.png",
     "spots": [],
     "exits": [
       {
@@ -1470,8 +1480,8 @@
       {
         "label": "教室",
         "key": "教室",
-        "x": 847,
-        "y": 409,
+        "x": 864,
+        "y": 250,
         "w": 56,
         "h": 80,
         "to": "classroom",
@@ -1525,8 +1535,8 @@
       {
         "label": "画像走廊 · 高层",
         "key": "画像走廊 · 高层",
-        "x": 390,
-        "y": 187,
+        "x": 406,
+        "y": 514,
         "w": 148,
         "h": 26,
         "to": "corridor",
@@ -1541,10 +1551,11 @@
       "x1": 957.9916317991632,
       "y1": 600
     },
-    "fronts": []
+    "fronts": [],
+    "removed": []
   },
   "hall": {
-    "src": "assets/maps/霍格沃兹礼堂.png",
+    "src": "assets/maps/大礼堂.png",
     "spots": [
       {
         "label": "吃点东西 · 恢复体力",
@@ -1763,7 +1774,8 @@
       "x1": 906.345066242323,
       "y1": 600
     },
-    "fronts": []
+    "fronts": [],
+    "removed": []
   },
   "library": {
     "src": "assets/maps/图书馆.png",
@@ -1869,7 +1881,8 @@
       "x1": 941.9344050035927,
       "y1": 600
     },
-    "fronts": []
+    "fronts": [],
+    "removed": []
   },
   "courtyard": {
     "src": "assets/maps/庭园.png",
@@ -1958,7 +1971,8 @@
       "x1": 920,
       "y1": 545
     },
-    "fronts": []
+    "fronts": [],
+    "removed": []
   },
   "common_gryffindor": {
     "src": "assets/maps/格兰芬多公共休息室.png",
@@ -2025,10 +2039,11 @@
       "x1": 910,
       "y1": 540
     },
-    "fronts": []
+    "fronts": [],
+    "removed": []
   },
   "common_slytherin": {
-    "src": "assets/maps/斯莱特林公共休息室.png",
+    "src": "assets/maps/格兰芬多公共休息室.png",
     "spots": [
       {
         "label": "在壁炉边休息",
@@ -2092,10 +2107,11 @@
       "x1": 910,
       "y1": 540
     },
-    "fronts": []
+    "fronts": [],
+    "removed": []
   },
   "common_ravenclaw": {
-    "src": "assets/maps/拉文克劳公共休息室.png",
+    "src": "assets/maps/格兰芬多公共休息室.png",
     "spots": [
       {
         "label": "在壁炉边休息",
@@ -2159,10 +2175,11 @@
       "x1": 910,
       "y1": 540
     },
-    "fronts": []
+    "fronts": [],
+    "removed": []
   },
   "common_hufflepuff": {
-    "src": "assets/maps/赫奇帕奇公共休息室.png",
+    "src": "assets/maps/格兰芬多公共休息室.png",
     "spots": [
       {
         "label": "在壁炉边休息",
@@ -2226,7 +2243,8 @@
       "x1": 910,
       "y1": 540
     },
-    "fronts": []
+    "fronts": [],
+    "removed": []
   },
   "dorm_gryffindor": {
     "src": "assets/maps/格兰芬多寝室.png",
@@ -2282,10 +2300,11 @@
       "x1": 890,
       "y1": 540
     },
-    "fronts": []
+    "fronts": [],
+    "removed": []
   },
   "dorm_slytherin": {
-    "src": "assets/maps/斯莱特林寝室.png",
+    "src": "assets/maps/格兰芬多寝室.png",
     "spots": [
       {
         "label": "床 · 睡觉",
@@ -2338,10 +2357,11 @@
       "x1": 890,
       "y1": 540
     },
-    "fronts": []
+    "fronts": [],
+    "removed": []
   },
   "dorm_ravenclaw": {
-    "src": "assets/maps/拉文克劳寝室.png",
+    "src": "assets/maps/格兰芬多寝室.png",
     "spots": [
       {
         "label": "床 · 睡觉",
@@ -2394,10 +2414,11 @@
       "x1": 890,
       "y1": 540
     },
-    "fronts": []
+    "fronts": [],
+    "removed": []
   },
   "dorm_hufflepuff": {
-    "src": "assets/maps/赫奇帕奇寝室.png",
+    "src": "assets/maps/格兰芬多寝室.png",
     "spots": [
       {
         "label": "床 · 睡觉",
@@ -2450,7 +2471,8 @@
       "x1": 890,
       "y1": 540
     },
-    "fronts": []
+    "fronts": [],
+    "removed": []
   },
   "corridor": {
     "src": "assets/maps/各个休息室入口.png",
@@ -2609,7 +2631,8 @@
       "x1": 920,
       "y1": 548
     },
-    "fronts": []
+    "fronts": [],
+    "removed": []
   },
   "duelroom": {
     "src": "assets/maps/决斗俱乐部.png",
@@ -2670,7 +2693,8 @@
       "x1": 920,
       "y1": 560
     },
-    "fronts": []
+    "fronts": [],
+    "removed": []
   },
   "charms_class": {
     "src": "assets/maps/魔咒课教室.png",
@@ -2713,7 +2737,8 @@
       "x1": 910,
       "y1": 548
     },
-    "fronts": []
+    "fronts": [],
+    "removed": []
   },
   "defense_class": {
     "src": "assets/maps/黑魔法防御课教室.png",
@@ -2762,7 +2787,8 @@
       "x1": 910,
       "y1": 548
     },
-    "fronts": []
+    "fronts": [],
+    "removed": []
   },
   "common": {
     "src": "assets/maps/格兰芬多公共休息室.png",
@@ -2829,7 +2855,8 @@
       "x1": 910,
       "y1": 540
     },
-    "fronts": []
+    "fronts": [],
+    "removed": []
   },
   "dorm": {
     "src": "assets/maps/格兰芬多寝室.png",
@@ -2885,32 +2912,101 @@
       "x1": 890,
       "y1": 540
     },
-    "fronts": []
+    "fronts": [],
+    "removed": []
   },
   "entrance": {
     "src": "assets/maps/大理石厅.png",
-    "spots": [],
-    "exits": [],
+    "spots": [
+      {
+        "label": "高处的旧烛台（需要咒语）",
+        "key": "高处的旧烛台（需要咒语）",
+        "x": 808,
+        "y": 137,
+        "r": 32,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      }
+    ],
+    "exits": [
+      {
+        "label": "大礼堂",
+        "key": "大礼堂",
+        "x": 9,
+        "y": 116,
+        "w": 56,
+        "h": 80,
+        "to": "hall",
+        "hidden": false,
+        "add": false
+      },
+      {
+        "label": "主楼梯 · 上楼",
+        "key": "主楼梯 · 上楼",
+        "x": 432,
+        "y": 118,
+        "w": 96,
+        "h": 26,
+        "to": "staircase",
+        "hidden": false,
+        "add": false
+      },
+      {
+        "label": "庭院",
+        "key": "庭院",
+        "x": 897,
+        "y": 310,
+        "w": 56,
+        "h": 80,
+        "to": "courtyard",
+        "hidden": false,
+        "add": false
+      }
+    ],
     "walls": [],
     "bounds": {
-      "x0": 40,
+      "x0": 2.00836820083682,
       "y0": 100,
-      "x1": 920,
-      "y1": 552
+      "x1": 960,
+      "y1": 600
     },
     "fronts": [],
     "removed": []
   },
   "astronomy": {
     "src": "assets/maps/天文塔.png",
-    "spots": [],
-    "exits": [],
+    "spots": [
+      {
+        "label": "天文塔 · 黄铜星盘",
+        "key": "天文塔 · 黄铜星盘",
+        "x": 300,
+        "y": 360,
+        "r": 40,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      }
+    ],
+    "exits": [
+      {
+        "label": "返回主楼梯 · 上层",
+        "key": "返回主楼梯 · 上层",
+        "x": 410,
+        "y": 514,
+        "w": 140,
+        "h": 28,
+        "to": "staircase_upper",
+        "hidden": false,
+        "add": false
+      }
+    ],
     "walls": [],
     "bounds": {
-      "x0": 40,
-      "y0": 100,
-      "x1": 920,
-      "y1": 552
+      "x0": 30,
+      "y0": 90,
+      "x1": 930,
+      "y1": 550
     },
     "fronts": [],
     "removed": []
@@ -2918,13 +3014,25 @@
   "clocktower": {
     "src": "assets/maps/钟楼内部.png",
     "spots": [],
-    "exits": [],
+    "exits": [
+      {
+        "label": "返回主楼梯 · 上层",
+        "key": "返回主楼梯 · 上层",
+        "x": 410,
+        "y": 514,
+        "w": 140,
+        "h": 28,
+        "to": "staircase_upper",
+        "hidden": false,
+        "add": false
+      }
+    ],
     "walls": [],
     "bounds": {
-      "x0": 40,
-      "y0": 100,
-      "x1": 920,
-      "y1": 552
+      "x0": 30,
+      "y0": 90,
+      "x1": 930,
+      "y1": 550
     },
     "fronts": [],
     "removed": []
@@ -2932,69 +3040,283 @@
   "dungeon": {
     "src": "assets/maps/地窖.png",
     "spots": [],
-    "exits": [],
+    "exits": [
+      {
+        "label": "返回主楼梯",
+        "key": "返回主楼梯",
+        "x": 410,
+        "y": 514,
+        "w": 140,
+        "h": 28,
+        "to": "staircase",
+        "hidden": false,
+        "add": false
+      }
+    ],
     "walls": [],
     "bounds": {
-      "x0": 40,
-      "y0": 100,
-      "x1": 920,
-      "y1": 552
+      "x0": 30,
+      "y0": 90,
+      "x1": 930,
+      "y1": 550
     },
     "fronts": [],
     "removed": []
   },
   "bathroom": {
     "src": "assets/maps/盥洗室.png",
-    "spots": [],
-    "exits": [],
+    "spots": [
+      {
+        "label": "盥洗室 · 查看",
+        "key": "盥洗室 · 查看",
+        "x": 480,
+        "y": 330,
+        "r": 44,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      }
+    ],
+    "exits": [
+      {
+        "label": "返回画像走廊",
+        "key": "返回画像走廊",
+        "x": 406,
+        "y": 514,
+        "w": 148,
+        "h": 26,
+        "to": "corridor",
+        "hidden": false,
+        "add": false
+      }
+    ],
     "walls": [],
     "bounds": {
-      "x0": 40,
+      "x0": 36,
       "y0": 100,
-      "x1": 920,
-      "y1": 552
+      "x1": 924,
+      "y1": 548
     },
     "fronts": [],
     "removed": []
   },
   "greenhouse": {
     "src": "assets/maps/温室.png",
-    "spots": [],
-    "exits": [],
+    "spots": [
+      {
+        "label": "温室 · 查看",
+        "key": "温室 · 查看",
+        "x": 480,
+        "y": 340,
+        "r": 42,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      },
+      {
+        "label": "留意校园里的插曲",
+        "key": "留意校园里的插曲",
+        "x": 820,
+        "y": 470,
+        "r": 34,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      },
+      {
+        "label": "温室后花园 · 唱歌植物",
+        "key": "温室后花园 · 唱歌植物",
+        "x": 300,
+        "y": 400,
+        "r": 40,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      },
+      {
+        "label": "",
+        "key": "",
+        "x": 480,
+        "y": 400,
+        "r": 38,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      },
+      {
+        "label": "紫叶新芽",
+        "key": "紫叶新芽",
+        "x": 470,
+        "y": 300,
+        "r": 34,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      },
+      {
+        "label": "换盆的大陶盆",
+        "key": "换盆的大陶盆",
+        "x": 650,
+        "y": 420,
+        "r": 34,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      }
+    ],
+    "exits": [
+      {
+        "label": "返回教室",
+        "key": "返回教室",
+        "x": 406,
+        "y": 514,
+        "w": 148,
+        "h": 26,
+        "to": "classroom",
+        "hidden": false,
+        "add": false
+      }
+    ],
     "walls": [],
     "bounds": {
-      "x0": 40,
+      "x0": 36,
       "y0": 100,
-      "x1": 920,
-      "y1": 552
+      "x1": 924,
+      "y1": 548
     },
     "fronts": [],
     "removed": []
   },
   "forest": {
     "src": "assets/maps/禁林入口.png",
-    "spots": [],
-    "exits": [],
+    "spots": [
+      {
+        "label": "深入探索",
+        "key": "深入探索",
+        "x": 480,
+        "y": 330,
+        "r": 40,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      },
+      {
+        "label": "留意校园里的插曲",
+        "key": "留意校园里的插曲",
+        "x": 820,
+        "y": 480,
+        "r": 34,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      },
+      {
+        "label": "禁林边缘 · 嗅嗅浅滩",
+        "key": "禁林边缘 · 嗅嗅浅滩",
+        "x": 300,
+        "y": 420,
+        "r": 40,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      }
+    ],
+    "exits": [
+      {
+        "label": "回庭院",
+        "key": "回庭院",
+        "x": 406,
+        "y": 514,
+        "w": 148,
+        "h": 26,
+        "to": "courtyard",
+        "hidden": false,
+        "add": false
+      }
+    ],
     "walls": [],
     "bounds": {
-      "x0": 40,
-      "y0": 100,
-      "x1": 920,
-      "y1": 552
+      "x0": 44,
+      "y0": 110,
+      "x1": 916,
+      "y1": 545
     },
     "fronts": [],
     "removed": []
   },
   "quidditch": {
     "src": "assets/maps/魁地奇球场.png",
-    "spots": [],
-    "exits": [],
+    "spots": [
+      {
+        "label": "开始魁地奇训练",
+        "key": "开始魁地奇训练",
+        "x": 480,
+        "y": 330,
+        "r": 44,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      },
+      {
+        "label": "留意校园里的插曲",
+        "key": "留意校园里的插曲",
+        "x": 850,
+        "y": 480,
+        "r": 34,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      },
+      {
+        "label": "",
+        "key": "",
+        "x": 480,
+        "y": 420,
+        "r": 38,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      },
+      {
+        "label": "滚出界的鬼飞球",
+        "key": "滚出界的鬼飞球",
+        "x": 350,
+        "y": 470,
+        "r": 34,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      },
+      {
+        "label": "长凳上的扫帚尾枝",
+        "key": "长凳上的扫帚尾枝",
+        "x": 600,
+        "y": 420,
+        "r": 34,
+        "hidden": false,
+        "add": false,
+        "text": ""
+      }
+    ],
+    "exits": [
+      {
+        "label": "回庭院",
+        "key": "回庭院",
+        "x": 406,
+        "y": 514,
+        "w": 148,
+        "h": 26,
+        "to": "courtyard",
+        "hidden": false,
+        "add": false
+      }
+    ],
     "walls": [],
     "bounds": {
       "x0": 40,
-      "y0": 100,
+      "y0": 110,
       "x1": 920,
-      "y1": 552
+      "y1": 545
     },
     "fronts": [],
     "removed": []
