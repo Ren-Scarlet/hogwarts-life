@@ -40,25 +40,32 @@ function hasFlag(name){
   var s=st();if(!s||!name)return false;
   return !!((s.flags||{})[name]||((s.storylets||{}).flags||{})[name]);
 }
-function ruleOk(r){
+function condOk(r,scene){
   var s=st();if(!s)return false;
   var day=Number(s.day||1),year=Number(s.year||1),period=Number(s.period||0);
   var dmin=num(r.dayMin),dmax=num(r.dayMax);
   if(dmin!==undefined&&day<dmin)return false;
   if(dmax!==undefined&&day>dmax)return false;
   var ymax=num(r.yearMax);if(ymax!==undefined&&year>ymax)return false;
-  var pmin=num(r.periodMin),pmax=num(r.periodMax);
+  var ymin=num(r.yearMin);if(ymin!==undefined&&year<ymin)return false;
+  var pmin=num(r.periodMin),pmax=num(r.periodMax),p=num(r.period);
+  if(pmax===undefined&&p!==undefined){pmin=p;pmax=p}
   if(pmin!==undefined&&period<pmin)return false;
   if(pmax!==undefined&&period>pmax)return false;
-  var vmin=num(r.visitsMin),vmax=num(r.visitsMax),v=visits(s.scene||lastScene);
+  var vmin=num(r.visitsMin),vmax=num(r.visitsMax),v=visits(scene||s.scene||lastScene);
   if(vmin!==undefined&&v<vmin)return false;
   if(vmax!==undefined&&v>vmax)return false;
   if(str(r.flag)&&!hasFlag(str(r.flag)))return false;
   if(str(r.notFlag)&&hasFlag(str(r.notFlag)))return false;
+  if(str(r.after)){
+    var seen=obj(obj(s.storylets).seen);
+    if(!seen[str(r.after)])return false;
+  }
   return true;
 }
+function ruleOk(r){return condOk(r,st()&&st().scene||lastScene)}
 function pickRule(scene){
-  var rules=arr(sceneConfig(scene).rules).filter(ruleOk);
+  var rules=arr(sceneConfig(scene).rules).filter(function(r){return condOk(r,scene)});
   rules.sort(function(a,b){return (num(b.priority)||0)-(num(a.priority)||0)});
   return rules[0]||null;
 }
@@ -115,6 +122,53 @@ function fireEvent(rule){
   }catch(e){}
   return HWStorylets.openById(id);
 }
+/* ===== 事件池：一张地图可以同时挂几十个事件，按权重随机抽，条件/冷却/只演一次都在这里 ===== */
+function poolLedger(scene){
+  var s=st();if(!s)return null;
+  s.stagePool=s.stagePool&&typeof s.stagePool==="object"?s.stagePool:{};
+  s.stagePool[scene]=obj(s.stagePool[scene]);
+  s.stagePool[scene].seen=obj(s.stagePool[scene].seen);
+  s.stagePool[scene].last=obj(s.stagePool[scene].last);
+  return s.stagePool[scene];
+}
+function poolOk(e,scene,skipId){
+  e=obj(e);var id=str(e.id);if(!id||id===skipId)return false;
+  if(e.on===false)return false;
+  var mode=str(e.mode)||"random";
+  if(mode!=="random"&&mode!=="auto")return false;   /* spot/manual 交给文本运行时装入口 */
+  if(!condOk(e,scene))return false;
+  var led=poolLedger(scene),s=st();
+  if(e.once!==false&&led&&led.seen[id])return false;
+  var cd=num(e.cooldown)||0;
+  if(cd>0&&led&&s){
+    var last=num(led.last[id]);
+    if(last!==undefined&&Number(s.day||1)-last<cd)return false;
+  }
+  return true;
+}
+function firePool(scene,skipId){
+  var list=arr(sceneConfig(scene).pool).filter(function(e){return poolOk(e,scene,skipId)});
+  if(!list.length)return null;
+  /* 自动剧情优先；其余按权重抽一个 */
+  var auto=list.filter(function(e){return str(obj(e).mode)==="auto"});
+  var pool=auto.length?auto:list;
+  var total=0;
+  pool.forEach(function(e){var w=num(obj(e).weight);total+=(w===undefined||w<=0)?1:w});
+  var roll=Math.random()*total,pick=null;
+  for(var i=0;i<pool.length;i++){
+    var w2=num(obj(pool[i]).weight);roll-=((w2===undefined||w2<=0)?1:w2);
+    if(roll<=0){pick=pool[i];break}
+  }
+  pick=pick||pool[pool.length-1];
+  var id=str(obj(pick).id),led=poolLedger(scene),s=st();
+  try{
+    if(led)led.seen[id]=true;
+    if(led&&s)led.last[id]=Number(s.day||1);
+    if(typeof saveGame==="function")saveGame();
+  }catch(e){}
+  if(window.HWStorylets&&typeof HWStorylets.openById==="function")HWStorylets.openById(id);
+  return id;
+}
 function injectGuide(scene,rule){
   var text=arr(rule&&rule.guide).map(str).filter(Boolean);
   if(!text.length)return;
@@ -135,12 +189,13 @@ function injectGuide(scene,rule){
 function enter(scene){
   lastScene=scene;
   var rule=pickRule(scene);
-  if(!rule){activeRule[scene]=null;return{scene:scene,rule:null,npcs:0,event:false}}
-  activeRule[scene]=rule.id||"";
-  var n=applyNpcs(scene,rule);
-  var fired=fireEvent(rule);
-  setTimeout(function(){injectGuide(scene,rule)},120);
-  return{scene:scene,rule:rule.id||"",npcs:n,event:fired};
+  activeRule[scene]=rule?(rule.id||""):null;
+  var n=rule?applyNpcs(scene,rule):0;
+  var fired=rule?fireEvent(rule):false;
+  var skipId=rule?str(rule.event):"";
+  var poolId=fired?null:firePool(scene,skipId);
+  if(rule)setTimeout(function(){injectGuide(scene,rule)},120);
+  return{scene:scene,rule:rule?(rule.id||""):null,npcs:n,event:fired,pool:poolId};
 }
 
 function applyConfig(o){

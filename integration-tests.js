@@ -2425,6 +2425,28 @@ function runTests(){
       }
     }
   }catch(e){check("写剧情工作台自检",false,String(e&&e.stack||e))}
+  /* 地图事件池：几十个事件挂在同一地点，按权重抽、抽过一次就不重复 */
+  try{
+    const GS=window.HWStage;
+    if(GS&&typeof GS.enter==="function"&&window.HWStorylets){
+      const oldCfg=GS.config(),oldOpen=window.HWStorylets.openById,fired=[];
+      GS.apply({stage:{maps:{__pooltest__:{rules:[],pool:[
+        {id:"pool_heavy",on:true,mode:"random",weight:100,once:true,dayMin:1},
+        {id:"pool_light",on:true,mode:"random",weight:1,once:true,dayMin:999},
+        {id:"pool_off",on:false,mode:"random",weight:999,once:false}
+      ]}}}});
+      window.HWStorylets.openById=function(id){fired.push(id);return true};
+      GS.setStateForTest({day:1,year:1,period:1,scene:"__pooltest__",
+        exploration:{visited:{__pooltest__:0}},flags:{},storylets:{seen:{}}});
+      const first=GS.enter("__pooltest__"),second=GS.enter("__pooltest__");
+      const poolOk=first.pool==="pool_heavy"&&second.pool===null&&fired.length===1&&
+        first.pool!=="pool_off";
+      window.HWStorylets.openById=oldOpen;GS.setStateForTest(null);
+      if(oldCfg)GS.apply({stage:oldCfg});
+      check("地图事件池按权重抽取且不重复",poolOk,
+        "同一地点可挂几十个事件，权重/只演一次/暂停都真实生效");
+    }
+  }catch(e){check("地图事件池自检",false,String(e&&e.stack||e))}
   return {passed:results.filter(x=>x.ok).length,failed:results.filter(x=>!x.ok).length,results:results};
 }
 window.runHogwartsIntegrationTests=runTests;

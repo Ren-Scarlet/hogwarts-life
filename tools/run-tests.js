@@ -24,10 +24,18 @@ function staticCheck() {
     ["剧情用人话标题选择，不让作者填代号", /class="evsel"/],
     ["NPC 用中文姓名选择并显示台词", /class="nid"[\s\S]*class="nlines"/],
     ["条件用人话写明第几天/来过几次", /从第几天[\s\S]*至少来过几次/],
-    ["发布同时更新规则与台词", /putFile\(tok,STAGE_PATH[\s\S]*putFile\(tok,AUTH_PATH/]
+    ["发布同时更新规则与台词", /putFile\(tok,STAGE_PATH[\s\S]*putFile\(tok,AUTH_PATH/],
+    ["作者能看到网页代码已转成正常文字", /function plain\([\s\S]*&lt;/],
+    ["只演一次的触发条件可见", /everyTime[\s\S]*只弹第一次/],
+    ["一张地图能管几十个随机事件", /随机事件池[\s\S]*class="pWeight"/]
   ];
   mustHave.forEach(([name, re]) => { if (!re.test(stage)) bad.push("stage.html：" + name + " 缺失"); });
   if (/placeholder=["']剧情代号["']/.test(stage)) bad.push("stage.html：又出现了让作者填代号的输入框");
+  const runtime = fs.readFileSync(path.join(root, "stage-runtime.js"), "utf8");
+  if (!/function firePool\(/.test(runtime)) bad.push("stage-runtime.js：随机事件池没有接进运行时");
+  const cfg = JSON.parse(fs.readFileSync(path.join(root, "stage-config.json"), "utf8"));
+  const pooled = Object.keys(cfg.maps || {}).reduce((n, k) => n + ((cfg.maps[k] && cfg.maps[k].pool || []).length), 0);
+  if (pooled < 150) bad.push("stage-config.json：事件池条目不足（" + pooled + "）");
 
   if (bad.length) {
     console.error("静态检查未通过：");

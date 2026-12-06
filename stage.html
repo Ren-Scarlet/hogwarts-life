@@ -42,6 +42,9 @@ a{color:var(--blue,#3e6c8c)}
 .ruleHead b{font-size:16px}
 .ruleHead .sum{font-size:13px;color:var(--muted);margin-top:2px}
 .ruleHead .act{font-size:13px;color:var(--teal);margin-top:2px}
+.ruleHead .why{font-size:13px;color:var(--teal);margin-top:5px;background:rgba(44,122,114,.08);border-radius:6px;padding:4px 8px}
+.check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);margin-top:9px}
+.check input{width:auto}
 .ruleBody{padding:14px 16px 16px}
 .step{margin:0 0 18px}
 .stepTitle{font-size:15px;font-weight:700;color:var(--teal);border-bottom:1px dashed var(--line);padding-bottom:5px;margin-bottom:9px}
@@ -68,6 +71,14 @@ details.adv summary{cursor:pointer;color:var(--muted);font-size:12px}
 .textHead b{color:var(--teal)}
 .optEdit{border-left:2px solid var(--gold);padding-left:11px;margin:10px 0}
 .optEdit textarea{min-height:52px}
+.poolItem{border-bottom:1px dotted var(--line);padding:8px 0}
+.poolrow{display:grid;grid-template-columns:28px 1fr 118px 56px 56px 56px 56px 72px;gap:6px;align-items:center;font-size:12px}
+.poolrow input[type=checkbox]{width:auto}
+.poolrow .ptitle b{color:var(--teal);font-size:13px}
+.poolrow .psub{color:var(--muted);font-size:11px;line-height:1.4}
+.poolrow label{font-size:10px;margin:0 0 1px}
+.poolItem .adv{margin:6px 0 0 34px}
+.moreGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .tokenBox{margin-top:8px;font-size:12px}
 .tokenBox input{max-width:320px}
 .msg{margin-top:12px;color:var(--gold);min-height:24px}
@@ -121,6 +132,17 @@ details.adv summary{cursor:pointer;color:var(--muted);font-size:12px}
         </div>
         <div id="texts"></div>
       </section>
+      <section class="panel" id="poolPanel">
+        <div class="row">
+          <h2>④ 随机事件池（一个地点几十个事件一起管）</h2><span class="spacer"></span>
+          <button class="mini" id="btnPoolOn">全部允许</button>
+          <button class="mini" id="btnPoolOff">全部暂停</button>
+        </div>
+        <p class="hint">勾选＝这张地图允许发生。权重越大越容易被抽到。「只演一次」默认勾着，事件不会重复弹。</p>
+        <input class="search" id="poolSearch" placeholder="找事件标题…">
+        <div id="poolCount" class="hint" style="margin-bottom:6px"></div>
+        <div id="poolList"></div>
+      </section>
       <div class="msg" id="msg"></div>
     </main>
   </div>
@@ -143,8 +165,20 @@ function clone(o){return JSON.parse(JSON.stringify(o))}
 function obj(v){return v&&typeof v==="object"&&!Array.isArray(v)?v:{}}
 function arr(v){return Array.isArray(v)?v:[]}
 function str(v){return v==null?"":String(v)}
-function lines(v){return arr(v).map(str).filter(function(x){return x.trim()}).join("\n")}
 function splitLines(v){return str(v).split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean)}
+function plain(v){
+  var s=str(v);
+  /* 旧内容里可能存着 &lt;br&gt;，作者不该看到这种网页代码 */
+  for(var i=0;i<3;i++){
+    var t=s.replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&quot;/gi,'"')
+      .replace(/&#39;/gi,"'").replace(/&amp;/gi,"&");
+    if(t===s)break;s=t;
+  }
+  s=s.replace(/<br\s*\/?>/gi,"\n").replace(/<\/p>\s*<p>/gi,"\n\n").replace(/<[^>]*>/g,"");
+  return s.replace(/\r\n?/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+}
+function html(v){return plain(v).split("\n").map(esc).join("<br>")}
+function lines(v){return arr(v).map(plain).filter(function(x){return x.trim()}).join("\n")}
 function num(v){if(v===""||v==null)return undefined;var n=Number(v);return isFinite(n)?n:undefined}
 function blankAuth(){return{version:2,npcs:{},dialogue:{},scenes:{},items:{},quests:{},storylines:{},notes:"",story:{events:{},npcs:{},scenes:{},strings:{},newEvents:[]}}}
 
@@ -231,12 +265,47 @@ function renderMapList(){
 function renderSceneCard(){
   var s=SC[cur]||{},m=obj(STAGE.maps[cur]);
   $("sceneCard").innerHTML='<h2>② '+esc(m.name||sceneName(cur))+'</h2>'+
-    '<div class="sceneText"><b>玩家走进来会读到</b><br>'+esc(s.text||m.text||"这张地图还没有写介绍。")+'</div>'+
-    '<div class="sceneText"><b>屏幕下方的提示</b><br>'+esc(s.hint||m.hint||"没有提示。")+'</div>';
+    '<div class="sceneText"><b>玩家走进来会读到</b><br>'+esc(plain(s.text||m.text||"这张地图还没有写介绍。"))+'</div>'+
+    '<div class="sceneText"><b>屏幕下方的提示</b><br>'+esc(plain(s.hint||m.hint||"没有提示。"))+'</div>';
 }
 
 /* ===== 人话描述 ===== */
-function periodName(v){return[{v:0,n:"清晨"},{v:1,n:"上午"},{v:2,n:"下午"},{v:3,n:"傍晚"},{v:4,n:"夜晚"}].filter(function(p){return p.v===v}).map(function(p){return p.n})[0]||""}
+var PERIOD_TXT={morning:"清晨",day:"白天",afternoon:"下午",evening:"傍晚",night:"夜晚"};
+var HOUSE_TXT={gryffindor:"格兰芬多",slytherin:"斯莱特林",ravenclaw:"拉文克劳",hufflepuff:"赫奇帕奇"};
+function periodName(v){
+  if(v==null||v==="")return "";
+  var n=[{v:0,n:"清晨"},{v:1,n:"上午"},{v:2,n:"下午"},{v:3,n:"傍晚"},{v:4,n:"夜晚"}].filter(function(p){return p.v===Number(v)})[0];
+  return n?n.n:(PERIOD_TXT[v]||String(v));
+}
+function whenText(w){
+  w=obj(w);var a=[];
+  if(num(w.yearMin)!==undefined)a.push("第"+w.yearMin+"年起");
+  if(num(w.yearMax)!==undefined)a.push("第"+w.yearMax+"年及以前");
+  if(num(w.dayMin)!==undefined||num(w.dayMax)!==undefined){
+    a.push("第"+(num(w.dayMin)!==undefined?w.dayMin:"1")+"天"+(num(w.dayMax)!==undefined?"～"+w.dayMax+"天":"起"));
+  }
+  if(w.period!==undefined||num(w.periodMin)!==undefined||num(w.periodMax)!==undefined){
+    a.push(periodName(num(w.periodMin)!==undefined?w.periodMin:w.period)+"来");
+  }
+  if(w.after)a.push("先发生《"+evName(w.after)+"》");
+  if(w.flag)a.push("要有标记「"+w.flag+"」");
+  if(w.notFlag)a.push("不能有标记「"+w.notFlag+"」");
+  if(num(w.chapterMin)!==undefined)a.push("第"+w.chapterMin+"章起");
+  if(num(w.chapterMax)!==undefined)a.push("第"+w.chapterMax+"章及以前");
+  if(w.house)a.push((HOUSE_TXT[w.house]||w.house)+"学院");
+  return a.join("、");
+}
+function whyText(r){
+  if(!r.event)return "这一段不弹剧情，只放人和提示";
+  var a=["玩家进「"+sceneName(cur)+"」时"];
+  if(num(r.yearMax)!==undefined)a.push("第"+r.yearMax+"年及以前");
+  if(num(r.dayMin)!==undefined||num(r.dayMax)!==undefined)a.push("第"+(num(r.dayMin)!==undefined?r.dayMin:"1")+"天起");
+  if(num(r.visitsMin)!==undefined||num(r.visitsMax)!==undefined)a.push("来过"+(num(r.visitsMin)!==undefined?r.visitsMin:"0")+"次以上");
+  var w=EV[r.event]?whenText(EV[r.event].when):"";
+  if(w)a.push("剧情本身要求："+w);
+  a.push(r.eventOnce===false?"每次符合都弹":"只弹第一次，弹过就不再重复");
+  return a.join(" · ");
+}
 function condText(r){
   var a=[];
   a.push(num(r.yearMax)!==undefined?"第"+r.yearMax+"年及以前":"任何学年");
@@ -256,6 +325,7 @@ function condText(r){
 function actionText(r){
   var ns=arr(r.npcs).filter(function(n){return n&&n.id}).map(function(n){return npcName(n.id)});
   return "放人："+(ns.length?ns.join("、"):"不放新人")+"　弹出："+(r.event?evName(r.event):"不弹剧情")+
+    (r.event&&r.eventOnce===false?"（每次都弹）":r.event?"（只弹第一次）":"")+
     (arr(r.guide).length?"　提示："+r.guide.length+" 条":"");
 }
 
@@ -292,11 +362,11 @@ function eventPreview(id){
   if(!id)return '<div class="empty">这一段只放人和提示，不弹剧情。</div>';
   var e=EV[id];if(!e)return '<div class="empty">这段剧情找不到原文了。可以重新选一段。</div>';
   var opts=arr(e.opts).map(function(o,i){
-    return '<div class="opt">'+(i+1)+'. 玩家点「'+esc(o.label||"继续")+'」<br>　成功：'+esc(o.ok||"（没写）")+
-      (o.bad?'<br>　失败：'+esc(o.bad):"")+'</div>';
+    return '<div class="opt">'+(i+1)+'. 玩家点「'+esc(plain(o.label||"继续"))+'」<br>　成功：'+esc(plain(o.ok||"（没写）"))+
+      (plain(o.bad)?'<br>　失败：'+esc(plain(o.bad)):"")+'</div>';
   }).join("");
-  return '<div class="preview"><b>《'+esc(e.title||"没标题")+'》</b>'+
-    '<p>'+esc(e.text||"（还没写正文）")+'</p>'+opts+
+  return '<div class="preview"><b>《'+esc(plain(e.title||"没标题"))+'》</b>'+
+    '<p>'+esc(plain(e.text||"（还没写正文）"))+'</p>'+opts+
     '<button class="mini jumpText" data-id="'+esc(id)+'">去下面改这段原文</button></div>';
 }
 function npcRowHtml(n){
@@ -333,6 +403,8 @@ function ruleBodyHtml(r,i){
       '<button class="mini addnpc">＋ 加一个人</button></div>'+
     '<div class="step"><div class="stepTitle">3. 进地图时演哪段剧情</div>'+
       '<select class="evsel" data-f="event">'+eventOpts(r.event)+'</select>'+
+      '<label class="check"><input type="checkbox" class="everyTime"'+(r.eventOnce===false?" checked":"")+'> 每次符合条件都弹这段剧情</label>'+
+      '<p class="hint">不勾就是只弹第一次；你刚才看到的那种“进去跳一次、之后不跳”就是它。</p>'+
       '<div class="evbox">'+eventPreview(r.event)+'</div>'+
       '<details class="adv"><summary>高级：两种情况同时符合时，先演哪段？</summary><div class="advBody">'+
         '<label>优先级（数字大的先演）</label><input data-f="priority" type="number" value="'+esc(num(r.priority)!==undefined?r.priority:0)+'">'+
@@ -346,7 +418,8 @@ function ruleHtml(r,i){
   var open=i===openRule;
   return '<div class="rule" data-i="'+i+'">'+
     '<div class="ruleHead"><div class="main"><b>'+esc(r.name||"第 "+(i+1)+" 种情况")+'</b>'+
-      '<div class="sum">'+esc(condText(r))+'</div><div class="act">'+esc(actionText(r))+'</div></div>'+
+      '<div class="sum">'+esc(condText(r))+'</div><div class="act">'+esc(actionText(r))+'</div>'+
+      '<div class="why">为什么会跳：'+esc(whyText(r))+'</div></div>'+
       '<button class="mini danger rdel">删掉</button></div>'+
     (open?ruleBodyHtml(r,i):"")+'</div>';
 }
@@ -396,16 +469,19 @@ function readAll(){
       var f=inp.dataset.f,v=String(inp.value||"").trim(),n=Number(v);
       if(["yearMax","dayMin","dayMax","visitsMin","visitsMax","periodMin","periodMax","priority"].indexOf(f)>=0){
         if(v==="")delete r[f];else if(isFinite(n))r[f]=n;
-      }else if(f==="guide"){r.guide=splitLines(inp.value)}
+      }else if(f==="guide"){r.guide=splitLines(inp.value).map(html)}
       else r[f]=v;
     });
     var ns=[];
     Array.prototype.forEach.call(el.querySelectorAll(".npcrow"),function(row){
       var id=row.querySelector(".nid").value;if(!id)return;
       ns.push({id:id,x:num(row.querySelector(".nx").value),y:num(row.querySelector(".ny").value),
-        scene:cur,lines:splitLines(row.querySelector(".nlines").value)});
+        scene:cur,lines:splitLines(row.querySelector(".nlines").value).map(html)});
     });
-    r.npcs=ns;rules[i]=r;
+    r.npcs=ns;
+    var every=el.querySelector(".everyTime");
+    if(every){if(every.checked)r.eventOnce=false;else delete r.eventOnce}
+    rules[i]=r;
   });
   STAGE.maps[cur].rules=rules;
 }
@@ -435,14 +511,14 @@ function eventTextHtml(id){
   var text=typeof o.text==="string"?o.text:e.text;
   var opts=Array.isArray(o.opts)&&o.opts.length?o.opts:arr(e.opts);
   return '<div class="textItem eventItem'+(focusEvent===id?" flash":"")+'" data-type="event" data-id="'+esc(id)+'">'+
-    '<div class="textHead"><b>《'+esc(title||"没标题")+'》</b><span class="hint">地点：'+esc(sceneName(e.place||cur))+'</span></div>'+
-    '<label>这段话的标题</label><input data-t="title" value="'+esc(title||"")+'">'+
-    '<label>玩家看到的开头</label><textarea data-t="text">'+esc(text||"")+'</textarea>'+
+    '<div class="textHead"><b>《'+esc(plain(title||"没标题"))+'》</b><span class="hint">地点：'+esc(sceneName(e.place||cur))+'</span></div>'+
+    '<label>这段话的标题</label><input data-t="title" value="'+esc(plain(title||""))+'">'+
+    '<label>玩家看到的开头</label><textarea data-t="text">'+esc(plain(text||""))+'</textarea>'+
     opts.map(function(p,j){
       p=obj(p);return '<div class="optEdit" data-j="'+j+'">'+
-        '<label>第 '+(j+1)+' 个按钮上写的字</label><input data-t="label" value="'+esc(p.label||"继续")+'">'+
-        '<label>选了以后玩家看到</label><textarea data-t="ok">'+esc(p.ok||"")+'</textarea>'+
-        '<label>失败时玩家看到（可以不写）</label><textarea data-t="bad">'+esc(p.bad||"")+'</textarea></div>';
+        '<label>第 '+(j+1)+' 个按钮上写的字</label><input data-t="label" value="'+esc(plain(p.label||"继续"))+'">'+
+        '<label>选了以后玩家看到</label><textarea data-t="ok">'+esc(plain(p.ok||""))+'</textarea>'+
+        '<label>失败时玩家看到（可以不写）</label><textarea data-t="bad">'+esc(plain(p.bad||""))+'</textarea></div>';
     }).join("")+
     '<label>怎么让玩家看到这段</label><select data-t="mode">'+modeOpts(id)+'</select></div>';
 }
@@ -450,17 +526,17 @@ function npcTextHtml(id){
   var n=NPC[id],o=obj(obj(AUTH.story.npcs)[id]);
   var name=o.name||n.name,ls=Array.isArray(o.lines)?o.lines:n.lines;
   return '<div class="textItem" data-type="npc" data-id="'+esc(id)+'">'+
-    '<div class="textHead"><b>'+esc(name||id)+'</b><span class="hint">这个人在这里出现</span></div>'+
-    '<label>屏幕上显示的名字</label><input data-t="name" value="'+esc(name||"")+'">'+
+    '<div class="textHead"><b>'+esc(plain(name||id))+'</b><span class="hint">这个人在这里出现</span></div>'+
+    '<label>屏幕上显示的名字</label><input data-t="name" value="'+esc(plain(name||""))+'">'+
     '<label>他平时说的话（一行一句）</label><textarea data-t="lines">'+esc(lines(ls))+'</textarea>'+
     '<p class="hint">这里改的是他在所有地方都会说的话。只想改这张地图这一版，就在上面那条规则里改。</p></div>';
 }
 function sceneTextHtml(){
   var s=SC[cur]||{},o=obj(obj(AUTH.story.scenes)[cur]);
   return '<div class="textItem" data-type="scene" data-id="'+esc(cur)+'">'+
-    '<div class="textHead"><b>'+esc(sceneName(cur))+'</b></div>'+
-    '<label>玩家走进来会读到</label><textarea data-t="text">'+esc(typeof o.text==="string"?o.text:(s.text||""))+'</textarea>'+
-    '<label>屏幕下方提示</label><textarea data-t="hint">'+esc(typeof o.hint==="string"?o.hint:(s.hint||""))+'</textarea></div>';
+    '<div class="textHead"><b>'+esc(plain(sceneName(cur)))+'</b></div>'+
+    '<label>玩家走进来会读到</label><textarea data-t="text">'+esc(plain(typeof o.text==="string"?o.text:(s.text||"")))+'</textarea>'+
+    '<label>屏幕下方提示</label><textarea data-t="hint">'+esc(plain(typeof o.hint==="string"?o.hint:(s.hint||"")))+'</textarea></div>';
 }
 function renderTexts(){
   Array.prototype.forEach.call($("tabs").children,function(b){b.className=b.dataset.tab===tab?"on":""});
@@ -483,34 +559,101 @@ function readTexts(){
     function val(t){var e=item.querySelector('[data-t="'+t+'"]');return e?e.value:null}
     if(type==="event"){
       var o=obj(obj(AUTH.story.events)[id]);
-      var v=val("title");if(v!==null)o.title=v.trim();
-      v=val("text");if(v!==null)o.text=v;
+      var v=val("title");if(v!==null)o.title=esc(plain(v));
+      v=val("text");if(v!==null)o.text=html(v);
       var mode=val("mode");
       if(mode==="off")o.enabled=false;else delete o.enabled;
       if(mode&&mode!=="off")o.mode=mode;else delete o.mode;
       var opts=[];
       Array.prototype.forEach.call(item.querySelectorAll(".optEdit"),function(box){
         var g=function(t){var e=box.querySelector('[data-t="'+t+'"]');return e?e.value:""};
-        opts.push({label:g("label").trim()||"继续",ok:g("ok"),bad:g("bad")});
+        opts.push({label:esc(plain(g("label")))||"继续",ok:html(g("ok")),bad:html(g("bad"))});
       });
       if(opts.length)o.opts=opts;
       AUTH.story.events[id]=o;
     }else if(type==="npc"){
       var p=obj(obj(AUTH.story.npcs)[id]),v2=val("lines"),vn=val("name");
-      if(v2!==null)p.lines=splitLines(v2);
-      if(vn!==null&&vn.trim())p.name=vn.trim();
+      if(v2!==null)p.lines=splitLines(v2).map(html);
+      if(vn!==null&&vn.trim())p.name=esc(plain(vn));
       AUTH.story.npcs[id]=p;
     }else if(type==="scene"){
       var q=obj(obj(AUTH.story.scenes)[id]),a=val("text"),b=val("hint");
-      if(a!==null)q.text=a;if(b!==null)q.hint=b;
+      if(a!==null)q.text=html(a);if(b!==null)q.hint=html(b);
       AUTH.story.scenes[id]=q;
     }
   });
 }
 
+/* ===== 随机事件池：一个地点几十个事件 ===== */
+function poolCondText(e){
+  var a=[];
+  if(num(e.yearMax)!==undefined)a.push("第"+e.yearMax+"年及以前");
+  if(num(e.dayMin)!==undefined||num(e.dayMax)!==undefined)a.push("第"+(num(e.dayMin)!==undefined?e.dayMin:"1")+"天"+(num(e.dayMax)!==undefined?"～"+e.dayMax+"天":"起"));
+  if(num(e.period)!==undefined)a.push(periodName(e.period)+"来");
+  if(num(e.visitsMin)!==undefined||num(e.visitsMax)!==undefined)a.push("来过"+(num(e.visitsMin)!==undefined?e.visitsMin:"0")+"次以上");
+  if(str(e.after))a.push("先发生《"+evName(e.after)+"》");
+  if(str(e.flag))a.push("要有标记「"+e.flag+"」");
+  if(str(e.notFlag))a.push("不能有标记「"+e.notFlag+"」");
+  return a.join("、")||"没有额外条件";
+}
+function poolRowHtml(e){
+  e=obj(e);var id=str(e.id),ev=EV[id]||{title:id};
+  var on=e.on!==false,mode=e.mode||"random",once=e.once!==false;
+  return '<div class="poolItem" data-id="'+esc(id)+'">'+
+    '<div class="poolrow">'+
+      '<input type="checkbox" class="pOn"'+(on?" checked":"")+' title="允许这张地图发生">'+
+      '<div class="ptitle"><b>《'+esc(plain(ev.title||id))+'》</b><div class="psub">'+esc(poolCondText(e))+'</div></div>'+
+      '<select class="pMode">'+selOpts([["random","随机抽到"],["auto","进地图自动"],["spot","点光圈"],["manual","任务按钮"],["off","暂时不用"]],mode)+'</select>'+
+      '<div><label>权重</label><input class="pWeight" type="number" min="0" value="'+esc(num(e.weight)!==undefined?e.weight:10)+'"></div>'+
+      '<div><label>第几天起</label><input class="pDayMin" type="number" placeholder="不限" value="'+esc(num(e.dayMin)!==undefined?e.dayMin:"")+'"></div>'+
+      '<div><label>到第几天</label><input class="pDayMax" type="number" placeholder="不限" value="'+esc(num(e.dayMax)!==undefined?e.dayMax:"")+'"></div>'+
+      '<div><label>来过几次</label><input class="pVisitsMin" type="number" placeholder="不限" value="'+esc(num(e.visitsMin)!==undefined?e.visitsMin:"")+'"></div>'+
+      '<label class="check" style="font-size:11px"><input type="checkbox" class="pOnce"'+(once?" checked":"")+'>只演一次</label>'+
+    '</div>'+
+    '<details class="adv"><summary>更多条件（冷却 / 前置剧情 / 标记）</summary><div class="moreGrid">'+
+      '<div><label>隔几天才能再抽到</label><input class="pCool" type="number" placeholder="0" value="'+esc(num(e.cooldown)!==undefined?e.cooldown:0)+'"></div>'+
+      '<div><label>先发生哪段剧情</label><select class="pAfter">'+eventOpts(e.after)+'</select></div>'+
+      '<div><label>要有标记</label><input class="pFlag" value="'+esc(e.flag||"")+'"></div>'+
+      '<div><label>有标记就不演</label><input class="pNotFlag" value="'+esc(e.notFlag||"")+'"></div>'+
+    '</div></details></div>';
+}
+function renderPool(){
+  var m=obj(STAGE.maps[cur]);m.pool=arr(m.pool);
+  var q=($("poolSearch").value||"").trim().toLowerCase();
+  var list=m.pool.filter(function(e){
+    var t=plain(EV[str(obj(e).id)]&&EV[str(obj(e).id)].title||obj(e).id);
+    return !q||t.toLowerCase().indexOf(q)>=0||str(obj(e).id).toLowerCase().indexOf(q)>=0;
+  });
+  $("poolCount").textContent="这张地图共 "+m.pool.length+" 个事件，允许 "+m.pool.filter(function(e){return e&&e.on!==false}).length+" 个"+(q?" · 找到 "+list.length+" 个":"");
+  $("poolList").innerHTML=list.length?list.map(poolRowHtml).join(""):'<div class="empty">没有匹配的事件。</div>';
+}
+function readPool(){
+  if(!cur||!STAGE.maps[cur])return;
+  var m=STAGE.maps[cur],pool=arr(m.pool);
+  Array.prototype.forEach.call(document.querySelectorAll("#poolList .poolItem"),function(item){
+    var id=item.dataset.id,idx=-1;
+    pool.forEach(function(e,i){if(e&&e.id===id)idx=i});
+    var e=idx>=0?obj(pool[idx]):{id:id};
+    var val=function(c){var n=item.querySelector(c);return n?n.value:null};
+    var chk=function(c){var n=item.querySelector(c);return !!(n&&n.checked)};
+    e.on=chk(".pOn");e.mode=val(".pMode")||"random";
+    e.weight=num(val(".pWeight"));e.dayMin=num(val(".pDayMin"));e.dayMax=num(val(".pDayMax"));
+    e.visitsMin=num(val(".pVisitsMin"));e.cooldown=num(val(".pCool"))||0;e.once=chk(".pOnce");
+    e.flag=(val(".pFlag")||"").trim();e.notFlag=(val(".pNotFlag")||"").trim();e.after=val(".pAfter")||"";
+    if(e.mode==="spot"||e.mode==="manual"){
+      AUTH.story=obj(AUTH.story);AUTH.story.events=obj(AUTH.story.events);
+      var ov=obj(AUTH.story.events[id]);ov.mode=e.mode;AUTH.story.events[id]=ov;
+    }else if(AUTH.story&&obj(AUTH.story.events)[id]&&obj(AUTH.story.events)[id].mode){
+      delete obj(AUTH.story.events)[id].mode;
+    }
+    if(idx>=0)pool[idx]=e;else pool.push(e);
+  });
+  m.pool=pool;
+}
+
 /* ===== 保存 / 试玩 / 发布 ===== */
 function saveLocal(){
-  readAll();readTexts();
+  readAll();readTexts();readPool();
   var o={};try{o=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){}
   if(!o||typeof o!=="object"||Array.isArray(o))o={};
   o.stage=clone(STAGE);
@@ -528,8 +671,11 @@ async function putFile(tok,path,data,message){
   var put=await fetch(api,{method:"PUT",headers:Object.assign({},head,{"Content-Type":"application/json"}),body:JSON.stringify(body)});
   if(!put.ok){var e=await put.json().catch(function(){return{}});throw new Error("上传 "+path+" 失败 HTTP "+put.status+(e.message?" · "+e.message:""))}
 }
-function renderAll(){renderMapList();renderSceneCard();renderRules();renderTexts()}
-$("mapSearch").oninput=function(){readAll();readTexts();renderMapList()};
+function renderAll(){renderMapList();renderSceneCard();renderRules();renderTexts();renderPool()}
+$("mapSearch").oninput=function(){readAll();readTexts();readPool();renderMapList()};
+$("poolSearch").oninput=function(){readPool();renderPool()};
+$("btnPoolOn").onclick=function(){readPool();obj(STAGE.maps[cur]).pool=arr(obj(STAGE.maps[cur]).pool);STAGE.maps[cur].pool.forEach(function(e){if(e)e.on=true});renderPool();say("这张地图的事件全部允许了，记得存到本机。")};
+$("btnPoolOff").onclick=function(){readPool();obj(STAGE.maps[cur]).pool=arr(obj(STAGE.maps[cur]).pool);STAGE.maps[cur].pool.forEach(function(e){if(e)e.on=false});renderPool();say("这张地图的事件全部暂停了，记得存到本机。")};
 $("btnSave").onclick=function(){if(saveLocal())say("已存到这台电脑。点「试玩」进游戏看效果。")};
 $("btnAddRule").onclick=function(){
   if(!cur)return;readAll();var m=STAGE.maps[cur];m.rules=arr(m.rules);
