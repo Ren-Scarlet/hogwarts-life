@@ -115,6 +115,7 @@
   </div>
 </div>
 <script src="./maps-manifest.js"></script>
+<script src="./map-src.js"></script>
 <script>
 "use strict";
 const KEY = "hw_layout_v1", LIVE = "hw_layout_current", TOKEN_KEY = "hw_gh_token";
@@ -552,7 +553,12 @@ function saveStory(){
   else{story[storyKey(cur,sp.label)]={title:title,body:body,choices:choices};$("storyMsg").textContent="已保存「"+sp.label+"」的对话，点保存布局并发布后生效"}
   saveStoryLocal();
 }
-function loadImage(){img=new Image();img.src=data[cur].src;img.onload=draw}
+function loadImage(){
+  /* 工作台也走同一份 WebP 映射：预览秒开，不再每次拖场景都解一张 1.6MB 的 PNG */
+  const raw=data[cur].src||"";
+  const src=(window.HW_MAP_SRC?window.HW_MAP_SRC(raw):raw);
+  img=new Image();img.onload=draw;img.src=src;
+}
 function paintBg(){
   const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
   if(!iw||!ih){g.fillStyle="#20242c";g.fillRect(0,0,960,600);return}

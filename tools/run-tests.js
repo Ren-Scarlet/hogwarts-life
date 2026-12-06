@@ -54,6 +54,7 @@ function contentType(file) {
   if (file.endsWith(".json")) return "application/json; charset=utf-8";
   if (file.endsWith(".css")) return "text/css; charset=utf-8";
   if (file.endsWith(".png")) return "image/png";
+  if (file.endsWith(".webp")) return "image/webp";
   if (file.endsWith(".jpg") || file.endsWith(".jpeg")) return "image/jpeg";
   return "application/octet-stream";
 }

@@ -454,10 +454,25 @@
     try { if (window.HWSoft && HWSoft.warn) HWSoft.warn("scene-art " + msg, e); } catch (_) {}
   }
 
+  /* 底图统一走 WebP：配置和存档里保存的仍是 .png 路径，只有真正加载时才映射。
+     这样老存档、工作台里的旧路径、以及用户后放进来没有 WebP 的新图都能照常工作。 */
+  function mapSrc(src) {
+    try { if (window.HW_MAP_SRC) return window.HW_MAP_SRC(src); } catch (_) {}
+    return src;
+  }
+
   function getImage(src) {
+    src = mapSrc(src);
     if (Object.prototype.hasOwnProperty.call(cache, src)) return cache[src];
     var im = null;
-    try { im = new Image(); im.src = src; } catch (e) { warn("new Image", e); im = null; }
+    try {
+      im = new Image();
+      im.addEventListener("error", function () {
+        if (imageErrors.indexOf(src) < 0) imageErrors.push(src);
+        warn("图片加载失败 " + src);
+      });
+      im.src = src;
+    } catch (e) { warn("new Image", e); im = null; }
     cache[src] = im;
     return im;
   }
@@ -540,22 +555,15 @@
       var orig = sc.draw;
       var cfg = ART[id];
       var oldBounds = sc.bounds, oldWalls = sc.walls;
-      var img = getImage(cfg.src);
-      if (img) {
-        img.onerror = function () {
-          imageErrors.push(cfg.src); warn("图片加载失败 " + cfg.src);
-          /* 素材挂了就退回原矢量场景，碰撞也要跟着退回去，不然按新墙会挡路 */
-          if (oldBounds) sc.bounds = oldBounds;
-          if (oldWalls) sc.walls = oldWalls;
-        };
-      }
+      /* 不再在这里 new Image()：旧版 install() 会一次触发 48 张图下载，进游戏必卡。
+         真正进入场景、draw 第一次被调用时才加载当前这一张。 */
       relocate(id, cfg);
       applyUserLayout();
       sc.__sceneArtBase = orig;
       sc.draw = function (g, t) {
         var drawn = false;
         /* 每次按当前配置取底图：编辑器里换过素材后刷新游戏就能看到新图 */
-        var curSrc = (ART[id] && ART[id].src) || cfg.src;
+        var curSrc = mapSrc((ART[id] && ART[id].src) || cfg.src);
         var curImg = getImage(curSrc);
         if (ready(curImg)) {
           try { drawn = paint(g, curImg); } catch (e) { warn("paint " + id, e); }
@@ -564,8 +572,14 @@
           /* 底图还在下载时先铺中性底色，别把旧矢量场景闪出来。
              只有图片确实加载失败（complete 但没宽高，或.onerror 报过）才回退矢量场景。 */
           var failed = !!(curImg && curImg.complete && !(curImg.naturalWidth || curImg.width)) ||
-            imageErrors.indexOf(curSrc) >= 0 || imageErrors.indexOf(cfg.src) >= 0;
+            imageErrors.indexOf(curSrc) >= 0 || imageErrors.indexOf(mapSrc(cfg.src)) >= 0;
           if (failed) {
+            /* 素材挂了就退回原矢量场景，碰撞也要跟着退回去，不然按新墙会挡路 */
+            if (!sc.__artFallback) {
+              sc.__artFallback = true;
+              if (oldBounds) sc.bounds = oldBounds;
+              if (oldWalls) sc.walls = oldWalls;
+            }
             try { orig.call(this, g, t); } catch (e) { warn("原场景绘制失败 " + id, e); }
           } else if (g && typeof g.fillRect === "function") {
             try {
@@ -635,6 +649,7 @@
       });
       var src = (cfg && cfg.src) || (ART[id] && ART[id].src);
       if (!src) return null;
+      src = mapSrc(src);
       return { src: src, rects: rects.map(function (r) {
         if (r.diag) return { diag: true, x1: r.x1, y1: r.y1, x2: r.x2, y2: r.y2, t: r.t || 12 };
         return { x: r.x, y: r.y, w: r.w, h: r.h };
